@@ -2879,10 +2879,17 @@ function gameCols(g) {
   let ca = bgOf(a0), ch = bgOf(h0);
   const vivid = c => { const [r, g2, b] = rgb(c.slice(1)).map(v => v / 255), mx = Math.max(r, g2, b), mn = Math.min(r, g2, b), l = (mx + mn) / 2, sa = mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * l - 1)); return (sa > .25 && l > .18 && l < .85) || (l > .55 && l < .9); };
   const A = [ca], Hh = [ch]; { const a1 = pick(e.away, 1), h1 = pick(e.home, 1); if (ok(a1)) A.push(bgOf(a1)); if (ok(h1)) Hh.push(bgOf(h1)); }
-  if (dist(ca.slice(1), ch.slice(1)) < 90 || !vivid(ca) || !vivid(ch)) { let best = null;
-    [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([i, j]) => { const x = A[i], y = Hh[j]; if (!x || !y || best) return; if (dist(x.slice(1), y.slice(1)) >= 90 && vivid(x) && vivid(y)) best = [x, y]; });
-    if (best) [ca, ch] = best; else { const lum = c => { const [r, g2, b] = rgb(c.slice(1)); return (Math.max(r, g2, b) + Math.min(r, g2, b)) / 510; }, pv = L => L.find(c => vivid(c) && lum(c) > .25) || L.find(vivid);
-      const av = pv(A), hv = pv(Hh); if (av && hv) { ca = '#e5e5ea'; ch = hv; } else { ca = av || '#e5e5ea'; ch = hv || (av ? '#8e8e93' : '#8e8e93'); } } }
+  /* two colours clash only when they really look alike: close in RGB *and* in hue (teal vs blue, light vs dark blue are fine) */
+  const hue = c => { const [r, g2, b] = rgb(c.slice(1)).map(v => v / 255), mx = Math.max(r, g2, b), mn = Math.min(r, g2, b), d = mx - mn; if (!d) return -1; let h = mx === r ? ((g2 - b) / d) % 6 : mx === g2 ? (b - r) / d + 2 : (r - g2) / d + 4; h *= 60; return h < 0 ? h + 360 : h; };
+  const clash = (x, y) => { const hx = hue(x), hy = hue(y), dh = hx < 0 || hy < 0 ? 0 : Math.min(Math.abs(hx - hy), 360 - Math.abs(hx - hy)); return dist(x.slice(1), y.slice(1)) < 90 && dh < 28; };
+  const good = c => vivid(c);
+  if (!good(ca) || !good(ch) || clash(ca, ch)) { let best = null;
+    /* primaries first, then one alternate, then both alternates */
+    [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([i, j]) => { const x = A[i], y = Hh[j]; if (!x || !y || best) return; if (good(x) && good(y) && !clash(x, y)) best = [x, y]; });
+    if (best) [ca, ch] = best;
+    else { const pv = L => L.find(good) || L[0]; ca = pv(A); ch = pv(Hh);
+      /* still alike: keep both team colours, just lift the away one so the two sides stay apart (never a neutral grey) */
+      if (clash(ca, ch)) { const mix = (c, w) => '#' + rgb(c.slice(1)).map(v => Math.round(v + (255 - v) * w).toString(16).padStart(2, '0')).join(''); ca = mix(ca, .35); } } }
   return [ca, ch];
 }
 const TCOL = {
