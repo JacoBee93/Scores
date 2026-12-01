@@ -4144,11 +4144,16 @@ async function teamPsFast(t, all0, base, catNm) {
       hit.add(c.title); const nm = catNm(c);
       out.push({ a, cat: nm + '|' + c.labels.join(','), name: nm, labels: c.labels, names: c.names, season: seasonN, vals: vals.map(v => v == null ? '' : String(v)) }); }); });
   if (!out.length) return null;
+  /* NFL: a column ESPN's season list never fills for anyone on the team (FR YDS, INT AVG …) is dropped instead of showing empty */
+  if (lg === 'nfl') { const by = {}; out.forEach(r => (by[r.cat] = by[r.cat] || []).push(r));
+    Object.values(by).forEach(R => { const keep = R[0].labels.map((l, k) => GEN.test(R[0].names[k]) || R.some(r => r.vals[k] !== '')); if (keep.every(Boolean)) return;
+      const nl = R[0].labels.filter((l, k) => keep[k]), nn = R[0].names.filter((n, k) => keep[k]), cat = R[0].name + '|' + nl.join(',');
+      R.forEach(r => { r.vals = r.vals.filter((v, k) => keep[k]); r.labels = nl; r.names = nn; r.cat = cat; }); }); }
   out.goalies = all.filter(a => posOf(a) === 'G'); return out;
 }
 async function loadTeamPlayers(t) {
   if (t.ps || t.rosterLoading) return;
-  const past = !!(t.sy || t.stype === 3), ck = 'tps6_' + t.league + '_' + t.id + (t.sy ? '_' + t.sy : '') + (t.stype === 3 ? '_p' : ''), cached = lsGet(ck, past ? 30 * 864e5 : 6 * 3600e3);
+  const past = !!(t.sy || t.stype === 3), ck = 'tps8_' + t.league + '_' + t.id + (t.sy ? '_' + t.sy : '') + (t.stype === 3 ? '_p' : ''), cached = lsGet(ck, past ? 30 * 864e5 : 6 * 3600e3);
   const lastEnd = Math.max(0, ...(t.events || []).filter(e => e.state === 'post' || e.state === 'in').map(e => new Date(e.date).getTime() + 3.5 * 36e5).filter(x => x < Date.now()));
   if (cached && cached.ts && lastEnd > cached.ts) { /* od ulozeni se dohral zapas -> stahnout znovu */ }
   else if (cached && cached.rows && cached.rows.length) { t.ps = { loading: false, cats: psFromRows(cached.rows), season: cached.season }; if (state.team === t && t.tab === 'stats' && topView() === 'team') render(); return; }
@@ -6027,7 +6032,7 @@ $app.addEventListener('click', ev => {
     const rb = ev.target.closest('[data-refresh]'); if (rb) { rb.classList.add('spin'); setTimeout(() => rb.classList.remove('spin'), 800); }
     if (v === 'player') { const p = state.player; p.done = false; p.loaded = false; p.post = null; p.news = null; render(); loadPlayer(); }
     else if (v === 'game') { const g = state.game; g.ts = null; g.sl = null; g.l5x = null; loadGame(); }
-    else if (v === 'team') { const t = state.team; t.done = false; t.ps = null; t.news = null; if (!t.sy) { const K = lgsKey(t.league); delete state.lgs[K]; delete state.std[K]; t.std = null; try { localStorage.removeItem('lgs5_' + t.league); } catch (e) {} } try { localStorage.removeItem('tps6_' + t.league + '_' + t.id); } catch (e) {} render(); loadTeam(); }
+    else if (v === 'team') { const t = state.team; t.done = false; t.ps = null; t.news = null; if (!t.sy) { const K = lgsKey(t.league); delete state.lgs[K]; delete state.std[K]; t.std = null; try { localStorage.removeItem('lgs5_' + t.league); } catch (e) {} } try { localStorage.removeItem('tps8_' + t.league + '_' + t.id); } catch (e) {} render(); loadTeam(); }
     else if (v === 'lv' && /^f1/.test(state.lv.kind)) { render(); if (typeof f1Load === 'function') f1Load(state.lv); }
     else if (v === 'lv') { const lv = state.lv; if (lv.kind === 'leaders') { lv.data = null; lv.loading = false; render(); loadLeaders(); } else { Object.keys(state.lvC).forEach(k => { if (k.indexOf(lv.kind + lv.league) === 0) delete state.lvC[k]; }); render(); loadLV(); } }
     else if (v === 'list') loadList();
