@@ -1436,7 +1436,7 @@ header .hwk.hsc:has(.dy[data-date]){-webkit-mask-image:linear-gradient(90deg,tra
 .f2r .sk{font-style:normal;flex:none;min-width:28px;height:19px;padding:0 4px;border-radius:5px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;background:#2c2c2e;color:#fff}.f2r .sk.W{background:#2e7d5b}.f2r .sk.L{background:var(--brand);color:#000}
 .ntl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .nti{position:relative;overflow:hidden;border-radius:20px;padding:12px 14px;cursor:pointer;font-family:var(--num);background:linear-gradient(150deg,color-mix(in srgb,var(--tc) 70%,#000),var(--card) 78%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
-.nti .wm{position:absolute;right:-4px;top:-10px;font-size:58px;font-weight:800;color:rgba(255,255,255,.06);line-height:1}.nti .lb{position:relative;font-size:12px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.7);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nti .wm{position:absolute;right:-4px;top:-6px;font-size:30px;font-weight:800;color:rgba(255,255,255,.06);line-height:.9;text-align:right;white-space:nowrap;pointer-events:none}.nti .lb{position:relative;font-size:12px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.7);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nti .v{position:relative;display:block;font-size:34px;font-weight:700;line-height:1.05;margin-top:2px}.nti .nm{position:relative;display:block;font-size:16px;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nti small{position:relative;color:rgba(255,255,255,.6);font-size:12.5px}
 .pane:has(.ntl){background:none;box-shadow:none;padding-left:0;padding-right:0}
 
@@ -1452,7 +1452,7 @@ header .hwk.hsc:has(.dy[data-date]){-webkit-mask-image:linear-gradient(90deg,tra
 /* ===== New A: header as a tinted card (H1) ===== */
 header.lyc.hdA{position:relative;margin:calc(env(safe-area-inset-top) + 22px) 16px 12px !important;width:calc(100% - 32px) !important;max-width:none !important;box-sizing:border-box;padding:14px 10px 8px !important;border-radius:22px;overflow:clip;background:linear-gradient(160deg,color-mix(in srgb,var(--lc) 72%,#000),var(--card) 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 header.lyc.hdA:has(.ylist){overflow:visible}
-header.hdA .hwm{position:absolute;right:0;top:-7px;font-family:var(--num);font-style:normal;font-size:92px;font-weight:800;line-height:1;color:rgba(255,255,255,.05);pointer-events:none}
+header.hdA .hwm{position:absolute;right:-4px;top:-7px;font-family:var(--num);font-style:normal;font-size:92px;font-weight:800;line-height:1;color:rgba(255,255,255,.05);pointer-events:none}
 header.hdA .hBt{position:relative;padding:0 6px}
 header.hdA .hic{background:rgba(0,0,0,.28) !important}
 header.hdA .hwk.hsc{margin:8px 0 0 !important;padding:0 !important;-webkit-mask-image:none !important;mask-image:none !important}
@@ -1471,7 +1471,9 @@ header.lyc.hdA.hf1{background:linear-gradient(160deg,rgba(14,14,16,0) 0%,rgba(14
 .h2r{display:flex;align-items:center;gap:8px;padding:11px 0;cursor:pointer;border-bottom:1px solid #1c1c1d}.h2r:last-child{border-bottom:0}.h2r:active{opacity:.6}
 .h2r img,.h2r .ph{width:24px;height:24px;object-fit:contain;flex:none}.h2r > b{font-size:17px;width:40px}.h2r > b:nth-last-of-type(1){text-align:right}
 .h2r .h2d{width:62px;font-size:14px;font-weight:600;color:var(--mut)}.h2r .h2s{flex:1;text-align:center;font-size:18px;white-space:nowrap}.h2r .h2s u{text-decoration:none;margin:0 5px;color:var(--mut)}.h2r .lose{color:var(--mut)}
-/* watermark: same gap above (card edge) and below (day letters); the letters end exactly at the card's right edge in every league */
+/* watermark: same gap above (card edge) and below (day letters); it may run over the right edge, but NBA / NFL / NHL all start at the same place (where NFL starts) */
+header.hdA:not(.hf1) .hwm{right:auto;left:calc(100% + 4px - 1.5754em)}
+.pane.psb{background:none !important;box-shadow:none !important;padding-left:0 !important;padding-right:0 !important} /* Project simple stats: loading on the black page, no card behind it */
 </style>
 </head>
 <body>
@@ -4392,6 +4394,7 @@ async function loadLV() {
         try { j = await getJson(u); if (j && j.categories && j.categories.length) break; } catch (e) {}
       }
       const cats = ((j && j.categories) || []).filter(c => c.leaders && c.leaders.length).map(c => ({ name: c.name, abbr: c.abbreviation || c.shortDisplayName || '', title: c.displayName || c.name, rows: c.leaders.slice(0, 5).map(l => ({ val: /pct|percent/i.test(String(c.name) + ' ' + String(c.displayName)) && !/save/i.test(String(c.name)) && typeof l.value === 'number' && l.value <= 1 && parseFloat(l.displayValue) <= 1 ? (l.value * 100).toFixed(1) : /sack/i.test(String(c.name)) && typeof l.value === 'number' ? String(+l.value.toFixed(1)) : l.displayValue != null ? l.displayValue : l.value, ref: l.athlete && l.athlete.$ref, tid: ((l.team && l.team.$ref) || '').match(/teams\/(\d+)/), a: null })) }));
+      const psCats = (PS_PL[v.league] || []).map(x => { const c = cats.find(q => x.re.test(String(q.name))); return Object.assign({ h: x.h || '', t: x.t, fb: x.fb || null }, c ? { c } : {}); });
       if (v.league === 'nfl') {
         const ORD = [/^passingYards$/i, /^passingTouchdowns$/i, /^rushingYards$/i, /^rushingTouchdowns$/i, /^receivingYards$/i, /^receivingTouchdowns$/i, /^totalTackles$/i, /^sacks$/i, /^interceptions$/i, /^passesDefended$/i, /^fieldGoals?Made$/i, /long.*fieldGoal|fieldGoal.*long/i];
         const picked = ORD.map(re => cats.find(c => re.test(String(c.name)))).filter(Boolean);
@@ -4402,8 +4405,9 @@ async function loadLV() {
         const picked = ORD.map(f => { const m = cats.filter(c => f(String(c.name))); return m.find(c => avg(String(c.name))) || m.find(c => /tripleDouble/i.test(String(c.name))) || m[0]; }).filter(Boolean);
         if (picked.length >= 4) { cats.length = 0; picked.forEach(c => cats.push(c)); } }
       if (v.league === 'nhl') { const pri = n => /^points$/i.test(n) ? 0 : /^goals$/i.test(n) ? 1 : /^assists$/i.test(n) ? 2 : /plus.?minus/i.test(n) ? 3 : /penaltyMinutes/i.test(n) ? 4 : 5; cats.sort((a, b) => pri(String(a.name)) - pri(String(b.name))); }
-      const all = cats.flatMap(c => c.rows).filter(r => r.ref);
-      state.lvC[key] = { cats, loading: true };
+      const all = [...new Set(cats.concat(psCats.filter(x => x.c).map(x => x.c)))].flatMap(c => c.rows).filter(r => r.ref);
+      state.lvC[key] = { cats, ps: psCats, loading: true };
+      psFallback(v, key, psCats);
       let i = 0;
       const worker = async () => { while (i < all.length) { const r = all[i++]; const id = (r.ref.match(/athletes\/(\d+)/) || [])[1]; try { r.a = state.athC[id] || (state.athC[id] = await getJson(String(r.ref).replace(/^http:/, 'https:'))); } catch (e) { r.a = { id, displayName: '' }; } } };
       await Promise.all(Array.from({ length: 8 }, worker));
@@ -4623,16 +4627,30 @@ function nStdHTML(v, g, ents, cuts, nv2, sv) { const lg = v.league;
     const cut = cuts.some(k => i === k - 1 && ents.length > k);
     return `<div class="f2r nst${cut ? ' cut' : ''}" data-topen="${esc(tm.id)}" data-tl="${lg}" data-tn="${esc(tm.displayName || '')}" data-tlogo="${esc(logo)}"><em>${g.norank ? '' : i + 1}</em><i class="tb" style="background:${c}"></i>${logoImg(logo)}<div class="n"><b>${esc(tm.shortDisplayName || tm.name || tm.abbreviation || '')}</b><small>${esc(sub)}</small></div>${sk ? `<i class="sk ${sk[1].toUpperCase()}">${sk[1].toUpperCase()}${sk[2]}</i>` : ''}<span>${lg === 'nhl' && !isNaN(P) ? P + '<small>PTS</small>' : rec}</span></div>`; }).join('');
   return `<section class="f2l nstd"><div class="nlb">${esc(g.name)}</div>${rows}</section>`; }
+/* Project simple: a category ESPN's leaders list doesn't carry → its #1 from the stats table (qualified players only, like ESPN) */
+async function psFallback(v, key, ps) { const L = LEAGUES[v.league];
+  await Promise.all(ps.filter(x => !x.c && x.fb).map(async x => { const [cg, sort, stat] = x.fb;
+    try { const j = await getJson('https://site.web.api.espn.com/apis/common/v3/sports/' + L.path + '/statistics/byathlete?region=us&lang=en&contentorigin=espn&isqualified=true&page=1&limit=1&seasontype=2' + (v.sy ? '&season=' + v.sy : '') + (cg && cg !== 'kicking' ? '&category=' + cg : '') + '&sort=' + sort + ':desc');
+      let at = null; (j.categories || []).forEach(c => { const k = (c.names || []).indexOf(stat); if (k >= 0 && !at) at = [c.name, k]; }); const a = (j.athletes || [])[0]; if (!at || !a) return;
+      const ac = (a.categories || []).find(q => q.name === at[0]), arr = (ac && (ac.totals || ac.values)) || [], raw = arr[at[1]]; if (raw == null || raw === '') return;
+      const n = parseFloat(String(raw).replace(/,/g, '')), val = /pct/i.test(stat) && n > 0 && n <= 1 ? (n * 100).toFixed(1) : String(raw);
+      const ath = a.athlete || {}; x.c = { name: stat, abbr: '', title: x.t, rows: [{ val, a: ath, tid: ['', String(ath.teamId || (ath.team && ath.team.id) || '')] }] }; } catch (e) {} }));
+  if (state.lv === v && topView() === 'lv' && hNew()) render(); }
+/* tile watermark: the category's full name in two lines, faint, running over the right edge */
+const psWm = t => { const w = String(t || '').toUpperCase().split(/\s+/); return w.length > 1 ? esc(w[0]) + '<br>' + esc(w.slice(1).join(' ')) : esc(w[0] || ''); };
 /* Project simple: one tile per category with its #1; a tap opens that category's full leaders table */
 function nStatsHTML(v, c) { const lg = v.league, TM = tid => (state.teamList[lg] || []).find(x => x.id === tid) || {}, col = tm => hCol(lg, { abbr: tm.abbr, color: tm.color, alt: tm.alt });
-  const abOf = cat => cat.abbr || String(cat.title || '').split(' ').map(w => w[0]).join('').slice(0, 3).toUpperCase();
-  return `<div class="ntl">${c.cats.map(cat => { const r = cat.rows[0]; if (!r) return ''; const a = r.a || {}, tm = TM(r.tid && r.tid[1]);
-      return `<div class="nti" data-cl="${esc(cat.name || '')}" data-cla="${esc(cat.abbr || '')}" data-clt="${esc(cat.title || '')}" style="--tc:${col(tm)}"><div class="wm">${esc(abOf(cat))}</div><div class="lb">${esc(cat.title)}</div><b class="v">${esc(r.val)}</b><b class="nm">${esc(a.displayName ? String(a.displayName).split(' ').slice(-1)[0] : '…')}</b><small>${esc(tm.name || '')}</small></div>`; }).join('')}</div>`; }
-function nTeamsHTML(v, c) { const lg = v.league;
+  const list = c.ps && c.ps.some(x => x.c) ? c.ps : c.cats.map(x => ({ t: x.title, c: x, h: '' }));
   let out = '', open = false;
-  c.cats.forEach(cat => { const r = cat.rows[0]; if (!r) return; if (cat.h) { if (open) out += '</div>'; out += `<div class="nth">${esc(String(cat.h).replace(/\s*Leaders$/i, ''))}</div><div class="ntl">`; open = true; } else if (!open) { out += '<div class="ntl">'; open = true; }
+  list.forEach(x => { if (x.h) { if (open) out += '</div>'; out += `<div class="nth">${esc(String(x.h).replace(/\s*Leaders$/i, ''))}</div><div class="ntl">`; open = true; } else if (!open) { out += '<div class="ntl">'; open = true; }
+    const cat = x.c, r = cat && cat.rows[0]; if (!r) return; const a = r.a || {}, tm = TM(r.tid && r.tid[1]);
+    out += `<div class="nti" data-cl="${esc(cat.name || '')}" data-cla="${esc(cat.abbr || '')}" data-clt="${esc(x.t)}" style="--tc:${col(tm)}"><div class="wm">${psWm(x.t)}</div><div class="lb">${esc(x.t)}</div><b class="v">${esc(r.val)}</b><b class="nm">${esc(a.displayName ? String(a.displayName).split(' ').slice(-1)[0] : '…')}</b><small>${esc(tm.name || '')}</small></div>`; });
+  return out + (open ? '</div>' : ''); }
+function nTeamsHTML(v, c) { const lg = v.league, C = c.catsPS && c.catsPS.length ? c.catsPS : c.cats;
+  let out = '', open = false;
+  C.forEach(cat => { const r = cat.rows[0]; if (!r) return; if (cat.h) { if (open) out += '</div>'; out += `<div class="nth">${esc(String(cat.h).replace(/\s*Leaders$/i, ''))}</div><div class="ntl">`; open = true; } else if (!open) { out += '<div class="ntl">'; open = true; }
     const tl = (state.teamList[lg] || []).find(x => x.id === r.t.id) || {}, c2 = hCol(lg, { abbr: tl.abbr || r.t.abbr, color: tl.color, alt: tl.alt }), logo = dk(tl.logo || r.t.logo || '');
-    out += `<div class="nti" data-tlc="${esc(cat.grp + '|' + cat.colKey)}" style="--tc:${c2}"><div class="wm">${esc(cat.lab || '')}</div><div class="lb">${esc(cat.title)}</div><b class="v">${esc(r.val)}</b><b class="nm">${logo ? `<img src="${esc(logo)}" alt="" onerror="this.remove()">` : ''}${esc(tl.name || r.t.name || '')}</b></div>`; });
+    out += `<div class="nti" data-tlc="${esc(cat.grp + '|' + cat.colKey)}" style="--tc:${c2}"><div class="wm">${psWm(cat.title)}</div><div class="lb">${esc(cat.title)}</div><b class="v">${esc(r.val)}</b><b class="nm">${logo ? `<img src="${esc(logo)}" alt="" onerror="this.remove()">` : ''}${esc(tl.name || r.t.name || '')}</b></div>`; });
   return out + (open ? '</div>' : ''); }
 function lstatsHTML(v, c) {
   if (!c.cats || !c.cats.length) return msg(c.err || 'League stats not available.');
@@ -4723,7 +4741,7 @@ function renderLV() {
   const top = ls ? `<div class="seg pseg lvseg"><button data-lvtm="players" class="${tm ? '' : 'on'}">Players</button><button data-lvtm="teams" class="${tm ? 'on' : ''}">Teams</button></div>` : `<div class="lvt">${esc(title)}</div>`;
   $app.innerHTML = `
     <header class="d"><div class="tabs">${HDR_BHR}<span class="grow"></span>${ysel}</div></header>
-    <main>${top}<div class="pane t">${body}</div></main>`;
+    <main>${top}<div class="pane t${ls && hNew() ? ' psb' : ''}">${body}</div></main>`;
   const pn = $app.querySelector('main > .pane'), sg = pn && pn.querySelector(':scope > .seg'); if (sg && v.kind === 'standings') { sg.classList.add('lvseg'); pn.before(sg); }
 }
 const lySel = v => { const Y = brYears(v.league), y = v.sy || Y[0]; return `<span class="grow"></span><div class="ysel tys"><button class="ybtn" data-lyo="1">${esc(seasonLbl2(v.league, y))}<i class="chev ${v.yOpen ? 'up' : ''}"></i></button>${v.yOpen ? `<div class="ylist">${Y.map(x => `<button data-ly="${x}" class="${x === y ? 'on' : ''}">${esc(seasonLbl2(v.league, x))}</button>`).join('')}</div>` : ''}</div>`; };
@@ -4754,6 +4772,23 @@ const TSPEC = {
         { t: '', cols: [['DIFF', NM('__never__')]] },
         { t: 'Takeaways', cols: [['INT', NM('interceptions', { side: 'opp', g: /passing/i })], ['FUM', NM('fumblesLost', { side: 'opp' })], ['TOTAL', { calc: ['Takeaways.INT', 'Takeaways.FUM'] }]] },
         { t: 'Giveaways', cols: [['INT', NM('interceptions', { g: /passing/i })], ['FUM', NM('fumblesLost')], ['TOTAL', { calc: ['Giveaways.INT', 'Giveaways.FUM'] }]] }], def: 'DIFF', plus: 'DIFF' }]; })()
+};
+/* Project simple: which player tiles, in this order (h = group heading). re = ESPN leaders category; fb = [byathlete category, sort key] when ESPN's leaders list doesn't carry it */
+const PS_PL = {
+  nfl: [{ h: 'Offensive Leaders', t: 'Passing Yards', re: /^passingYards$/i }, { t: 'Passing Touchdowns', re: /^passingTouchdowns$/i }, { t: 'Rushing Yards', re: /^rushingYards$/i }, { t: 'Rushing Touchdowns', re: /^rushingTouchdowns$/i }, { t: 'Receiving Yards', re: /^receivingYards$/i }, { t: 'Receiving Touchdowns', re: /^receivingTouchdowns$/i },
+    { h: 'Defensive Leaders', t: 'Total Tackles', re: /^totalTackles$/i }, { t: 'Sacks', re: /^sacks$/i }, { t: 'Interceptions', re: /^interceptions$/i }, { t: 'Passes Defended', re: /^passesDefended$/i, fb: ['defense', 'defensive.passesDefended', 'passesDefended'] }, { t: 'Field Goals Made', re: /^fieldGoals?Made$/i, fb: ['kicking', 'kicking.fieldGoalsMade', 'fieldGoalsMade'] }, { t: 'Field Goal %', re: /^fieldGoal(Pct|Percentage)$/i, fb: ['kicking', 'kicking.fieldGoalPct', 'fieldGoalPct'] }],
+  nhl: [{ t: 'Points', re: /^points$/i }, { t: 'Goals', re: /^goals$/i }, { t: 'Assists', re: /^assists$/i }, { t: 'Shots', re: /^(shots|shotsTotal)$/i, fb: ['', 'offensive.shotsTotal', 'shotsTotal'] }, { t: 'Plus Minus', re: /plus.?minus/i }, { t: 'Penalty Minutes', re: /^penaltyMinutes$/i }],
+  nba: [{ t: 'Points Per Game', re: /^(avg)?points(PerGame)?$/i }, { t: 'Assists Per Game', re: /^(avg)?assists(PerGame)?$/i }, { t: 'Rebounds Per Game', re: /^(avg)?rebounds(PerGame)?$/i }, { t: 'Blocks Per Game', re: /^(avg)?blocks(PerGame)?$/i }, { t: 'Steals Per Game', re: /^(avg)?steals(PerGame)?$/i },
+    { t: 'Turnovers', re: /^(avg)?turnovers(PerGame)?$/i, fb: ['', 'offensive.avgTurnovers', 'avgTurnovers'] }, { t: 'Field Goal %', re: /^fieldGoal(Pct|Percentage)$/i, fb: ['', 'offensive.fieldGoalPct', 'fieldGoalPct'] }, { t: '3 Point FG %', re: /^threePoint(FieldGoal)?(Pct|Percentage)$/i, fb: ['', 'offensive.threePointFieldGoalPct', 'threePointFieldGoalPct'] }]
+};
+/* Project simple team tiles (same column logic as TTOP) */
+const TTOP_PS = {
+  nfl: [{ h: 'Offensive Leaders', t: 'Yards Per Game', g: 'Offense', sec: 'Total', lab: 'YDS/G' }, { t: 'Points Per Game', g: 'Offense', sec: 'Points', lab: 'PTS/G' }, { t: 'Passing Yards Per Game', g: 'Offense', sec: 'Passing', lab: 'YDS/G' }, { t: 'Rushing Yards Per Game', g: 'Offense', sec: 'Rushing', lab: 'YDS/G' },
+    { h: 'Defensive Leaders', t: 'Yards Allowed', g: 'Defense', sec: 'Total', lab: 'YDS/G', low: 1 }, { t: 'Points Per Game', g: 'Defense', sec: 'Points', lab: 'PTS/G', low: 1 }, { t: 'Sacks', g: 'Defense', sec: 'Sacks', lab: 'TOT' }, { t: 'Turnovers', g: 'Turnovers', lab: 'DIFF', plus: 1 }],
+  nhl: [{ h: 'Skating', t: 'Goals Per Game', g: 'Skating', lab: 'GF/G' }, { t: 'Power Play %', g: 'Skating', lab: 'PP%' }, { t: 'Penalty Minutes', g: 'Skating', lab: 'PIM' }, { t: 'Penalty Kill %', g: 'Skating', lab: 'PK%' },
+    { h: 'Goaltending', t: 'Goals Against Per Game', g: 'Goaltending', lab: 'GA/G', low: 1 }, { t: 'Shots Against', g: 'Goaltending', lab: 'SA', low: 1 }, { t: 'Save %', g: 'Goaltending', lab: 'SV%' }, { t: 'Shutouts', g: 'Goaltending', lab: 'SO' }],
+  nba: [{ h: 'Offensive Leaders', t: 'Points Per Game', g: 'Team', lab: 'PTS' }, { t: 'Assists Per Game', g: 'Team', lab: 'AST' }, { t: 'Field Goal %', g: 'Team', lab: 'FG%' }, { t: '3 Point FG %', g: 'Team', lab: '3P%' }, { t: 'Point Differential', g: 'Differential', lab: 'PTS', plus: 1 }, { t: 'Turnovers', g: 'Team', lab: 'TO', low: 1 },
+    { h: 'Defensive Leaders', t: 'Points Allowed', g: 'Opponent', lab: 'PTS', low: 1 }, { t: 'Forced Turnovers', g: 'Opponent', lab: 'TO' }, { t: 'Blocks Per Game', g: 'Team', lab: 'BLK' }, { t: 'Steals Per Game', g: 'Team', lab: 'STL' }]
 };
 const TTOP = {
   nhl: [{ h: 'Skating Leaders', t: 'Goals Per Game', g: 'Skating', lab: 'GF/G' }, { t: 'Power Play %', g: 'Skating', lab: 'PP%' }, { t: 'Penalty Minutes', g: 'Skating', lab: 'PIM' },
@@ -4789,7 +4824,8 @@ async function loadLTeams(v) {
   const usable = cols.filter(c => { if (ids.filter(id => tnum((vals[id] || {})[c.key]) != null).length < Math.max(3, ids.length * .6)) return false;
     if (c.tag) { const b = cols.find(x => !x.tag && x.grp === c.grp && x.name === c.name); if (b && ids.every(id => String((vals[id] || {})[b.key]) === String((vals[id] || {})[c.key]))) return false; } return true; });
   const C = { cols: usable, vals, teams: [...teams.values()] }, G = TSPEC[v.league] || [];
-  let hh = ''; const cats0 = (TTOP[v.league] || []).map(e => { if (e.h) hh = e.h; return Object.assign({}, e, { hh }); });
+  const mkCats = TT => {
+  let hh = ''; const cats0 = (TT[v.league] || []).map(e => { if (e.h) hh = e.h; return Object.assign({}, e, { hh }); });
   const cats = cats0.map((e, ei) => { const gr = G.find(x => x.name === e.g); if (!gr) return null;
     let col = null; const R = tGroupCols(v.league, gr, C);
     col = R.cols.find(x => x.label === e.lab && (!e.sec || x.sec === e.sec));
@@ -4799,7 +4835,9 @@ async function loadLTeams(v) {
     rows.forEach(r => { r.val = tFmt(r.raw, col, e.plus); });
     return { key: ei, hh: e.hh, title: e.t, lab: e.lab, rows, grp: e.g, colKey: col.key }; }).filter(c => c && c.rows.length);
   cats.forEach((c2, i) => { c2.h = i === 0 || cats[i - 1].hh !== c2.hh ? c2.hh : ''; });
-  state.lvC[k] = Object.assign(C, { cats, err: cats.length ? null : 'Team stats not available.' });
+  return cats; };
+  const cats = mkCats(TTOP), catsPS = mkCats(TTOP_PS);
+  state.lvC[k] = Object.assign(C, { cats, catsPS, err: cats.length ? null : 'Team stats not available.' });
   if (state.lv === v && topView() === 'lv') render();
 }
 function tVal(c, t, col) { if (col.div) { const a = tnum(tVal(c, t, col.div[0])), b = tnum(tVal(c, t, col.div[1])); return a == null || !b ? null : (a / b).toFixed(1); } if (col.calc) { let s2 = 0; for (const p of col.calc) { const x = tnum(tVal(c, t, p.ref)); if (x == null) return null; s2 += p.neg ? -x : x; } return Math.round(s2 * 10) / 10; } return (c.vals[t.id] || {})[col.key]; }
@@ -4906,7 +4944,7 @@ function byAthQuery(league, cat) {
     if (/^receiv/i.test(c)) return ['offense:receiving', 'receiving.' + c];
     if (/interception/i.test(c)) return ['defense', 'defensiveInterceptions.interceptions'];
     if (/sack|tackle|fumble|defens|passesDefended/i.test(c)) return ['defense', 'defensive.' + c];
-    if (/field ?goal|extraPoint|kicking/i.test(c)) return ['kicking', 'kicking.' + (/long/i.test(c) ? 'longFieldGoalMade' : 'fieldGoalsMade')];
+    if (/field ?goal|extraPoint|kicking/i.test(c)) return ['kicking', 'kicking.' + (/long/i.test(c) ? 'longFieldGoalMade' : /pct|percent/i.test(c) ? 'fieldGoalPct' : 'fieldGoalsMade')];
     if (/kick|punt/i.test(c)) return ['specialTeams', ''];
     return ['offense:passing', 'passing.passingYards'];
   }
