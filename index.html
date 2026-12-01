@@ -1478,11 +1478,11 @@ header.hdA:not(.hf1) .hwm{right:auto;left:calc(100% + 4px - 1.5754em)}
 .nti{padding:10px 14px 11px !important}.nti .v{font-size:31px !important;margin-top:1px !important}.nti .nm{margin-top:3px !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nti .nm span{color:rgba(255,255,255,.6);font-weight:600;font-size:14px}.nti > small{display:none}
 /* Switch 2.0 (hidden menu): every switcher looks like Players | Teams – compact, centred, 18px, red underline */
 /* Switch 2.0: every switcher as the white pills of the team-table strip (.mo) */
-html.sw2 .seg{display:flex !important;justify-content:center !important;gap:4px !important;max-width:100% !important;margin-left:auto !important;margin-right:auto !important;flex-wrap:nowrap}
-html.sw2 .seg > button{flex:0 1 auto !important;min-width:74px;margin:0 !important;padding:7px 14px !important;border-radius:14px !important;background:none !important;color:var(--mut) !important;font-weight:600 !important;font-size:16px !important;line-height:1.25 !important;font-family:inherit}
-html.sw2 .seg > button *{font-size:inherit !important;font-weight:inherit !important}
-html.sw2 .seg > button.on{background:#fff !important;color:#000 !important}
-html.sw2 .seg > button.on::after,html.sw2 .seg > button::after{display:none !important}
+html.sw2 .seg.seg.seg{display:flex !important;justify-content:center !important;gap:4px !important;max-width:100% !important;margin-left:auto !important;margin-right:auto !important;flex-wrap:nowrap}
+html.sw2 .seg.seg.seg > button{flex:0 1 auto !important;min-width:0 !important;max-width:none !important;margin:0 !important;padding:5px 9px !important;border-radius:11px !important;background:none !important;color:var(--mut) !important;font-weight:600 !important;font-size:15px !important;line-height:1.25 !important;font-family:inherit;overflow:visible !important}
+html.sw2 .seg.seg.seg > button *{font-size:inherit !important;font-weight:inherit !important}
+html.sw2 .seg.seg.seg > button.on{background:#fff !important;color:#000 !important}
+html.sw2 .seg.seg.seg > button.on::after,html.sw2 .seg.seg.seg > button::after{display:none !important}
 /* Tabs 2.0 (testing): standings rows as small team-colour bubbles, streak in a grey chip, bracket cards in the teams' colours */
 .f2l.n2 > .f2r,.f2l.n2 > .f2c{position:relative;height:50px;margin:0 0 6px;padding:0 12px 0 10px;border:0 !important;border-radius:16px;background:linear-gradient(115deg,color-mix(in srgb,var(--tc) 72%,#000) 0%,var(--card) 58%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 .f2l.n2 > .f2c{height:auto;padding:8px 12px 9px 10px}
@@ -1494,6 +1494,17 @@ html.sw2 .seg > button.on::after,html.sw2 .seg > button::after{display:none !imp
 .brm.n2{background:linear-gradient(160deg,color-mix(in srgb,var(--ca) 72%,#000) 0%,#1c1c1d 47%,#1c1c1d 53%,color-mix(in srgb,var(--ch) 72%,#000) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 .brm.n2.one{background:linear-gradient(160deg,color-mix(in srgb,var(--ca) 72%,#000) 0%,#1c1c1d 50%)}
 .brm.n2 .brt b{color:#fff}.brm.n2 .brt.lose b,.brm.n2 .brt.lose .brv{color:rgba(255,255,255,.5)}
+/* standings rows: streak chip, record / points and the name block share one centre line; the record is at least as tall as the chip */
+.f2r.nst .sk{height:18px !important;min-width:28px;padding:0 5px;font-size:12px;line-height:1;border-radius:5px}
+.f2r.nst > span{font-size:24px !important;line-height:1 !important;display:flex;align-items:baseline;justify-content:flex-end;transform:translateY(-1px)}
+.f2r.nst > span small{font-size:11px !important}
+/* dropdowns: a solid ▼ / ▲ like the F1 position changes instead of the chevron */
+.ybtn .chev,.cmps .chev,.f1yb .chev,.f2syb .chev{width:auto !important;height:auto !important;border:0 !important;transform:translateY(.5px) !important;transition:none;font-family:-apple-system,system-ui,sans-serif;font-style:normal;font-size:11px;line-height:1;display:inline-flex;align-items:center;margin-left:8px;color:#fff}
+.ybtn .chev::before,.cmps .chev::before,.f1yb .chev::before,.f2syb .chev::before{content:'▼'}
+.ybtn .chev.up::before,.cmps .chev.up::before,.f1yb .chev.up::before,.f2syb .chev.up::before{content:'▲'}
+.f1yb .chev{font-size:.5em;margin-left:.4em;vertical-align:.18em !important;display:inline-block}
+/* F1 driver: the season line is a year picker */
+.f2sys .ysel{margin:0}.f2syb{display:inline-flex;align-items:center;background:none;padding:4px 2px;color:#fff;font:inherit}.f2sys .ylist{left:50%;transform:translateX(-50%);min-width:150px}.f2syb .chev{font-size:10px;margin-left:7px}
 </style>
 </head>
 <body>
@@ -5557,7 +5568,10 @@ function f12PosChart(title, P, n, labels, tc, maxP) { const W = Math.max(280, Ma
   const mk = P.map(q => q.p ? `<circle cx="${X(q.i).toFixed(1)}" cy="${Y(q.p).toFixed(1)}" r="${q.p <= 3 ? 4 : 2.6}" fill="${MC[q.p] || tc}" stroke="#111113" stroke-width="1.5"/>` : `<circle cx="${X(q.i).toFixed(1)}" cy="${yb.toFixed(1)}" r="5.5" fill="#111113"/><text class="dx${q.ns ? ' ns' : ''}" x="${X(q.i).toFixed(1)}" y="${(yb + 4).toFixed(1)}" text-anchor="middle">✕</text>`).join('');
   const last = P.length ? P[P.length - 1].i : -1, fut = last < N - 1 && last >= 0 ? `<rect class="fz" x="${X(last + .5).toFixed(1)}" y="6" width="${(W - X(last + .5)).toFixed(1)}" height="${H - B - 6}"/>` : '';
   const data = P.map(q => ({ x: +X(q.i).toFixed(1), y: +py(q).toFixed(1), t: q.t, c: q.p ? F2PC(q.p) : q.ns ? 'zn' : 'zd', v: q.p ? 'P' + q.p : q.xl || 'DNF', s: q.s || '' }));
-  return `<div class="f2ch" data-pts='${esc(JSON.stringify(data))}' style="--tc:${tc}"><div class="lb">${esc(title)}</div><div class="tip"></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><g class="gr">${grid}</g>${fut}<polyline points="${line}" fill="none" stroke="${tc}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>${mk}<g class="sc"><line y1="6" y2="${H - B}"/><circle r="7"/></g></svg></div>`; }
+  const el = window._f2el, fy = Y(maxP), AN = (attr, from, to) => el == null ? '' : `<animate attributeName="${attr}" from="${from}" to="${to}" begin="${(-el / 1000).toFixed(3)}s" dur=".9s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".3 .7 .25 1"/>`;
+  const flat = P.map(q => `${X(q.i).toFixed(1)},${fy.toFixed(1)}`).join(' ');
+  const mkA = el == null ? mk : P.map(q => { const cx = X(q.i).toFixed(1), cy = (q.p ? Y(q.p) : yb).toFixed(1); return q.p ? `<circle cx="${cx}" cy="${cy}" r="${q.p <= 3 ? 4 : 2.6}" fill="${MC[q.p] || tc}" stroke="#111113" stroke-width="1.5">${AN('cy', fy.toFixed(1), cy)}</circle>` : `<g><circle cx="${cx}" cy="${cy}" r="5.5" fill="#111113"/><text class="dx${q.ns ? ' ns' : ''}" x="${cx}" y="${(+cy + 4).toFixed(1)}" text-anchor="middle">✕</text>${el == null ? '' : `<animate attributeName="opacity" from="0" to="1" begin="${(-el / 1000).toFixed(3)}s" dur=".75s" fill="freeze"/>`}</g>`; }).join('');
+  return `<div class="f2ch" data-pts='${esc(JSON.stringify(data))}' style="--tc:${tc}"><div class="lb">${esc(title)}</div><div class="tip"></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><g class="gr">${grid}</g>${fut}<polyline points="${line}" fill="none" stroke="${tc}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".9">${AN('points', flat, line)}</polyline>${mkA}<g class="sc"><line y1="6" y2="${H - B}"/><circle r="7"/></g></svg></div>`; }
 function f12DrvPage(v, y, en, evs) { const a = en.athlete || {}, id = String(a.id), tn = f1DrvTeam(y, id), tc = f1TCol(tn);
   const pts = f1SV(en, 'championshipPts') ?? f1SV(en, 'points') ?? 0, rk = f1SV(en, 'rank') || '-';
   /* every season the driver raced: championship position (the whole page waits until all of them are known) */
@@ -5574,9 +5588,13 @@ function f12DrvPage(v, y, en, evs) { const a = en.athlete || {}, id = String(a.i
   const car = ys.map((yy, i) => { const E = ((F1.st[yy].drv || {}).entries || []).find(x => String((x.athlete || {}).id) === id), r = E && +f1SV(E, 'rank'), pp = E && (f1SV(E, 'championshipPts') ?? f1SV(E, 'points')); return { i, p: r || 0, ns: !r, xl: '–', t: String(yy), s: pp != null ? pp + ' pts' : '' }; });
   const cMax = Math.max(field || 20, ...car.map(c => c.p || 0)), cLab = ys.map((yy, i) => ys.length <= 8 || i % Math.ceil(ys.length / 7) === 0 || i === ys.length - 1 ? "'" + String(yy).slice(2) : '');
   const head = `<div class="f2dh"><span class="ph" style="box-shadow:0 0 0 2px ${tc}"><img src="${esc(f1Hs(id))}" alt="" onerror="this.onerror=null;this.src=SIL"></span><div class="n"><b>${esc(a.displayName || a.name || '')}</b><small><i style="background:${tc}"></i>${esc(tn)}</small></div><div class="p"><b>${esc(String(pts))}</b><small>PTS · P${esc(String(rk))}</small></div></div>`;
-  const charts = `<div class="f2sy"><i></i><b>SEASON ${esc(String(y))}</b><i></i></div>` + f12PosChart('RACE POSITION', race, evs.length, lab, tc, maxP) + f12PosChart('QUALIFYING POSITION', qual, evs.length, lab, tc, maxP) + (ys.length > 1 ? f12PosChart('CHAMPIONSHIP · BY SEASON', car, ys.length, cLab, tc, cMax) : '<div class="f2ch"><div class="lb">CHAMPIONSHIP · BY SEASON</div><div class="f2nod">No career history yet</div></div>');
+  /* season picker: only the seasons this driver raced; picking one redraws the charts for that year */
+  const yl = [...ys].sort((p, q) => q - p), ypk = `<div class="f2sy f2sys"><i></i><div class="ysel"><button class="f2syb" data-f1yo="1"><b>SEASON ${esc(String(y))}</b><i class="chev ${v.yOpen ? 'up' : ''}"></i></button>${v.yOpen ? `<div class="ylist">${yl.map(x => `<button data-f1y="${x}" class="${x === +y ? 'on' : ''}">Season ${x}</button>`).join('')}</div>` : ''}</div><i></i></div>`;
+  /* charts rise from a flat line when the driver opens or the season changes; a re-render during that time picks the animation up where it is */
+  if (v._animY !== +y) { v._animY = +y; v._animT = Date.now(); } { const el = Date.now() - (v._animT || 0); window._f2el = el < 900 ? el : null; }
+  const charts = ypk + f12PosChart('RACE POSITION', race, evs.length, lab, tc, maxP) + f12PosChart('QUALIFYING POSITION', qual, evs.length, lab, tc, maxP) + (ys.length > 1 ? f12PosChart('CHAMPIONSHIP · BY SEASON', car, ys.length, cLab, tc, cMax) : '<div class="f2ch"><div class="lb">CHAMPIONSHIP · BY SEASON</div><div class="f2nod">No career history yet</div></div>');
   const list = `<section class="f2l">${R.filter(r => r.dn).map(r => `<div class="f2r gp" data-f1race="${esc(r.e.id)}" data-f1ry="${y}">${f1Flag(r.e)}<div class="n"><b>${esc(gpn(r.e))}</b>${r.sp ? `<small>Sprint P${r.sp}</small>` : ''}</div><i class="bb ${r.on && r.p ? F2PC(r.p) : 'zd'}">${r.on && r.p ? r.p : '✕'}</i></div>`).join('')}</section>`;
-  return head + charts; }
+  window._f2el = null; return head + charts; }
 /* drag over a chart: marker + bubble for the point under the finger */
 (() => { const at = (ch, cx) => { let P; try { P = JSON.parse(ch.dataset.pts || '[]'); } catch (e) { P = []; } if (!P.length) return; const sv = ch.querySelector('svg'), r = sv.getBoundingClientRect(), vb = sv.viewBox.baseVal, x = (cx - r.left) / r.width * vb.width;
     let b = P[0]; P.forEach(q => { if (Math.abs(q.x - x) < Math.abs(b.x - x)) b = q; }); const g = ch.querySelector('.sc'), ln = g.querySelector('line'), ci = g.querySelector('circle');
@@ -5903,7 +5921,7 @@ $app.addEventListener('click', ev => {
     const v = state.lv; v.ssort = v.ssort || {}; const cur = v.ssort[d.ssg];
     if (cur && cur.l === d.ssort && cur.asc) delete v.ssort[d.ssg]; else v.ssort[d.ssg] = { l: d.ssort, asc: !!(cur && cur.l === d.ssort) }; render();
   } else if (d.smode) {
-    state.lv.mode = d.smode; render(); loadLV();
+    const ch = state.lv.mode !== d.smode; state.lv.mode = d.smode; render(); if (ch) window.scrollTo(0, 0); /* another standings view opens at its top */ loadLV();
   } else if (d.brpg !== undefined) {
     const sw = document.getElementById('brsw'); if (sw) sw.scrollTo({ left: sw.clientWidth * +d.brpg, behavior: 'smooth' });
   } else if (d.tyo) {
