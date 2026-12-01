@@ -1477,9 +1477,24 @@ header.hdA:not(.hf1) .hwm{right:auto;left:calc(100% + 4px - 1.5754em)}
 /* Project simple tiles: players and teams exactly alike, as tall as a not-yet-started game card */
 .nti{padding:10px 14px 11px !important}.nti .v{font-size:31px !important;margin-top:1px !important}.nti .nm{margin-top:3px !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nti .nm span{color:rgba(255,255,255,.6);font-weight:600;font-size:14px}.nti > small{display:none}
 /* Switch 2.0 (hidden menu): every switcher looks like Players | Teams – compact, centred, 18px, red underline */
-html.sw2 .seg{max-width:260px !important;margin-left:auto !important;margin-right:auto !important}
-html.sw2 .seg:has(> button:nth-child(3)){max-width:340px !important}html.sw2 .seg:has(> button:nth-child(4)){max-width:100% !important}
-html.sw2 .seg > button{font-size:18px !important}
+/* Switch 2.0: every switcher as the white pills of the team-table strip (.mo) */
+html.sw2 .seg{display:flex !important;justify-content:center !important;gap:4px !important;max-width:100% !important;margin-left:auto !important;margin-right:auto !important;flex-wrap:nowrap}
+html.sw2 .seg > button{flex:0 1 auto !important;min-width:66px;margin:0 !important;padding:6px 10px !important;border-radius:12px !important;background:none !important;color:var(--mut) !important;font-weight:600 !important;font-size:13px !important;line-height:1.25 !important;font-family:inherit}
+html.sw2 .seg > button *{font-size:inherit !important;font-weight:inherit !important}
+html.sw2 .seg > button.on{background:#fff !important;color:#000 !important}
+html.sw2 .seg > button.on::after,html.sw2 .seg > button::after{display:none !important}
+/* Tabs 2.0 (testing): standings rows as small team-colour bubbles, streak in a grey chip, bracket cards in the teams' colours */
+.f2l.n2 > .f2r,.f2l.n2 > .f2c{position:relative;height:50px;margin:0 0 6px;padding:0 12px 0 10px;border:0 !important;border-radius:16px;background:linear-gradient(115deg,color-mix(in srgb,var(--tc) 72%,#000) 0%,var(--card) 58%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.f2l.n2 > .f2c{height:auto;padding:8px 12px 9px 10px}
+.f2l.n2 > .f2r .tb{display:none}
+.f2l.n2 > .f2r > em{color:rgba(255,255,255,.75)}
+.f2l.n2 > .f2r .n small{color:rgba(255,255,255,.6)}
+.f2l.n2 .sk,.f2l.n2 .sk.W,.f2l.n2 .sk.L{background:rgba(0,0,0,.35) !important;color:#c7c7cc !important;font-family:var(--num);font-size:13px;font-weight:600;height:22px;min-width:0;padding:0 8px;border-radius:9px}
+.f2l.n2 > .f2r.cut{margin-bottom:17px}
+.f2l.n2 > .f2r.cut::after{content:'';position:absolute;left:6px;right:6px;bottom:-9px;border-top:1px dashed color-mix(in srgb,var(--brand) 70%,transparent)}
+.brm.n2{background:linear-gradient(160deg,color-mix(in srgb,var(--ca) 72%,#000) 0%,#1c1c1d 47%,#1c1c1d 53%,color-mix(in srgb,var(--ch) 72%,#000) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.brm.n2.one{background:linear-gradient(160deg,color-mix(in srgb,var(--ca) 72%,#000) 0%,#1c1c1d 50%)}
+.brm.n2 .brt b{color:#fff}.brm.n2 .brt.lose b,.brm.n2 .brt.lose .brv{color:rgba(255,255,255,.5)}
 </style>
 </head>
 <body>
@@ -1715,6 +1730,8 @@ const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
 const IDB = (() => { let pr = null; const open = () => pr || (pr = new Promise(res => { try { const q = indexedDB.open('scorecache', 1); q.onupgradeneeded = () => q.result.createObjectStore('j'); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch (e) { res(null); } }));
   const tx = async (mode, fn) => { const db = await open(); if (!db) return null; return new Promise(res => { try { const t = db.transaction('j', mode), st = t.objectStore('j'), r = fn(st); t.oncomplete = () => res(r && r.result); t.onerror = t.onabort = () => res(null); } catch (e) { res(null); } }); };
   return { del: k => tx('readwrite', st => st.delete(k)), get: k => tx('readonly', st => st.get(k)), put: (k, v) => tx('readwrite', st => st.put(v, k)), clear: () => tx('readwrite', st => st.clear()),
+    /* drop the whole database: clearing the store alone leaves the file at its old size (Safari reclaims space only when the db goes away) */
+    nuke: () => new Promise(async res => { try { const db = await open(); if (db) db.close(); } catch (e) {} pr = null; try { const q = indexedDB.deleteDatabase('scorecache'); q.onsuccess = q.onerror = q.onblocked = () => res(); } catch (e) { res(); } setTimeout(res, 3000); }),
     prune: () => tx('readwrite', st => { const all = []; const c = st.openCursor(); c.onsuccess = () => { const cu = c.result; if (cu) { const v = cu.value || {}; if (!v.t || Date.now() - v.t > Math.max(v.ttl * 4, 2 * 864e5)) cu.delete(); else if (!(v.ttl >= 1e12)) all.push([cu.key, v.t, v.sz || 0]); cu.continue(); } else { all.sort((a, b) => b[1] - a[1]); let sum = 0; all.forEach((x, i) => { sum += x[2] || 60e3; if (i >= 800 || sum > 50e6) st.delete(x[0]); }); } }; return null; }) };
 })();
 /* tidy the disk cache once a day (the pass reads every entry, so not on every launch) */
@@ -2251,12 +2268,14 @@ const LY_BB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const LY_PK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="9.5" rx="8" ry="3.5"/><path d="M4 9.5v4c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5v-4"/></svg>';
 const LY_FLG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 21V4M5 4h13l-2.5 4.5L18 13H5"/></svg>';
 /* ===== home styles (hidden menu): Classic & Classic Alt (B header + classic cards), A colour cards · B big day ===== */
-const HSTY = [['', 'Classic'], ['C2', 'Classic 2.0'], ['NA', 'Project simple']];
+const HSTY = [['', 'Simple'], ['NA', 'Tabs'], ['N2', 'Tabs 2.0']]; /* N2 = Tabs + the new standings / bracket look (testing); everywhere else it is NA */
+const hStyleRaw = () => { try { const v = localStorage.getItem('hstyle') || ''; return HSTY.some(x => x[0] === v) ? v : ''; } catch (e) { return ''; } };
+const hN2 = () => hStyleRaw() === 'N2';
 /* New A: the header is a card tinted in the league's colour */
 const HLC = { nba: '#ff7a00', nfl: '#1f4fb5', nhl: '#e0b21b', f1: '#e5484d', fav: '#e5484d' };
 const hNew = () => hStyle() === 'NA';
-const HSTRIP = [['', 'Strip · Circles'], ['A', 'Strip A · Timeline'], ['B', 'Strip B · Wheel']];
-const hStrip = () => { try { let v = localStorage.getItem('hstrip') || ''; if (v === 'D') { v = 'A'; localStorage.setItem('hstrip', v); } else if (v === 'C') { v = ''; localStorage.setItem('hstrip', v); } return HSTRIP.some(x => x[0] === v) ? v : ''; } catch (e) { return ''; } };
+const HSTRIP = [['', 'Strip · Circles'], ['B', 'Strip B · Wheel']];
+const hStrip = () => { try { let v = localStorage.getItem('hstrip') || ''; if (v === 'D' || v === 'A' || v === 'C') { v = ''; localStorage.setItem('hstrip', v); } return HSTRIP.some(x => x[0] === v) ? v : ''; } catch (e) { return ''; } };
 /* scrollable strip: snaps to an item; the wheel style scales items by distance from the centre; dots for days that scroll into view */
 function stripWire() { const s = document.getElementById('strip'); if (!s || !s.classList.contains('hsc') || s._wired) return; s._wired = 1; s.dataset.w = 1;
   /* the strip fills edge to edge (no empty space after the last GP / before the first day). Near the ends, where the
@@ -2314,7 +2333,7 @@ function stripWire() { const s = document.getElementById('strip'); if (!s || !s.
   { let q = 0; new MutationObserver(() => { if (s._u) return; cancelAnimationFrame(q); q = requestAnimationFrame(() => { const on = s.querySelector('button.on'); if (on && Math.abs(s.scrollLeft - tgtOf(on)) > 3) s.scrollTo({ left: tgtOf(on), behavior: 'smooth' }); wheel(); }); }).observe(s, { subtree: true, attributes: true, attributeFilter: ['class'] }); }
   let t = 0; s.addEventListener('scroll', () => { requestAnimationFrame(wheel); clearTimeout(t); t = setTimeout(() => { const lg = state.league; if (!LEAGUES[lg] || lg === 'nfl') return; const L = s.scrollLeft, R2 = L + s.clientWidth, ds = [...s.querySelectorAll('button[data-date]')].filter(b => b.offsetLeft + b.offsetWidth > L && b.offsetLeft < R2).map(b => { const m = /(\d{4})-?(\d{2})-?(\d{2})/.exec(b.dataset.date); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }).filter(Boolean); if (ds.length) hDots(lg, ds); }, 160); }, { passive: true });
   snaps(); wheel(); }
-const hStyle = () => { try { const v = localStorage.getItem('hstyle') || ''; return HSTY.some(x => x[0] === v) ? v : ''; } catch (e) { return ''; } };
+const hStyle = () => { const v = hStyleRaw(); return v === 'N2' ? 'NA' : v; };
 /* team colour for the home styles: primary, or the secondary one when the primary is near-black (it would vanish on the dark cards) */
 const hCol = (lg, t) => { const P = tcol(lg, t.abbr) || [t.color, t.alt], ok = c => /^[0-9a-f]{6}$/i.test(String(c || '').replace('#', '')), lum = c => { const n = parseInt(String(c).replace('#', ''), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
   let c = P.filter(ok).map(x => String(x).replace('#', '')).find(x => lum(x) > .12 && lum(x) < .92) || P.filter(ok).map(x => String(x).replace('#', ''))[0]; return c ? '#' + c : '#3a3a3c'; };
@@ -2330,8 +2349,8 @@ const hRow = (e, t, ab) => `<div class="hr ${hLose(e, t) ? 'lose' : ''}">${logoI
 const GLD = {};
 const hLdrs = e => { const lg = e.league || state.league;
   if (lg === 'nfl' || lg === 'nhl') { gLdrLoad(e); const c = GLD[e.id]; return c && c.html ? c.html : ''; }
-  const L = [e.away, e.home].filter(t => t.ldr && t.ldr.n), long = L.reduce((a, t) => a + String(t.ldr.n).length + String(t.ldr.v).length + 4, 0) > 28;
-  return L.map(t => `<b>${esc(long && t.ldr.f ? shortNm(t.ldr.f) : t.ldr.n)}</b> ${esc(t.ldr.v)}${lg === 'nba' && /^\d+$/.test(String(t.ldr.v)) ? ' PTS' : ''}`).join(' · '); };
+  const L = [e.away, e.home].filter(t => t.ldr && t.ldr.n);
+  return L.map(t => `<b class="fn">${esc(t.ldr.n)}</b> ${esc(t.ldr.v)}${lg === 'nba' && /^\d+$/.test(String(t.ldr.v)) ? ' PTS' : ''}`).join(' · '); };
 function gLdrLoad(e) { const lg = e.league || state.league; if (e.state !== 'in' && e.state !== 'post') return; const c = GLD[e.id];
   if (c && (c.busy || (c.done && e.state === 'post') || Date.now() - c.t < 60e3)) return;
   GLD[e.id] = Object.assign({}, c, { busy: 1, t: Date.now() });
@@ -2347,11 +2366,11 @@ function gLdrHTML(sum, lg) { const P = (sum && sum.boxscore && sum.boxscore.play
         const r = acc[id] || (acc[id] = { v: 0, top: -1e9, n: nm(a.athlete), d: '' }); r.v += v; if (v > r.top) { r.top = v; r.d = txt; } }); }));
     const b = Object.values(acc).sort((x, y) => y.v - x.v)[0]; if (!b || !(b.v > 0)) return '';
     /* still too long for the bar: drop the attempts / carries / catches part first, so YDS and TD stay readable */
-    const d = (b.n + ' ' + b.d).length > 30 ? b.d.replace(/^[^,]*,\s*/, '') : b.d; return `<b>${esc(b.n)}</b> ${esc(d)}`; }
+    const d = (b.n + ' ' + b.d).length > 30 ? b.d.replace(/^[^,]*,\s*/, '') : b.d; return `<b class="fn">${esc(b.n)}</b> ${esc(d)}`; }
   /* NHL: G and A from the skaters' box score */
   const out = []; P.forEach(tp => { let best = null; (tp.statistics || []).forEach(st => { const iG = ix(st, 'G'), iA = ix(st, 'A'); if (iG < 0 || iA < 0) return;
       (st.athletes || []).forEach(a => { const G = nv((a.stats || [])[iG]), A = nv((a.stats || [])[iA]), v = (G + A) * 10 + G; if (G + A > 0 && (!best || v > best.v)) best = { v, n: nm(a.athlete), d: G + '+' + A }; }); });
-    if (best) out.push(`<b>${esc(best.n)}</b> ${esc(best.d)}`); });
+    if (best) out.push(`<b class="fn">${esc(best.n)}</b> ${esc(best.d)}`); });
   return out.join(' · '); }
 const hLiveT = e => { const t = statusText(e), m = /^\s*(\d{1,2}:\d{2}(?:\.\d)?)\s*-\s*(.+?)\s*$/.exec(t); return m ? m[2] + ' ' + m[1] : t; };
 const hTop = (e, lg) => e.state === 'in' ? `<span class="lv">● ${esc(statusText(e))}</span>` : e.state === 'post' ? esc(statusText(e)) : (lg === 'nfl' && state.league !== 'fav' ? nflDay(e) + ' · ' : '') + esc(statusText(e));
@@ -4027,6 +4046,17 @@ const catName = (title, labels, league) => { const L = labels || []; if (league 
 const CAT_NAME = { skating: 'Skaters', goaltending: 'Goalies', general: 'General' };
 const PREF = { nhl: ['GP','G','A','PTS','+/-','PIM','S','GS','W','L','OTL','GAA','SV%'], nba: ['GP','MIN','PTS','REB','AST','STL','BLK','FG%','3P%','FT%'] };
 const fitNm = n => { const t = String(n || '').trim(), p = t.split(/\s+/); return t.length >= 20 && p.length > 1 ? p[0][0] + '. ' + p.slice(1).join(' ') : t; };
+/* names that do not fit get shorter step by step, only as far as needed: Shai Gilgeous-Alexander → S. Gilgeous-Alexander → S.Gilgeous-Alexander → S.Alexander → S.Alexan. …
+   works on every .fn (inside its box) and every .pn (its own box); runs after each DOM change */
+const nmSteps = t => { t = String(t || '').trim(); const ini = t.match(/^([^\s.])\.\s*(\S.*)$/), p = ini ? [ini[1], ini[2]] : t.split(/\s+/); if (p.length < 2) { const out = []; for (let n = t.length - 1; n >= 4; n--) out.push(t.slice(0, n) + '.'); return out; }
+  const i = p[0][0], rest = p.slice(1).join(' '), last = rest.split('-').pop(), c = [i + '. ' + rest, i + '.' + rest];
+  if (last !== rest) c.push(i + '.' + last); for (let n = last.length - 1; n >= 4; n--) c.push(i + '.' + last.slice(0, n) + '.');
+  return [...new Set(c)].filter(x => x.length < t.length); };
+const fitNames = root => { const box = new Map();
+  (root || document).querySelectorAll('.fn, .pn').forEach(el => { if (el.childElementCount || !el.offsetWidth && !el.offsetParent) return; const c = el.classList.contains('pn') ? el : (el.closest('.fitc') || el.parentElement); if (!c) return; (box.get(c) || box.set(c, []).get(c)).push(el); });
+  box.forEach((els, c) => { for (let k = 0; k < 40 && c.scrollWidth > c.clientWidth + 1; k++) { const el = els.filter(x => nmSteps(x.textContent).length).sort((a, b) => b.textContent.length - a.textContent.length)[0]; if (!el) break; el.textContent = nmSteps(el.textContent)[0]; } }); };
+{ let q = 0; const run = () => { q = 0; try { fitNames(document); } catch (e) {} }, ask = () => { if (!q) q = requestAnimationFrame(run); };
+  new MutationObserver(ask).observe(document.documentElement, { childList: true, subtree: true }); addEventListener('resize', ask); try { document.fonts && document.fonts.ready.then(ask); } catch (e) {} }
 const shortNm = n => { const p = String(n || '').trim().split(/\s+/); if (p.length < 2) return n; let rest = p.slice(1).join(' '); if (/-/.test(rest) && rest.length > 12) rest = rest.replace(/^[^\s-]+-/, ''); return p[0][0] + '. ' + rest; };
 const lsGet = (k, ttl) => { try { const o = JSON.parse(localStorage.getItem(k) || 'null'); return o && Date.now() - o.t < ttl ? o.d : null; } catch (e) { return null; } };
 const lsSet = (k, d, listKey, max) => {
@@ -4544,8 +4574,13 @@ function bracketHTML(v, c) {
     const lose = ((m.a && m.a.w) || (m.b && m.b.w)) && !t.w, win = t.w;
     return `<div class="brt ${lose ? 'lose' : ''} ${win ? 'win' : ''}">${logoImg(t.logo)}<b>${esc(full(t))}${t.seed != null ? ` <small>(${esc(t.seed)})</small>` : ''}</b><span class="brv">${esc(m.game ? (t.sc != null ? t.sc : '') : (t.sw != null && !proj ? t.sw : ''))}</span></div>`; };
   window._brI = items; window._brL = v.league;
+  /* Tabs 2.0: the matchup card in the teams' colours like the home cards; one team only (bye / waiting for the opponent) → its colour fading to grey by the middle */
+  const tcl = t => { if (!t) return null; const x = (state.teamList[v.league] || []).find(z => String(z.id) === String(t.id)) || {}; return { id: t.id, abbr: x.abbr || t.abbr, color: x.color || t.color, alt: x.alt || t.alt }; };
+  const bst = m => { if (!hN2()) return ''; const A = tcl(m.a), B = m.bye ? null : tcl(m.b); if (!A && !B) return '';
+    if (A && B) { const G = hGC({ league: v.league, away: A, home: B }); return ` n2" style="--ca:${G[0]};--ch:${G[1]}`; }
+    return ` n2 one" style="--ca:${hCol(v.league, A || B)}`; };
   const card = m => { const k = items.indexOf(m), click = m.games && m.games.length ? `data-brm="${k}"` : m.ev ? `data-game="${esc(m.ev.id)}" data-gl="${v.league}"` : '';
-    return `<div class="brm" ${click}>${team(m.a, m)}${m.bye ? `<div class="brt tbd"><span class="ph"></span><b>BYE</b></div>` : team(m.b, m)}${m.pin ? `<div class="brl">via play-in</div>` : m.ev && m.game && m.ev.state !== 'post' ? `<div class="brl">${esc(m.ev.state === 'pre' ? fmtShort(m.ev.date) : m.ev.short)}</div>` : ''}</div>`; };
+    return `<div class="brm${bst(m)}" ${click}>${team(m.a, m)}${m.bye ? `<div class="brt tbd"><span class="ph"></span><b>BYE</b></div>` : team(m.b, m)}${m.pin ? `<div class="brl">via play-in</div>` : m.ev && m.game && m.ev.state !== 'post' ? `<div class="brl">${esc(m.ev.state === 'pre' ? fmtShort(m.ev.date) : m.ev.short)}</div>` : ''}</div>`; };
   let out = ysel;
   const pages = [];
   const CNT = v.league === 'nfl' ? [3, 2, 1, 1] : [4, 2, 1, 1];
@@ -4631,13 +4666,16 @@ function nStdHTML(v, g, ents, cuts, nv2, sv) { const lg = v.league;
     const pct = sv(en, ['winpercent', 'pct']), l10 = sv(en, ['lasttengames', 'l10', 'last ten games', 'last ten']), stk = sv(en, ['streak', 'strk']), sk = stk && /^([WLT])\s*(\d+)/i.exec(String(stk));
     const sub = [lg === 'nhl' ? rec : pct != null ? String(pct).replace(/^0(?=\.)/, '') + ' PCT' : '', l10 ? 'L10 ' + String(l10).replace(/,\s*\d+\s*PTS?/i, '') : ''].filter(Boolean).join(' · ');
     const cut = cuts.some(k => i === k - 1 && ents.length > k);
-    return `<div class="f2r nst${cut ? ' cut' : ''}" data-topen="${esc(tm.id)}" data-tl="${lg}" data-tn="${esc(tm.displayName || '')}" data-tlogo="${esc(logo)}"><em>${g.norank ? '' : i + 1}</em><i class="tb" style="background:${c}"></i>${logoImg(logo)}<div class="n"><b>${esc(tm.shortDisplayName || tm.name || tm.abbreviation || '')}</b><small>${esc(sub)}</small></div>${sk ? `<i class="sk ${sk[1].toUpperCase()}">${sk[1].toUpperCase()}${sk[2]}</i>` : ''}<span>${lg === 'nhl' && !isNaN(P) ? P + '<small>PTS</small>' : rec}</span></div>`; }).join('');
-  return `<section class="f2l nstd"><div class="nlb">${esc(g.name)}</div>${rows}</section>`; }
+    return `<div class="f2r nst${cut ? ' cut' : ''}" style="--tc:${c}" data-topen="${esc(tm.id)}" data-tl="${lg}" data-tn="${esc(tm.displayName || '')}" data-tlogo="${esc(logo)}"><em>${g.norank ? '' : i + 1}</em><i class="tb" style="background:${c}"></i>${logoImg(logo)}<div class="n"><b>${esc(tm.shortDisplayName || tm.name || tm.abbreviation || '')}</b><small>${esc(sub)}</small></div>${sk ? `<i class="sk ${sk[1].toUpperCase()}">${sk[1].toUpperCase()}${sk[2]}</i>` : ''}<span>${lg === 'nhl' && !isNaN(P) ? P + '<small>PTS</small>' : rec}</span></div>`; }).join('');
+  return `<section class="f2l nstd${hN2() ? ' n2' : ''}"><div class="nlb">${esc(g.name)}</div>${rows}</section>`; }
 /* Project simple: a category ESPN's leaders list doesn't carry → its #1 from the stats table (qualified players only, like ESPN) */
 async function psFallback(v, key, ps) { const L = LEAGUES[v.league];
   await Promise.all(ps.filter(x => !x.c && x.fb).map(async x => { const [cg, sort, stat, dir] = x.fb;
-    try { const j = await getJson('https://site.web.api.espn.com/apis/common/v3/sports/' + L.path + '/statistics/byathlete?region=us&lang=en&contentorigin=espn&isqualified=true&page=1&limit=1&seasontype=2' + (v.sy ? '&season=' + v.sy : '') + (cg && cg !== 'kicking' ? '&category=' + cg : '') + '&sort=' + sort + ':' + (dir || 'desc'));
-      let at = null; (j.categories || []).forEach(c => { const k = (c.names || []).indexOf(stat); if (k >= 0 && !at) at = [c.name, k]; }); const a = (j.athletes || [])[0]; if (!at || !a) return;
+    try { /* qualified first; if ESPN gives nothing (returns, goalies), the same list without the qualification filter, then without the category */
+      const U = (q, c) => 'https://site.web.api.espn.com/apis/common/v3/sports/' + L.path + '/statistics/byathlete?region=us&lang=en&contentorigin=espn&isqualified=' + q + '&page=1&limit=1&seasontype=2' + (v.sy ? '&season=' + v.sy : '') + (c && c !== 'kicking' ? '&category=' + c : '') + '&sort=' + sort + ':' + (dir || 'desc');
+      let j = null, at = null, a = null;
+      for (const [q, c] of [['true', cg], ['false', cg], ['true', '']]) { j = await getJson(U(q, c)).catch(() => null); at = null; ((j && j.categories) || []).forEach(c2 => { const k = (c2.names || []).indexOf(stat); if (k >= 0 && !at) at = [c2.name, k]; }); a = ((j && j.athletes) || [])[0]; if (at && a) break; }
+      if (!at || !a) return;
       const ac = (a.categories || []).find(q => q.name === at[0]), arr = (ac && (ac.totals || ac.values)) || [], raw = arr[at[1]]; if (raw == null || raw === '') return;
       const n = parseFloat(String(raw).replace(/,/g, '')), val = /pct/i.test(stat) && n > 0 && n <= 1 ? (n * 100).toFixed(1) : String(raw);
       const ath = a.athlete || {}; x.c = { name: stat, abbr: '', title: x.t, rows: [{ val, a: ath, tid: ['', String(ath.teamId || (ath.team && ath.team.id) || '')] }] }; } catch (e) {} }));
@@ -4648,8 +4686,9 @@ const psWm = t => { const w = String(t || '').toUpperCase().split(/\s+/); return
 function nStatsHTML(v, c) { const lg = v.league, TM = tid => (state.teamList[lg] || []).find(x => x.id === tid) || {}, col = tm => hCol(lg, { abbr: tm.abbr, color: tm.color, alt: tm.alt });
   const list = c.ps && c.ps.some(x => x.c) ? c.ps : c.cats.map(x => ({ t: x.title, c: x, h: '' }));
   let out = '', open = false;
-  list.forEach(x => { if (x.h) { if (open) out += '</div>'; out += `<div class="nth">${esc(String(x.h).replace(/\s*Leaders$/i, ''))}</div><div class="ntl">`; open = true; } else if (!open) { out += '<div class="ntl">'; open = true; }
-    const cat = x.c, r = cat && cat.rows[0]; if (!r) return; const a = r.a || {}, tm = TM(r.tid && r.tid[1]);
+  let hh = '', shown = null; /* a group heading only once one of its tiles has data */
+  list.forEach(x => { if (x.h) hh = x.h; const cat = x.c, r = cat && cat.rows[0]; if (!r) return;
+    if (hh !== shown) { if (open) out += '</div>'; out += (hh ? `<div class="nth">${esc(String(hh).replace(/\s*Leaders$/i, ''))}</div>` : '') + '<div class="ntl">'; open = true; shown = hh; } const a = r.a || {}, tm = TM(r.tid && r.tid[1]);
     out += `<div class="nti" data-cl="${esc(cat.name || '')}" data-cla="${esc(cat.abbr || '')}" data-clt="${esc(x.t)}" style="--tc:${col(tm)}"><div class="wm">${psWm(x.t)}</div><div class="lb">${esc(x.t)}</div><b class="v">${esc(r.val)}</b><b class="nm">${esc(a.displayName ? String(a.displayName).split(' ').slice(-1)[0] : '…')}${tm.name ? ` <span>· ${esc(String(tm.name).split(' ').slice(-1)[0])}</span>` : ''}</b></div>`; });
   return out + (open ? '</div>' : ''); }
 function nTeamsHTML(v, c) { const lg = v.league, C = c.catsPS && c.catsPS.length ? c.catsPS : c.cats;
@@ -4792,7 +4831,8 @@ const PS_PL = {
 /* Project simple team tiles (same column logic as TTOP) */
 const TTOP_PS = {
   nfl: [{ h: 'Offensive Leaders', t: 'Yards Per Game', g: 'Offense', sec: 'Total', lab: 'YDS/G' }, { t: 'Points Per Game', g: 'Offense', sec: 'Points', lab: 'PTS/G' }, { t: 'Passing Yards Per Game', g: 'Offense', sec: 'Passing', lab: 'YDS/G' }, { t: 'Rushing Yards Per Game', g: 'Offense', sec: 'Rushing', lab: 'YDS/G' },
-    { h: 'Defensive Leaders', t: 'Yards Allowed', g: 'Defense', sec: 'Total', lab: 'YDS/G', low: 1 }, { t: 'Points Per Game', g: 'Defense', sec: 'Points', lab: 'PTS/G', low: 1 }, { t: 'Sacks', g: 'Defense', sec: 'Sacks', lab: 'TOT' }, { t: 'Turnovers', g: 'Turnovers', lab: 'DIFF', plus: 1 }],
+    { h: 'Defensive Leaders', t: 'Yards Allowed', g: 'Defense', sec: 'Total', lab: 'YDS/G', low: 1 }, { t: 'Points Per Game', g: 'Defense', sec: 'Points', lab: 'PTS/G', low: 1 }, { t: 'Sacks', g: 'Defense', sec: 'Sacks', lab: 'TOT' }, { t: 'Turnovers', g: 'Turnovers', lab: 'DIFF', plus: 1 },
+    { h: 'Special Teams', t: 'Yards Per Kick Return', g: 'Special', sec: 'Kickoffs', lab: 'AVG' }, { t: 'Yards Per Punt Return', g: 'Special', sec: 'Punts', lab: 'AVG' }, { t: 'Kick Return TD', g: 'Special', sec: 'Kickoffs', lab: 'TD' }, { t: 'Punt Return TD', g: 'Special', sec: 'Punts', lab: 'TD' }],
   nhl: [{ t: 'Goals Per Game', g: 'Skating', lab: 'GF/G' }, { t: 'Goals Against Per Game', g: 'Goaltending', lab: 'GA/G', low: 1 }, { t: 'Power Play %', g: 'Skating', lab: 'PP%' }, { t: 'Penalty Kill %', g: 'Skating', lab: 'PK%' },
     { t: 'Penalty Minutes', g: 'Skating', lab: 'PIM' }, { t: 'Shots Against', g: 'Goaltending', lab: 'SA', low: 1 }, { t: 'Save %', g: 'Goaltending', lab: 'SV%' }, { t: 'Shutouts', g: 'Goaltending', lab: 'SO' }],
   nba: [{ h: 'Offensive Leaders', t: 'Points Per Game', g: 'Team', lab: 'PTS' }, { t: 'Assists Per Game', g: 'Team', lab: 'AST' }, { t: 'Field Goal %', g: 'Team', lab: 'FG%' }, { t: '3 Point FG %', g: 'Team', lab: '3P%' }, { t: 'Point Differential', g: 'Differential', lab: 'PTS', plus: 1 }, { t: 'Turnovers', g: 'Team', lab: 'TO', low: 1 },
@@ -5097,7 +5137,7 @@ function renderLeaders() {
     const o = document.createElement('div'); o.className = 'lpo';
     const m = document.createElement('div'); m.className = 'lpm';
     m.style.top = (r.bottom + 8) + 'px'; m.style.left = Math.min(r.left, window.innerWidth - 216) + 'px';
-    m.innerHTML = `<button data-cc>Clear cache</button><button data-sw2sw class="lyf ${document.documentElement.classList.contains('sw2') ? 'on' : ''}">Switch 2.0${document.documentElement.classList.contains('sw2') ? '<span class="lpck">✓</span>' : ''}</button>${[['2', 'Pill menu'], ['3', 'Bar menu']].map(([k, t], i) => `<button data-bmsw="${k}" class="${i ? '' : 'lyf '}${lyMenu() === k ? 'on' : ''}">${t}${lyMenu() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}${HSTRIP.map(([k, t], i) => `<button data-ssw="${k}" class="${i ? '' : 'lyf '}${hStrip() === k ? 'on' : ''}">${t}${hStrip() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyle() === k ? 'on' : ''}">${t}${hStyle() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`;
+    m.innerHTML = `<button data-cc>Clear cache</button><button data-sw2sw class="lyf ${document.documentElement.classList.contains('sw2') ? 'on' : ''}">Switch 2.0${document.documentElement.classList.contains('sw2') ? '<span class="lpck">✓</span>' : ''}</button>${[['2', 'Pill menu'], ['3', 'Bar menu']].map(([k, t], i) => `<button data-bmsw="${k}" class="${i ? '' : 'lyf '}${lyMenu() === k ? 'on' : ''}">${t}${lyMenu() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}${HSTRIP.map(([k, t], i) => `<button data-ssw="${k}" class="${i ? '' : 'lyf '}${hStrip() === k ? 'on' : ''}">${t}${hStrip() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`;
     /* show how much the cache takes (IndexedDB + localStorage) */
     (async () => { let b = 0; try { const e = navigator.storage && navigator.storage.estimate && await navigator.storage.estimate(); b = (e && e.usage) || 0; } catch (er) {} try { Object.keys(localStorage).forEach(k => { b += (k.length + String(localStorage.getItem(k) || '').length) * 2; }); } catch (er) {} const cb = m.querySelector('[data-cc]'); if (cb && b) cb.textContent = 'Clear cache · ' + (b > 1e6 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB'); })();
     o.addEventListener('click', close);
@@ -5109,9 +5149,12 @@ function renderLeaders() {
       
       if (!ev.target.closest('[data-cc]')) return;
       try { Object.keys(localStorage).forEach(k => { if (/^(lgs\d*_|lgsy_|tps\d*_|athc$|thc$|d2g$|yhas$|hdot$|hdotMode$)/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
-      IDB.clear(); JC.clear(); [THC, D2G, YHAS, HDOT].forEach(o => Object.keys(o).forEach(k => delete o[k]));
+      JC.clear(); [THC, D2G, YHAS, HDOT].forEach(o => Object.keys(o).forEach(k => delete o[k]));
       state.lgs = {}; state.athC = {}; state.lvC = {}; state.std = {}; _prefetched = {};
-      m.innerHTML = '<button>Cache cleared ✓</button>'; setTimeout(close, 900);
+      m.innerHTML = '<button>Clearing…</button>';
+      (async () => { await IDB.nuke(); try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } } catch (e) {}
+        let b2 = 0; try { const e = navigator.storage && navigator.storage.estimate && await navigator.storage.estimate(); b2 = (e && e.usage) || 0; } catch (er) {}
+        m.innerHTML = '<button>Cache cleared ✓' + (b2 ? ' · ' + (b2 > 1e6 ? (b2 / 1048576).toFixed(1) + ' MB' : Math.round(b2 / 1024) + ' KB') : '') + '</button>'; setTimeout(() => { close(); render(); }, 1200); })();
     });
     document.body.append(o, m); try { tNudge(m); } catch (e) {} if (r.top > window.innerHeight / 2) m.style.top = Math.max(8, r.top - 8 - m.offsetHeight) + 'px'; { const up = r.top > window.innerHeight / 2, room = up ? r.top - 16 : window.innerHeight - r.bottom - 16; if (m.offsetHeight > room) { m.style.maxHeight = room + 'px'; m.style.overflowY = 'auto'; if (up) m.style.top = '8px'; } } /* pressed in the bottom bar → menu opens upwards */
   };
@@ -5482,13 +5525,13 @@ function f12DrvHTML(v, y, ents) { const races = (F1.sb[y] || []).filter(f1RaceDo
   const lastPts = id => { if (!last) return 0; const p = f1Pos(f1Comp(last, 'Race'), id), sr = f1Comp(last, 'SR'), sp = sr && f1Done(sr) ? f1Pos(sr, id) : null; return (p ? T[p - 1] || 0 : 0) + (sp ? TS[sp - 1] || 0 : 0); };
   const prev = ents.map(en => { const id = String((en.athlete || {}).id); return { id, p: pts(en) - lastPts(id) }; }).sort((a, b) => b.p - a.p), pr = {}; prev.forEach((x, i) => { pr[x.id] = i + 1; });
   const L5 = races.slice(-3), AGf = f1Agg(y);
-  return `<section class="f2l">${ents.map(en => { const a = en.athlete || {}, id = String(a.id), rk = +f1SV(en, 'rank') || 0, mv = races.length > 1 && pr[id] ? pr[id] - rk : 0, tn = f1DrvTeam(y, id);
+  return `<section class="f2l${hN2() ? ' n2' : ''}">${ents.map(en => { const a = en.athlete || {}, id = String(a.id), rk = +f1SV(en, 'rank') || 0, mv = races.length > 1 && pr[id] ? pr[id] - rk : 0, tn = f1DrvTeam(y, id);
     const ar = mv > 0 ? `<u class="up">▲${mv}</u>` : mv < 0 ? `<u class="dn">▼${-mv}</u>` : '<u class="eq">•</u>';
     const form = L5.map(e => { if (AGf && AGf.dnfR && AGf.dnfR[e.id] && AGf.dnfR[e.id][id]) return '<i class="f zd">✕</i>'; const p = f1Pos(f1Comp(e, 'Race'), id); return `<i class="f ${F2PC(p)}">${p || '✕'}</i>`; }).join('');
-    return `<div class="f2r" data-f1drv="${esc(id)}"><em>${rk || ''}</em>${ar}<i class="tb" style="background:${f1TCol(tn)}"></i><div class="n"><b>${esc(a.displayName || a.name || '')}</b><small>${esc(tn)}</small></div><div class="fm">${form}</div><span>${pts(en)}</span></div>`; }).join('')}</section>`; }
+    return `<div class="f2r" style="--tc:${f1TCol(tn)}" data-f1drv="${esc(id)}"><em>${rk || ''}</em>${ar}<i class="tb" style="background:${f1TCol(tn)}"></i><div class="n"><b>${esc(a.displayName || a.name || '')}</b><small>${esc(tn)}</small></div><div class="fm">${form}</div><span>${pts(en)}</span></div>`; }).join('')}</section>`; }
 function f12ConHTML(v, y, ents) { const pts = en => { const p = f1SV(en, 'championshipPts'); return +(p != null ? p : f1SV(en, 'points')) || 0; }, top = Math.max(1, ...ents.map(pts));
-  return `<section class="f2l">${ents.map(en => { const t = en.team || {}, n = t.displayName || t.name || '', p = pts(en);
-    return `<div class="f2c"><em>${esc(String(f1SV(en, 'rank') || ''))}</em><div class="cb"><div class="ct"><b>${esc(n)}</b><span>${p}</span></div><div class="bar"><i style="width:${(p / top * 100).toFixed(1)}%;background:${f1TCol(n)}"></i></div></div></div>`; }).join('')}</section>`; }
+  return `<section class="f2l${hN2() ? ' n2' : ''}">${ents.map(en => { const t = en.team || {}, n = t.displayName || t.name || '', p = pts(en);
+    return `<div class="f2c" style="--tc:${f1TCol(n)}"><em>${esc(String(f1SV(en, 'rank') || ''))}</em><div class="cb"><div class="ct"><b>${esc(n)}</b><span>${p}</span></div><div class="bar"><i style="width:${(p / top * 100).toFixed(1)}%;background:${f1TCol(n)}"></i></div></div></div>`; }).join('')}</section>`; }
 function f12HeatHTML(v, y) { const S = F1.st[y], evs = F1.sb[y]; if (!S || !evs) return msg(v.err || 'Loading…'); const w = f1TeamsWait(v, y); if (w) return w;
   const ents = [...((S.drv && S.drv.entries) || [])].sort((a, b) => (f1SV(a, 'rank') || 99) - (f1SV(b, 'rank') || 99)); if (!ents.length) return msg('Not available.');
   const AG = f1Agg(y); if (!AG || !AG.fin) return msg('Loading…'); const dnf = (e, id) => AG && AG.dnfR && AG.dnfR[e.id] && AG.dnfR[e.id][id];
