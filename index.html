@@ -1393,7 +1393,7 @@ header .hwk.hsc:has(.dy[data-date]){-webkit-mask-image:linear-gradient(90deg,tra
 
 
 /* Classic + Classic 2.0: live, finished and scheduled cards are all the same height (the score no longer makes its row taller) */
-.card[data-game] > .row .sc{line-height:27px}.card[data-game] > .row{height:39px;min-height:0}
+.card[data-game] > .row .sc{line-height:27px;min-width:0} /* scores are right-aligned anyway: no reserved width, so the name + record get the room */.card[data-game] > .row{height:39px;min-height:0}
 /* New A: the game page header gets the same away → home colouring as the home card */
 .hero.hnA{background:linear-gradient(115deg,color-mix(in srgb,var(--ca) 72%,#000) 0%,var(--card) 47%,var(--card) 53%,color-mix(in srgb,var(--ch) 72%,#000) 100%) !important}
 /* ===== New A: header as a tinted card (H1) ===== */
@@ -3937,7 +3937,7 @@ const fitNames = root => { const box = new Map();
   box.forEach((els, c) => { for (let k = 0; k < 40 && c.scrollWidth > c.clientWidth + 1; k++) { const el = els.filter(x => nmSteps(x.textContent).length).sort((a, b) => b.textContent.length - a.textContent.length)[0]; if (!el) break; el.textContent = nmSteps(el.textContent)[0]; } }); };
 { let q = 0; const run = () => { q = 0; try { fitNames(document); } catch (e) {} }, ask = () => { if (!q) q = requestAnimationFrame(run); };
   new MutationObserver(ask).observe(document.documentElement, { childList: true, subtree: true }); addEventListener('resize', ask); try { document.fonts && document.fonts.ready.then(ask); } catch (e) {} }
-const shortNm = n => { const p = String(n || '').trim().split(/\s+/); if (p.length < 2) return n; let rest = p.slice(1).join(' '); if (/-/.test(rest) && rest.length > 12) rest = rest.replace(/^[^\s-]+-/, ''); return p[0][0] + '. ' + rest; };
+const shortNm = n => { const p = String(n || '').trim().split(/\s+/); if (p.length < 2) return n; const rest = p.slice(1).join(' '); return p[0][0] + '. ' + rest; }; /* full surname; where it doesn't fit, fitNames shortens it step by step (S.Alexander …) */
 const lsGet = (k, ttl) => { try { const o = JSON.parse(localStorage.getItem(k) || 'null'); return o && Date.now() - o.t < ttl ? o.d : null; } catch (e) { return null; } };
 const lsSet = (k, d, listKey, max) => {
   try {
@@ -4882,6 +4882,11 @@ function byAthQuery(league, cat) {
     return ['offense:passing', 'passing.passingYards'];
   }
   if (league === 'nhl' && /save|goalsAgainst|shutout|wins/i.test(c)) return ['goaltending', 'defensive.' + (/shutout/i.test(c) ? 'shutouts' : /goalsAgainst/i.test(c) ? 'avgGoalsAgainst' : /wins/i.test(c) ? 'wins' : 'savePct')];
+  /* ESPN sorts its list server-side and sends the top 100 – without the right sort key a steals / assists table would be the top 100 scorers re-sorted, missing the real leaders */
+  if (league === 'nba') { const k = /three|3p/i.test(c) ? (/pct|percent/i.test(c) ? 'offensive.threePointFieldGoalPct' : 'offensive.avgThreePointFieldGoalsMade') : /freeThrow/i.test(c) ? 'offensive.freeThrowPct' : /fieldGoal/i.test(c) ? 'offensive.fieldGoalPct'
+      : /assist/i.test(c) ? 'offensive.avgAssists' : /rebound/i.test(c) ? 'general.avgRebounds' : /steal/i.test(c) ? 'defensive.avgSteals' : /block/i.test(c) ? 'defensive.avgBlocks' : /turnover/i.test(c) ? 'offensive.avgTurnovers'
+      : /tripleDouble/i.test(c) ? 'general.tripleDouble' : /doubleDouble/i.test(c) ? 'general.doubleDouble' : /minute/i.test(c) ? 'general.avgMinutes' : /point/i.test(c) ? 'offensive.avgPoints' : ''; return ['', k]; }
+  if (league === 'nhl') { const k = /plus.?minus/i.test(c) ? 'general.plusMinus' : /penalt/i.test(c) ? 'general.penaltyMinutes' : /shot/i.test(c) ? 'offensive.shotsTotal' : /^goals$/i.test(c) ? 'offensive.goals' : /assist/i.test(c) ? 'offensive.assists' : /point/i.test(c) ? 'offensive.points' : ''; return ['', k]; }
   return ['', ''];
 }
 function leaderCol(cols, v, keys) {
@@ -4925,7 +4930,7 @@ async function loadLeaders() {
   try {
     const kq = cg === 'kicking'; if (kq) u = u.replace('&category=kicking', '').replace('isqualified=true', 'isqualified=false');
     const gq = cg === 'goaltending', uu = gq ? u.replace('&category=goaltending', '').replace(/&sort=[^&]*/, '').replace('isqualified=true', 'isqualified=false').replace('limit=100', 'limit=400') + '&sort=defensive.savePct:desc' : u;
-    let j = await getJson(uu);
+    let j = await getJson(uu).catch(() => null); if ((!j || !(j.athletes || []).length) && /&sort=/.test(uu)) j = await getJson(uu.replace(/&sort=[^&]*/, '')); /* a sort key ESPN doesn't know: the unsorted list (sorted here) rather than nothing */
     if (gq) { const rc0 = j.categories || [], dc = rc0.find(c => (c.names || []).includes('savePct')); if (dc) { const k = dc.names.indexOf('savePct'); j.athletes = (j.athletes || []).filter(a => { const x = (a.categories || []).find(q => q.name === dc.name), arr = (x && (x.totals || x.values)) || []; const n = parseFloat(arr[k]); return !isNaN(n) && n > 0; }); } }
     const rc = j.categories || [];
     let cols = [];
