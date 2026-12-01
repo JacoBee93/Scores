@@ -1510,6 +1510,8 @@ html.sw2 .seg.seg.seg > button.on::after,html.sw2 .seg.seg.seg > button::after{d
 .dtabs button,.dtabs.sm button,.dtabs.five button{font-size:15px !important;letter-spacing:.3px !important}
 .dtabs.five{gap:12px !important}
 html .seg.seg.seg > button{font-size:15px !important}
+/* Tabs stats: Players | Teams sits as far from the first heading / tile row as the standings switcher from its card */
+.pane:has(> .nth:first-child),.pane:has(> .ntl:first-child){padding-top:0 !important;border-radius:0 !important}.pane > .nth:first-child{margin-top:0 !important;padding-top:0 !important}
 </style>
 </head>
 <body>
@@ -5960,7 +5962,7 @@ $app.addEventListener('click', ev => {
     const v = state.lv, y = +d.ly, ny = y === seasonYear(v.league) ? null : y; v.yOpen = false;
     if ((ny || null) !== (v.sy || null)) { v.sy = ny; v.sl = null; if (v.kind === 'leaders') { v.data = null; v.loading = false; v.sk = null; v._qbr = null; v._qbrAll = null; v.err = null; render(); loadLeaders(); } else { v.tclk = 0; render(); } } else render();
   } else if (d.lvtm) {
-    state.lv.tm = d.lvtm; state.lsTm = state.lsTm || {}; state.lsTm[state.lv.league] = d.lvtm; render();
+    const ch = state.lv.tm !== d.lvtm; state.lv.tm = d.lvtm; state.lsTm = state.lsTm || {}; state.lsTm[state.lv.league] = d.lvtm; render(); if (ch) window.scrollTo(0, 0); /* Players ↔ Teams opens at the top */
   } else if (d.ltx) {
     const v = state.lv; v.tex = v.tex || {}; v.tex[d.ltx] = !v.tex[d.ltx]; render();
   } else if (d.lsy) {
