@@ -174,8 +174,7 @@ main{padding:6px 16px 0}
 .ld.r{flex-direction:row-reverse;text-align:right}
 .ld .hs{width:52px;height:52px;border-radius:50%;background:#1c1c1d;object-fit:cover;flex:none}
 .ld .lt{padding-top:2px;min-width:0}
-.ld .ln{white-space:nowrap}
-.ld .ln.lg2{font-size:14px}
+.ld .ln{white-space:nowrap;overflow:hidden;padding-bottom:3px;margin-bottom:-3px} /* a name that doesn't fit is shortened by fitNames, never shrunk */
 .ln{font-family:var(--num);font-weight:700;font-size:17px;line-height:1.1}
 .ln small{color:var(--mut);font-family:-apple-system,sans-serif;font-size:10px;font-weight:600;margin-left:4px}
 .lv{font-family:var(--num);font-weight:700;font-size:21px;line-height:1.15}
@@ -1522,11 +1521,11 @@ document.getElementById('fhome').addEventListener('click', () => {
 (() => {
   const ind = document.createElement('div'); ind.id = 'ptr'; ind.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>'; document.body.appendChild(ind);
   let y0 = null, x0 = 0, dy = 0, act = false;
-  const TH = 80, SA = () => window.isSAm();
+  const TH = 150, DZ = 30, SA = () => window.isSAm(); /* a deliberate pull: nothing shows for the first 30 px, refresh only past 150 px */
   document.addEventListener('touchstart', e => { if (!SA() || window.scrollY > 0 || document.getElementById('wpov') || document.getElementById('brpop') || document.getElementById('artpop') || e.touches.length !== 1) { y0 = null; return; } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; act = false; }, { passive: true });
   document.addEventListener('touchmove', e => { if (y0 == null) return; const t = e.touches[0]; dy = t.clientY - y0; const dx = Math.abs(t.clientX - x0);
-    if (!act && (dy < 8 || dx > dy)) { if (dx > 12 || dy < -4) y0 = null; return; }
-    act = true; const d = Math.min(dy, 140); ind.style.opacity = Math.min(1, d / TH); ind.style.transform = `translate(-50%, ${Math.min(d * .6, 70)}px) rotate(${d * 2.5}deg)`; ind.classList.toggle('ready', dy >= TH); }, { passive: true });
+    if (!act && (dy < DZ || dx > dy)) { if (dx > 12 || dy < -4) y0 = null; return; }
+    act = true; const d = Math.max(0, Math.min(dy, 200) - DZ); ind.style.opacity = Math.min(1, d / (TH - DZ)); ind.style.transform = `translate(-50%, ${Math.min(d * .55, 70)}px) rotate(${d * 2.2}deg)`; ind.classList.toggle('ready', dy >= TH); }, { passive: true });
   document.addEventListener('touchend', () => { if (y0 == null || !act) { y0 = null; return; } const go = dy >= TH; y0 = null; act = false;
     if (go) { window._forceT = Date.now(); if (typeof F1 !== 'undefined') { F1.bt = {}; F1.rdv = {}; F1.rdp = {}; F1.rd = {}; F1.lvd = {}; } /* pull to refresh: F1 times / results are read again too, not served from memory */ ind.classList.add('spin'); let b = $app.querySelector('[data-refresh]'), tmp = 0; if (!b) { b = document.createElement('button'); b.dataset.refresh = ''; b.hidden = true; $app.appendChild(b); tmp = 1; } b.click(); if (tmp) b.remove(); /* every page refreshes its own data (game, player, team, F1…), not just the home list */ setTimeout(() => { ind.classList.remove('spin', 'ready'); ind.style.opacity = 0; ind.style.transform = 'translate(-50%, 0)'; }, 900); }
     else { ind.classList.remove('ready'); ind.style.opacity = 0; ind.style.transform = 'translate(-50%, 0)'; } }, { passive: true });
@@ -3052,7 +3051,7 @@ function pvLeaders(g, gm) {
     if (!ms && /,/.test(val)) { const ps = val.split(/,\s*/), mi = Math.max(0, ps.findIndex(x => /\b(YDS|PTS)\b/i.test(x))); sub = ps.filter((_, k) => k !== mi).join(', '); val = ps[mi]; }
     const pos = (a.position && a.position.abbreviation) || '';
     return `<div class="ld ${right ? 'r' : ''}" data-player="${esc(a.id)}" data-pl="${g.league}" data-pn="${esc(a.displayName || a.shortName || '')}" data-pp="${esc(pos)}" data-pj="${esc(a.jersey || '')}" data-pt="${esc((tm && tm.name) || '')}"><img class="hs" src="${esc(hsOf(a, g.league))}" alt="" onerror="this.onerror=null;this.src=SIL">
-      <div class="lt"><div class="ln ${String(a.shortName || a.displayName || '').length > 13 ? 'lg2' : ''}">${right ? `<small class="pl">${esc(pos)}</small>` : ''}${esc(a.shortName || a.displayName || '')}${right ? '' : `<small>${esc(pos)}</small>`}</div><div class="lv">${esc(String(val).trim())}</div>${sub ? `<div class="ls">${esc(sub)}</div>` : ''}</div></div>`;
+      <div class="lt"><div class="ln">${right ? `<small class="pl">${esc(pos)}</small>` : ''}<span class="fn">${esc(a.shortName || a.displayName || '')}</span>${right ? '' : `<small>${esc(pos)}</small>`}</div><div class="lv">${esc(String(val).trim())}</div>${sub ? `<div class="ls">${esc(sub)}</div>` : ''}</div></div>`;
   };
   const rows = names.slice(0, gm ? 8 : 6).map(n => {
     const ca = la.find(c => c.name === n), ch = lh.find(c => c.name === n), t = ca || ch;
@@ -3929,8 +3928,8 @@ const fitNm = n => { const t = String(n || '').trim(), p = t.split(/\s+/); retur
 /* names that do not fit get shorter step by step, only as far as needed: Shai Gilgeous-Alexander → S. Gilgeous-Alexander → S.Gilgeous-Alexander → S.Alexander → S.Alexan. …
    works on every .fn (inside its box) and every .pn (its own box); runs after each DOM change */
 const nmSteps = t => { t = String(t || '').trim(); const ini = t.match(/^([^\s.])\.\s*(\S.*)$/), p = ini ? [ini[1], ini[2]] : t.split(/\s+/); if (p.length < 2) { const out = []; for (let n = t.length - 1; n >= 4; n--) out.push(t.slice(0, n) + '.'); return out; }
-  const i = p[0][0], rest = p.slice(1).join(' '), last = rest.split('-').pop(), c = [i + '. ' + rest, i + '.' + rest];
-  if (last !== rest) c.push(i + '.' + last); for (let n = last.length - 1; n >= 4; n--) c.push(i + '.' + last.slice(0, n) + '.');
+  const i = p[0][0], rest = p.slice(1).join(' '), last = rest.split('-').pop(), c = [i + '. ' + rest];
+  if (last !== rest) c.push(i + '. ' + last); c.push(i + '.' + last); for (let n = last.length - 1; n >= 4; n--) c.push(i + '.' + last.slice(0, n) + '.'); /* S. Gilgeous-Alexander → S. Alexander → S.Alexander → S.Alexan. … */
   return [...new Set(c)].filter(x => x.length < t.length); };
 const fitNames = root => { const box = new Map();
   (root || document).querySelectorAll('.fn, .pn').forEach(el => { if (el.childElementCount || !el.offsetWidth && !el.offsetParent) return; const c = el.classList.contains('pn') ? el : (el.closest('.fitc') || el.parentElement); if (!c) return; (box.get(c) || box.set(c, []).get(c)).push(el); });
@@ -3951,6 +3950,11 @@ function psFromRows(rows) {
   return cats;
 }
 /* statistiky hracu tymu par dotazy: vzor kategorii z 1-6 hracu + byathlete filtrovany na tym; kdyz nesedi -> null (pak se stahuje po hracich) */
+/* a column nobody on the team has a value in (NFL FR YDS / INT AVG, NBA OFF …) is dropped instead of showing empty */
+function dropEmptyCols(out) { const GEN = /^(gamesPlayed|gamesStarted|teamGamesPlayed)$/, by = {}; out.forEach(r => (by[r.cat] = by[r.cat] || []).push(r));
+  Object.values(by).forEach(R => { const keep = R[0].labels.map((l, k) => GEN.test((R[0].names || [])[k] || '') || R.some(r => r.vals[k] != null && r.vals[k] !== '')); if (keep.every(Boolean)) return;
+    const nl = R[0].labels.filter((l, k) => keep[k]), nn = (R[0].names || []).filter((n, k) => keep[k]), cat = R[0].name + '|' + nl.join(',');
+    R.forEach(r => { r.vals = r.vals.filter((v, k) => keep[k]); r.labels = nl; r.names = nn; r.cat = cat; }); }); return out; }
 async function teamPsFast(t, all0, base, catNm) {
   const lg = t.league, y = t.sy || seasonYear(lg), ty = t.stype || 2, posOf = a => String((a.position && a.position.abbreviation) || '').toUpperCase();
   const tl = (state.teamList[lg] || []).find(x => x.id === String(t.id)) || {}, abbr = String(tl.abbr || (t.info && t.info.team && t.info.team.abbreviation) || '').toUpperCase();
@@ -3999,16 +4003,12 @@ async function teamPsFast(t, all0, base, catNm) {
       hit.add(c.title); const nm = catNm(c);
       out.push({ a, cat: nm + '|' + c.labels.join(','), name: nm, labels: c.labels, names: c.names, season: seasonN, vals: vals.map(v => v == null ? '' : String(v)) }); }); });
   if (!out.length) return null;
-  /* NFL: a column ESPN's season list never fills for anyone on the team (FR YDS, INT AVG …) is dropped instead of showing empty */
-  if (lg === 'nfl') { const by = {}; out.forEach(r => (by[r.cat] = by[r.cat] || []).push(r));
-    Object.values(by).forEach(R => { const keep = R[0].labels.map((l, k) => GEN.test(R[0].names[k]) || R.some(r => r.vals[k] !== '')); if (keep.every(Boolean)) return;
-      const nl = R[0].labels.filter((l, k) => keep[k]), nn = R[0].names.filter((n, k) => keep[k]), cat = R[0].name + '|' + nl.join(',');
-      R.forEach(r => { r.vals = r.vals.filter((v, k) => keep[k]); r.labels = nl; r.names = nn; r.cat = cat; }); }); }
+  dropEmptyCols(out);
   out.goalies = all.filter(a => posOf(a) === 'G'); return out;
 }
 async function loadTeamPlayers(t) {
   if (t.ps || t.rosterLoading) return;
-  const past = !!(t.sy || t.stype === 3), ck = 'tps8_' + t.league + '_' + t.id + (t.sy ? '_' + t.sy : '') + (t.stype === 3 ? '_p' : ''), cached = lsGet(ck, past ? 30 * 864e5 : 6 * 3600e3);
+  const past = !!(t.sy || t.stype === 3), ck = 'tps9_' + t.league + '_' + t.id + (t.sy ? '_' + t.sy : '') + (t.stype === 3 ? '_p' : ''), cached = lsGet(ck, past ? 30 * 864e5 : 6 * 3600e3);
   const lastEnd = Math.max(0, ...(t.events || []).filter(e => e.state === 'post' || e.state === 'in').map(e => new Date(e.date).getTime() + 3.5 * 36e5).filter(x => x < Date.now()));
   if (cached && cached.ts && lastEnd > cached.ts) { /* od ulozeni se dohral zapas -> stahnout znovu */ }
   else if (cached && cached.rows && cached.rows.length) { t.ps = { loading: false, cats: psFromRows(cached.rows), season: cached.season }; if (state.team === t && t.tab === 'stats' && topView() === 'team') render(); return; }
@@ -4052,7 +4052,7 @@ async function loadTeamPlayers(t) {
   const cnt = {}; rows.forEach(r => cnt[r.season] = (cnt[r.season] || 0) + 1);
   const cur = Object.keys(cnt).sort((x, y) => cnt[y] - cnt[x])[0];
   const curRows = rows.filter(r => r.season === cur).map(r => ({ a: { id: r.a.id, displayName: r.a.displayName, fullName: r.a.fullName, jersey: r.a.jersey, position: r.a.position && { abbreviation: r.a.position.abbreviation } }, cat: r.cat, name: r.name, labels: r.labels, names: r.names, season: r.season, vals: r.vals }));
-  ps.cats = psFromRows(curRows);
+  dropEmptyCols(curRows); ps.cats = psFromRows(curRows);
   ps.loading = false; ps.season = cur;
   if (curRows.length) lsSet(ck, { rows: curRows, season: cur, ts: Date.now() }, 'tps_list', 8);
   if (state.team === t && t.tab === 'stats') render();
@@ -5864,7 +5864,7 @@ $app.addEventListener('click', ev => {
     const rb = ev.target.closest('[data-refresh]'); if (rb) { rb.classList.add('spin'); setTimeout(() => rb.classList.remove('spin'), 800); }
     if (v === 'player') { const p = state.player; p.done = false; p.loaded = false; p.post = null; p.news = null; render(); loadPlayer(); }
     else if (v === 'game') { const g = state.game; g.ts = null; g.sl = null; g.l5x = null; loadGame(); }
-    else if (v === 'team') { const t = state.team; t.done = false; t.ps = null; t.news = null; if (!t.sy) { const K = lgsKey(t.league); delete state.lgs[K]; delete state.std[K]; t.std = null; try { localStorage.removeItem('lgs5_' + t.league); } catch (e) {} } try { localStorage.removeItem('tps8_' + t.league + '_' + t.id); } catch (e) {} render(); loadTeam(); }
+    else if (v === 'team') { const t = state.team; t.done = false; t.ps = null; t.news = null; if (!t.sy) { const K = lgsKey(t.league); delete state.lgs[K]; delete state.std[K]; t.std = null; try { localStorage.removeItem('lgs5_' + t.league); } catch (e) {} } try { localStorage.removeItem('tps9_' + t.league + '_' + t.id); } catch (e) {} render(); loadTeam(); }
     else if (v === 'lv' && /^f1/.test(state.lv.kind)) { render(); if (typeof f1Load === 'function') f1Load(state.lv); }
     else if (v === 'lv') { const lv = state.lv; if (lv.kind === 'leaders') { lv.data = null; lv.loading = false; render(); loadLeaders(); } else { Object.keys(state.lvC).forEach(k => { if (k.indexOf(lv.kind + lv.league) === 0) delete state.lvC[k]; }); render(); loadLV(); } }
     else if (v === 'list') loadList();
