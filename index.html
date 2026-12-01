@@ -1611,8 +1611,11 @@ function tabHTML(k) {
   const apply = () => { raf = 0; if (!S || !S.hz) return; const x = S.x;
     S.el.style.transform = `translate3d(${x}px,0,0)`; if (S.hp) S.hp.style.transform = `translate3d(${x}px,0,0)`; if (S.ap) S.ap.style.transform = `translate3d(${x}px,0,0)`; S.gh.forEach(g => g.style.transform = `translate3d(${x + g._off * S.P}px,0,0)`);
     if (S.strip) { S.strip.scrollLeft = S.sl0 - (x / S.P) * S.iw; const k = S.cur + (x < -S.P / 2 ? 1 : x > S.P / 2 ? -1 : 0); if (k !== S.onk && S.items[k]) { S.items.forEach(b => b.classList.remove('on')); S.items[k].classList.add('on'); S.onk = k; } } };
-  const stripTo = (st, to, ms) => { const s2 = st.strip; if (!s2) return; const a = s2.scrollLeft, b = st.sl0 - (to / st.P) * st.iw, t0 = performance.now();
-    const k = st.cur + (to < 0 ? 1 : to > 0 ? -1 : 0); if (st.items[k]) { st.items.forEach(x => x.classList.remove('on')); st.items[k].classList.add('on'); }
+  const stripTo = (st, to, ms) => { const s2 = st.strip; if (!s2) return; const k = st.cur + (to < 0 ? 1 : to > 0 ? -1 : 0);
+    /* land exactly where the new page's strip will sit (its own resting place, ends included), so nothing shifts when it is rebuilt */
+    const a = s2.scrollLeft, b = st.items[k] && s2._tgt ? s2._tgt(st.items[k]) : st.sl0 - (to / st.P) * st.iw, t0 = performance.now();
+    if (st.items[k]) { st.items.forEach(x => x.classList.remove('on')); st.items[k].classList.add('on'); }
+    if (to && st.items[k] && state.league !== 'f1') hTitleSet(st.items[k]); /* the header title follows at once, not after the re-render */
     const f = now => { const u = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - u, 3); s2.scrollLeft = a + (b - a) * e; if (u < 1 && st.strip) requestAnimationFrame(f); }; requestAnimationFrame(f); };
   const anim = (st, to, ms, done) => { const els = [st.el, ...st.gh].concat(st.hp ? [st.hp] : [], st.ap ? [st.ap] : []); if (st.hp) st.hp.style.transform = `translate3d(${to}px,0,0)`; if (st.ap) st.ap.style.transform = `translate3d(${to}px,0,0)`;
     els.forEach(e => { e.style.transition = `transform ${ms}ms cubic-bezier(.2,.8,.2,1)`; });
@@ -1634,8 +1637,11 @@ function tabHTML(k) {
       S = Object.assign(base, { mode: 'day', el: $app.querySelector('main'), cls: ($app.querySelector('main') || {}).className || '', items, cur }); return; }
     const pe = t.closest('.pane') || (!t.closest('.stkw, header, .hpill, input') ? $app.querySelector(':scope > main > .pane') : null);
     if (!pe || t.closest('.brsw, .mstrip, .wpw, .rkw, .ysel, .ylist, .scf, .cmpr, input, .ghost, .hmx, .f2ch')) return;
-    const bs = [...$app.querySelectorAll('.dtabs button')]; if (bs.length < 2) return; const cur = bs.findIndex(b => b.classList.contains('on')); if (cur < 0) return;
-    const tw = t.closest('.tw'); S = Object.assign(base, { mode: 'tab', el: pe, cls: 'pane t', items: bs, cur, tw, st0: tw ? tw.scrollLeft : 0 }); }, { passive: true });
+    let bs = [...$app.querySelectorAll('.dtabs button')], seg = false;
+    /* no tab bar: a two-way switcher above the pane swipes too (Players | Teams, Drivers | Constructors) */
+    if (bs.length < 2) { bs = [...$app.querySelectorAll('.lvseg button[data-lvtm], .lvseg button[data-f1m]')]; seg = true; }
+    if (bs.length < 2) return; const cur = bs.findIndex(b => b.classList.contains('on')); if (cur < 0) return;
+    const tw = t.closest('.tw'); S = Object.assign(base, { mode: 'tab', seg, el: pe, cls: seg ? pe.className : 'pane t', items: bs, cur, tw, st0: tw ? tw.scrollLeft : 0 }); }, { passive: true });
   document.addEventListener('touchmove', e => { if (!S) return; const t = e.touches[0], dx = t.clientX - S.x0, dy = t.clientY - S.y0;
     if (!S.hz) {
       /* only a clearly sideways drag swipes days/tabs; a vertical scroll (or one already moving the page) never does */
@@ -1648,7 +1654,8 @@ function tabHTML(k) {
       { const hp = $app.querySelector(':scope > .hpw'); if (hp) { S.hp = hp; S.hpGap = S.mode === 'tab' ? hp.getBoundingClientRect().top - S.el.getBoundingClientRect().bottom : null; S.hpTop = hp.offsetTop; } } S.el.style.willChange = 'transform'; S.x0 = t.clientX;
       [[S.cur - 1, -1], [S.cur + 1, 1]].forEach(([k, off]) => { if (k < 0 || k >= S.items.length) return;
         let html = '';
-        if (S.mode === 'tab') { window._ghk = keyOf(S.items[k]); html = tabHTML(window._ghk); }
+        if (S.mode === 'tab' && S.seg) html = segGhostHTML(S.items[k]);
+        else if (S.mode === 'tab') { window._ghk = keyOf(S.items[k]); html = tabHTML(window._ghk); }
         else if (state.league === 'f1') { const evs = f1ListEvs() || [], e = evs[k]; html = e ? f1BigHTML(e, k) : ''; } /* F1 big card: swipe to the next / previous GP */
         else { const n = neighborKeys()[off < 0 ? 0 : 1], ev = n && state.dayC[n.key]; html = Array.isArray(ev) ? (ev.length ? (hStyle() && HCARD[hStyle()] ? hBody(hStyle(), ev, state.league) : listBody(ev, state.league)) : msg('No games on this day.')) : msg('Loading…'); }
         ghost(S, html, off); });
@@ -2120,6 +2127,11 @@ function listLock() { if (topView() !== 'list' || window._stAnim) return; const 
 document.addEventListener('click', ev => { if (!$app.querySelector('.ylist') || ev.target.closest('.ybtn, .ylist, [data-cmpcar]')) return; let ch = false;
   [state.lv, state.player, state.team, state.cmp].forEach(o => { if (!o) return; ['yOpen', 'sOpen', 'syOpen', 'brOpen', 'glYOpen', 'carOpen'].forEach(k => { if (o[k]) { o[k] = false; ch = true; } }); });
   if (ch) { ev.stopPropagation(); ev.preventDefault(); render(); } }, true);
+/* swipe ghost for a switcher above the pane: the other side's content, built from what is already loaded */
+function segGhostHTML(btn) { const v = state.lv, d = btn.dataset; if (!v) return '';
+  try { if (d.f1m) { const v2 = Object.assign({}, v, { m: d.f1m }), y = v.y || F1.listY || f1CurY(); return v.kind === 'f1std' ? f1StdHTML(v2, y) : f12HeatHTML(v2, y); }
+    if (d.lvtm) { const v2 = Object.assign({}, v, { tm: d.lvtm }), c = state.lvC[lvKey(v2)]; if (d.lvtm === 'teams') return lteamsHTML(v2); return c && c.cats && !c.loading ? lstatsHTML(v2, c) : msg('Loading…'); } } catch (e) {}
+  return msg('Loading…'); }
 function render() {
   if (window._restoreKey && (window._restoreKey !== location.hash || window._restoreVK !== snapVK())) window._restoreKey = null;
   if (window._restoreKey != null && window._restoreKey === location.hash && window._restoreVK === snapVK()) { window._restoreKey = null; state.lastView = viewKey(); window.scrollTo(0, window._restoreY || 0); window._backPend = false; requestAnimationFrame(() => { try { detLock(); listLock(); } catch (e) {} }); return; }
@@ -2255,7 +2267,7 @@ function stripWire() { const s = document.getElementById('strip'); if (!s || !s.
   s.addEventListener('touchstart', e => { snaps(); s._tx0 = e.touches && e.touches[0] ? e.touches[0].clientX : null; s._ty0 = e.touches && e.touches[0] ? e.touches[0].clientY : 0; s._sl0 = s.scrollLeft; if (s._tx0 != null && (s._tx0 < 18 || s._tx0 > window.innerWidth - 18)) { s._u = 0; return; } /* screen edge: the system back gesture, not the strip */ BS = null; s._u = 1; s._t = 1; s._sc = 0; s._tap = null; s._cur = s.querySelector('.on'); go(); }, { passive: true });
   const up = () => { s._t = 0; if (!s._sc && Math.abs(s._tdx || 0) > 24) s._sc = 1; /* a pull at the very end (strip can't move) still picks */ if (!s._sc) s._u = 0; }; s.addEventListener('touchend', up, { passive: true }); s.addEventListener('touchcancel', up, { passive: true });
   s._roll = b => Math.abs(s.scrollLeft - tgtOf(b)) >= 3;
-  s.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!ev.isTrusted || !b || !s.contains(b)) return; const tgt = tgtOf(b); if (Math.abs(s.scrollLeft - tgt) < 3) { s._u = 0; s._tap = null; return; } ev.preventDefault(); ev.stopPropagation(); s._u = 1; s._t = 0; s._sc = 1; s._tap = b; s._cur = s._cur || s.querySelector('.on'); s.scrollTo({ left: tgt, behavior: 'smooth' }); go(); rest = -12; }, true);
+  s.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!ev.isTrusted || !b || !s.contains(b)) return; const tgt = tgtOf(b); if (Math.abs(s.scrollLeft - tgt) < 3 || !b.classList.contains('on')) { s._u = 0; s._tap = null; return; } /* another day / week: opens at once (the new strip rolls to it by itself); only the current one rolls back into place first */ ev.preventDefault(); ev.stopPropagation(); s._u = 1; s._t = 0; s._sc = 1; s._tap = b; s._cur = s._cur || s.querySelector('.on'); s.scrollTo({ left: tgt, behavior: 'smooth' }); go(); rest = -12; }, true);
   s.addEventListener('scroll', () => { if (s._u) s._sc = 1; }, { passive: true });
   /* the chosen item can also change from outside (F1 tap that needs no roll, back to the current round…): keep the strip on it */
   { let q = 0; new MutationObserver(() => { if (s._u) return; cancelAnimationFrame(q); q = requestAnimationFrame(() => { const on = s.querySelector('button.on'); if (on && Math.abs(s.scrollLeft - tgtOf(on)) > 3) s.scrollTo({ left: tgtOf(on), behavior: 'smooth' }); wheel(); }); }).observe(s, { subtree: true, attributes: true, attributeFilter: ['class'] }); }
@@ -2346,6 +2358,13 @@ function hDots(lg, days) {
   (mode === 'day' ? perDay() : getJson(base + ymd(a) + '-' + ymd(miss[miss.length - 1])).then(j => { if (!j || !Array.isArray(j.events)) throw 0; tally(j.events); },
     () => { try { localStorage.setItem('hdotMode', 'day'); } catch (e) {} return perDay(); })).finally(() => { hDots.busy = null; });
 }
+/* header title (small date line + big label) for a strip button – same rules as hHead; used to update the title the moment a swipe lands */
+function hTitleSet(btn) { try { const h = $app.querySelector('header .hBt'), sm = h && h.querySelector('small'), bg = h && h.querySelector('b'); if (!sm || !bg) return;
+  const usd = (x, hh) => { const t = new Date(new Date(x).getTime() + hh * 36e5); return H_MO[t.getUTCMonth()] + ' ' + t.getUTCDate(); };
+  if (state.league === 'nfl') { const wr = String(btn.dataset.wr || '').split('|'); if (wr.length === 2) sm.textContent = (usd(wr[0], 12) + ' – ' + usd(wr[1], -12)).toUpperCase();
+    if (btn.dataset.hl) bg.textContent = btn.dataset.hl; return; }
+  const m = /(\d{4})-?(\d{2})-?(\d{2})/.exec(btn.dataset.date || ''); if (!m) return; const d = new Date(+m[1], +m[2] - 1, +m[3]), rel = hDayLab(d), isRel = rel !== DAYS[d.getDay()], dt = H_MO[d.getMonth()] + ' ' + d.getDate();
+  sm.textContent = (isRel ? H_WD[d.getDay()] + ', ' + dt : dt).toUpperCase(); bg.textContent = isRel ? rel : H_WD[d.getDay()]; } catch (e) {} }
 function hHead(HS, items, onIdx, fav) {
   const lg = state.league, nfl = lg === 'nfl', d = state.date, cur = items[onIdx], quick = !fav && LEAGUES[lg];
   const ic = (a, t, svg) => `<button class="hic" ${a} aria-label="${t}">${svg}</button>`;
@@ -2362,7 +2381,7 @@ function hHead(HS, items, onIdx, fav) {
   if (!nfl && !fav && items.length) { const ds = items.slice(Math.max(0, onIdx - 3), onIdx + 4).map(dOf).filter(Boolean); setTimeout(() => hDots(lg, ds), 0); }
   const hA = hStyle() === 'NA';
   return `<header class="lyc hsh hB${hA ? ' hdA' : ''}"${hA ? ` style="--lc:${HLC[fav ? 'fav' : lg] || 'var(--brand)'}"` : ''}>${hA ? `<i class="hwm wm-${fav ? 'fav' : lg}">${esc(fav ? 'FAVS' : (LEAGUES[lg] ? LEAGUES[lg].name : ''))}</i>` : ''}<div class="hBt"><div><small>${small}</small><b>${big}</b></div><div class="hics">${icons}</div></div>
-    ${items.length ? `<div class="hwk hsc st${hStrip()}" id="strip">${items.map(x => { const dd = dOf(x), m = /<small>(.*?)<\/small>(.*)/.exec(x[2]), ws = /data-wr="([^|"]+)\|/.exec(x[1]), wm = ws ? H_MO[new Date(new Date(ws[1]).getTime() + 12 * 36e5).getUTCMonth()].toUpperCase() : '', past = nfl && curWk >= 0 && items.indexOf(x) < curWk; const hc = dd ? ((HDOT[lg] || {})[ymd(dd)] || [0])[0] : 0; return `<button ${x[1]} class="dy ${x[0] ? 'on' : ''}${x[3] ? ' tdy' : ''}${hc > 0 || past ? ' hg' : ''}" style="--h:${dd ? Math.min(1, hc / 14).toFixed(2) : past ? .5 : 0}">${dd ? `<small>${DAYS[dd.getDay()].slice(0, 1)}</small><b>${dd.getDate()}</b>` : m ? `<small>${wm || m[1]}</small><b>${m[2]}</b>` : x[2]}</button>`; }).join('')}</div>` : ''}</header>`;
+    ${items.length ? `<div class="hwk hsc st${hStrip()}" id="strip">${items.map(x => { const dd = dOf(x), m = /<small>(.*?)<\/small>(.*)/.exec(x[2]), ws = /data-wr="([^|"]+)\|/.exec(x[1]), wm = ws ? H_MO[new Date(new Date(ws[1]).getTime() + 12 * 36e5).getUTCMonth()].toUpperCase() : '', past = nfl && curWk >= 0 && items.indexOf(x) < curWk; const hc = dd ? ((HDOT[lg] || {})[ymd(dd)] || [0])[0] : 0; const hl = nfl ? x[2].replace(/<small>(.*?)<\/small>/, (m0, a) => /W$/.test(a) ? a : a + ' ').replace(/<[^>]*>/g, '').trim() : ''; return `<button ${x[1]}${hl ? ` data-hl="${esc(hl)}"` : ''} class="dy ${x[0] ? 'on' : ''}${x[3] ? ' tdy' : ''}${hc > 0 || past ? ' hg' : ''}" style="--h:${dd ? Math.min(1, hc / 14).toFixed(2) : past ? .5 : 0}">${dd ? `<small>${DAYS[dd.getDay()].slice(0, 1)}</small><b>${dd.getDate()}</b>` : m ? `<small>${wm || m[1]}</small><b>${m[2]}</b>` : x[2]}</button>`; }).join('')}</div>` : ''}</header>`;
 }
 function lyHead(o) { const lg = state.league, fav = lg === 'fav';
   const lgs = [...Object.entries(LEAGUES).map(([id, v]) => [`data-league="${id}"`, v.name, id === lg, id === 'nfl' ? 'Football' : id === 'nba' ? 'Basketball' : id === 'nhl' ? 'Hockey' : v.name]), ['data-f1="1"', 'F1', lg === 'f1', 'Racing']];
@@ -5688,7 +5707,7 @@ $app.addEventListener('click', ev => {
   if (d.f1race) { f1CancelAnim(); F1.goTop = 1; window._f1y = d.f1ry || (v && v.y) || null; location.hash = '#/f1/race/' + d.f1race; return; }
   if (d.f1drv || d.f1con) { F1.goTop = 1; const ry = v && v.kind === 'f1race' ? ((F1.ev || {})[v.cat] || {})._y : v && v.y; window._f1y = ry || null; location.hash = '#/f1/' + (d.f1drv ? 'drv/' + d.f1drv : 'con/' + d.f1con); return; }
   if (!v) return;
-  if (d.f1m) { const ch = v.m !== d.f1m; v.m = d.f1m; window._f1m = d.f1m; render(); if (ch && window.scrollY > 0) smoothTop(); return; }
+  if (d.f1m) { const ch = v.m !== d.f1m; v.m = d.f1m; window._f1m = d.f1m; render(); if (ch) window.scrollTo(0, 0); /* the other table opens at its top straight away */ return; }
   if (d.f1yo) { v.yOpen = !v.yOpen; v.sOpen = false; render(); return; }
   if (d.f1so) { v.sOpen = !v.sOpen; v.yOpen = false; render(); return; }
   if (d.f1y) { v.y = +d.f1y; v.yOpen = false; v.exp = {}; v.err = null; render(); f1Load(v); return; }
