@@ -1512,6 +1512,12 @@ html.sw2 .seg.seg.seg > button.on::after,html.sw2 .seg.seg.seg > button::after{d
 html .seg.seg.seg > button{font-size:15px !important}
 /* Tabs stats: Players | Teams sits as far from the first heading / tile row as the standings switcher from its card */
 .pane:has(> .nth:first-child),.pane:has(> .ntl:first-child){padding-top:0 !important;border-radius:0 !important}.pane > .nth:first-child{margin-top:0 !important;padding-top:0 !important}
+/* bracket: round title and page count at the switcher size */
+.brp .sec{font-size:15px !important}.brpn{font-size:15px !important;top:0 !important}
+/* standings: streak chips in one column — the value column fits the widest record (NBA 88-88) / points (NHL 1XX PTS) */
+.f2r.nst > span{min-width:60px !important}
+/* loading anywhere: no shrunken card — the card disappears and only the spinner shows on black */
+.pane:has(> .msg.ld:only-child),.pane:has(> .seg:first-child + .msg.ld:last-child),.pane:has(> .ysel:first-child + .msg.ld:last-child){background:none !important;box-shadow:none !important}
 </style>
 </head>
 <body>
@@ -2193,7 +2199,7 @@ window.isSAm = () => navigator.standalone === true || (window.matchMedia && matc
 function smoothTop(ms) { ms = ms || 380; const y0 = window.scrollY; cancelAnimationFrame(_stA); if (y0 < 2) { window.scrollTo(0, 0); return; }
   document.body.style.minHeight = (y0 + window.innerHeight) + 'px'; window._stAnim = 1; const t0 = performance.now();
   const f = now => { const u = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - u, 3); window.scrollTo(0, Math.round(y0 * (1 - e))); if (u < 1) _stA = requestAnimationFrame(f); else { document.body.style.minHeight = ''; window._stAnim = 0; window._scrollMem[location.hash] = window.scrollY; try { listLock(); detLock(); } catch (er) {} } }; _stA = requestAnimationFrame(f); }
-function detLock() { const v = topView(); if (window._stAnim) return; const lk = (v === 'player' && state.player && /^(ov|bio|news)$/.test(state.player.tab)) || (v === 'team' && state.team && state.team.tab === 'news');
+function detLock() { const v = topView(); if (window._stAnim) return; const lk = (v === 'player' && state.player && /^(ov|bio|news)$/.test(state.player.tab)) || (v === 'team' && state.team && state.team.tab === 'news') || (v === 'lv' && state.lv && state.lv.kind === 'f1drv' && !state.lv.yOpen); /* F1 driver card: fits the screen with Home → no page scroll */
   if (lk && document.documentElement.scrollHeight - window.innerHeight < (state.player && state.player.tab === 'bio' ? 40 : 120)) { window.scrollTo(0, 0); document.documentElement.classList.add('lock1'); } }
 function listLock() { if (topView() !== 'list' || window._stAnim) return; const m = $app.querySelector(':scope > main'), n = m ? m.querySelectorAll('[data-game]').length : 99; if (n <= 4 && document.documentElement.scrollHeight - window.innerHeight < 220) { window.scrollTo(0, 0); document.documentElement.classList.add('lock1'); } }
 /* an open year / session dropdown closes on a tap anywhere outside it (that tap does nothing else) */
@@ -2363,7 +2369,9 @@ const hRow = (e, t, ab) => `<div class="hr ${hLose(e, t) ? 'lose' : ''}">${logoI
 /* the leader bar = the best player(s) of THIS game.
    NFL: the one player with the most fantasy-style points over the whole box score (pass yds/25 + 4·TD − 2·INT, rush & rec yds/10 + 6·TD, 0.5 per catch; all categories added up)
    NHL: per team the most points, goals first on a tie, shown as G+A · NBA: per team the most points */
-const GLD = {};
+/* finished games' leaders are kept on the device (they never change), so a refresh or a new launch shows them at once with no jump */
+const GLD = (() => { try { const o = JSON.parse(localStorage.getItem('gld1') || '{}'), now = Date.now(); Object.keys(o).forEach(k => { if (!o[k] || now - o[k].t > 3 * 864e5) delete o[k]; else o[k].busy = 0; }); return o; } catch (e) { return {}; } })();
+let _gldSave = 0; const gldSave = () => { clearTimeout(_gldSave); _gldSave = setTimeout(() => { try { const o = {}; Object.entries(GLD).filter(([k, x]) => x && x.done && 'html' in x).slice(-200).forEach(([k, x]) => { o[k] = { t: x.t, done: 1, html: x.html }; }); localStorage.setItem('gld1', JSON.stringify(o)); } catch (e) {} }, 800); };
 const hLdrs = e => { const lg = e.league || state.league;
   if (lg === 'nfl' || lg === 'nhl') { gLdrLoad(e); const c = GLD[e.id]; return c && c.html ? c.html : ''; }
   const L = [e.away, e.home].filter(t => t.ldr && t.ldr.n);
@@ -2371,7 +2379,7 @@ const hLdrs = e => { const lg = e.league || state.league;
 function gLdrLoad(e) { const lg = e.league || state.league; if (e.state !== 'in' && e.state !== 'post') return; const c = GLD[e.id];
   if (c && (c.busy || (c.done && e.state === 'post') || Date.now() - c.t < 60e3)) return;
   GLD[e.id] = Object.assign({}, c, { busy: 1, t: Date.now() });
-  getJson(API + LEAGUES[lg].path + '/summary?event=' + e.id).then(sum => { GLD[e.id] = { t: Date.now(), done: e.state === 'post', html: gLdrHTML(sum, lg) };
+  getJson(API + LEAGUES[lg].path + '/summary?event=' + e.id).then(sum => { GLD[e.id] = { t: Date.now(), done: e.state === 'post', html: gLdrHTML(sum, lg) }; if (e.state === 'post') gldSave();
     const el = $app.querySelector(`.nA[data-game="${e.id}"]`); if (el) { const tmp = document.createElement('div'); tmp.innerHTML = HCARD.NA(e); if (tmp.firstElementChild && el.outerHTML !== tmp.innerHTML) el.replaceWith(tmp.firstElementChild); } })
     .catch(() => { GLD[e.id] = Object.assign({}, GLD[e.id], { busy: 0 }); }); }
 function gLdrHTML(sum, lg) { const P = (sum && sum.boxscore && sum.boxscore.players) || [], nm = a => (a && (a.shortName || (a.displayName && shortNm(a.displayName)))) || '', /* short names like the game stats (R. Stevenson), so the numbers stay visible */ ix = (st, l) => (st.labels || []).indexOf(l), nv = x => parseFloat(String(x == null ? '' : x).replace(/,/g, '')) || 0;
@@ -2396,7 +2404,7 @@ const hGC = e => { try { return gameCols({ ev: e, league: e.league || state.leag
 const HCARD = {
   NA: e => { const a = e.away, h = e.home, lg = e.league || state.league, GC = hGC(e), sc = e.state === 'pre' ? `<span class="nt">${esc(statusText(e))}</span>` : `<span class="${hLose(e, a) ? 'lose' : ''}">${esc(a.score)}</span><i>–</i><span class="${hLose(e, h) ? 'lose' : ''}">${esc(h.score)}</span>`, L = (e.state === 'in' || e.state === 'post') && hLdrs(e);
     return `<div class="nA" ${hAttr(e)} style="--ca:${GC[0]};--ch:${GC[1]}">${e.state === 'pre' ? '<div class="wm">VS</div>' : ''}<div class="tp"><span>${esc(LEAGUES[lg] ? LEAGUES[lg].name : lg.toUpperCase())}</span><span>${e.state === 'in' ? `<em class="nlv">● ${esc(hLiveT(e))}</em>` : e.state === 'post' ? esc(statusText(e)) : lg === 'nfl' && state.league !== 'fav' ? nflDay(e) : 'Today'}</span></div>
-      <div class="mt"><div class="t">${logoImg(a.logo)}<div><b class="${hLose(e, a) ? 'lose' : ''}">${esc(a.abbr || a.name)}</b><small>${hRec(a)}</small></div></div><div class="sc">${sc}</div><div class="t h"><div><b class="${hLose(e, h) ? 'lose' : ''}">${esc(h.abbr || h.name)}</b><small>${hRec(h)}</small></div>${logoImg(h.logo)}</div></div>${L ? `<div class="bx"><span>LEADERS</span><span>${L}</span></div>` : ''}</div>`; },
+      <div class="mt"><div class="t">${logoImg(a.logo)}<div><b class="${hLose(e, a) ? 'lose' : ''}">${esc(a.abbr || a.name)}</b><small>${hRec(a)}</small></div></div><div class="sc">${sc}</div><div class="t h"><div><b class="${hLose(e, h) ? 'lose' : ''}">${esc(h.abbr || h.name)}</b><small>${hRec(h)}</small></div>${logoImg(h.logo)}</div></div>${L || (((lg === 'nfl' || lg === 'nhl') && (e.state === 'in' || e.state === 'post') && !(GLD[e.id] && 'html' in GLD[e.id])) ? ' ' : '') ? `<div class="bx"><span>LEADERS</span><span>${L || '&nbsp;'}</span></div>` : ''}</div>`; },
   C2: e => HCARD.NA(e),
 };
 function hGroups(evs, lg) {
@@ -5168,7 +5176,7 @@ function renderLeaders() {
       { const bmb = ev.target.closest('[data-bmsw]'); if (bmb) { const k = bmb.dataset.bmsw; try { localStorage.setItem('bmenu', k); } catch (er) {} close(); render(); return; } }
       
       if (!ev.target.closest('[data-cc]')) return;
-      try { Object.keys(localStorage).forEach(k => { if (/^(lgs\d*_|lgsy_|tps\d*_|athc$|thc$|d2g$|yhas$|hdot$|hdotMode$)/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
+      try { Object.keys(localStorage).forEach(k => { if (/^(lgs\d*_|lgsy_|tps\d*_|athc$|thc$|d2g$|yhas$|hdot$|hdotMode$|gld1$)/.test(k)) localStorage.removeItem(k); }); } catch (e) {} Object.keys(GLD).forEach(k => delete GLD[k]);
       JC.clear(); [THC, D2G, YHAS, HDOT].forEach(o => Object.keys(o).forEach(k => delete o[k]));
       state.lgs = {}; state.athC = {}; state.lvC = {}; state.std = {}; _prefetched = {};
       m.innerHTML = '<button>Clearing…</button>';
@@ -6009,7 +6017,7 @@ $app.addEventListener('click', ev => {
   } else if (d.team !== undefined) {
     state.game.team = parseInt(d.team); render();
   } else if (d.refresh !== undefined) {
-    window._forceT = Date.now(); if (typeof F1 !== 'undefined') { F1.bt = {}; F1.rdv = {}; F1.rdp = {}; F1.rd = {}; F1.lvd = {}; } Object.keys(GLD).forEach(k => delete GLD[k]);
+    window._forceT = Date.now(); if (typeof F1 !== 'undefined') { F1.bt = {}; F1.rdv = {}; F1.rdp = {}; F1.rd = {}; F1.lvd = {}; } Object.keys(GLD).forEach(k => { if (GLD[k] && !GLD[k].done) GLD[k] = Object.assign({}, GLD[k], { t: 0, busy: 0 }); }); /* refresh: finished games keep their leaders; live ones refetch but keep showing the old line meanwhile */
     const v = topView();
     const rb = ev.target.closest('[data-refresh]'); if (rb) { rb.classList.add('spin'); setTimeout(() => rb.classList.remove('spin'), 800); }
     if (v === 'player') { const p = state.player; p.done = false; p.loaded = false; p.post = null; p.news = null; render(); loadPlayer(); }
