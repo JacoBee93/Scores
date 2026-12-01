@@ -1496,15 +1496,20 @@ html.sw2 .seg.seg.seg > button.on::after,html.sw2 .seg.seg.seg > button::after{d
 .brm.n2 .brt b{color:#fff}.brm.n2 .brt.lose b,.brm.n2 .brt.lose .brv{color:rgba(255,255,255,.5)}
 /* standings rows: streak chip, record / points and the name block share one centre line; the record is at least as tall as the chip */
 .f2r.nst .sk{height:18px !important;min-width:28px;padding:0 5px;font-size:12px;line-height:1;border-radius:5px}
-.f2r.nst > span{font-size:24px !important;line-height:1 !important;display:flex;align-items:baseline;justify-content:flex-end;transform:translateY(-1px)}
+.f2r.nst > span{font-size:21px !important;line-height:1 !important;display:flex;align-items:baseline;justify-content:flex-end;transform:translateY(-1px)}
 .f2r.nst > span small{font-size:11px !important}
 /* dropdowns: a solid ▼ / ▲ like the F1 position changes instead of the chevron */
 .ybtn .chev,.cmps .chev,.f1yb .chev,.f2syb .chev{width:auto !important;height:auto !important;border:0 !important;transform:translateY(.5px) !important;transition:none;font-family:-apple-system,system-ui,sans-serif;font-style:normal;font-size:11px;line-height:1;display:inline-flex;align-items:center;margin-left:8px;color:#fff}
+.ybtn .chev{margin-left:6px !important}header .tys .ybtn .chev{margin-left:4px !important} /* gap 8 + this = the bubble's right padding */
 .ybtn .chev::before,.cmps .chev::before,.f1yb .chev::before,.f2syb .chev::before{content:'▼'}
 .ybtn .chev.up::before,.cmps .chev.up::before,.f1yb .chev.up::before,.f2syb .chev.up::before{content:'▲'}
-.f1yb .chev{font-size:.5em;margin-left:.4em;vertical-align:.18em !important;display:inline-block}
+.f1yb .chev{font-size:.5em;margin-left:.4em;vertical-align:.34em !important;display:inline-block}
 /* F1 driver: the season line is a year picker */
 .f2sys .ysel{margin:0}.f2syb{display:inline-flex;align-items:center;background:none;padding:4px 2px;color:#fff;font:inherit}.f2sys .ylist{left:50%;transform:translateX(-50%);min-width:150px}.f2syb .chev{font-size:10px;margin-left:7px}
+/* one switcher text size everywhere (= Switch 2.0); the red underline style stays */
+.dtabs button,.dtabs.sm button,.dtabs.five button{font-size:15px !important;letter-spacing:.3px !important}
+.dtabs.five{gap:12px !important}
+html .seg.seg.seg > button{font-size:15px !important}
 </style>
 </head>
 <body>
@@ -4453,7 +4458,7 @@ async function loadLV() {
       if (v.league === 'nhl') { const pri = n => /^points$/i.test(n) ? 0 : /^goals$/i.test(n) ? 1 : /^assists$/i.test(n) ? 2 : /plus.?minus/i.test(n) ? 3 : /penaltyMinutes/i.test(n) ? 4 : 5; cats.sort((a, b) => pri(String(a.name)) - pri(String(b.name))); }
       const all = [...new Set(cats.concat(psCats.filter(x => x.c).map(x => x.c)))].flatMap(c => c.rows).filter(r => r.ref);
       state.lvC[key] = { cats, ps: psCats, loading: true };
-      psFallback(v, key, psCats);
+      const fbP = psFallback(v, key, psCats).catch(() => {});
       let i = 0;
       const worker = async () => { while (i < all.length) { const r = all[i++]; const id = (r.ref.match(/athletes\/(\d+)/) || [])[1]; try { r.a = state.athC[id] || (state.athC[id] = await getJson(String(r.ref).replace(/^http:/, 'https:'))); } catch (e) { r.a = { id, displayName: '' }; } } };
       await Promise.all(Array.from({ length: 8 }, worker));
@@ -4482,6 +4487,7 @@ async function loadLV() {
           (j.athletes || []).forEach(x => { const a = x.athlete || {}, t = a.teamId || (a.team && a.team.id); if (!a.id) return; if (t) tmap[a.id] = String(t); else if (a.teamShortName) { const tm = (state.teamList[v.league] || []).find(z => z.abbr === a.teamShortName); if (tm) tmap[a.id] = tm.id; } }); } catch (e) {} }));
         let ch = 0; cats.forEach(c => c.rows.forEach(r => { const id = ((r.ref || '').match(/athletes\/(\d+)/) || [])[1]; if (id && tmap[id]) { r.tid = [0, tmap[id]]; ch++; } }));
         if (ch && state.lv === v && topView() === 'lv') render(); })();
+      if (hNew()) await Promise.race([fbP, new Promise(r => setTimeout(r, 6000))]); /* Tabs: tiles show only once every value is final (qualified leaders + fallbacks), nothing changes after they appear */
       state.lvC[key].loading = false;
       if (!cats.length) state.lvC[key].err = 'League stats not available.';
     }
@@ -4688,7 +4694,7 @@ async function psFallback(v, key, ps) { const L = LEAGUES[v.league];
       if (!at || !a) return;
       const ac = (a.categories || []).find(q => q.name === at[0]), arr = (ac && (ac.totals || ac.values)) || [], raw = arr[at[1]]; if (raw == null || raw === '') return;
       const n = parseFloat(String(raw).replace(/,/g, '')), val = /pct/i.test(stat) && n > 0 && n <= 1 ? (n * 100).toFixed(1) : String(raw);
-      const ath = a.athlete || {}; x.c = { name: stat, abbr: '', title: x.t, rows: [{ val, a: ath, tid: ['', String(ath.teamId || (ath.team && ath.team.id) || '')] }] }; } catch (e) {} }));
+      const ath = a.athlete || {}; x.c = { name: stat, abbr: '', title: x.t, fbc: cg, rows: [{ val, a: ath, tid: ['', String(ath.teamId || (ath.team && ath.team.id) || '')] }] }; } catch (e) {} }));
   if (state.lv === v && topView() === 'lv' && hNew()) render(); }
 /* tile watermark: the category's full name in two lines, faint, running over the right edge */
 const psWm = t => { const w = String(t || '').toUpperCase().split(/\s+/); return w.length > 1 ? esc(w[0]) + '<br>' + esc(w.slice(1).join(' ')) : esc(w[0] || ''); };
@@ -4699,7 +4705,9 @@ function nStatsHTML(v, c) { const lg = v.league, TM = tid => (state.teamList[lg]
   let hh = '', shown = null; /* a group heading only once one of its tiles has data */
   list.forEach(x => { if (x.h) hh = x.h; const cat = x.c, r = cat && cat.rows[0]; if (!r) return;
     if (hh !== shown) { if (open) out += '</div>'; out += (hh ? `<div class="nth">${esc(String(hh).replace(/\s*Leaders$/i, ''))}</div>` : '') + '<div class="ntl">'; open = true; shown = hh; } const a = r.a || {}, tm = TM(r.tid && r.tid[1]);
-    out += `<div class="nti" data-cl="${esc(cat.name || '')}" data-cla="${esc(cat.abbr || '')}" data-clt="${esc(x.t)}" style="--tc:${col(tm)}"><div class="wm">${psWm(x.t)}</div><div class="lb">${esc(x.t)}</div><b class="v">${esc(r.val)}</b><b class="nm">${esc(a.displayName ? String(a.displayName).split(' ').slice(-1)[0] : '…')}${tm.name ? ` <span>· ${esc(String(tm.name).split(' ').slice(-1)[0])}</span>` : ''}</b></div>`; });
+    /* return tiles: ESPN's leaders table has no proper list for them → the tile opens the leading player instead */
+    const tap = cat.fbc === 'returning' && a.id ? `data-player="${esc(a.id)}" data-pl="${lg}" data-pn="${esc(a.displayName || '')}" data-pp="${esc((a.position && a.position.abbreviation) || '')}" data-pt="${esc(tm.name || '')}"` : `data-cl="${esc(cat.name || '')}" data-cla="${esc(cat.abbr || '')}" data-clt="${esc(x.t)}"`;
+    out += `<div class="nti" ${tap} style="--tc:${col(tm)}"><div class="wm">${psWm(x.t)}</div><div class="lb">${esc(x.t)}</div><b class="v">${esc(r.val)}</b><b class="nm">${esc(a.displayName ? String(a.displayName).split(' ').slice(-1)[0] : '…')}${tm.name ? ` <span>· ${esc(String(tm.name).split(' ').slice(-1)[0])}</span>` : ''}</b></div>`; });
   return out + (open ? '</div>' : ''); }
 function nTeamsHTML(v, c) { const lg = v.league, C = c.catsPS && c.catsPS.length ? c.catsPS : c.cats;
   let out = '', open = false;
@@ -4709,7 +4717,7 @@ function nTeamsHTML(v, c) { const lg = v.league, C = c.catsPS && c.catsPS.length
   return out + (open ? '</div>' : ''); }
 function lstatsHTML(v, c) {
   if (!c.cats || !c.cats.length) return msg(c.err || 'League stats not available.');
-  if (hNew()) return nStatsHTML(v, c);
+  if (hNew()) return c.loading ? msg('Loading…') : nStatsHTML(v, c);
   return c.cats.map(cat => `<section class="lcat"><div class="lh2">${esc(cat.title)}</div>${cat.rows.map((r, i) => {
     const a = r.a || {}, tid = r.tid && r.tid[1], tm = (state.teamList[v.league] || []).find(x => x.id === tid) || {}, pos = (a.position && a.position.abbreviation) || '';
     return `<div class="ldr ${i === 0 ? 'top' : ''}" data-player="${esc(a.id || '')}" data-pl="${v.league}" data-pn="${esc(a.displayName || '')}" data-pp="${esc(pos)}" data-pj="${esc(a.jersey || '')}" data-pt="${esc(tm.name || '')}"><span class="rk">${i + 1}</span><span class="hsw"><img class="hs" src="${esc(hsOf(a, v.league))}" alt="" onerror="this.onerror=null;this.src=SIL">${tm.logo || tm.abbr ? `<img class="tlb" src="${esc(teamLogoOf(v.league, { id: tm.id, abbr: tm.abbr }))}" alt="" onerror="this.remove()">` : ''}</span><div class="ln"><span class="pn" style="font-family:var(--num);font-weight:700;font-size:17px">${esc(a.displayName ? shortNm(a.displayName) : '…')}</span>${v.league === 'nhl' && pos ? `<small class="lpos">${esc(pos)}</small>` : ''}</div><span class="lv2">${esc(r.val)}</span></div>`;
@@ -5564,13 +5572,14 @@ function f12Rows(R, timeOf, outFrom) { const W = f1Wait(R, timeOf); if (W) timeO
 /* F1 2.0 driver page: compact header, race-position chart, qualifying-position chart, championship position by season, results list */
 function f12PosChart(title, P, n, labels, tc, maxP) { const W = Math.max(280, Math.round((document.documentElement.clientWidth || 402) - 44)), /* real pixel width: the pane edge is the only margin, nothing gets stretched */ H = 128, L = 30, B = 16, N = Math.max(2, n), X = i => L + 6 + i * (W - L - 14) / (N - 1), hh = (H - B - 17) / 2, Y = p => { p = Math.min(p, maxP); return 7 + (p <= 10 ? (p - 1) / 9 * hh : hh + (p - 10) / Math.max(1, maxP - 10) * hh); }; /* P1–P10 takes the same height as P10–last */
   const tk = [1, 10, maxP].filter((t, i, A) => t <= maxP && A.indexOf(t) === i); const grid = tk.map(t => `<line x1="${L}" x2="${W}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}"/><text x="0" y="${(Y(t) + 4).toFixed(1)}" text-anchor="start">P${t}</text>`).join('') + labels.map((l, i) => l ? `<text class="xl" x="${X(i).toFixed(1)}" y="${H - 2}" text-anchor="middle">${esc(l)}</text>` : '').join('');
+  const PT = /^RACE/.test(title); /* race chart: P4–P10 (points) in the heat-map green, so a points finish shows at a glance */
   const yb = Y(maxP) + 8, py = q => q.p ? Y(q.p) : yb, line = P.map(q => `${X(q.i).toFixed(1)},${py(q).toFixed(1)}`).join(' '), MC = ['', '#d4af37', '#c0c0c0', '#cd7f32'];
-  const mk = P.map(q => q.p ? `<circle cx="${X(q.i).toFixed(1)}" cy="${Y(q.p).toFixed(1)}" r="${q.p <= 3 ? 4 : 2.6}" fill="${MC[q.p] || tc}" stroke="#111113" stroke-width="1.5"/>` : `<circle cx="${X(q.i).toFixed(1)}" cy="${yb.toFixed(1)}" r="5.5" fill="#111113"/><text class="dx${q.ns ? ' ns' : ''}" x="${X(q.i).toFixed(1)}" y="${(yb + 4).toFixed(1)}" text-anchor="middle">✕</text>`).join('');
+  const mk = P.map(q => q.p ? `<circle cx="${X(q.i).toFixed(1)}" cy="${Y(q.p).toFixed(1)}" r="${q.p <= 3 ? 4 : PT && q.p <= 10 ? 3.2 : 2.6}" fill="${MC[q.p] || (PT && q.p <= 10 ? '#2e7d5b' : tc)}" stroke="#111113" stroke-width="1.5"/>` : `<circle cx="${X(q.i).toFixed(1)}" cy="${yb.toFixed(1)}" r="5.5" fill="#111113"/><text class="dx${q.ns ? ' ns' : ''}" x="${X(q.i).toFixed(1)}" y="${(yb + 4).toFixed(1)}" text-anchor="middle">✕</text>`).join('');
   const last = P.length ? P[P.length - 1].i : -1, fut = last < N - 1 && last >= 0 ? `<rect class="fz" x="${X(last + .5).toFixed(1)}" y="6" width="${(W - X(last + .5)).toFixed(1)}" height="${H - B - 6}"/>` : '';
   const data = P.map(q => ({ x: +X(q.i).toFixed(1), y: +py(q).toFixed(1), t: q.t, c: q.p ? F2PC(q.p) : q.ns ? 'zn' : 'zd', v: q.p ? 'P' + q.p : q.xl || 'DNF', s: q.s || '' }));
-  const el = window._f2el, fy = Y(maxP), AN = (attr, from, to) => el == null ? '' : `<animate attributeName="${attr}" from="${from}" to="${to}" begin="${(-el / 1000).toFixed(3)}s" dur=".9s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".3 .7 .25 1"/>`;
+  const el = window._f2el, fy = Y(maxP), AN = (attr, from, to) => el == null ? '' : `<animate attributeName="${attr}" from="${from}" to="${to}" begin="${(-el / 1000).toFixed(3)}s" dur="1.3s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".3 .7 .25 1"/>`;
   const flat = P.map(q => `${X(q.i).toFixed(1)},${fy.toFixed(1)}`).join(' ');
-  const mkA = el == null ? mk : P.map(q => { const cx = X(q.i).toFixed(1), cy = (q.p ? Y(q.p) : yb).toFixed(1); return q.p ? `<circle cx="${cx}" cy="${cy}" r="${q.p <= 3 ? 4 : 2.6}" fill="${MC[q.p] || tc}" stroke="#111113" stroke-width="1.5">${AN('cy', fy.toFixed(1), cy)}</circle>` : `<g><circle cx="${cx}" cy="${cy}" r="5.5" fill="#111113"/><text class="dx${q.ns ? ' ns' : ''}" x="${cx}" y="${(+cy + 4).toFixed(1)}" text-anchor="middle">✕</text>${el == null ? '' : `<animate attributeName="opacity" from="0" to="1" begin="${(-el / 1000).toFixed(3)}s" dur=".75s" fill="freeze"/>`}</g>`; }).join('');
+  const mkA = el == null ? mk : P.map(q => { const cx = X(q.i).toFixed(1), cy = (q.p ? Y(q.p) : yb).toFixed(1); return q.p ? `<circle cx="${cx}" cy="${cy}" r="${q.p <= 3 ? 4 : PT && q.p <= 10 ? 3.2 : 2.6}" fill="${MC[q.p] || (PT && q.p <= 10 ? '#2e7d5b' : tc)}" stroke="#111113" stroke-width="1.5">${AN('cy', fy.toFixed(1), cy)}</circle>` : `<g><circle cx="${cx}" cy="${cy}" r="5.5" fill="#111113"/><text class="dx${q.ns ? ' ns' : ''}" x="${cx}" y="${(+cy + 4).toFixed(1)}" text-anchor="middle">✕</text>${el == null ? '' : `<animate attributeName="opacity" from="0" to="1" begin="${(-el / 1000).toFixed(3)}s" dur="1.3s" fill="freeze"/>`}</g>`; }).join('');
   return `<div class="f2ch" data-pts='${esc(JSON.stringify(data))}' style="--tc:${tc}"><div class="lb">${esc(title)}</div><div class="tip"></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><g class="gr">${grid}</g>${fut}<polyline points="${line}" fill="none" stroke="${tc}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".9">${AN('points', flat, line)}</polyline>${mkA}<g class="sc"><line y1="6" y2="${H - B}"/><circle r="7"/></g></svg></div>`; }
 function f12DrvPage(v, y, en, evs) { const a = en.athlete || {}, id = String(a.id), tn = f1DrvTeam(y, id), tc = f1TCol(tn);
   const pts = f1SV(en, 'championshipPts') ?? f1SV(en, 'points') ?? 0, rk = f1SV(en, 'rank') || '-';
@@ -5591,7 +5600,7 @@ function f12DrvPage(v, y, en, evs) { const a = en.athlete || {}, id = String(a.i
   /* season picker: only the seasons this driver raced; picking one redraws the charts for that year */
   const yl = [...ys].sort((p, q) => q - p), ypk = `<div class="f2sy f2sys"><i></i><div class="ysel"><button class="f2syb" data-f1yo="1"><b>SEASON ${esc(String(y))}</b><i class="chev ${v.yOpen ? 'up' : ''}"></i></button>${v.yOpen ? `<div class="ylist">${yl.map(x => `<button data-f1y="${x}" class="${x === +y ? 'on' : ''}">Season ${x}</button>`).join('')}</div>` : ''}</div><i></i></div>`;
   /* charts rise from a flat line when the driver opens or the season changes; a re-render during that time picks the animation up where it is */
-  if (v._animY !== +y) { v._animY = +y; v._animT = Date.now(); } { const el = Date.now() - (v._animT || 0); window._f2el = el < 900 ? el : null; }
+  if (v._animY !== +y) { v._animY = +y; v._animT = Date.now(); } { const el = Date.now() - (v._animT || 0); window._f2el = el < 1300 ? el : null; }
   const charts = ypk + f12PosChart('RACE POSITION', race, evs.length, lab, tc, maxP) + f12PosChart('QUALIFYING POSITION', qual, evs.length, lab, tc, maxP) + (ys.length > 1 ? f12PosChart('CHAMPIONSHIP · BY SEASON', car, ys.length, cLab, tc, cMax) : '<div class="f2ch"><div class="lb">CHAMPIONSHIP · BY SEASON</div><div class="f2nod">No career history yet</div></div>');
   const list = `<section class="f2l">${R.filter(r => r.dn).map(r => `<div class="f2r gp" data-f1race="${esc(r.e.id)}" data-f1ry="${y}">${f1Flag(r.e)}<div class="n"><b>${esc(gpn(r.e))}</b>${r.sp ? `<small>Sprint P${r.sp}</small>` : ''}</div><i class="bb ${r.on && r.p ? F2PC(r.p) : 'zd'}">${r.on && r.p ? r.p : '✕'}</i></div>`).join('')}</section>`;
   window._f2el = null; return head + charts; }
