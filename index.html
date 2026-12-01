@@ -4110,12 +4110,13 @@ async function teamPsFast(t, all0, base, catNm) {
     const ab = [a.teamShortName, a.teamAbbreviation, x.teamShortName, x.teamAbbreviation, a.team && a.team.abbreviation].filter(Boolean).map(v => String(v).toUpperCase());
     if (ab.length) { teamField = true; return !!abbr && ab.some(v => v.split('/').includes(abbr)); }
     return false; };
-  const M = {}, ath = new Map();
+  const M = {}, MC = {}, ath = new Map();
   res.forEach(j => { if (!j) return; const rc = j.categories || [];
     (j.athletes || []).forEach(x => { if (!isMine(x)) return; const a = x.athlete || {}, id = String(a.id || ''); if (!id) return;
       if (!ath.has(id)) ath.set(id, { id, displayName: a.displayName || a.fullName || '', fullName: a.fullName, lastName: a.lastName, jersey: a.jersey, position: { abbreviation: (a.position && a.position.abbreviation) || '' } });
-      const m = M[id] || (M[id] = {});
-      (x.categories || []).forEach(ac => { const def = rc.find(c => c.name === ac.name); if (!def) return; const arr = ac.totals || ac.values || []; (def.names || []).forEach((n, k) => { if (arr[k] != null && m[n] == null) m[n] = sackV(ac, n, k, arr); }); }); }); });
+      const m = M[id] || (M[id] = {}), mc = MC[id] || (MC[id] = {});
+      /* values per ESPN category too: 'sacks' / 'interceptions' exist in passing (taken / thrown) and in defense (made) – a blank passing cell must not hide the defensive number */
+      (x.categories || []).forEach(ac => { const def = rc.find(c => c.name === ac.name); if (!def) return; const arr = ac.totals || ac.values || [], cm = mc[ac.name] || (mc[ac.name] = {}); (def.names || []).forEach((n, k) => { if (arr[k] == null) return; const v = sackV(ac, n, k, arr); if (cm[n] == null || cm[n] === '') cm[n] = v; if (m[n] == null || (m[n] === '' && v !== '')) m[n] = v; }); }); }); });
   t.psNoTeam = !teamField;
   if (!ath.size) return null;
   const all = [...ath.values()];
@@ -4129,10 +4130,14 @@ async function teamPsFast(t, all0, base, catNm) {
   if (!tcats.size) return null;
   const seasonN = lg === 'nfl' ? String(y) : (y - 1) + '-' + String(y).slice(2);
   const GEN = /^(gamesPlayed|gamesStarted|teamGamesPlayed)$/;
-  const val = (m, n) => n.includes('-') && m[n] == null ? (n.split('-').every(x => m[x] != null) ? n.split('-').map(x => m[x]).join('-') : undefined) : m[n];
+  const val0 = (m, n) => n.includes('-') && m[n] == null ? (n.split('-').every(x => m[x] != null) ? n.split('-').map(x => m[x]).join('-') : undefined) : m[n];
+  /* the table's own ESPN categories first (Defensive → defensive / defensiveInterceptions / general …), then any category */
+  const prefOf = title => { const t = String(title || '').toLowerCase(); return /defens/.test(t) ? [/^defensive$/i, /^defensiveInterceptions$/i, /^general$/i] : /pass/.test(t) ? [/^passing$/i] : /rush/.test(t) ? [/^rushing$/i] : /receiv/.test(t) ? [/^receiving$/i] : /kick/.test(t) ? [/^kicking$/i] : /punt/.test(t) ? [/^punting$/i] : /return/.test(t) ? [/^returning$/i] : []; };
+  let curTitle = '', curId = '';
+  const val = (m, n) => { const mc = MC[curId] || {}; for (const re of prefOf(curTitle)) for (const cn of Object.keys(mc)) if (re.test(cn)) { const x = val0(mc[cn], n); if (x != null && x !== '') return x; } return val0(m, n); };
   const out = [], hit = new Set();
   all.forEach(a => { const m = M[a.id]; if (!m) return;
-    tcats.forEach(c => { const vals = c.names.map(n => val(m, n)), spec = c.names.map((n, k) => [n, vals[k]]).filter(x => !GEN.test(x[0])), ok = spec.filter(x => x[1] != null).length;
+    tcats.forEach(c => { curTitle = c.title; curId = a.id; const vals = c.names.map(n => val(m, n)), spec = c.names.map((n, k) => [n, vals[k]]).filter(x => !GEN.test(x[0])), ok = spec.filter(x => x[1] != null).length;
       const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isNaN(n) ? null : n; };
       if (!spec.length || spec.filter(x => num(x[1]) != null).length / spec.length < (lg === 'nfl' ? .3 : .5)) return;
       if (!spec.some(x => { const n = num(x[1]); return n != null && n !== 0; })) return;
@@ -4143,7 +4148,7 @@ async function teamPsFast(t, all0, base, catNm) {
 }
 async function loadTeamPlayers(t) {
   if (t.ps || t.rosterLoading) return;
-  const past = !!(t.sy || t.stype === 3), ck = 'tps5_' + t.league + '_' + t.id + (t.sy ? '_' + t.sy : '') + (t.stype === 3 ? '_p' : ''), cached = lsGet(ck, past ? 30 * 864e5 : 6 * 3600e3);
+  const past = !!(t.sy || t.stype === 3), ck = 'tps6_' + t.league + '_' + t.id + (t.sy ? '_' + t.sy : '') + (t.stype === 3 ? '_p' : ''), cached = lsGet(ck, past ? 30 * 864e5 : 6 * 3600e3);
   const lastEnd = Math.max(0, ...(t.events || []).filter(e => e.state === 'post' || e.state === 'in').map(e => new Date(e.date).getTime() + 3.5 * 36e5).filter(x => x < Date.now()));
   if (cached && cached.ts && lastEnd > cached.ts) { /* od ulozeni se dohral zapas -> stahnout znovu */ }
   else if (cached && cached.rows && cached.rows.length) { t.ps = { loading: false, cats: psFromRows(cached.rows), season: cached.season }; if (state.team === t && t.tab === 'stats' && topView() === 'team') render(); return; }
@@ -6022,7 +6027,7 @@ $app.addEventListener('click', ev => {
     const rb = ev.target.closest('[data-refresh]'); if (rb) { rb.classList.add('spin'); setTimeout(() => rb.classList.remove('spin'), 800); }
     if (v === 'player') { const p = state.player; p.done = false; p.loaded = false; p.post = null; p.news = null; render(); loadPlayer(); }
     else if (v === 'game') { const g = state.game; g.ts = null; g.sl = null; g.l5x = null; loadGame(); }
-    else if (v === 'team') { const t = state.team; t.done = false; t.ps = null; t.news = null; if (!t.sy) { const K = lgsKey(t.league); delete state.lgs[K]; delete state.std[K]; t.std = null; try { localStorage.removeItem('lgs5_' + t.league); } catch (e) {} } try { localStorage.removeItem('tps5_' + t.league + '_' + t.id); } catch (e) {} render(); loadTeam(); }
+    else if (v === 'team') { const t = state.team; t.done = false; t.ps = null; t.news = null; if (!t.sy) { const K = lgsKey(t.league); delete state.lgs[K]; delete state.std[K]; t.std = null; try { localStorage.removeItem('lgs5_' + t.league); } catch (e) {} } try { localStorage.removeItem('tps6_' + t.league + '_' + t.id); } catch (e) {} render(); loadTeam(); }
     else if (v === 'lv' && /^f1/.test(state.lv.kind)) { render(); if (typeof f1Load === 'function') f1Load(state.lv); }
     else if (v === 'lv') { const lv = state.lv; if (lv.kind === 'leaders') { lv.data = null; lv.loading = false; render(); loadLeaders(); } else { Object.keys(state.lvC).forEach(k => { if (k.indexOf(lv.kind + lv.league) === 0) delete state.lvC[k]; }); render(); loadLV(); } }
     else if (v === 'list') loadList();
