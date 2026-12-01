@@ -1467,7 +1467,7 @@ header.lyc.hdA.hf1{background:repeating-linear-gradient(45deg,rgba(255,255,255,.
 /* chequered flag (Apple Sports style) behind the F1 header and the driver header */
 header.lyc.hdA.hf1{background:linear-gradient(160deg,rgba(14,14,16,0) 0%,rgba(14,14,16,.55) 45%,var(--card) 78%),conic-gradient(#222225 0 25%,#151517 0 50%,#222225 0 75%,#151517 0) 0 0/40px 40px !important}
 .f2dh{background:linear-gradient(160deg,rgba(14,14,16,0) 0%,rgba(14,14,16,.55) 45%,var(--card) 78%),conic-gradient(#222225 0 25%,#151517 0 50%,#222225 0 75%,#151517 0) 0 0/40px 40px !important}
-.l5seg{margin:2px auto 12px}.h2l{font-family:var(--num);min-height:276px}
+.l5seg{margin:20px auto 12px !important}.h2l{font-family:var(--num);min-height:276px}
 .h2r{display:flex;align-items:center;gap:8px;padding:11px 0;cursor:pointer;border-bottom:1px solid #1c1c1d}.h2r:last-child{border-bottom:0}.h2r:active{opacity:.6}
 .h2r img,.h2r .ph{width:24px;height:24px;object-fit:contain;flex:none}.h2r > b{font-size:17px;width:40px}.h2r > b:nth-last-of-type(1){text-align:right}
 .h2r .h2d{width:62px;font-size:14px;font-weight:600;color:var(--mut)}.h2r .h2s{flex:1;text-align:center;font-size:18px;white-space:nowrap}.h2r .h2s u{text-decoration:none;margin:0 5px;color:var(--mut)}.h2r .lose{color:var(--mut)}
@@ -1479,7 +1479,7 @@ header.hdA:not(.hf1) .hwm{right:auto;left:calc(100% + 4px - 1.5754em)}
 /* Switch 2.0 (hidden menu): every switcher looks like Players | Teams – compact, centred, 18px, red underline */
 /* Switch 2.0: every switcher as the white pills of the team-table strip (.mo) */
 html.sw2 .seg{display:flex !important;justify-content:center !important;gap:4px !important;max-width:100% !important;margin-left:auto !important;margin-right:auto !important;flex-wrap:nowrap}
-html.sw2 .seg > button{flex:0 1 auto !important;min-width:66px;margin:0 !important;padding:6px 10px !important;border-radius:12px !important;background:none !important;color:var(--mut) !important;font-weight:600 !important;font-size:13px !important;line-height:1.25 !important;font-family:inherit}
+html.sw2 .seg > button{flex:0 1 auto !important;min-width:74px;margin:0 !important;padding:7px 14px !important;border-radius:14px !important;background:none !important;color:var(--mut) !important;font-weight:600 !important;font-size:16px !important;line-height:1.25 !important;font-family:inherit}
 html.sw2 .seg > button *{font-size:inherit !important;font-weight:inherit !important}
 html.sw2 .seg > button.on{background:#fff !important;color:#000 !important}
 html.sw2 .seg > button.on::after,html.sw2 .seg > button::after{display:none !important}
@@ -1489,7 +1489,6 @@ html.sw2 .seg > button.on::after,html.sw2 .seg > button::after{display:none !imp
 .f2l.n2 > .f2r .tb{display:none}
 .f2l.n2 > .f2r > em{color:rgba(255,255,255,.75)}
 .f2l.n2 > .f2r .n small{color:rgba(255,255,255,.6)}
-.f2l.n2 .sk,.f2l.n2 .sk.W,.f2l.n2 .sk.L{background:rgba(0,0,0,.35) !important;color:#c7c7cc !important;font-family:var(--num);font-size:13px;font-weight:600;height:22px;min-width:0;padding:0 8px;border-radius:9px}
 .f2l.n2 > .f2r.cut{margin-bottom:17px}
 .f2l.n2 > .f2r.cut::after{content:'';position:absolute;left:6px;right:6px;bottom:-9px;border-top:1px dashed color-mix(in srgb,var(--brand) 70%,transparent)}
 .brm.n2{background:linear-gradient(160deg,color-mix(in srgb,var(--ca) 72%,#000) 0%,#1c1c1d 47%,#1c1c1d 53%,color-mix(in srgb,var(--ch) 72%,#000) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
@@ -1659,7 +1658,7 @@ function tabHTML(k) {
     setTimeout(() => { done && done(); }, ms + 10); };
   const cleanup = st => { st.gh.forEach(g => g.remove()); if (st.strip && st.strip.isConnected) { st.strip.style.scrollSnapType = ''; } st.strip = null; if (st.el) { st.el.style.transition = ''; st.el.style.transform = ''; st.el.style.willChange = ''; } if (st.hp) { st.hp.style.transition = ''; st.hp.style.transform = ''; } if (st.ap) { st.ap.style.transition = ''; st.ap.style.transform = ''; } };
   const ghost = (st, html, off) => { const g = document.createElement('div'); g.className = st.cls + ' ghost'; g._off = off;
-    g.style.cssText = `position:absolute;top:${st.el.offsetTop + window.scrollY}px;left:${st.el.offsetLeft}px;width:${st.W}px;min-height:${st.mode === 'day' ? Math.max(st.el.offsetHeight, window.innerHeight) : 0}px;margin:0;pointer-events:none;will-change:transform;transform:translate3d(${off * st.P}px,0,0)`;
+    g.style.cssText = `position:absolute;top:${(st.el.getBoundingClientRect().top - st.el.parentNode.getBoundingClientRect().top) + window.scrollY}px;left:${st.el.offsetLeft}px;width:${st.W}px;min-height:${st.mode === 'day' ? Math.max(st.el.offsetHeight, window.innerHeight) : 0}px;margin:0;pointer-events:none;will-change:transform;transform:translate3d(${off * st.P}px,0,0)`;
     g.style.setProperty('margin', '0', 'important'); if (st.mode === 'day') { const cs = getComputedStyle(st.el); g.style.padding = cs.padding; g.style.boxSizing = 'border-box'; }
     g.innerHTML = html; try { relabel(g); markSort(g); zebra(g); dashAlign(g); pmAlign(g); } catch (e) {} try { tNudge(g); } catch (e) {} st.el.parentNode.appendChild(g); try { tblAlign(g.parentNode); alignGrp(g); if (st.mode !== 'day') addGlossary(topView(), g); } catch (e) {} try { glDash(g); stnFit(g); } catch (e) {} if (st.mode !== 'day' && g.querySelector('.nws')) { const h = window._ovH || +(localStorage.getItem('ovH') || 0) || 415; g.style.minHeight = h + 'px'; g.classList.add('nwp'); } else if (st.mode !== 'day' && g.querySelector('tr.nomore')) { const h = window._ovH || +(localStorage.getItem('ovH') || 0); if (h > 200) g.style.minHeight = h + 'px'; }
     st.gh.push(g);
@@ -1700,7 +1699,7 @@ function tabHTML(k) {
     const vel = (st.x - (st.lx || 0)) / Math.max(1, (st.tt || 0) - (st.lt || 0)), dir = st.x < 0 ? 1 : -1, j = st.cur + dir;
     const go = j >= 0 && j < st.items.length && (Math.abs(st.x) > st.W * .22 || (Math.abs(vel) > .45 && Math.sign(vel) === Math.sign(st.x)));
     if (!go) { anim(st, 0, 220, () => cleanup(st)); return; }
-    anim(st, -dir * st.P, 240, () => { if (st.mode === 'day') { st.items.forEach(b => b.classList.remove('on')); st.items[j].classList.add('on'); window._noStripAnim = 1; } window._noSlide = 1; { const ap = document.getElementById('artpop'); if (ap) { ap.remove(); document.body.style.overflow = ''; } } st.items[j].click(); cleanup(st); });
+    anim(st, -dir * st.P, 240, () => { if (st.mode === 'day') { st.items.forEach(b => b.classList.remove('on')); st.items[j].classList.add('on'); window._noStripAnim = 1; } window._noSlide = 1; { const ap = document.getElementById('artpop'); if (ap) { ap.remove(); document.body.style.overflow = ''; } } st.items[j].click(); cleanup(st); if (st.mode === 'tab' && window._forceY) window._forceY(0); /* the new tab sits exactly at the top; nothing may nudge it a few px afterwards */ });
   }, { passive: true });
 })();
 (() => { let tm = null, st = null, ready = null, x0 = 0, y0 = 0, HOLD = 1000;
@@ -4778,7 +4777,7 @@ function renderLV() {
   const title = LEAGUES[v.league].name + ' Standings';
   let body;
   if (tm) body = lteamsHTML(v);
-  else if (!c || (c.loading && !c.cats)) body = (v.kind === 'standings' ? standingsHTML(v, {}).replace(/<div class="msg">.*$/, '') : '') + msg('Loading…');
+  else if (!c || (c.loading && !c.cats)) body = (v.kind === 'standings' ? standingsHTML(v, {}).replace(/<div class="msg[^"]*">[\s\S]*$/, '') : '') + msg('Loading…');
   else if (c.err && !c.cats) body = msg(c.err);
   else body = v.kind === 'standings' ? standingsHTML(v, c) : lstatsHTML(v, c);
   const ysel = (() => { const Y = brYears(v.league), y = (ls ? v.sy : v.brY) || Y[0], op = ls ? v.syOpen : v.brOpen, yl = yy => ls ? seasonLbl2(v.league, yy) : v.league === 'nfl' ? yy + '-' + String(yy + 1).slice(2) : (yy - 1) + '-' + String(yy).slice(2);
