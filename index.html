@@ -2067,7 +2067,8 @@ async function loadTeam() {
   t.sched = val(res[2]); t.schedErr = er(res[2]); t.stats = val(res[3]); t.statsErr = er(res[3]);
   try {
   /* NHL extra team stats come from the slower core API: the page shows first, they are added when they arrive */
-  if (t.league === 'nhl') coreTeamStats('nhl', t.id, t.sy || seasonYear('nhl')).then(c => { if (!c || t.req !== rq || state.team !== t) return; t.stats = t.stats || {}; t.stats._core = c; if (topView() === 'team') render(); }).catch(() => {});
+  if (t.league === 'nhl') { t.coreL = Date.now(); const fin = () => { if (t.coreL) { t.coreL = 0; if (state.team === t && topView() === 'team' && t.tab === 'tstats') render(); } }; setTimeout(fin, 8000);
+    coreTeamStats('nhl', t.id, t.sy || seasonYear('nhl')).then(c => { if (!c || t.req !== rq || state.team !== t) return; t.stats = t.stats || {}; t.stats._core = c; }).catch(() => {}).then(fin); }
   if (t.league === 'nfl') try { await Promise.all([res[2], res[4], res[5]].map(r => nflFixSched(val(r)))); } catch (e) {}
   const seen = new Set(); t.events = [];
   [res[2], res[4], res[5]].forEach(r => {
@@ -2126,8 +2127,8 @@ function smoothTop(ms) { ms = ms || 380; const y0 = window.scrollY; cancelAnimat
   document.body.style.minHeight = (y0 + window.innerHeight) + 'px'; window._stAnim = 1; const t0 = performance.now();
   const f = now => { const u = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - u, 3); window.scrollTo(0, Math.round(y0 * (1 - e))); if (u < 1) _stA = requestAnimationFrame(f); else { document.body.style.minHeight = ''; window._stAnim = 0; window._scrollMem[location.hash] = window.scrollY; try { listLock(); detLock(); } catch (er) {} } }; _stA = requestAnimationFrame(f); }
 function detLock() { const v = topView(); if (window._stAnim) return; const lk = (v === 'player' && state.player && /^(ov|bio|news)$/.test(state.player.tab)) || (v === 'team' && state.team && state.team.tab === 'news') || (v === 'lv' && state.lv && state.lv.kind === 'f1drv' && !state.lv.yOpen); /* F1 driver card: fits the screen with Home → no page scroll */
-  if (lk && document.documentElement.scrollHeight - window.innerHeight < (state.player && state.player.tab === 'bio' ? 40 : 120)) { window.scrollTo(0, 0); document.documentElement.classList.add('lock1'); } }
-function listLock() { if (topView() !== 'list' || window._stAnim) return; const m = $app.querySelector(':scope > main'), n = m ? m.querySelectorAll('[data-game]').length : 99; if (n <= 4 && document.documentElement.scrollHeight - window.innerHeight < 220) { window.scrollTo(0, 0); document.documentElement.classList.add('lock1'); } }
+  const ov = document.documentElement.scrollHeight - window.innerHeight; if ((lk && ov < (state.player && state.player.tab === 'bio' ? 40 : 120)) || (v !== 'list' && ov > 0 && ov < 24)) { window.scrollTo(0, 0); document.documentElement.classList.add('lock1'); } } /* any page that overflows by a few px only: locked, no wobble */
+function listLock() { if (topView() !== 'list' || window._stAnim) return; const m = $app.querySelector(':scope > main'), n = m ? m.querySelectorAll('[data-game]').length : 99; const ov = document.documentElement.scrollHeight - window.innerHeight; if ((n <= 4 && ov < 220) || ov < 40) { /* a list that (almost) fits: no 2-px page wobble */ window.scrollTo(0, 0); document.documentElement.classList.add('lock1'); } }
 /* an open year / session dropdown closes on a tap anywhere outside it (that tap does nothing else) */
 document.addEventListener('click', ev => { if (!$app.querySelector('.ylist') || ev.target.closest('.ybtn, .ylist, [data-cmpcar]')) return; let ch = false;
   [state.lv, state.player, state.team, state.cmp].forEach(o => { if (!o) return; ['yOpen', 'sOpen', 'syOpen', 'brOpen', 'glYOpen', 'carOpen'].forEach(k => { if (o[k]) { o[k] = false; ch = true; } }); });
@@ -2990,7 +2991,7 @@ async function loadSeasonLeaders(g) {
   };
   g.slLoading = true;
   const r = await Promise.all([one(e.away), one(e.home)]);
-  g.sl = r; g.slLoading = false;
+  g.sl = r; g.slLoading = g.league === 'nhl'; /* NHL: goalie / plus-minus rows still to come */
   if (g.league === 'nhl') (async () => { try { const yy = (hs && hs.year) || ''; const j = await getJson('https://site.web.api.espn.com/apis/common/v3/sports/hockey/nhl/statistics/byathlete?region=us&lang=en&contentorigin=espn&isqualified=false&limit=300&sort=defensive.savePct:desc&seasontype=2' + (yy ? '&season=' + yy : ''));
     const rc = j.categories || [], fi = (n) => { for (const c of rc) { const k = (c.names || []).indexOf(n); if (k >= 0) return [c.name, k]; } return null; }, sv = fi('savePct'), gp = fi('gamesPlayed') || fi('games');
     if (!sv) return; const val = (a, f) => { if (!f) return null; const x = (a.categories || []).find(q => q.name === f[0]), arr = (x && (x.totals || x.values)) || []; return arr[f[1]]; };
@@ -2999,7 +3000,7 @@ async function loadSeasonLeaders(g) {
       const list = (j.athletes || []).filter(a => { const at = a.athlete || {}; if (ids.has(String(at.id))) return true; const tid = String(at.teamId || (at.team && at.team.id) || a.teamId || ((String(at.teamUid || a.teamUid || '').match(/t:(\d+)/) || [])[1]) || ''); if (tid) return tid === String(tm.id); const ab = String(at.teamShortName || at.teamAbbreviation || a.teamShortName || '').toUpperCase(); return !!ab && ab.split('/').includes(String(tm.abbr).toUpperCase()); }).map(a => ({ a: a.athlete, sv: parseFloat(val(a, sv)), gp: parseFloat(val(a, gp)) || 0, raw: val(a, sv) })).filter(x => !isNaN(x.sv) && x.sv > 0);
       if (!list.length) return; const mx = Math.max(...list.map(x => x.gp)); const ok = list.filter(x => x.gp >= Math.max(1, mx * .3)).sort((x, y) => y.sv - x.sv)[0]; if (!ok) return;
       r[i].push({ name: 'Save Percentage', displayName: 'Save Percentage', leaders: [{ athlete: { id: ok.a.id, displayName: ok.a.displayName, shortName: ok.a.shortName || shortNm(ok.a.displayName), position: { abbreviation: 'G' }, jersey: ok.a.jersey }, mainStat: { value: (ok.sv > 1 ? ok.sv / 100 : ok.sv).toFixed(3).replace(/^0\./, '.'), label: '' } }] }); });
-    if (state.game === g && topView() === 'game') render(); } catch (err) {} })();
+    if (state.game === g && topView() === 'game') render(); } catch (err) {} finally { g.slLoading = false; if (state.game === g && topView() === 'game' && g.tab === 'preview') render(); } })();
   if (g.league === 'nhl') [e.away, e.home].forEach(async (tm, i) => {
     if (!r[i]) return; const hasPM = r[i].some(c => /plus.?minus/i.test(c.name + ' ' + (c.displayName || ''))), hasSV = r[i].some(c => /save/i.test(c.name + ' ' + (c.displayName || ''))); if (hasPM && hasSV) return;
     try {
@@ -3260,6 +3261,8 @@ async function loadH2H(g) { g.h2h = 1; const e = g.ev, lg = g.league, Y = season
   g.h2h = out.sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5); if (state.game === g && topView() === 'game' && g.l5m === 'h2h') render(); }
 function previewHTML(g) {
   if (!g.sum || !g.ev) return msg('Loading…');
+  /* the preview appears in one piece: Loading… until season leaders, team stats and recent games are all in (at most 8 s), nothing pops in afterwards */
+  if (g.slLoading || g.tsLoading || g.l5Loading) { g.pvT0 = g.pvT0 || Date.now(); const left = 8000 - (Date.now() - g.pvT0); if (left > 0) { clearTimeout(g.pvTm); g.pvTm = setTimeout(() => { if (state.game === g && topView() === 'game') render(); }, left + 20); return msg('Loading…'); } }
   const out = pvLeaders(g) + pvStats(g) + pvInjuries(g) + pvLast5(g);
   return out || msg('Preview not available yet.');
 }
@@ -3820,7 +3823,7 @@ function renderTeam() {
   const t = state.team, h = teamHead(t);
   const tab = (k, l, x) => `<button data-ttab="${k}" class="${t.tab === k || x ? 'on' : ''}">${l}</button>`;
   const sseg = `<div class="seg pseg" style="max-width:240px"><button data-ttab="stats" class="${t.tab === 'stats' ? 'on' : ''}">Players</button><button data-ttab="tstats" class="${t.tab === 'tstats' ? 'on' : ''}">Team</button></div>`;
-  const body0 = !t.done ? msg('Loading…') : (t.tab === 'roster' || t.tab === 'news') ? teamInfoHTML(t) : t.tab === 'sched' ? scheduleHTML(t) : t.tab === 'tstats' ? teamTabStatsHTML(t) : t.tab === 'inj' ? teamInjHTML(t) : teamStatsHTML(t);
+  const body0 = !t.done || (t.tab === 'tstats' && t.coreL) ? msg('Loading…') : (t.tab === 'roster' || t.tab === 'news') ? teamInfoHTML(t) : t.tab === 'sched' ? scheduleHTML(t) : t.tab === 'tstats' ? teamTabStatsHTML(t) : t.tab === 'inj' ? teamInjHTML(t) : teamStatsHTML(t);
   const body = t.done && (t.tab === 'stats' || t.tab === 'tstats') ? sseg + body0 : body0;
   $app.innerHTML = `
     <header class="d"><div class="tabs">${HDR_BHR}<span class="grow"></span>${(() => { const Y = brYears(t.league), y = t.sy || Y[0], ty = t.stype || 2, yl = yy => t.league === 'nfl' ? yy + '-' + String(yy + 1).slice(2) : (yy - 1) + '-' + String(yy).slice(2), lab = (yy, tt) => yl(yy) + (tt === 3 ? ' Postseason' : ' Reg. Season');
