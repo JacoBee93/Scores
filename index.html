@@ -2287,11 +2287,11 @@ const hLose = (e, t) => e.state === 'post' && !t.winner;
 const hRec = t => t.record ? esc(String(t.record).replace(/,\s*\d+\s*pts?\b/i, '')) : '';
 const hAttr = e => `data-game="${e.id}" data-gl="${e.league || state.league}"${e.state === 'pre' ? ' data-pre' : ''}`;
 /* the leader bar = the best player(s) of THIS game.
-   NFL: the one player with the most fantasy-style points over the whole box score (pass yds/25 + 4·TD − 2·INT, rush & rec yds/10 + 6·TD, 0.5 per catch; all categories added up)
+   NFL: the one player with the most standard fantasy points over the whole box score (pass yds/25 + 4·TD − 2·INT, rush & rec yds/10 + 6·TD, fumble lost −2; no points per catch; all categories added up)
    NHL: per team the most points, goals first on a tie, shown as G+A · NBA: per team the most points */
 /* finished games' leaders are kept on the device (they never change), so a refresh or a new launch shows them at once with no jump */
-const GLD = (() => { try { const o = JSON.parse(localStorage.getItem('gld1') || '{}'), now = Date.now(); Object.keys(o).forEach(k => { if (!o[k] || now - o[k].t > 3 * 864e5) delete o[k]; else o[k].busy = 0; }); return o; } catch (e) { return {}; } })();
-let _gldSave = 0; const gldSave = () => { clearTimeout(_gldSave); _gldSave = setTimeout(() => { try { const o = {}; Object.entries(GLD).filter(([k, x]) => x && x.done && 'html' in x).slice(-200).forEach(([k, x]) => { o[k] = { t: x.t, done: 1, html: x.html }; }); localStorage.setItem('gld1', JSON.stringify(o)); } catch (e) {} }, 800); };
+const GLD = (() => { try { const o = JSON.parse(localStorage.getItem('gld2') || '{}'), now = Date.now(); Object.keys(o).forEach(k => { if (!o[k] || now - o[k].t > 3 * 864e5) delete o[k]; else o[k].busy = 0; }); return o; } catch (e) { return {}; } })();
+let _gldSave = 0; const gldSave = () => { clearTimeout(_gldSave); _gldSave = setTimeout(() => { try { const o = {}; Object.entries(GLD).filter(([k, x]) => x && x.done && 'html' in x).slice(-200).forEach(([k, x]) => { o[k] = { t: x.t, done: 1, html: x.html }; }); localStorage.setItem('gld2', JSON.stringify(o)); } catch (e) {} }, 800); };
 const hLdrs = e => { const lg = e.league || state.league;
   if (lg === 'nfl' || lg === 'nhl') { gLdrLoad(e); const c = GLD[e.id]; return c && c.html ? c.html : ''; }
   const L = [e.away, e.home].filter(t => t.ldr && t.ldr.n);
@@ -2304,10 +2304,10 @@ function gLdrLoad(e) { const lg = e.league || state.league; if (e.state !== 'in'
     .catch(() => { GLD[e.id] = Object.assign({}, GLD[e.id], { busy: 0 }); }); }
 function gLdrHTML(sum, lg) { const P = (sum && sum.boxscore && sum.boxscore.players) || [], nm = a => (a && (a.shortName || (a.displayName && shortNm(a.displayName)))) || '', /* short names like the game stats (R. Stevenson), so the numbers stay visible */ ix = (st, l) => (st.labels || []).indexOf(l), nv = x => parseFloat(String(x == null ? '' : x).replace(/,/g, '')) || 0;
   if (lg === 'nfl') { const acc = {};
-    P.forEach(tp => (tp.statistics || []).forEach(st => { const k = String(st.name || '').toLowerCase(); if (!/^(passing|rushing|receiving)$/.test(k)) return;
+    P.forEach(tp => (tp.statistics || []).forEach(st => { const k = String(st.name || '').toLowerCase(); if (!/^(passing|rushing|receiving|fumbles)$/.test(k)) return;
       (st.athletes || []).forEach(a => { const S = a.stats || [], g = l => { const i = ix(st, l); return i < 0 ? 0 : nv(S[i]); }, id = (a.athlete && a.athlete.id) || nm(a.athlete), yd = g('YDS'), td = g('TD');
-        let v = 0, txt = ''; if (k === 'passing') { v = yd / 25 + 4 * td - 2 * g('INT'); txt = `${S[ix(st, 'C/ATT')] || ''}, ${yd} YDS${td ? ', ' + td + ' TD' : ''}${g('INT') ? ', ' + g('INT') + ' INT' : ''}`; }
-        else if (k === 'rushing') { v = yd / 10 + 6 * td; txt = `${g('CAR')} CAR, ${yd} YDS${td ? ', ' + td + ' TD' : ''}`; } else { v = yd / 10 + 6 * td + .5 * g('REC'); txt = `${g('REC')} REC, ${yd} YDS${td ? ', ' + td + ' TD' : ''}`; }
+        let v = 0, txt = ''; if (k === 'fumbles') { const r0 = acc[id] || (acc[id] = { v: 0, top: -1e9, n: nm(a.athlete), d: '' }); r0.v -= 2 * g('LOST'); return; } if (k === 'passing') { v = yd / 25 + 4 * td - 2 * g('INT'); txt = `${S[ix(st, 'C/ATT')] || ''}, ${yd} YDS${td ? ', ' + td + ' TD' : ''}${g('INT') ? ', ' + g('INT') + ' INT' : ''}`; }
+        else if (k === 'rushing') { v = yd / 10 + 6 * td; txt = `${g('CAR')} CAR, ${yd} YDS${td ? ', ' + td + ' TD' : ''}`; } else { v = yd / 10 + 6 * td; txt = `${g('REC')} REC, ${yd} YDS${td ? ', ' + td + ' TD' : ''}`; }
         const r = acc[id] || (acc[id] = { v: 0, top: -1e9, n: nm(a.athlete), d: '' }); r.v += v; if (v > r.top) { r.top = v; r.d = txt; } }); }));
     const b = Object.values(acc).sort((x, y) => y.v - x.v)[0]; if (!b || !(b.v > 0)) return '';
     /* still too long for the bar: drop the attempts / carries / catches part first, so YDS and TD stay readable */
@@ -2323,7 +2323,7 @@ const hGC = e => { try { return gameCols({ ev: e, league: e.league || state.leag
 const HCARD = {
   NA: e => { const a = e.away, h = e.home, lg = e.league || state.league, GC = hGC(e), sc = e.state === 'pre' ? `<span class="nt">${esc(statusText(e))}</span>` : `<span class="${hLose(e, a) ? 'lose' : ''}">${esc(a.score)}</span><i>–</i><span class="${hLose(e, h) ? 'lose' : ''}">${esc(h.score)}</span>`, L = (e.state === 'in' || e.state === 'post') && hLdrs(e);
     return `<div class="nA" ${hAttr(e)} style="--ca:${GC[0]};--ch:${GC[1]}">${e.state === 'pre' ? '<div class="wm">VS</div>' : ''}<div class="tp"><span>${esc(LEAGUES[lg] ? LEAGUES[lg].name : lg.toUpperCase())}</span><span>${e.state === 'in' ? `<em class="nlv">● ${esc(hLiveT(e))}</em>` : e.state === 'post' ? esc(statusText(e)) : lg === 'nfl' && state.league !== 'fav' ? nflDay(e) : 'Today'}</span></div>
-      <div class="mt"><div class="t">${logoImg(a.logo)}<div><b class="${hLose(e, a) ? 'lose' : ''}">${esc(a.abbr || a.name)}</b><small>${hRec(a)}</small></div></div><div class="sc">${sc}</div><div class="t h"><div><b class="${hLose(e, h) ? 'lose' : ''}">${esc(h.abbr || h.name)}</b><small>${hRec(h)}</small></div>${logoImg(h.logo)}</div></div>${L || (((lg === 'nfl' || lg === 'nhl') && (e.state === 'in' || e.state === 'post') && !(GLD[e.id] && 'html' in GLD[e.id])) ? ' ' : '') ? `<div class="bx"><span>LEADERS</span><span>${L || '&nbsp;'}</span></div>` : ''}</div>`; },
+      <div class="mt"><div class="t">${logoImg(a.logo)}<div><b class="${hLose(e, a) ? 'lose' : ''}">${esc(a.abbr || a.name)}</b><small>${hRec(a)}</small></div></div><div class="sc">${sc}</div><div class="t h"><div><b class="${hLose(e, h) ? 'lose' : ''}">${esc(h.abbr || h.name)}</b><small>${hRec(h)}</small></div>${logoImg(h.logo)}</div></div>${L || (((lg === 'nfl' || lg === 'nhl') && (e.state === 'in' || e.state === 'post') && !(GLD[e.id] && 'html' in GLD[e.id])) ? ' ' : '') ? `<div class="bx"><span>TOP</span><span>${L || '&nbsp;'}</span></div>` : ''}</div>`; },
 };
 function hGroups(evs, lg) {
   const byDay = lg === 'fav';
@@ -5039,7 +5039,7 @@ function renderLeaders() {
       { const bmb = ev.target.closest('[data-bmsw]'); if (bmb) { const k = bmb.dataset.bmsw; try { localStorage.setItem('bmenu', k); } catch (er) {} close(); render(); return; } }
       
       if (!ev.target.closest('[data-cc]')) return;
-      try { Object.keys(localStorage).forEach(k => { if (/^(lgs\d*_|lgsy_|tps\d*_|athc$|thc$|d2g$|yhas$|hdot$|hdotMode$|gld1$)/.test(k)) localStorage.removeItem(k); }); } catch (e) {} Object.keys(GLD).forEach(k => delete GLD[k]);
+      try { Object.keys(localStorage).forEach(k => { if (/^(lgs\d*_|lgsy_|tps\d*_|athc$|thc$|d2g$|yhas$|hdot$|hdotMode$|gld1$|gld2$)/.test(k)) localStorage.removeItem(k); }); } catch (e) {} Object.keys(GLD).forEach(k => delete GLD[k]);
       JC.clear(); [THC, D2G, YHAS, HDOT].forEach(o => Object.keys(o).forEach(k => delete o[k]));
       state.lgs = {}; state.athC = {}; state.lvC = {}; state.std = {}; _prefetched = {};
       m.innerHTML = '<button>Clearing…</button>';
