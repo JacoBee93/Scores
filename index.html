@@ -1468,7 +1468,9 @@ html.sw2 .seg.seg.seg > button.on::after,html.sw2 .seg.seg.seg > button::after{d
 /* Colorful 3.0: a TOP box under each team */
 .nA .bx2{position:relative;margin:0 0 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-family:var(--num)}
 .nA .tb1{background:rgba(0,0,0,.35);border-radius:14px;padding:6px 12px;display:flex;flex-direction:column;min-width:0;overflow:hidden;font-size:15px;font-weight:600;color:#c7c7cc;line-height:1.25}
-.nA .tb1 b{color:#fff;font-weight:700;white-space:nowrap}.nA .tb1 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nA .tb1.r{align-items:flex-end;text-align:right}
+.nA .tb1 b{color:#fff;font-weight:700;white-space:nowrap}.nA .tb1 span{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nA .tb1.r{align-items:flex-end;text-align:right}
+/* game card with a TOP bar (Colorful 2.0 / 3.0): smaller — 12 px from the row to the bar, the live time centred between the card top and the score */
+.nA:has(> .bx) .mt,.nA:has(> .bx2) .mt{height:auto;box-sizing:border-box;padding:18px 0 12px}.nA:has(> .bx) .cn,.nA:has(> .bx2) .cn{margin-bottom:0}
 </style>
 </head>
 <body>
