@@ -1359,16 +1359,16 @@ header .hwk.hsc:has(.dy[data-date]){-webkit-mask-image:linear-gradient(90deg,tra
 /* finished GP card: flag + texts line up with the RESULTS label; circuit → box gap = date → circuit gap */
 .f1big.fin .ph,.f1big.fin .cn{padding-left:12px}.f1big.fin .cn{margin-bottom:0 !important}.f1big.fin .cn + .bx{margin-top:6.4px !important}
 /* ===== New A: matchup card (F1 big-card language) ===== */
-.nA{position:relative;overflow:hidden;border-radius:22px;padding:13px 16px 12px;margin-bottom:10px;cursor:pointer;background:linear-gradient(115deg,color-mix(in srgb,var(--ca) 72%,#000) 0%,var(--card) 47%,var(--card) 53%,color-mix(in srgb,var(--ch) 72%,#000) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
-.nA .wm{position:absolute;right:-6px;top:-18px;font-family:var(--num);font-size:104px;font-weight:800;color:rgba(255,255,255,.04);line-height:1;pointer-events:none}
-.nA .tp{position:relative;display:flex;justify-content:space-between;font-family:var(--num);font-size:13px;letter-spacing:1.2px;font-weight:700;color:rgba(255,255,255,.65);text-transform:uppercase}
-.nA .tp em{font-style:normal}.nA .nlv{color:var(--live);font-size:inherit;font-weight:700}
-.nA .mt{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;margin-top:8px;gap:6px}
-.nA .t{display:flex;align-items:center;gap:10px;min-width:0}.nA .t.h{justify-content:flex-end;text-align:right}.nA .t img,.nA .t .ph{width:34px;height:34px}
-.nA .t b{display:block;font-family:var(--num);font-size:24px;font-weight:700;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nA .t small{font-size:11px;color:rgba(255,255,255,.6)}
-.nA .sc{font-family:var(--num);font-size:32px;font-weight:800;text-align:center;min-width:92px;white-space:nowrap;font-variant-numeric:tabular-nums}.nA .sc i{font-style:normal;color:rgba(255,255,255,.35);margin:0 6px}.nA .sc .nt{font-size:24px}
+.nA{position:relative;overflow:hidden;isolation:isolate;box-sizing:border-box;border-radius:22px;padding:0 16px;margin-bottom:10px;cursor:pointer;background:linear-gradient(115deg,color-mix(in srgb,var(--ca) 72%,#000) 0%,var(--card) 47%,var(--card) 53%,color-mix(in srgb,var(--ch) 72%,#000) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.nA .wm{position:absolute;right:-6px;top:-6px;z-index:-1;font-family:var(--num);font-size:64px;font-weight:800;color:rgba(255,255,255,.04);line-height:1;white-space:nowrap;pointer-events:none}
+.nA .mt{height:96px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.nA .t{display:flex;align-items:center;gap:10px;min-width:0}.nA .t.h{justify-content:flex-end;text-align:right}.nA .t>div{min-width:0}.nA .t img,.nA .t .ph{width:46px;height:46px;flex:none;object-fit:contain}
+.nA .t b{display:block;font-family:var(--num);font-size:22px;font-weight:700;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nA .t small{display:block;font-family:var(--num);font-size:13px;color:#aeaeb2;margin-top:3px;white-space:nowrap}
+.nA .cw{position:relative;display:flex;justify-content:center}
+.nA .cn{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:3px;white-space:nowrap;font-style:normal;font-family:var(--num);font-size:13px;font-weight:700;letter-spacing:1px;color:#c7c7cc;text-transform:uppercase}.nA .cn.nlv{color:var(--live)}
+.nA .sc{font-family:var(--num);font-size:32px;font-weight:700;line-height:1;display:flex;align-items:center;gap:7px;white-space:nowrap;font-variant-numeric:tabular-nums}.nA .sc i{font-style:normal;font-size:22px;opacity:.4}
 .nA .lose{color:rgba(255,255,255,.42) !important}
-.nA .bx{position:relative;margin-top:10px;background:rgba(0,0,0,.35);border-radius:14px;padding:6px 12px;display:flex;justify-content:space-between;gap:10px;font-family:var(--num);font-size:13px;font-weight:600;color:#c7c7cc}.nA .bx b{color:#fff}.nA .bx span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nA .bx{position:relative;margin:0 0 12px;background:rgba(0,0,0,.35);border-radius:14px;padding:6px 12px;display:flex;justify-content:space-between;gap:10px;font-family:var(--num);font-size:15px;font-weight:600;color:#c7c7cc}.nA .bx b{color:#fff}.nA .bx span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 
 
@@ -1465,16 +1465,10 @@ html.sw2 .seg.seg.seg > button.on::after,html.sw2 .seg.seg.seg > button::after{d
 
 /* one card height: stats tiles (players + teams) and a home game card without the TOP bar are all 100 px; with the bar 141 px */
 .nti{box-sizing:border-box;height:100px}
-.nA{box-sizing:border-box}.nA:not(:has(> .bx)){height:100px}.nA:has(> .bx){height:141px}
-
-/* Colorful: league · state as a pill in the middle of the card top */
-.nA .tp{justify-content:center}.nA .tp .pill{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.35);border-radius:999px;padding:3px 12px;letter-spacing:1px;color:#c7c7cc}.nA .tp .pill em{color:#ff453a}
-/* Colorful 2.0: a TOP box under each team */
-.nA .bx2{position:relative;margin-top:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-family:var(--num)}
-.nA .tb1{background:rgba(0,0,0,.35);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;min-width:0;font-size:13px;font-weight:600;color:#aeaeb2;line-height:1.2}
-.nA .tb1{overflow:hidden}.nA .tb1 b{color:#fff;font-size:15px;font-weight:700;white-space:nowrap;padding-bottom:2px}.nA .tb1 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nA .tb1.r{align-items:flex-end;text-align:right}
-.nA:has(> .bx2){height:auto !important;min-height:141px}
+/* Colorful 3.0: a TOP box under each team */
+.nA .bx2{position:relative;margin:0 0 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-family:var(--num)}
+.nA .tb1{background:rgba(0,0,0,.35);border-radius:14px;padding:6px 12px;display:flex;flex-direction:column;min-width:0;overflow:hidden;font-size:15px;font-weight:600;color:#c7c7cc;line-height:1.25}
+.nA .tb1 b{color:#fff;font-weight:700;white-space:nowrap}.nA .tb1 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nA .tb1.r{align-items:flex-end;text-align:right}
 </style>
 </head>
 <body>
@@ -2236,9 +2230,9 @@ const LY_BB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const LY_PK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="9.5" rx="8" ry="3.5"/><path d="M4 9.5v4c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5v-4"/></svg>';
 const LY_FLG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 21V4M5 4h13l-2.5 4.5L18 13H5"/></svg>';
 /* ===== home styles (hidden menu): Classic & Classic Alt (B header + classic cards), A colour cards · B big day ===== */
-const HSTY = [['', 'Classic'], ['N2', 'Colorful'], ['C3', 'Colorful 2.0']]; /* N2 / C3 = the tab layout (NA everywhere in the code); C3 adds the TOP of each team on the game cards */
+const HSTY = [['', 'Classic'], ['N2', 'Colorful'], ['C3', 'Colorful 2.0'], ['C4', 'Colorful 3.0']]; /* N2 / C3 / C4 = the tab layout (NA everywhere in the code); game cards: N2 no TOP, C3 one TOP player, C4 the TOP of each team */
 const hStyleRaw = () => { try { let v = localStorage.getItem('hstyle') || ''; if (v === 'NA') { v = 'N2'; localStorage.setItem('hstyle', v); } /* the old Tabs is now Colorful */ return HSTY.some(x => x[0] === v) ? v : ''; } catch (e) { return ''; } };
-const hN2 = () => /^(N2|C3)$/.test(hStyleRaw());
+const hN2 = () => /^(N2|C3|C4)$/.test(hStyleRaw());
 /* New A: the header is a card tinted in the league's colour */
 const HLC = { nba: '#ff7a00', nfl: '#1f4fb5', nhl: '#e0b21b', f1: '#e5484d', fav: '#e5484d' };
 const hNew = () => hStyle() === 'NA';
@@ -2292,7 +2286,7 @@ function stripWire() { const s = document.getElementById('strip'); if (!s || !s.
   { let q = 0; new MutationObserver(() => { if (s._u) return; cancelAnimationFrame(q); q = requestAnimationFrame(() => { const on = s.querySelector('button.on'); if (on && Math.abs(s.scrollLeft - tgtOf(on)) > 3) s.scrollTo({ left: tgtOf(on), behavior: 'smooth' }); wheel(); }); }).observe(s, { subtree: true, attributes: true, attributeFilter: ['class'] }); }
   let t = 0; s.addEventListener('scroll', () => { requestAnimationFrame(wheel); clearTimeout(t); t = setTimeout(() => { const lg = state.league; if (!LEAGUES[lg] || lg === 'nfl') return; const L = s.scrollLeft, R2 = L + s.clientWidth, ds = [...s.querySelectorAll('button[data-date]')].filter(b => b.offsetLeft + b.offsetWidth > L && b.offsetLeft < R2).map(b => { const m = /(\d{4})-?(\d{2})-?(\d{2})/.exec(b.dataset.date); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }).filter(Boolean); if (ds.length) hDots(lg, ds); }, 160); }, { passive: true });
   snaps(); wheel(); }
-const hStyle = () => { const v = hStyleRaw(); return v === 'N2' || v === 'C3' ? 'NA' : v; };
+const hStyle = () => { const v = hStyleRaw(); return hN2() ? 'NA' : v; };
 /* team colour for the home styles: primary, or the secondary one when the primary is near-black (it would vanish on the dark cards) */
 const hCol = (lg, t) => { const P = tcol(lg, t.abbr) || [t.color, t.alt], ok = c => /^[0-9a-f]{6}$/i.test(String(c || '').replace('#', '')), lum = c => { const n = parseInt(String(c).replace('#', ''), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
   let c = P.filter(ok).map(x => String(x).replace('#', '')).find(x => lum(x) > .12 && lum(x) < .92) || P.filter(ok).map(x => String(x).replace('#', ''))[0]; return c ? '#' + c : '#3a3a3c'; };
@@ -2303,15 +2297,15 @@ const hAttr = e => `data-game="${e.id}" data-gl="${e.league || state.league}"${e
    NFL: the one player with the most standard fantasy points over the whole box score (pass yds/25 + 4·TD − 2·INT, rush & rec yds/10 + 6·TD, fumble lost −2; no points per catch; all categories added up)
    NHL: per team the most points, goals first on a tie, shown as G+A · NBA: per team the most points */
 /* finished games' leaders are kept on the device (they never change), so a refresh or a new launch shows them at once with no jump */
-const GLD = (() => { try { const o = JSON.parse(localStorage.getItem('gld3') || '{}'), now = Date.now(); Object.keys(o).forEach(k => { if (!o[k] || now - o[k].t > 3 * 864e5) delete o[k]; else o[k].busy = 0; }); return o; } catch (e) { return {}; } })();
-let _gldSave = 0; const gldSave = () => { clearTimeout(_gldSave); _gldSave = setTimeout(() => { try { const o = {}; Object.entries(GLD).filter(([k, x]) => x && x.done && 'html' in x).slice(-200).forEach(([k, x]) => { o[k] = { t: x.t, done: 1, html: x.html, pt: x.pt || {} }; }); localStorage.setItem('gld3', JSON.stringify(o)); } catch (e) {} }, 800); };
+const GLD = (() => { try { const o = JSON.parse(localStorage.getItem('gld4') || '{}'), now = Date.now(); Object.keys(o).forEach(k => { if (!o[k] || now - o[k].t > 3 * 864e5) delete o[k]; else o[k].busy = 0; }); return o; } catch (e) { return {}; } })();
+let _gldSave = 0; const gldSave = () => { clearTimeout(_gldSave); _gldSave = setTimeout(() => { try { const o = {}; Object.entries(GLD).filter(([k, x]) => x && x.done && 'html' in x).slice(-200).forEach(([k, x]) => { o[k] = { t: x.t, done: 1, html: x.html, pt: x.pt || {} }; }); localStorage.setItem('gld4', JSON.stringify(o)); } catch (e) {} }, 800); };
 const hLdrs = e => { const lg = e.league || state.league;
-  if (lg === 'nfl' || lg === 'nhl') { gLdrLoad(e); const c = GLD[e.id]; return c && c.html ? c.html : ''; }
+  if (lg === 'nfl' || lg === 'nba' || lg === 'nhl') { gLdrLoad(e); const c = GLD[e.id]; return c && c.html ? c.html : ''; }
   const L = [e.away, e.home].filter(t => t.ldr && t.ldr.n);
   return L.map(t => `<b class="fn">${esc(t.ldr.n)}</b> ${esc(t.ldr.v)}${lg === 'nba' && /^\d+$/.test(String(t.ldr.v)) ? ' PTS' : ''}`).join(' · '); };
-/* the TOP player of each team ({teamId: {n, d}}): NFL / NHL from the box score, NBA from ESPN's team leaders */
+/* the TOP player of each team ({teamId: {n, d}}) from the box score */
 const hLdrsPT = e => { const lg = e.league || state.league;
-  if (lg === 'nfl' || lg === 'nhl') { gLdrLoad(e); const c = GLD[e.id]; return (c && c.pt) || {}; }
+  if (lg === 'nfl' || lg === 'nba' || lg === 'nhl') { gLdrLoad(e); const c = GLD[e.id]; return (c && c.pt) || {}; }
   const o = {}; [e.away, e.home].forEach(t => { if (t.ldr && t.ldr.n) o[String(t.id)] = { n: t.ldr.n, d: t.ldr.v + (lg === 'nba' && /^\d+$/.test(String(t.ldr.v)) ? ' PTS' : '') }; }); return o; };
 function gLdrLoad(e) { const lg = e.league || state.league; if (e.state !== 'in' && e.state !== 'post') return; const c = GLD[e.id];
   if (c && (c.busy || (c.done && e.state === 'post') || Date.now() - c.t < 60e3)) return;
@@ -2330,22 +2324,30 @@ function gLdrHTML(sum, lg) { gLdrHTML.pt = {}; /* side result: the TOP player of
     const b = Object.values(acc).sort((x, y) => y.v - x.v)[0]; if (!b || !(b.v > 0)) return '';
     /* still too long for the bar: drop the attempts / carries / catches part first, so YDS and TD stay readable */
     const d = (b.n + ' ' + b.d).length > 30 ? b.d.replace(/^[^,]*,\s*/, '') : b.d; return `<b class="fn">${esc(b.n)}</b> ${esc(d)}`; }
-  /* NHL: G and A from the skaters' box score */
-  const out = []; P.forEach(tp => { let best = null; (tp.statistics || []).forEach(st => { const iG = ix(st, 'G'), iA = ix(st, 'A'); if (iG < 0 || iA < 0) return;
-      (st.athletes || []).forEach(a => { const G = nv((a.stats || [])[iG]), A = nv((a.stats || [])[iA]), v = (G + A) * 10 + G; if (G + A > 0 && (!best || v > best.v)) best = { v, n: nm(a.athlete), d: G + '+' + A }; }); });
-    if (best) { out.push(`<b class="fn">${esc(best.n)}</b> ${esc(best.d)}`); gLdrHTML.pt[String(tp.team && tp.team.id)] = { n: best.n, d: best.d }; } });
-  return out.join(' · '); }
+  /* NBA: points (with rebounds and assists); NHL: goals and assists. One TOP player per team, plus the best of the game for the single TOP bar */
+  let top = null; P.forEach(tp => { let best = null; (tp.statistics || []).forEach(st => { const K = st.keys || st.names || [], I = (l, k) => { const i = ix(st, l); return i >= 0 ? i : K.indexOf(k); };
+      if (lg === 'nba') { const iP = I('PTS', 'points'), iR = I('REB', 'rebounds'), iA = I('AST', 'assists'); if (iP < 0) return;
+        (st.athletes || []).forEach(a => { const S = a.stats || [], p = nv(S[iP]), r = iR < 0 ? 0 : nv(S[iR]), as = iA < 0 ? 0 : nv(S[iA]), v = p * 1e4 + (r + as); if (p > 0 && (!best || v > best.v)) best = { v, n: nm(a.athlete), d: `${p} PTS, ${r} REB, ${as} AST` }; }); return; }
+      const iG = ix(st, 'G'), iA = ix(st, 'A'); if (iG < 0 || iA < 0) return;
+      (st.athletes || []).forEach(a => { const G = nv((a.stats || [])[iG]), A = nv((a.stats || [])[iA]), v = (G + A) * 10 + G; if (G + A > 0 && (!best || v > best.v)) best = { v, n: nm(a.athlete), d: [G ? G + ' G' : '', A ? A + ' A' : ''].filter(Boolean).join(', ') }; }); });
+    if (best) { gLdrHTML.pt[String(tp.team && tp.team.id)] = { n: best.n, d: best.d }; if (!top || best.v > top.v) top = best; } });
+  return top ? `<b class="fn">${esc(top.n)}</b> ${esc(top.d)}` : ''; }
 const hLiveT = e => { const t = statusText(e), m = /^\s*(\d{1,2}:\d{2}(?:\.\d)?)\s*-\s*(.+?)\s*$/.exec(t); return m ? m[2] + ' ' + m[1] : t; };
 /* New A / New C: the same team-colour pair as the game page's scoring plays */
 const hGC = e => { try { return gameCols({ ev: e, league: e.league || state.league, sum: null }); } catch (er) { return [hCol(e.league || state.league, e.away), hCol(e.league || state.league, e.home)]; } };
 const HCARD = {
-  NA: e => { const a = e.away, h = e.home, lg = e.league || state.league, GC = hGC(e), sc = e.state === 'pre' ? `<span class="nt">${esc(statusText(e))}</span>` : `<span class="${hLose(e, a) ? 'lose' : ''}">${esc(a.score)}</span><i>–</i><span class="${hLose(e, h) ? 'lose' : ''}">${esc(h.score)}</span>`, L = (e.state === 'in' || e.state === 'post') && hLdrs(e);
-    /* Colorful: league · state in a pill in the middle, a watermark for every state (VS / LIVE / FINAL); Colorful 2.0: a TOP box for each team */
-    const two = hStyleRaw() === 'C3', stT = e.state === 'in' ? `<em class="nlv">● ${esc(hLiveT(e))}</em>` : e.state === 'post' ? esc(statusText(e)) : lg === 'nfl' && state.league !== 'fav' ? nflDay(e) : 'Today';
-    const PT = two && (e.state === 'in' || e.state === 'post') ? hLdrsPT(e) : null, ptBox = t => { const x = PT && PT[String(t.id)]; return `<div class="tb1">${x ? `<b class="fn">${esc(x.n)}</b><span>${esc(x.d)}</span>` : '<b>&nbsp;</b><span>&nbsp;</span>'}</div>`; };
-    const tops = PT ? `<div class="bx2">${ptBox(a)}${ptBox(h).replace('class="tb1"', 'class="tb1 r"')}</div>` : '';
-    return `<div class="nA${two ? ' c3' : ''}" ${hAttr(e)} style="--ca:${GC[0]};--ch:${GC[1]}"><div class="wm">${e.state === 'pre' ? 'VS' : e.state === 'in' ? 'LIVE' : 'FINAL'}</div><div class="tp"><span class="pill">${esc(LEAGUES[lg] ? LEAGUES[lg].name : lg.toUpperCase())} · ${stT}</span></div>
-      <div class="mt"><div class="t">${logoImg(a.logo)}<div><b class="${hLose(e, a) ? 'lose' : ''}">${esc(a.abbr || a.name)}</b><small>${hRec(a)}</small></div></div><div class="sc">${sc}</div><div class="t h"><div><b class="${hLose(e, h) ? 'lose' : ''}">${esc(h.abbr || h.name)}</b><small>${hRec(h)}</small></div>${logoImg(h.logo)}</div></div>${two ? tops : L || (((lg === 'nfl' || lg === 'nhl') && (e.state === 'in' || e.state === 'post') && !(GLD[e.id] && 'html' in GLD[e.id])) ? ' ' : '') ? `<div class="bx"><span>TOP</span><span>${L || '&nbsp;'}</span></div>` : ''}</div>`; },
+  /* Colorful: logos, abbreviations and records with the score / time in the middle (live time or the NFL day above it), a watermark for the state.
+     Colorful 2.0 adds one TOP player under the card, Colorful 3.0 the TOP player of each team; an upcoming game has no TOP */
+  NA: e => { const a = e.away, h = e.home, lg = e.league || state.league, GC = hGC(e), S = hStyleRaw(), on = e.state === 'in' || e.state === 'post';
+    const sc = e.state === 'pre' ? `<span class="nt">${esc(statusText(e))}</span>` : `<span class="${hLose(e, a) ? 'lose' : ''}">${esc(a.score)}</span><i>–</i><span class="${hLose(e, h) ? 'lose' : ''}">${esc(h.score)}</span>`;
+    const cn = e.state === 'in' ? `<em class="cn nlv">● ${esc(hLiveT(e))}</em>` : e.state === 'pre' && lg === 'nfl' ? `<em class="cn">${nflDay(e)}</em>` : '';
+    const wait = (lg === 'nfl' || lg === 'nba' || lg === 'nhl') && !(GLD[e.id] && 'html' in GLD[e.id]);
+    let top = ''; if (on && S === 'C3') { const L = hLdrs(e); if (L || wait) top = `<div class="bx"><span>TOP</span><span>${L || '&nbsp;'}</span></div>`; }
+    else if (on && S === 'C4') { const PT = hLdrsPT(e), box = (t, r) => { const x = PT[String(t.id)]; return `<div class="tb1${r ? ' r' : ''}">${x ? `<b class="fn">${esc(x.n)}</b><span>${esc(x.d)}</span>` : '<b>&nbsp;</b><span>&nbsp;</span>'}</div>`; };
+      if (Object.keys(PT).length || wait) top = `<div class="bx2">${box(a)}${box(h, 1)}</div>`; }
+    const tm = (t, r) => { const n = `<div><b class="${hLose(e, t) ? 'lose' : ''}">${esc(t.abbr || t.name)}</b><small>${hRec(t)}</small></div>`; return `<div class="t${r ? ' h' : ''}">${r ? n + logoImg(t.logo) : logoImg(t.logo) + n}</div>`; };
+    return `<div class="nA" ${hAttr(e)} style="--ca:${GC[0]};--ch:${GC[1]}"><div class="wm">${e.state === 'pre' ? 'UPCOMING' : e.state === 'in' ? 'LIVE' : 'FINAL'}</div>
+      <div class="mt">${tm(a)}<div class="cw">${cn}<div class="sc">${sc}</div></div>${tm(h, 1)}</div>${top}</div>`; },
 };
 function hGroups(evs, lg) {
   const byDay = lg === 'fav';
@@ -4933,8 +4935,8 @@ function leaderCol(cols, v, keys) {
   return -1;
 }
 function catKeys(cat) { if (cat === 'qbInterceptions') return ['interceptions']; const c = String(cat || ''); const b = c.replace(/PerGame$/i, ''); return [c, 'avg' + b.charAt(0).toUpperCase() + b.slice(1), b].map(x => x.toLowerCase()); }
-async function loadLeaders() {
-  const v = state.lv; if (!v || v.data || v.loading) return;
+async function loadLeaders(force) {
+  const v = state.lv; if (!v || (v.data && !force) || v.loading) return;
   v.loading = true;
   const L = LEAGUES[v.league], parts = L.path.split('/');
   await ensureTeams(v.league).catch(() => {});
@@ -4951,7 +4953,7 @@ async function loadLeaders() {
       }
     } catch (e) {}
   }
-  let [cg, sort] = byAthQuery(v.league, v.cat);
+  let [cg, sort] = byAthQuery(v.league, v.cat); if (v.srt) sort = v.srt; /* re-sorted by another column: ESPN's list for that stat (its own qualification, e.g. 3P% by made threes, PTS by games) */
   if (v._qbr) { cg = 'offense:passing'; sort = ''; }
   if (v.league === 'nfl' && cg === 'offense:passing' && !v._qbr) { try { const jq = await getJson('https://site.web.api.espn.com/apis/fitt/v3/sports/football/nfl/qbr?region=us&lang=en&qbrType=seasons&seasontype=2&isqualified=true&sort=schedAdjQBR:desc&limit=100&season=' + (v.sy || seasonYear('nfl')));
     const qc = []; (jq.categories || []).forEach(c => (c.names || []).forEach((n, k) => qc.push({ n, l: (c.labels || [])[k], ci: c.name, k }))); let q = qc.find(x => /schedAdjQBR/i.test(x.n)) || qc.find(x => /^TQBR$/i.test(x.l));
@@ -4964,7 +4966,7 @@ async function loadLeaders() {
     if (gq) { const rc0 = j.categories || [], dc = rc0.find(c => (c.names || []).includes('savePct')); if (dc) { const k = dc.names.indexOf('savePct'); j.athletes = (j.athletes || []).filter(a => { const x = (a.categories || []).find(q => q.name === dc.name), arr = (x && (x.totals || x.values)) || []; const n = parseFloat(arr[k]); return !isNaN(n) && n > 0; }); } }
     const rc = j.categories || [];
     let cols = [];
-    rc.forEach((c, ci) => (c.labels || []).forEach((l, k) => { cols.push({ label: l, name: (c.names || [])[k] || l, ci: c.name, k }); }));
+    rc.forEach((c, ci) => (c.labels || []).forEach((l, k) => { cols.push({ label: l, name: (c.names || [])[k] || l, ci: c.name, k, dn: (c.displayNames || [])[k] || '' }); }));
     const WANT = {
       nba: ['gamesPlayed', 'avgMinutes', 'avgPoints', 'avgFieldGoalsMade', 'avgFieldGoalsAttempted', 'fieldGoalPct', 'avgThreePointFieldGoalsMade', 'avgThreePointFieldGoalsAttempted', 'threePointFieldGoalPct', 'avgFreeThrowsMade', 'avgFreeThrowsAttempted', 'freeThrowPct', 'avgRebounds', 'avgAssists', 'avgSteals', 'avgBlocks', 'avgTurnovers', 'doubleDouble', 'tripleDouble'],
       nhl: cg === 'goaltending' ? ['gamesPlayed', 'games', 'wins', 'losses', 'overtimeLosses', 'otLosses', 'goalsAgainstAverage', 'avgGoalsAgainst', 'shotsAgainst', 'goalsAgainst', 'saves', 'savePct', 'shutouts', 'timeOnIcePerGame'] : ['gamesPlayed', 'goals', 'assists', 'points', 'plusMinus', 'penaltyMinutes', 'shotsTotal', 'shootingPct', 'powerPlayGoals', 'powerPlayAssists', 'shortHandedGoals', 'shortHandedAssists', 'gameWinningGoals', 'timeOnIcePerGame']
@@ -5021,8 +5023,8 @@ async function loadLeaders() {
 function renderLeaders() {
   const v = state.lv, D = v.data;
   const lc = Object.values(state.lvC).find(x => x && x.cats && x.cats.some(c => c.name === v.cat));
-  const title = (v.cat === 'fieldGoalsMade' ? 'Field Goals' : '') || (lc && (x => x && (x.ctitle || x.title))(lc.cats.find(c => c.name === v.cat))) || (/^Field Goals Made$/i.test(v.title || '') ? 'Field Goals' : v.title) || 'Leaders';
-  const ylab = '';
+  const title0 = (v.cat === 'fieldGoalsMade' ? 'Field Goals' : '') || (lc && (x => x && (x.ctitle || x.title))(lc.cats.find(c => c.name === v.cat))) || (/^Field Goals Made$/i.test(v.title || '') ? 'Field Goals' : v.title) || 'Leaders';
+  const ylab = '', sc = v.manual && v.srt && D && D.cols && D.cols[v.sk], title = sc && sc.dn ? sc.dn : title0;
   let body;
   if (!D) body = msg(v.err || 'Loading…');
   else {
@@ -5066,7 +5068,7 @@ function renderLeaders() {
       { const bmb = ev.target.closest('[data-bmsw]'); if (bmb) { const k = bmb.dataset.bmsw; try { localStorage.setItem('bmenu', k); } catch (er) {} close(); render(); return; } }
       
       if (!ev.target.closest('[data-cc]')) return;
-      try { Object.keys(localStorage).forEach(k => { if (/^(lgs\d*_|lgsy_|tps\d*_|athc$|thc$|d2g$|yhas$|hdot$|hdotMode$|gld1$|gld2$|gld3$)/.test(k)) localStorage.removeItem(k); }); } catch (e) {} Object.keys(GLD).forEach(k => delete GLD[k]);
+      try { Object.keys(localStorage).forEach(k => { if (/^(lgs\d*_|lgsy_|tps\d*_|athc$|thc$|d2g$|yhas$|hdot$|hdotMode$|gld1$|gld2$|gld3$|gld4$)/.test(k)) localStorage.removeItem(k); }); } catch (e) {} Object.keys(GLD).forEach(k => delete GLD[k]);
       JC.clear(); [THC, D2G, YHAS, HDOT].forEach(o => Object.keys(o).forEach(k => delete o[k]));
       state.lgs = {}; state.athC = {}; state.lvC = {}; state.std = {}; _prefetched = {};
       m.innerHTML = '<button>Clearing…</button>';
@@ -5804,7 +5806,11 @@ $app.addEventListener('click', ev => {
     window._fromList = true; window._ldY = state.lv.sy || null; window._ldL = { lab: d.cla || '', title: d.clt || '' }; location.hash = '#/leaders/' + state.lv.league + '/' + (d.cl || 'x');
   } else if (d.lsort !== undefined) {
     const v = state.lv, k = +d.lsort; if (v.sk0 == null) v.sk0 = v.sk;
-    if (!v.manual && v.sk === k) { v.manual = true; v.asc = !v.asc0; v.dfl = 1; } else if (v.manual && v.sk === k && (v.dfl || v.asc)) { v.sk = v.sk0; v.asc = !!v.asc0; v.manual = false; v.dfl = 0; } else if (v.sk === k && v.manual) v.asc = true; else { v.sk = k; v.asc = false; v.manual = true; v.dfl = 0; } render();
+    if (!v.manual && v.sk === k) { v.manual = true; v.asc = !v.asc0; v.dfl = 1; } else if (v.manual && v.sk === k && (v.dfl || v.asc)) { v.sk = v.sk0; v.asc = !!v.asc0; v.manual = false; v.dfl = 0; } else if (v.sk === k && v.manual) v.asc = true; else { v.sk = k; v.asc = false; v.manual = true; v.dfl = 0; }
+    /* NBA / NHL skaters: another column → ESPN's qualified list for that stat, so a 3P% sort isn't the top scorers re-sorted (a 0.3 3PA player on top) */
+    if (v.kind === 'leaders' && (v.league === 'nba' || v.league === 'nhl') && v.data && v.data.cols) { const c = v.data.cols[v.sk], key = c && c.ci && c.name && !/^(gamesPlayed|games)$/.test(c.name) && !/goaltend/i.test(c.ci) ? c.ci + '.' + c.name : '', want = v.manual ? key : '';
+      if ((want || '') !== (v.srt || '')) { const nm = c && c.name; v.srt = want; loadLeaders(true).then(() => { const i = v.data && v.data.cols ? v.data.cols.findIndex(x => x.name === nm) : -1; if (i >= 0) v.sk = i; if (state.lv === v) render(); }); } }
+    render();
   } else if (d.pst) {
     window._twReset = 1;
     state.player.pst = d.pst; if (d.pst === 'ncaa') loadNcaa(state.player); render();
