@@ -1473,6 +1473,13 @@ html.sw2 .seg.seg.seg > button.on::after,html.sw2 .seg.seg.seg > button::after{d
 /* Colorful 4.0: Classic game cards in the team colours, like the Colorful bracket, with the state watermark */
 .card.k2{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(160deg,color-mix(in srgb,var(--ca) 72%,#000) 0%,#1c1c1d 47%,#1c1c1d 53%,color-mix(in srgb,var(--ch) 72%,#000) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 .card.k2 .wm{position:absolute;right:-6px;top:-6px;z-index:-1;font-family:var(--num);font-size:64px;font-weight:800;color:rgba(255,255,255,.04);line-height:1;white-space:nowrap;pointer-events:none}
+/* Colorful 3.0: Classic game cards, a team-colour stripe at the left of each team row */
+.card.k3{overflow:hidden}.card.k3 .row{position:relative}.card.k3 .row::before{content:'';position:absolute;left:-16px;top:5px;bottom:5px;width:5px;border-radius:0 4px 4px 0;background:var(--c)}
+/* Preview: Recent games and Head to head the same height — the same head row, 5 rows of the same height, a border on top */
+.l5r,.h2r{box-sizing:border-box;height:49px;padding-top:0;padding-bottom:0}
+.h2l{border-top:1px solid #1c1c1d;min-height:245px}.h2l > .msg{min-height:245px;display:flex;align-items:center;justify-content:center}
+.lhd .h2w{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 6px;box-sizing:border-box;border-radius:8px;background:#1c1c1d;font-size:17px;margin-left:2px}.lhd .h2w + b{margin-left:2px}
+.lhd .grow{display:flex;justify-content:center}.lhd .h2lb{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -2234,9 +2241,9 @@ const LY_BB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const LY_PK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="9.5" rx="8" ry="3.5"/><path d="M4 9.5v4c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5v-4"/></svg>';
 const LY_FLG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 21V4M5 4h13l-2.5 4.5L18 13H5"/></svg>';
 /* ===== home styles (hidden menu): Classic & Classic Alt (B header + classic cards), A colour cards · B big day ===== */
-const HSTY = [['', 'Classic'], ['N2', 'Colorful'], ['C3', 'Colorful 2.0'], ['C4', 'Colorful 3.0'], ['C5', 'Colorful 4.0']]; /* C5 = Colorful everywhere, the home game cards in the Classic layout (team colours + watermark) */ /* N2 / C3 / C4 = the tab layout (NA everywhere in the code); game cards: N2 no TOP, C3 one TOP player, C4 the TOP of each team */
-const hStyleRaw = () => { try { let v = localStorage.getItem('hstyle') || ''; if (v === 'NA') { v = 'N2'; localStorage.setItem('hstyle', v); } if (v === 'K2') { v = 'C5'; localStorage.setItem('hstyle', v); } /* Classic 2.0 became Colorful 4.0 */ /* the old Tabs is now Colorful */ return HSTY.some(x => x[0] === v) ? v : ''; } catch (e) { return ''; } };
-const hN2 = () => /^(N2|C3|C4|C5)$/.test(hStyleRaw());
+const HSTY = [['', 'Classic'], ['N2', 'Colorful'], ['C4', 'Colorful TOP'], ['C5', 'Colorful 2.0'], ['C6', 'Colorful 3.0']]; /* C4: + the TOP of each team; C5: Colorful, the home game cards in the Classic layout (team colours + watermark); C6: Classic cards with a team-colour stripe per row */ /* N2 / C3 / C4 = the tab layout (NA everywhere in the code); game cards: N2 no TOP, C3 one TOP player, C4 the TOP of each team */
+const hStyleRaw = () => { try { let v = localStorage.getItem('hstyle') || ''; if (v === 'NA') { v = 'N2'; localStorage.setItem('hstyle', v); } if (v === 'K2') { v = 'C5'; localStorage.setItem('hstyle', v); } if (v === 'C3') { v = 'C4'; localStorage.setItem('hstyle', v); } /* Classic 2.0 → Colorful 2.0 (C5); the one-TOP Colorful 2.0 is gone → Colorful TOP */ /* the old Tabs is now Colorful */ return HSTY.some(x => x[0] === v) ? v : ''; } catch (e) { return ''; } };
+const hN2 = () => /^(N2|C4|C5|C6)$/.test(hStyleRaw());
 /* New A: the header is a card tinted in the league's colour */
 const HLC = { nba: '#ff7a00', nfl: '#1f4fb5', nhl: '#e0b21b', f1: '#e5484d', fav: '#e5484d' };
 const hNew = () => hStyle() === 'NA';
@@ -2291,8 +2298,9 @@ function stripWire() { const s = document.getElementById('strip'); if (!s || !s.
   let t = 0; s.addEventListener('scroll', () => { requestAnimationFrame(wheel); clearTimeout(t); t = setTimeout(() => { const lg = state.league; if (!LEAGUES[lg] || lg === 'nfl') return; const L = s.scrollLeft, R2 = L + s.clientWidth, ds = [...s.querySelectorAll('button[data-date]')].filter(b => b.offsetLeft + b.offsetWidth > L && b.offsetLeft < R2).map(b => { const m = /(\d{4})-?(\d{2})-?(\d{2})/.exec(b.dataset.date); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }).filter(Boolean); if (ds.length) hDots(lg, ds); }, 160); }, { passive: true });
   snaps(); wheel(); }
 const hStyle = () => { const v = hStyleRaw(); return hN2() ? 'NA' : v; };
-const hK2 = () => hStyleRaw() === 'C5'; /* Colorful 4.0: Classic game cards in the team colours */
-const hCardS = () => hK2() ? '' : hStyle(); /* the home game-card style (Colorful 4.0 uses the Classic card) */
+const hK2 = () => hStyleRaw() === 'C5'; /* Colorful 2.0: Classic game cards in the team colours */
+const hK3 = () => hStyleRaw() === 'C6'; /* Colorful 3.0: Classic game cards, a team-colour stripe at each row */
+const hCardS = () => hK2() || hK3() ? '' : hStyle(); /* the home game-card style (Colorful 4.0 uses the Classic card) */
 /* team colour for the home styles: primary, or the secondary one when the primary is near-black (it would vanish on the dark cards) */
 const hCol = (lg, t) => { const P = tcol(lg, t.abbr) || [t.color, t.alt], ok = c => /^[0-9a-f]{6}$/i.test(String(c || '').replace('#', '')), lum = c => { const n = parseInt(String(c).replace('#', ''), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
   let c = P.filter(ok).map(x => String(x).replace('#', '')).find(x => lum(x) > .12 && lum(x) < .92) || P.filter(ok).map(x => String(x).replace('#', ''))[0]; return c ? '#' + c : '#3a3a3c'; };
@@ -2347,11 +2355,10 @@ const HCARD = {
   NA: e => { const a = e.away, h = e.home, lg = e.league || state.league, GC = hGC(e), S = hStyleRaw(), on = e.state === 'in' || e.state === 'post', pre = e.state === 'pre';
     /* logo + abbreviation / record at the sides, the state above the score (live time, FINAL, NFL day); Colorful 2.0 / 3.0 add the TOP bubbles */
     const dd = new Date(e.date), preDay = ymd(dd) === ymd(new Date()) ? 'Today' : DAYS[dd.getDay()];
-    const st = e.state === 'in' ? `<span class="st lv">● ${esc(hLiveT(e))}</span>` : e.state === 'post' ? '<span class="st">FINAL</span>' : lg === 'nfl' ? `<span class="st">${esc(preDay)}</span>` : '<span class="st">&nbsp;</span>';
+    const st = e.state === 'in' ? `<span class="st lv">● ${esc(hLiveT(e))}</span>` : e.state === 'post' ? '<span class="st">&nbsp;</span>' : /* FINAL: the watermark says it */ lg === 'nfl' ? `<span class="st">${esc(preDay)}</span>` : '<span class="st">&nbsp;</span>';
     const sc = pre ? `<span class="tm">${e.tbd ? 'TBD' : fmtTime(e.date)}</span>` : `<span class="${hLose(e, a) ? 'lose' : ''}">${esc(a.score)}</span><i>–</i><span class="${hLose(e, h) ? 'lose' : ''}">${esc(h.score)}</span>`;
     const wait = (lg === 'nfl' || lg === 'nba' || lg === 'nhl') && !(GLD[e.id] && 'html' in GLD[e.id]);
-    let top = ''; if (on && S === 'C3') { const L = hLdrs(e); if (L || wait) top = `<div class="bx"><span>TOP</span><span>${L || '&nbsp;'}</span></div>`; }
-    else if (on && S === 'C4') { const PT = hLdrsPT(e), box = (t, r) => { const x = PT[String(t.id)]; return `<div class="tb1${r ? ' r' : ''}">${x ? `<b class="fn">${esc(x.n)}</b><span>${esc(x.d)}</span>` : '<b>&nbsp;</b><span>&nbsp;</span>'}</div>`; };
+    let top = ''; if (on && S === 'C4') { const PT = hLdrsPT(e), box = (t, r) => { const x = PT[String(t.id)]; return `<div class="tb1${r ? ' r' : ''}">${x ? `<b class="fn">${esc(x.n)}</b><span>${esc(x.d)}</span>` : '<b>&nbsp;</b><span>&nbsp;</span>'}</div>`; };
       if (Object.keys(PT).length || wait) top = `<div class="bx2">${box(a)}${box(h, 1)}</div>`; }
     const tm = (t, r) => { const n = `<div><b class="${hLose(e, t) ? 'lose' : ''}">${esc(t.abbr || t.name)}</b><span class="rc">${hRec(t)}</span></div>`; return `<div class="t${r ? ' h' : ''}">${r ? n + logoImg(t.logo) : logoImg(t.logo) + n}</div>`; };
     return `<div class="nA" ${hAttr(e)} style="--ca:${GC[0]};--ch:${GC[1]}"><div class="wm">${pre ? 'UPCOMING' : e.state === 'in' ? 'LIVE' : 'FINAL'}</div>
@@ -2477,14 +2484,14 @@ function renderList() {
   if (fav && !state.favScrolled && state.events.length) { const f = document.querySelector('[data-first]'); if (f) { state.favScrolled = true; window.scrollTo(0, Math.max(0, f.getBoundingClientRect().top + window.scrollY - 190)); } }
 }
 function cardHTML(e) {
-  const row = t => {
+  const K3 = hK3() && hGC(e), row = t => {
     const lose = e.state === 'post' && !t.winner;
-    return `<div class="row ${lose ? 'lose' : ''}">${logoImg(t.logo)}<span class="nm ${state.league !== 'fav' && isFav(e.league || state.league, t.id) ? 'fv' : ''}">${esc(t.name)}${t.record ? `<span class="rec">(${esc(String(t.record).replace(/,\s*\d+\s*pts?\b/i, ''))})</span>` : ''}</span>
+    return `<div class="row ${lose ? 'lose' : ''}"${K3 ? ` style="--c:${t === e.away ? K3[0] : K3[1]}"` : ''}>${logoImg(t.logo)}<span class="nm ${state.league !== 'fav' && isFav(e.league || state.league, t.id) ? 'fv' : ''}">${esc(t.name)}${t.record ? `<span class="rec">(${esc(String(t.record).replace(/,\s*\d+\s*pts?\b/i, ''))})</span>` : ''}</span>
       <span class="sc">${e.state === 'pre' ? '' : esc(t.score)}</span><span class="arr">${e.state === 'post' && t.winner ? '◀' : ''}</span></div>`;
   };
   const lgc = e.league || state.league;
   const k2 = hK2() ? (G => ` k2" style="--ca:${G[0]};--ch:${G[1]}`)(hGC(e)) : '';
-  return `<div class="card${k2}" data-game="${e.id}" data-gl="${lgc}"${e.state === 'pre' ? ' data-pre' : ''}>${k2 ? `<div class="wm">${e.state === 'pre' ? 'UPCOMING' : e.state === 'in' ? 'LIVE' : 'FINAL'}</div>` : ''}<div class="top"><span class="${e.state === 'in' ? 'live' : ''}">${(m => e.state === 'in' && m ? `${esc(m[2])}<em>${esc(m[1])}</em>` : esc(statusText(e)))(/^\s*(\d{1,2}:\d{2}(?:\.\d)?)\s*-\s*(.+?)\s*$/.exec(statusText(e)))}</span>${(e.league || state.league) === 'nfl' && e.state !== 'in' && state.league !== 'fav' ? `<small class="ndt">${nflDay(e)}</small>` : ''}${e.league && state.league === 'fav' ? `<span class="lgt">${e.league.toUpperCase()}</span>` : ''}</div>${row(e.away)}${row(e.home)}</div>`;
+  return `<div class="card${k2}${K3 ? ' k3' : ''}" data-game="${e.id}" data-gl="${lgc}"${e.state === 'pre' ? ' data-pre' : ''}>${k2 ? `<div class="wm">${e.state === 'pre' ? 'UPCOMING' : e.state === 'in' ? 'LIVE' : 'FINAL'}</div>` : ''}<div class="top"><span class="${e.state === 'in' ? 'live' : ''}">${(m => e.state === 'in' && m ? `${esc(m[2])}<em>${esc(m[1])}</em>` : esc(statusText(e)))(/^\s*(\d{1,2}:\d{2}(?:\.\d)?)\s*-\s*(.+?)\s*$/.exec(statusText(e)))}</span>${(e.league || state.league) === 'nfl' && e.state !== 'in' && state.league !== 'fav' ? `<small class="ndt">${nflDay(e)}</small>` : ''}${e.league && state.league === 'fav' ? `<span class="lgt">${e.league.toUpperCase()}</span>` : ''}</div>${row(e.away)}${row(e.home)}</div>`;
 }
 
 function renderGame() {
@@ -3282,7 +3289,10 @@ function pvLast5(g) {
   if (m === 'h2h') { if (!g.h2h) loadH2H(g);
     const body = !g.h2h || g.h2h === 1 ? msg('Loading…') : !g.h2h.length ? msg('No recent meetings.') : g.h2h.map(x => { const d = new Date(x.date), a = x.away, h = x.home, aw = +a.score > +h.score;
       return `<div class="h2r" data-game="${esc(x.id)}" data-gl="${g.league}"><span class="h2d">${d.getDate()}.${d.getMonth() + 1}.${String(d.getFullYear()).slice(2)}</span>${logoImg(a.logo)}<b class="${aw ? '' : 'lose'}">${esc(a.abbr)}</b><span class="h2s"><b class="${aw ? '' : 'lose'}">${esc(a.score)}</b><u>-</u><b class="${aw ? 'lose' : ''}">${esc(h.score)}</b></span><b class="${aw ? 'lose' : ''}">${esc(h.abbr)}</b>${logoImg(h.logo)}</div>`; }).join('');
-    return `<section class="pv">${seg}<div class="h2l">${body}</div></section>`; }
+    /* the same head row as Recent games (logos + abbreviations), with the wins of each team in these meetings, so the switch doesn't jump */
+    const H = Array.isArray(g.h2h) ? g.h2h : [], wn = t => H.filter(x => { const me = String(x.home.id) === String(t.id) ? x.home : x.away, ot = me === x.home ? x.away : x.home; return +me.score > +ot.score; }).length;
+    const hd = `<div class="lhd">${logoImg(e.away.logo)}<b>${esc(e.away.abbr)}</b>${H.length ? `<span class="h2w">${wn(e.away)}</span>` : ''}<span class="grow">${H.length ? `<small class="h2lb">Last ${H.length}</small>` : ''}</span>${H.length ? `<span class="h2w">${wn(e.home)}</span>` : ''}<b>${esc(e.home.abbr)}</b>${logoImg(e.home.logo)}</div>`;
+    return `<section class="pv">${seg}${hd}<div class="h2l">${body}</div></section>`; }
   return `<section class="pv">${seg}<div class="lhd">${logoImg(e.away.logo)}<b>${esc(e.away.abbr)}</b><span class="grow"></span><b>${esc(e.home.abbr)}</b>${logoImg(e.home.logo)}</div><div class="l5">${col(e.away)}${col(e.home)}</div></section>`;
 }
 /* head to head: the last 5 finished meetings of the two teams, from the home team's schedules (this season and the ones before) */
