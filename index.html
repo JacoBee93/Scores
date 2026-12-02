@@ -1362,14 +1362,14 @@ header .hwk.hsc:has(.dy[data-date]){-webkit-mask-image:linear-gradient(90deg,tra
 .nA{position:relative;overflow:hidden;isolation:isolate;box-sizing:border-box;border-radius:22px;margin-bottom:10px;cursor:pointer;background:linear-gradient(115deg,color-mix(in srgb,var(--ca) 72%,#000) 0%,var(--card) 47%,var(--card) 53%,color-mix(in srgb,var(--ch) 72%,#000) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 .nA .wm{position:absolute;right:-6px;top:-6px;z-index:-1;font-family:var(--num);font-size:64px;font-weight:800;color:rgba(255,255,255,.04);line-height:1;white-space:nowrap;pointer-events:none}
 /* the game page's top card: logo columns placed so an upcoming card (DET  FRI 13:37  DAL) has equal gaps; the scores sit midway between the logo and the middle */
-.nA .mt{height:92px;box-sizing:border-box;padding:0 18px;display:grid;grid-template-columns:60px 1fr auto 1fr 60px;align-items:center;justify-items:center}
+.nA .mt{height:87px;box-sizing:border-box;padding:0 18px;display:grid;grid-template-columns:55px 1fr auto 1fr 55px;align-items:center;justify-items:center}
 /* live / final: the scores closer to the middle — a quarter of the free space to the dash, three quarters to the logo */
-.nA:not([data-pre]) .mt{grid-template-columns:60px 3fr auto 1fr auto 1fr auto 3fr 60px}.nA:not([data-pre]) .mt>:nth-child(1){grid-column:1}.nA:not([data-pre]) .mt>:nth-child(2){grid-column:3}.nA:not([data-pre]) .mt>:nth-child(3){grid-column:5}.nA:not([data-pre]) .mt>:nth-child(4){grid-column:7}.nA:not([data-pre]) .mt>:nth-child(5){grid-column:9}
-.nA .lt{position:absolute;left:0;right:0;top:10.5px;text-align:center;font-family:var(--num);font-size:13px;font-weight:700;letter-spacing:1px;color:var(--live);text-transform:uppercase;line-height:1;white-space:nowrap}
-.nA .t{position:relative;display:flex;flex-direction:column;align-items:center;transform:translateY(-8.75px)}.nA .t img,.nA .t .ph{width:60px;height:60px;object-fit:contain;flex:none}
+.nA:not([data-pre]) .mt{grid-template-columns:55px 3fr auto 1fr auto 1fr auto 3fr 55px}.nA:not([data-pre]) .mt>:nth-child(1){grid-column:1}.nA:not([data-pre]) .mt>:nth-child(2){grid-column:3}.nA:not([data-pre]) .mt>:nth-child(3){grid-column:5}.nA:not([data-pre]) .mt>:nth-child(4){grid-column:7}.nA:not([data-pre]) .mt>:nth-child(5){grid-column:9}
+.nA .lt{position:absolute;left:0;right:0;top:8.5px;text-align:center;font-family:var(--num);font-size:13px;font-weight:700;letter-spacing:1px;color:var(--live);text-transform:uppercase;line-height:1;white-space:nowrap}
+.nA .t{position:relative;display:flex;flex-direction:column;align-items:center;transform:translateY(-8.75px)}.nA .t img,.nA .t .ph{width:55px;height:55px;object-fit:contain;flex:none}
 .nA .t .rc{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;white-space:nowrap;font-family:var(--num);font-size:11px;font-weight:500;color:var(--mut);line-height:14px}
-.nA .s{font-family:var(--num);font-weight:700;font-size:32px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;transform:translateY(-1.5px)}
-.nA .m{text-align:center;font-family:var(--num);font-size:15px;font-weight:500;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;transform:translateY(-1.5px)}.nA .m.live{color:var(--live)}
+.nA .s{font-family:var(--num);font-weight:700;font-size:32px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;transform:translateY(-2.5px)}
+.nA .m{text-align:center;font-family:var(--num);font-size:15px;font-weight:500;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;transform:translateY(-2.5px)}.nA .m.live{color:var(--live)}
 .nA .m .pd{display:inline-block;font-size:17px;font-weight:700;line-height:1.02;text-transform:uppercase}.nA .m .hd{font-style:normal;font-size:22px;font-weight:700;opacity:.4}
 .nA .lose{color:var(--mut) !important}
 .nA .bx{position:relative;margin:0 12px 12px;background:rgba(0,0,0,.35);border-radius:10px;padding:6px 12px;display:flex;justify-content:space-between;gap:10px;font-family:var(--num);font-size:15px;font-weight:600;color:#c7c7cc}.nA .bx b{color:#fff}.nA .bx span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2345,7 +2345,7 @@ const HCARD = {
   NA: e => { const a = e.away, h = e.home, lg = e.league || state.league, GC = hGC(e), S = hStyleRaw(), on = e.state === 'in' || e.state === 'post', pre = e.state === 'pre';
     /* the game page's top card: logo + record at the sides, the scores (upcoming: the abbreviations) and the state in the middle */
     const dd = new Date(e.date), preDay = ymd(dd) === ymd(new Date()) ? 'Today' : DAYS[dd.getDay()];
-    const mid = pre ? `<span class="pd">${esc(preDay)}<br>${e.tbd ? 'TBD' : fmtTime(e.date)}</span>` : '<i class="hd">–</i>'; /* live: the time sits above the scores (.lt), a dash between them like a final */
+    const mid = pre ? `<span class="pd">${lg === 'nfl' ? esc(preDay) + '<br>' : ''}${e.tbd ? 'TBD' : fmtTime(e.date)}</span>` : '<i class="hd">–</i>'; /* upcoming: only the time (NFL: the day too) */ /* live: the time sits above the scores (.lt), a dash between them like a final */
     const wait = (lg === 'nfl' || lg === 'nba' || lg === 'nhl') && !(GLD[e.id] && 'html' in GLD[e.id]);
     let top = ''; if (on && S === 'C3') { const L = hLdrs(e); if (L || wait) top = `<div class="bx"><span>TOP</span><span>${L || '&nbsp;'}</span></div>`; }
     else if (on && S === 'C4') { const PT = hLdrsPT(e), box = (t, r) => { const x = PT[String(t.id)]; return `<div class="tb1${r ? ' r' : ''}">${x ? `<b class="fn">${esc(x.n)}</b><span>${esc(x.d)}</span>` : '<b>&nbsp;</b><span>&nbsp;</span>'}</div>`; };
