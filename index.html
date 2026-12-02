@@ -709,14 +709,14 @@ td.n .slg{width:20px;height:20px;object-fit:contain;margin-left:6px}
 .stn tr{cursor:pointer}
 .stn tr.cut td{border-bottom:2px solid var(--brand) !important}
 .stn td.n .tc{display:flex;align-items:center;gap:6px;min-width:0}
-.stn td.n .rk{color:#aeaeb2;width:18px !important;font-family:var(--num);font-size:11px;font-weight:600;width:16px;text-align:right;flex:none}
+.stn td.n .rk{color:#aeaeb2;width:auto !important;min-width:18px;font-family:var(--num);font-size:11px;font-weight:600;text-align:left;flex:none}
 .stn td.n img{width:22px;height:22px;object-fit:contain;flex:none}
 .stn td.n .pn{overflow:hidden;text-overflow:ellipsis;padding:4px 0 7px;margin:-4px 0 -7px;line-height:1.2}
 .nfx.stn td.n{overflow:visible}
 .brt b{padding:4px 0 7px;margin:-4px 0 -7px;line-height:1.2}
 .ldr{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}
 .ldr + .ldr{border-top:1px solid #1c1c1d}
-.ldr .rk{width:16px;color:#aeaeb2;font-size:13px;font-weight:600;text-align:right;flex:none}
+.ldr .rk{width:auto;min-width:16px;color:#aeaeb2;font-size:13px;font-weight:600;text-align:left;flex:none}
 .ldr .hsw{position:relative;flex:none;width:42px;height:38px}
 .ldr .hs{width:38px;height:38px;border-radius:50%;background:#1c1c1d;object-fit:cover}
 .ldr .hs.tlg{background:none;border-radius:0;object-fit:contain;padding:2px}
@@ -733,7 +733,7 @@ td.n .slg{width:20px;height:20px;object-fit:contain;margin-left:6px}
 .lbt th.on{color:var(--acc2,#8ab4ff);text-decoration:underline}
 .lbt td.on{background:#26314a}
 .lbt td.n .tc{display:flex;align-items:center;gap:7px;min-width:0}
-.lbt td.n .rk{color:#aeaeb2;font-family:var(--num);font-size:11px;font-weight:600;width:20px;text-align:right;flex:none}
+.lbt td.n .rk{color:#aeaeb2;font-family:var(--num);font-size:11px;font-weight:600;width:auto;min-width:20px;text-align:left;flex:none} /* the rank starts at the left edge, where the names of the other tables start */
 .lbt td.n img{width:20px;height:20px;object-fit:contain;flex:none}
 .lbt td.n small{flex:none}
 .lcat .lh2{font-family:var(--wide);font-stretch:112%;font-weight:800;font-size:11px;letter-spacing:.5px;text-transform:uppercase;padding-bottom:8px;border-bottom:1px solid #282829;margin-bottom:2px}
@@ -5024,7 +5024,7 @@ function renderLeaders() {
   const v = state.lv, D = v.data;
   const lc = Object.values(state.lvC).find(x => x && x.cats && x.cats.some(c => c.name === v.cat));
   const title0 = (v.cat === 'fieldGoalsMade' ? 'Field Goals' : '') || (lc && (x => x && (x.ctitle || x.title))(lc.cats.find(c => c.name === v.cat))) || (/^Field Goals Made$/i.test(v.title || '') ? 'Field Goals' : v.title) || 'Leaders';
-  const ylab = '', sc = v.manual && v.srt && D && D.cols && D.cols[v.sk], title = sc && sc.dn ? sc.dn : title0;
+  const ylab = '', sc = v.manual && v.srt && D && D.cols && D.cols[v.sk], SN = { avgThreePointFieldGoalsMade: 'Average 3-Pointers Made', avgThreePointFieldGoalsAttempted: 'Average 3-Pointers Attempted', threePointFieldGoalPct: '3P Field Goal Percentage', avgFreeThrowsMade: 'Average FT Made', avgFreeThrowsAttempted: 'Average FT Attempted', avgFieldGoalsMade: 'Average FG Made', avgFieldGoalsAttempted: 'Average FG Attempted' }, title = sc ? SN[sc.name] || sc.dn || title0 : title0; /* shorter titles for the long ESPN names */
   let body;
   if (!D) body = msg(v.err || 'Loading…');
   else {
