@@ -1362,17 +1362,13 @@ header .hwk.hsc:has(.dy[data-date]){-webkit-mask-image:linear-gradient(90deg,tra
 .nA{position:relative;overflow:hidden;isolation:isolate;box-sizing:border-box;border-radius:22px;margin-bottom:10px;cursor:pointer;background:linear-gradient(115deg,color-mix(in srgb,var(--ca) 72%,#000) 0%,var(--card) 47%,var(--card) 53%,color-mix(in srgb,var(--ch) 72%,#000) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 .nA .wm{position:absolute;right:-6px;top:-6px;z-index:-1;font-family:var(--num);font-size:64px;font-weight:800;color:rgba(255,255,255,.04);line-height:1;white-space:nowrap;pointer-events:none}
 /* the game page's top card: logo columns placed so an upcoming card (DET  FRI 13:37  DAL) has equal gaps; the scores sit midway between the logo and the middle */
-.nA .mt{height:82px;box-sizing:border-box;padding:0 18px;display:grid;grid-template-columns:50px 1fr auto 1fr 50px;align-items:center;justify-items:center}
-/* live / final: the scores closer to the middle — a quarter of the free space to the dash, three quarters to the logo */
-.nA:not([data-pre]) .mt{grid-template-columns:50px 3fr auto 1fr auto 1fr auto 3fr 50px}.nA:not([data-pre]) .mt>:nth-child(1){grid-column:1}.nA:not([data-pre]) .mt>:nth-child(2){grid-column:3}.nA:not([data-pre]) .mt>:nth-child(3){grid-column:5}.nA:not([data-pre]) .mt>:nth-child(4){grid-column:7}.nA:not([data-pre]) .mt>:nth-child(5){grid-column:9}
-.nA .lt{position:absolute;left:0;right:0;top:7.5px;text-align:center;font-family:var(--num);font-size:13px;font-weight:700;letter-spacing:1px;color:var(--live);text-transform:uppercase;line-height:1;white-space:nowrap}
-.nA .t{position:relative;display:flex;flex-direction:column;align-items:center;transform:translateY(-8.75px)}.nA .t img,.nA .t .ph{width:50px;height:50px;object-fit:contain;flex:none}
-.nA .t .rc{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;white-space:nowrap;font-family:var(--num);font-size:11px;font-weight:500;color:var(--mut);line-height:14px}
-.nA .s{font-family:var(--num);font-weight:700;font-size:32px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;transform:translateY(-1.75px)}
-.nA .m{text-align:center;font-family:var(--num);font-size:15px;font-weight:500;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;transform:translateY(-1.75px)}.nA .m.live{color:var(--live)}
-.nA .m .pd{display:inline-block;font-size:17px;font-weight:700;line-height:1.02;text-transform:uppercase}.nA .m .hd{font-style:normal;font-size:22px;font-weight:700;opacity:.4}
+.nA .mt{height:82px;box-sizing:border-box;padding:0 12px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.nA .t{display:flex;align-items:center;gap:6px;min-width:0}.nA .t.h{justify-content:flex-end;text-align:right}.nA .t>div{min-width:0}.nA .t img,.nA .t .ph{width:44px;height:44px;object-fit:contain;flex:none}
+.nA .t b{display:block;font-family:var(--num);font-size:22px;font-weight:700;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nA .t .rc{display:block;margin-top:3px;font-family:var(--num);font-size:13px;font-weight:500;color:var(--mut);white-space:nowrap}
+.nA .c{display:flex;flex-direction:column;align-items:center;gap:2px}.nA .st{font-family:var(--num);font-size:11px;font-weight:700;letter-spacing:1px;color:#aeaeb2;line-height:1;height:11px;white-space:nowrap;text-transform:uppercase}.nA .st.lv{color:var(--live)}
+.nA .sc{font-family:var(--num);font-size:32px;font-weight:700;line-height:1;display:flex;gap:6px;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums}.nA .sc i{font-style:normal;font-size:22px;opacity:.4}
 .nA .lose{color:var(--mut) !important}
-.nA .bx{position:relative;margin:0 12px 12px;background:rgba(0,0,0,.35);border-radius:10px;padding:6px 12px;display:flex;justify-content:space-between;gap:10px;font-family:var(--num);font-size:15px;font-weight:600;color:#c7c7cc}.nA .bx b{color:#fff}.nA .bx span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nA .bx{position:relative;margin:-10px 12px 12px;background:rgba(0,0,0,.35);border-radius:10px;padding:6px 12px;display:flex;justify-content:space-between;gap:10px;font-family:var(--num);font-size:15px;font-weight:600;color:#c7c7cc}.nA .bx b{color:#fff}.nA .bx span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 
 
@@ -1470,12 +1466,13 @@ html.sw2 .seg.seg.seg > button.on::after,html.sw2 .seg.seg.seg > button::after{d
 /* one card height: stats tiles (players + teams) and a home game card without the TOP bar are all 100 px; with the bar 141 px */
 .nti{box-sizing:border-box;height:100px}
 /* Colorful 3.0: a TOP box under each team */
-.nA .bx2{position:relative;margin:0 12px 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-family:var(--num)}
+.nA .bx2{position:relative;margin:-10px 12px 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-family:var(--num)}
 .nA .tb1{background:rgba(0,0,0,.35);border-radius:10px;padding:6px 12px;display:flex;flex-direction:column;min-width:0;overflow:hidden;font-size:15px;font-weight:600;color:#c7c7cc;line-height:1.25}
 .nA .tb1 b{color:#fff;font-weight:700;white-space:nowrap}.nA .tb1 span{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nA .tb1.r{align-items:flex-end;text-align:right}
 
-/* Classic 2.0: Classic game cards in the team colours, like the Colorful bracket */
-.card.k2{background:linear-gradient(160deg,color-mix(in srgb,var(--ca) 72%,#000) 0%,#1c1c1d 47%,#1c1c1d 53%,color-mix(in srgb,var(--ch) 72%,#000) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+/* Colorful 4.0: Classic game cards in the team colours, like the Colorful bracket, with the state watermark */
+.card.k2{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(160deg,color-mix(in srgb,var(--ca) 72%,#000) 0%,#1c1c1d 47%,#1c1c1d 53%,color-mix(in srgb,var(--ch) 72%,#000) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.card.k2 .wm{position:absolute;right:-6px;top:-6px;z-index:-1;font-family:var(--num);font-size:64px;font-weight:800;color:rgba(255,255,255,.04);line-height:1;white-space:nowrap;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1676,7 +1673,7 @@ function tabHTML(k) {
         if (S.mode === 'tab' && S.seg) html = segGhostHTML(S.items[k]);
         else if (S.mode === 'tab') { window._ghk = keyOf(S.items[k]); html = tabHTML(window._ghk); }
         else if (state.league === 'f1') { const evs = f1ListEvs() || [], e = evs[k]; html = e ? f1BigHTML(e, k) : ''; } /* F1 big card: swipe to the next / previous GP */
-        else { const n = neighborKeys()[off < 0 ? 0 : 1], ev = n && state.dayC[n.key]; html = Array.isArray(ev) ? (ev.length ? (hStyle() && HCARD[hStyle()] ? hBody(hStyle(), ev, state.league) : listBody(ev, state.league)) : msg('No games on this day.')) : msg('Loading…'); }
+        else { const n = neighborKeys()[off < 0 ? 0 : 1], ev = n && state.dayC[n.key]; html = Array.isArray(ev) ? (ev.length ? (hCardS() && HCARD[hCardS()] ? hBody(hCardS(), ev, state.league) : listBody(ev, state.league)) : msg('No games on this day.')) : msg('Loading…'); }
         ghost(S, html, off); });
       if (S.mode === 'day') { S.strip = document.getElementById('strip'); if (S.strip) { S.iw = (S.items[1] ? S.items[1].offsetLeft - S.items[0].offsetLeft : 70); S.sl0 = S.strip.scrollLeft; S.onk = S.cur; S.strip.style.scrollSnapType = 'none'; } }
       return;
@@ -2237,9 +2234,9 @@ const LY_BB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const LY_PK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="9.5" rx="8" ry="3.5"/><path d="M4 9.5v4c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5v-4"/></svg>';
 const LY_FLG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 21V4M5 4h13l-2.5 4.5L18 13H5"/></svg>';
 /* ===== home styles (hidden menu): Classic & Classic Alt (B header + classic cards), A colour cards · B big day ===== */
-const HSTY = [['', 'Classic'], ['K2', 'Classic 2.0'], ['N2', 'Colorful'], ['C3', 'Colorful 2.0'], ['C4', 'Colorful 3.0']]; /* N2 / C3 / C4 = the tab layout (NA everywhere in the code); game cards: N2 no TOP, C3 one TOP player, C4 the TOP of each team */
-const hStyleRaw = () => { try { let v = localStorage.getItem('hstyle') || ''; if (v === 'NA') { v = 'N2'; localStorage.setItem('hstyle', v); } /* the old Tabs is now Colorful */ return HSTY.some(x => x[0] === v) ? v : ''; } catch (e) { return ''; } };
-const hN2 = () => /^(N2|C3|C4)$/.test(hStyleRaw());
+const HSTY = [['', 'Classic'], ['N2', 'Colorful'], ['C3', 'Colorful 2.0'], ['C4', 'Colorful 3.0'], ['C5', 'Colorful 4.0']]; /* C5 = Colorful everywhere, the home game cards in the Classic layout (team colours + watermark) */ /* N2 / C3 / C4 = the tab layout (NA everywhere in the code); game cards: N2 no TOP, C3 one TOP player, C4 the TOP of each team */
+const hStyleRaw = () => { try { let v = localStorage.getItem('hstyle') || ''; if (v === 'NA') { v = 'N2'; localStorage.setItem('hstyle', v); } if (v === 'K2') { v = 'C5'; localStorage.setItem('hstyle', v); } /* Classic 2.0 became Colorful 4.0 */ /* the old Tabs is now Colorful */ return HSTY.some(x => x[0] === v) ? v : ''; } catch (e) { return ''; } };
+const hN2 = () => /^(N2|C3|C4|C5)$/.test(hStyleRaw());
 /* New A: the header is a card tinted in the league's colour */
 const HLC = { nba: '#ff7a00', nfl: '#1f4fb5', nhl: '#e0b21b', f1: '#e5484d', fav: '#e5484d' };
 const hNew = () => hStyle() === 'NA';
@@ -2293,8 +2290,9 @@ function stripWire() { const s = document.getElementById('strip'); if (!s || !s.
   { let q = 0; new MutationObserver(() => { if (s._u) return; cancelAnimationFrame(q); q = requestAnimationFrame(() => { const on = s.querySelector('button.on'); if (on && Math.abs(s.scrollLeft - tgtOf(on)) > 3) s.scrollTo({ left: tgtOf(on), behavior: 'smooth' }); wheel(); }); }).observe(s, { subtree: true, attributes: true, attributeFilter: ['class'] }); }
   let t = 0; s.addEventListener('scroll', () => { requestAnimationFrame(wheel); clearTimeout(t); t = setTimeout(() => { const lg = state.league; if (!LEAGUES[lg] || lg === 'nfl') return; const L = s.scrollLeft, R2 = L + s.clientWidth, ds = [...s.querySelectorAll('button[data-date]')].filter(b => b.offsetLeft + b.offsetWidth > L && b.offsetLeft < R2).map(b => { const m = /(\d{4})-?(\d{2})-?(\d{2})/.exec(b.dataset.date); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }).filter(Boolean); if (ds.length) hDots(lg, ds); }, 160); }, { passive: true });
   snaps(); wheel(); }
-const hStyle = () => { const v = hStyleRaw(); return hN2() ? 'NA' : v === 'K2' ? '' : v; }; /* Classic 2.0 = the Classic layout, its game cards in the team colours */
-const hK2 = () => hStyleRaw() === 'K2';
+const hStyle = () => { const v = hStyleRaw(); return hN2() ? 'NA' : v; };
+const hK2 = () => hStyleRaw() === 'C5'; /* Colorful 4.0: Classic game cards in the team colours */
+const hCardS = () => hK2() ? '' : hStyle(); /* the home game-card style (Colorful 4.0 uses the Classic card) */
 /* team colour for the home styles: primary, or the secondary one when the primary is near-black (it would vanish on the dark cards) */
 const hCol = (lg, t) => { const P = tcol(lg, t.abbr) || [t.color, t.alt], ok = c => /^[0-9a-f]{6}$/i.test(String(c || '').replace('#', '')), lum = c => { const n = parseInt(String(c).replace('#', ''), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
   let c = P.filter(ok).map(x => String(x).replace('#', '')).find(x => lum(x) > .12 && lum(x) < .92) || P.filter(ok).map(x => String(x).replace('#', ''))[0]; return c ? '#' + c : '#3a3a3c'; };
@@ -2347,16 +2345,17 @@ const HCARD = {
   /* Colorful: logos, abbreviations and records with the score / time in the middle (live time or the NFL day above it), a watermark for the state.
      Colorful 2.0 adds one TOP player under the card, Colorful 3.0 the TOP player of each team; an upcoming game has no TOP */
   NA: e => { const a = e.away, h = e.home, lg = e.league || state.league, GC = hGC(e), S = hStyleRaw(), on = e.state === 'in' || e.state === 'post', pre = e.state === 'pre';
-    /* the game page's top card: logo + record at the sides, the scores (upcoming: the abbreviations) and the state in the middle */
+    /* logo + abbreviation / record at the sides, the state above the score (live time, FINAL, NFL day); Colorful 2.0 / 3.0 add the TOP bubbles */
     const dd = new Date(e.date), preDay = ymd(dd) === ymd(new Date()) ? 'Today' : DAYS[dd.getDay()];
-    const mid = pre ? `<span class="pd">${lg === 'nfl' ? esc(preDay) + '<br>' : ''}${e.tbd ? 'TBD' : fmtTime(e.date)}</span>` : '<i class="hd">–</i>'; /* upcoming: only the time (NFL: the day too) */ /* live: the time sits above the scores (.lt), a dash between them like a final */
+    const st = e.state === 'in' ? `<span class="st lv">● ${esc(hLiveT(e))}</span>` : e.state === 'post' ? '<span class="st">FINAL</span>' : lg === 'nfl' ? `<span class="st">${esc(preDay)}</span>` : '<span class="st">&nbsp;</span>';
+    const sc = pre ? `<span class="tm">${e.tbd ? 'TBD' : fmtTime(e.date)}</span>` : `<span class="${hLose(e, a) ? 'lose' : ''}">${esc(a.score)}</span><i>–</i><span class="${hLose(e, h) ? 'lose' : ''}">${esc(h.score)}</span>`;
     const wait = (lg === 'nfl' || lg === 'nba' || lg === 'nhl') && !(GLD[e.id] && 'html' in GLD[e.id]);
     let top = ''; if (on && S === 'C3') { const L = hLdrs(e); if (L || wait) top = `<div class="bx"><span>TOP</span><span>${L || '&nbsp;'}</span></div>`; }
     else if (on && S === 'C4') { const PT = hLdrsPT(e), box = (t, r) => { const x = PT[String(t.id)]; return `<div class="tb1${r ? ' r' : ''}">${x ? `<b class="fn">${esc(x.n)}</b><span>${esc(x.d)}</span>` : '<b>&nbsp;</b><span>&nbsp;</span>'}</div>`; };
       if (Object.keys(PT).length || wait) top = `<div class="bx2">${box(a)}${box(h, 1)}</div>`; }
-    const side = t => `<div class="t">${logoImg(t.logo)}${t.record ? `<span class="rc">${hRec(t)}</span>` : ''}</div>`, sc = t => pre ? `<span class="s ab${String(t.abbr || '').length > 3 ? ' ab4' : ''}">${esc(t.abbr || '')}</span>` : `<span class="s${hLose(e, t) ? ' lose' : ''}">${esc(t.score)}</span>`;
+    const tm = (t, r) => { const n = `<div><b class="${hLose(e, t) ? 'lose' : ''}">${esc(t.abbr || t.name)}</b><span class="rc">${hRec(t)}</span></div>`; return `<div class="t${r ? ' h' : ''}">${r ? n + logoImg(t.logo) : logoImg(t.logo) + n}</div>`; };
     return `<div class="nA" ${hAttr(e)} style="--ca:${GC[0]};--ch:${GC[1]}"><div class="wm">${pre ? 'UPCOMING' : e.state === 'in' ? 'LIVE' : 'FINAL'}</div>
-      ${e.state === 'in' ? `<div class="lt">● ${esc(hLiveT(e))}</div>` : ''}<div class="mt">${side(a)}${sc(a)}<div class="m">${mid}</div>${sc(h)}${side(h)}</div>${top}</div>`; },
+      <div class="mt">${tm(a)}<div class="c">${st}<div class="sc">${sc}</div><span class="st">&nbsp;</span></div>${tm(h, 1)}</div>${top}</div>`; },
 };
 function hGroups(evs, lg) {
   const byDay = lg === 'fav';
@@ -2448,7 +2447,7 @@ function renderList() {
   }
   else body = listBody(state.events, state.league);
   const HS = hStyle();
-  if (HS && HCARD[HS] && state.events.length && !(fav && !getFavs().length)) body = hBody(HS, state.events, state.league);
+  if (hCardS() && HCARD[hCardS()] && state.events.length && !(fav && !getFavs().length)) body = hBody(hCardS(), state.events, state.league);
   const items = []; let onIdx = 0, skey = '';
   if (!fav && state.league === 'nfl' && state.nflw && state.nflw.cal.length) {
     const W = state.nflw; skey = 'nfl' + W.year;
@@ -2485,7 +2484,7 @@ function cardHTML(e) {
   };
   const lgc = e.league || state.league;
   const k2 = hK2() ? (G => ` k2" style="--ca:${G[0]};--ch:${G[1]}`)(hGC(e)) : '';
-  return `<div class="card${k2}" data-game="${e.id}" data-gl="${lgc}"${e.state === 'pre' ? ' data-pre' : ''}><div class="top"><span class="${e.state === 'in' ? 'live' : ''}">${(m => e.state === 'in' && m ? `${esc(m[2])}<em>${esc(m[1])}</em>` : esc(statusText(e)))(/^\s*(\d{1,2}:\d{2}(?:\.\d)?)\s*-\s*(.+?)\s*$/.exec(statusText(e)))}</span>${(e.league || state.league) === 'nfl' && e.state !== 'in' && state.league !== 'fav' ? `<small class="ndt">${nflDay(e)}</small>` : ''}${e.league && state.league === 'fav' ? `<span class="lgt">${e.league.toUpperCase()}</span>` : ''}</div>${row(e.away)}${row(e.home)}</div>`;
+  return `<div class="card${k2}" data-game="${e.id}" data-gl="${lgc}"${e.state === 'pre' ? ' data-pre' : ''}>${k2 ? `<div class="wm">${e.state === 'pre' ? 'UPCOMING' : e.state === 'in' ? 'LIVE' : 'FINAL'}</div>` : ''}<div class="top"><span class="${e.state === 'in' ? 'live' : ''}">${(m => e.state === 'in' && m ? `${esc(m[2])}<em>${esc(m[1])}</em>` : esc(statusText(e)))(/^\s*(\d{1,2}:\d{2}(?:\.\d)?)\s*-\s*(.+?)\s*$/.exec(statusText(e)))}</span>${(e.league || state.league) === 'nfl' && e.state !== 'in' && state.league !== 'fav' ? `<small class="ndt">${nflDay(e)}</small>` : ''}${e.league && state.league === 'fav' ? `<span class="lgt">${e.league.toUpperCase()}</span>` : ''}</div>${row(e.away)}${row(e.home)}</div>`;
 }
 
 function renderGame() {
