@@ -1471,6 +1471,8 @@ html.sw2 .seg.seg.seg > button.on::after,html.sw2 .seg.seg.seg > button::after{d
 .nA .tb1 b{color:#fff;font-weight:700;white-space:nowrap}.nA .tb1 span{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nA .tb1.r{align-items:flex-end;text-align:right}
 /* game card with a TOP bar (Colorful 2.0 / 3.0): smaller — 12 px from the row to the bar, the live time centred between the card top and the score */
 .nA:has(> .bx) .mt,.nA:has(> .bx2) .mt{height:auto;box-sizing:border-box;padding:18px 0 12px}.nA:has(> .bx) .cn,.nA:has(> .bx2) .cn{margin-bottom:0}
+/* room for 4-letter abbreviations next to a 3-digit NBA score (UTAH 109 – 101 WSH): a little less padding / gaps, 44 px logos */
+.nA{padding:0 12px}.nA .mt{gap:6px}.nA .t{gap:8px}.nA .t img,.nA .t .ph{width:44px;height:44px}.nA .sc{gap:4px}
 </style>
 </head>
 <body>
@@ -2959,8 +2961,8 @@ function gameCols(g) {
     [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([i, j]) => { const x = A[i], y = Hh[j]; if (!x || !y || best) return; if (good(x) && good(y) && !clash(x, y)) best = [x, y]; });
     if (best) [ca, ch] = best;
     else { const pv = L => L.find(good) || L[0]; ca = pv(A); ch = pv(Hh);
-      /* still alike: keep both team colours, just lift the away one so the two sides stay apart (never a neutral grey) */
-      if (clash(ca, ch)) { const mix = (c, w) => '#' + rgb(c.slice(1)).map(v => Math.round(v + (255 - v) * w).toString(16).padStart(2, '0')).join(''); ca = mix(ca, .35); } } }
+      /* still alike: keep both team colours, just darken the away one so the two sides stay apart (never a neutral grey; lifting it towards white made reds pink) */
+      if (clash(ca, ch)) { const mix = (c, w) => '#' + rgb(c.slice(1)).map(v => Math.round(v * (1 - w)).toString(16).padStart(2, '0')).join(''); ca = mix(ca, .45); } } }
   return [ca, ch];
 }
 const TCOL = {
