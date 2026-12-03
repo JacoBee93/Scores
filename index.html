@@ -642,7 +642,7 @@ html.fbar .sch col:first-child{width:98px !important}
 .bio td{text-align:left;padding:6px 0;font-size:15px;vertical-align:top}
 .bio td:first-child{color:var(--mut);text-transform:uppercase;font-size:13px;width:110px;letter-spacing:.3px}
 .fx.stk th.n,.fx.stk td.n{position:sticky;left:0;z-index:1;background:var(--card)}
-.bdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#8e8e93;margin-right:6px}
+.bdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#8e8e93;margin-right:6px;vertical-align:var(--bdv,1px)}
 .bdot.on{background:#30d158}
 .bdot.out{background:#ff453a}
 .bdot.dtd{background:#ff9f0a}
@@ -1480,7 +1480,7 @@ main.nwtab > .pane.nwp{margin-top:0 !important;padding-top:12px !important}main.
 .rinj{display:inline-block;flex:none;width:13px;height:13px;margin-left:6px;vertical-align:-1px;border-radius:50%;background:#ececec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23d00' d='M8 3.5h4V8h4.5v4H12v4.5H8V12H3.5V8H8z'/%3E%3C/svg%3E") center/100% no-repeat}
 /* player card: the team logo takes the taps on its whole area (the name block no longer covers it); injury status after "#88 · RW" */
 .stkw.v-player .phero.pp > div:not(.d2bg){pointer-events:none}
-.psub .pinj{display:inline-flex;align-items:center;gap:5px;margin-left:10px;color:#ff6b6b;font-weight:700;white-space:nowrap}.psub .pinj .rinj{margin-left:0;width:15px;height:15px}
+.psub .pinj{white-space:nowrap;color:#ff6b6b;font-weight:700}.psub .pinj .rinj{width:var(--ijz,13px);height:var(--ijz,13px);margin:0 4px 0 2px;vertical-align:var(--ijv,-1px)} /* inline on the text's baseline line: nothing clipped, centred on the digits */
 </style>
 </head>
 <body>
@@ -3453,7 +3453,7 @@ function renderPlayer() {
   $app.innerHTML = `
     <header class="d"><div class="tabs">${HDR_BHR}</div></header>
     <main><div class="phero pp${p.bio || p.done ? '' : ' ld'}">${plogo ? d2Html(plogo, ` data-topen="${esc(ptm.id)}" data-tl="${p.league}" data-tn="${esc(ptm.displayName || '')}" data-tlogo="${esc(plogo)}"`) : p.bio ? d2Html(dk('https://a.espncdn.com/i/teamlogos/leagues/500/' + p.league + '.png'), ' data-lglogo="1"') : ''}<span class="phw"><img class="hs" src="https://a.espncdn.com/i/headshots/${p.league}/players/full/${esc(p.id)}.png" alt="" onerror="this.onerror=null;this.src=SIL"></span>
-      <div><div class="pname">${esc(p.name || 'Player')}</div><div class="psub">${esc(sub)}${pInj ? `<span class="pinj"><i class="rinj"></i>${esc(pInj)}</span>` : ''}</div></div></div>
+      <div><div class="pname">${esc(p.name || 'Player')}</div><div class="psub">${esc(sub)}${pInj ? ` · <span class="pinj"><i class="rinj"></i>${esc(pInj)}</span>` : ''}</div></div></div>
       <div class="dtabs sm even"><button data-ptab="${p.infoSub || 'ov'}" class="${p.tab === 'ov' || p.tab === 'news' ? 'on' : ''}">Info</button>${tab('stats', 'Career')}${tab('gl', 'Gamelog')}${tab('bio', 'Bio')}</div>
       <div class="pane t">${body}</div></main>`;
   const gs = document.getElementById('glstrip'), go = gs && gs.querySelector('.on');
