@@ -1515,6 +1515,15 @@ html body header .nwseg.seg.pseg > button{padding-left:0 !important;padding-righ
 html.stb header.lyc.hdA .hwk.hsc.hsc{margin-left:-10px !important;margin-right:-10px !important;padding:0 10px !important;scroll-padding-left:10px}
 html.stb header .hsc.n3 .dy{width:calc((100vw - 40px - 16px) / 3) !important}
 html.stb header:not(.hdA) .hsc.n3 .dy{width:calc((100vw - 20px - 16px) / 3) !important}
+/* Smaller Top bar v2: bubbles 2 px smaller, colours as the normal strip — the chosen one white, today (when not chosen) red */
+html.stb header .hsc .dy,html.stb header .nwseg.seg.pseg > button{height:38px !important}
+html.stb header.lyc .hwk.hsc.hsc,html.stb header.lyc .nwk{height:38px;margin-top:11px !important;margin-bottom:3px !important}
+html.stb header .hsc{gap:10px !important}
+html.stb header.hdA .hsc .dy{width:calc((100vw - 40px - 30px) / 4) !important}html.stb header:not(.hdA) .hsc .dy{width:calc((100vw - 20px - 30px) / 4) !important}
+html.stb header.hdA .hsc.n3 .dy{width:calc((100vw - 40px - 20px) / 3) !important}html.stb header:not(.hdA) .hsc.n3 .dy{width:calc((100vw - 20px - 20px) / 3) !important}
+html.stb header .hsc .dy.on,html body header .nwseg.seg.pseg > button.on{background:#fff !important}
+html.stb header .hsc .dy.on b,html body header .nwseg.seg.pseg > button.on{color:#000 !important}
+html.stb header .hsc .dy.tdy:not(.on) b{color:var(--brand) !important}
 </style>
 </head>
 <body>
@@ -2271,7 +2280,7 @@ const hNew = () => hStyle() === 'NA';
 /* Smaller Top bar (hidden menu): the strip as 4 News-style bubbles — NBA / NHL the date, NFL the week's dates, F1 the country; the chosen one 2nd from the left */
 const stbOn = () => document.documentElement.classList.contains('stb');
 const STB_MO = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-const stbWk = attrs => { const w = /data-wr="([^|"]+)\|([^"]+)"/.exec(attrs || ''); if (!w) return ''; const u = (x, h) => new Date(new Date(x).getTime() + h * 36e5), a = u(w[1], 12), b = u(w[2], -12); return a.getUTCMonth() === b.getUTCMonth() ? `${STB_MO[a.getUTCMonth()]} ${a.getUTCDate()}–${b.getUTCDate()}` : `${STB_MO[a.getUTCMonth()]} ${a.getUTCDate()} – ${STB_MO[b.getUTCMonth()]} ${b.getUTCDate()}`; };
+const stbWk = attrs => { const w = /data-wr="([^|"]+)\|([^"]+)"/.exec(attrs || ''); if (!w) return ''; const u = (x, h) => new Date(new Date(x).getTime() + h * 36e5), a = u(w[1], 12), b = u(w[2], -12); return `${a.getUTCDate()}.${a.getUTCMonth() + 1}. – ${b.getUTCDate()}.${b.getUTCMonth() + 1}.`; }; /* 29.11. – 8.12. */
 const F1ISO3 = { au: 'AUS', cn: 'CHN', jp: 'JPN', bh: 'BHR', sa: 'KSA', us: 'USA', it: 'ITA', mc: 'MON', es: 'ESP', ca: 'CAN', at: 'AUT', gb: 'GBR', hu: 'HUN', be: 'BEL', nl: 'NED', az: 'AZE', sg: 'SGP', mx: 'MEX', br: 'BRA', qa: 'QAT', ae: 'UAE', pt: 'POR', fr: 'FRA', de: 'GER', ru: 'RUS', tr: 'TUR', my: 'MAS', kr: 'KOR', in: 'IND', vn: 'VIE', ar: 'ARG', za: 'RSA', th: 'THA', ma: 'MAR' };
 function stripWire() { if (stbOn()) { const s = document.getElementById('strip'); if (s && !s._wired) { s._wired = 1; /* plain bubbles: scroll freely, tap to pick; the chosen one sits 2nd from the left (or as far as the end allows) */
     s._tgt = b => { const L = [...s.querySelectorAll('button')], i = L.indexOf(b), X = e => e.getBoundingClientRect().left, st = L[1] ? X(L[1]) - X(L[0]) : b.offsetWidth; return Math.max(0, Math.min(s.scrollWidth - s.clientWidth, Math.round(X(b) - X(L[0]) - st))); }; } /* exact (fractional) widths: offsetLeft rounding drifted by a third of a bubble over 60 days */ return; } const s = document.getElementById('strip'); if (!s || !s.classList.contains('hsc') || s._wired) return; s._wired = 1; s.dataset.w = 1;
@@ -5846,7 +5855,7 @@ $app.addEventListener('click', ev => {
     if (state.league === 'f1' && topView() === 'list') { F1.selId = F1.curId; $app.querySelectorAll('.strip .dy').forEach(x => x.classList.toggle('on', x.dataset.f1go === F1.curId)); f1CenterStrip(true); f1ScrollTo(F1.curId, true); return; }
     state.league = 'f1'; store.set('league', 'f1'); F1.scrolled = 0; window.scrollTo(0, 0); loadList();
   } else if (d.league) {
-    if (d.league === state.league && topView() === 'list') { const nw = state.nflw, onCur = d.league === 'nfl' ? !!(nw && nw.cur && nw.sel && nw.cur.t === nw.sel.t && nw.cur.w === nw.sel.w) : ymd(state.date) === ymd(todayLoc()); if (onCur || d.league === 'news') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; } }
+    if (d.league === state.league && topView() === 'list') { const nw = state.nflw, onCur = d.league === 'nfl' ? !!(nw && nw.cur && nw.sel && nw.cur.t === nw.sel.t && nw.cur.w === nw.sel.w) : ymd(state.date) === ymd(todayLoc()); if (onCur || d.league === 'news') { window.scrollTo({ top: 0, behavior: 'smooth' }); const s = document.getElementById('strip'), on = s && s.querySelector('.on'); if (on) s.scrollTo({ left: s._tgt ? s._tgt(on) : stripTgt(s, on), behavior: 'smooth' }); return; } } /* tapping the sport again: back to today, the strip rolled back to it too */
     const same = d.league === state.league; if (state.league === 'f1') { f1CancelAnim(); F1.selId = null; F1.listY = null; F1.hOpen = false; }
     if (d.league === 'nfl' && state.nflw && state.nflw.cur) state.nflw.sel = Object.assign({}, state.nflw.cur);
     state.league = d.league; if (d.league !== 'news') store.set('league', d.league);
