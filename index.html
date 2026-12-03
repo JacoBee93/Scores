@@ -1475,13 +1475,19 @@ header.hdA:not(.hf1) .hwm{right:auto;left:calc(100% + 4px - 1.5754em)}
 .dtabs.five button{font-size:15px !important}
 /* News tab: the sport switch sits where the day strip is, the header as tall as on the other home screens */
 .nwk{display:flex;align-items:center;box-sizing:border-box;height:65px;margin:14px 0 2px}header.hdA .nwk{margin:8px 0 0}.nwk .nwseg{flex:1;margin:0}
-main.nwtab > .pane.nwp{margin-top:0 !important;padding-top:12px !important}main.nwtab > .pane.nwp > .nws{margin-top:0} /* the stories as far from the card's top as from its sides */
+main.nwtab > .pane.nwp{margin:0 0 14px !important;padding-top:12px !important}main.nwtab > .pane.nwp > .nws{margin-top:0} /* the stories as far from the card's top as from its sides */
 /* roster: an injured player gets a small white dot with a red cross after the name */
 .rinj{display:inline-block;flex:none;width:13px;height:13px;margin-left:6px;vertical-align:-1px;border-radius:50%;background:#ececec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23d00' d='M8 3.5h4V8h4.5v4H12v4.5H8V12H3.5V8H8z'/%3E%3C/svg%3E") center/100% no-repeat}
 /* player card: the team logo takes the taps on its whole area (the name block no longer covers it); injury status after "#88 · RW" */
 .stkw.v-player .phero.pp > div:not(.d2bg){pointer-events:none}
 .psub .pinj{white-space:nowrap;color:#ff6b6b;font-weight:700}.psub .pinj .rinj{width:var(--ijz,13px);height:var(--ijz,13px);margin:0 4px 0 2px;vertical-align:var(--ijv,-1px)} /* inline on the text's baseline line: nothing clipped, centred on the digits */
 .is > .ls{margin-top:2.3px} /* injuries: twice the gap between the status chip and the detail line */
+/* one card width everywhere: the home screens (header card, game cards, News) as wide as the team / player / game pages' cards — 10 px from the screen edges */
+.stkw.v-list ~ main{padding-left:10px !important;padding-right:10px !important}
+.stkw.v-list ~ main > .pane{margin-left:0 !important;margin-right:0 !important}
+header.lyc.hdA{margin-left:10px !important;margin-right:10px !important;width:calc(100% - 20px) !important}
+header.lyc:not(.hdA){padding-left:10px;padding-right:10px}
+header.lyc:not(.hdA) .hwk.hsc,header.lyc:not(.hdA) .f1wk.strip{margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px}
 </style>
 </head>
 <body>
