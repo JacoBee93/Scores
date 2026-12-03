@@ -1711,8 +1711,21 @@ function glDash(root) { (root || $app).querySelectorAll('table.gl2').forEach(tb 
 function tNudge(root) { if (!document.documentElement.classList.contains('fbar')) return;
   (root || document).querySelectorAll('.seg button, .dtabs button, .ybtn, .hpill, .cl, .lpm button, .msg button, .cmpclr, .ylist button').forEach(b => { [...b.childNodes].forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) { const sp = document.createElement('span'); sp.className = 'tnud'; n.replaceWith(sp); sp.appendChild(n); } }); }); }
 /* wide tables: a sideways scroll always stops on a column edge right after the sticky first column – never half a column hidden under it */
-function twSnap(root) { (root || $app).querySelectorAll('.tw').forEach(tw => { const tb = tw.querySelector('table'), n = tb && tb.querySelector('thead th.n, tbody td.n'); if (!n || tw.scrollWidth <= tw.clientWidth + 2) { tw.classList.remove('snp'); return; }
+function twSnap(root) { (root || $app).querySelectorAll('.tw').forEach(tw => { const tb = tw.querySelector('table'), n = tb && tb.querySelector('thead th.n, tbody td.n'); if (!n) { tw.classList.remove('snp'); return; }
+  /* wide tables: the name column gets at least 28 px more (long names fit) – exactly as much as makes the scroll END on a column edge (nothing half hidden under the names at the far right) */
+  const c0 = tb.querySelector(':scope > colgroup > col'), set = x => { const m = /max\(100%,\s*([\d.]+)px\)/.exec(tb._w0 || ''); if (c0 && tb._c0) c0.style.width = (tb._c0 + x) + 'px'; if (m) tb.style.width = `max(100%, ${+m[1] + x}px)`; };
+  if (tb._w0 === undefined) { tb._w0 = tb.style.width || ''; tb._c0 = c0 ? parseFloat(c0.style.width) || 0 : 0; } else set(0);
+  if (tw.scrollWidth <= tw.clientWidth + 2) { tw.classList.remove('snp'); return; }
+  if (/max\(100%/.test(tb._w0)) { const L = tb.getBoundingClientRect().left, pl = n.getBoundingClientRect().right - L, mx = tw.scrollWidth - tw.clientWidth;
+    const S = [...(tb.tHead ? tb.tHead.rows[tb.tHead.rows.length - 1].cells : [])].filter(c => !c.classList.contains('n')).map(c => Math.round(c.getBoundingClientRect().left - L - pl - mx)).filter(x => x >= 28).sort((a, b) => a - b);
+    set(S.length ? S[0] : 28); }
   const pl = Math.ceil(n.getBoundingClientRect().right - tw.getBoundingClientRect().left); tw.style.scrollPaddingLeft = pl + 'px'; tw.classList.add('snp'); }); }
+/* tables run to the card's edges: the first / last column get the side space (6 / 12 px) added to their width, so the texts keep their room (fixed table layout) */
+function twEdge(root) { (root || $app).querySelectorAll('.pane .tw > table').forEach(tb => { if (tb.dataset.edg) return; tb.dataset.edg = 1; const cs = tb.querySelectorAll(':scope > colgroup > col'); if (!cs.length) return; let add = 0;
+  const lw = parseFloat(cs[cs.length - 1].style.width); if (lw) { cs[cs.length - 1].style.width = (lw + 12) + 'px'; add += 12; }
+  const fw = cs.length > 1 && parseFloat(cs[0].style.width); if (fw) { cs[0].style.width = (fw + 6) + 'px'; add += 6; }
+  const m = /max\(100%,\s*([\d.]+)px\)/.exec(tb.style.width || ''); if (m && add) tb.style.width = `max(100%, ${+m[1] + add}px)`; else if (add && /px$/.test(tb.style.width || '')) tb.style.width = (parseFloat(tb.style.width) + add) + 'px'; }); }
+try { new MutationObserver(() => { try { if ($app.querySelector('.pane .tw > table:not([data-edg])')) { twEdge(); twSnap(); } } catch (e) {} }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch (e) {} /* tables painted outside render() */
 function zebra(root) {
   (root || $app).querySelectorAll('table.nfx, table.fx, table.lbt, table.gst, table.ros, table.sch').forEach(tb => { const bd = tb.tBodies[0]; if (!bd) return; let z = false, last = false;
     [...bd.rows].forEach(r => { if (r.classList.contains('tot')) { r.classList.remove('zb'); return; } if (r.classList.contains('csub')) { r.classList.toggle('zb', last); return; } if (r.classList.contains('hid')) return; r.classList.toggle('zb', z); last = z; z = !z; }); });
@@ -1761,7 +1774,7 @@ function tabHTML(k) {
   const ghost = (st, html, off) => { const g = document.createElement('div'); g.className = st.cls + ' ghost'; g._off = off;
     g.style.cssText = `position:absolute;top:${(st.el.getBoundingClientRect().top - st.el.parentNode.getBoundingClientRect().top) + window.scrollY}px;left:${st.el.offsetLeft}px;width:${st.W}px;min-height:${st.mode === 'day' ? Math.max(st.el.offsetHeight, window.innerHeight) : 0}px;margin:0;pointer-events:none;will-change:transform;transform:translate3d(${off * st.P}px,0,0)`;
     g.style.setProperty('margin', '0', 'important'); if (st.mode === 'day') { const cs = getComputedStyle(st.el); g.style.padding = cs.padding; g.style.boxSizing = 'border-box'; }
-    g.innerHTML = html; try { relabel(g); markSort(g); zebra(g); dashAlign(g); pmAlign(g); } catch (e) {} try { tNudge(g); } catch (e) {} st.el.parentNode.appendChild(g); try { tblAlign(g.parentNode); alignGrp(g); if (st.mode !== 'day') addGlossary(topView(), g); } catch (e) {} try { glDash(g); stnFit(g); if (g.querySelector('.f1big')) f1TitleFit(g); } catch (e) {} if (st.mode !== 'day' && g.querySelector('.nws')) { const h = window._ovH || +(localStorage.getItem('ovH') || 0) || 415; g.style.minHeight = h + 'px'; g.classList.add('nwp'); } else if (st.mode !== 'day' && g.querySelector('tr.nomore')) { const h = window._ovH || +(localStorage.getItem('ovH') || 0); if (h > 200) g.style.minHeight = h + 'px'; }
+    g.innerHTML = html; try { twEdge(g); relabel(g); markSort(g); zebra(g); dashAlign(g); pmAlign(g); } catch (e) {} try { tNudge(g); } catch (e) {} st.el.parentNode.appendChild(g); try { tblAlign(g.parentNode); alignGrp(g); if (st.mode !== 'day') addGlossary(topView(), g); } catch (e) {} try { glDash(g); stnFit(g); if (g.querySelector('.f1big')) f1TitleFit(g); } catch (e) {} if (st.mode !== 'day' && g.querySelector('.nws')) { const h = window._ovH || +(localStorage.getItem('ovH') || 0) || 415; g.style.minHeight = h + 'px'; g.classList.add('nwp'); } else if (st.mode !== 'day' && g.querySelector('tr.nomore')) { const h = window._ovH || +(localStorage.getItem('ovH') || 0); if (h > 200) g.style.minHeight = h + 'px'; }
     st.gh.push(g);
     if (st.hp) { const c = st.hp.cloneNode(true); c._off = off; c.classList.add('ghost'); const day = st.hpGap == null; c.style.cssText = `position:absolute;left:${day ? st.hp.offsetLeft : g.offsetLeft}px;width:${day ? st.hp.offsetWidth : g.offsetWidth}px;top:${day ? st.hpTop : g.offsetTop + g.offsetHeight + st.hpGap}px;margin:0;pointer-events:none;will-change:transform;transform:translate3d(${off * st.P}px,0,0)`; st.el.parentNode.appendChild(c); st.gh.push(c); } };
   document.addEventListener('touchcancel', () => { const st = S; S = null; if (!st || !st.hz) return; if (raf) { cancelAnimationFrame(raf); raf = 0; } anim(st, 0, 200, () => cleanup(st)); }, { passive: true });
@@ -2297,6 +2310,7 @@ function render() {
     const tm = document.querySelector('meta[name="theme-color"]'); if (tm) tm.setAttribute('content', bg); })();
   if (v === 'game' && state.game && state.game.ncaa) $app.querySelectorAll('[data-player],[data-topen]').forEach(x => { x.removeAttribute('data-player'); x.removeAttribute('data-topen'); x.style.cursor = 'default'; });
   $app.classList.toggle('lst', v === 'list');
+  try { twEdge(); } catch (e) {}
   try { alignGrp(); } catch (e) {}
   try { markSort(); } catch (e) {}
   try { zebra(); } catch (e) {}
