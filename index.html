@@ -1606,7 +1606,7 @@ html.fbar .sch .tm,.sch .rg .tm{font-size:15px !important;font-weight:600 !impor
 .pane .schw .sch tr > :last-child{padding-right:14px !important}
 .pane .schw .sch tr > :first-child{padding-left:14px !important}
 .gl2 td.go span{position:relative;top:1px}
-.pane .tw > table.gst th.n,.pane .tw > table.gst td.n{width:150px;min-width:150px;max-width:150px;box-sizing:border-box}
+.pane .tw > table.gst th.n,.pane .tw > table.gst td.n{width:165px;min-width:165px;max-width:165px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -1731,7 +1731,7 @@ function twSnap(root) { (root || $app).querySelectorAll('.tw').forEach(tw => { c
   /* wide tables: the name column has ONE width everywhere (150 px, long names get shortened); the scroll end lands on a column edge thanks to a little empty space after the last column */
   const cs = [...tb.querySelectorAll(':scope > colgroup > col')], wide = /max\(100%/.test(tb.style.width || tb._w0 || '');
   if (tb._b === undefined) { tb._w0 = tb.style.width || ''; tb._b = cs.map(c => parseFloat(c.style.width) || 0); } else cs.forEach((c, i) => { c.style.width = tb._b[i] ? tb._b[i] + 'px' : ''; });
-  const NW = 150, sum = tb._b.slice(1).reduce((a, x) => a + x, 0), setW = ex => { if (!wide || !cs.length || !sum) return;  if (ex) cs[cs.length - 1].style.width = (tb._b[cs.length - 1] + ex) + 'px'; tb.style.width = `max(100%, ${(tb._b[0] ? tb._b[0] : NW) + sum + ex}px)`; };
+  const NW = 165, sum = tb._b.slice(1).reduce((a, x) => a + x, 0), setW = ex => { if (!wide || !cs.length || !sum) return;  if (ex) cs[cs.length - 1].style.width = (tb._b[cs.length - 1] + ex) + 'px'; tb.style.width = `max(100%, ${(tb._b[0] ? tb._b[0] : NW) + sum + ex}px)`; };
   setW(0); tb.style.removeProperty('--tx');
   if (tw.scrollWidth <= tw.clientWidth + 2) { tw.classList.remove('snp'); return; }
   { const fixd = wide && cs.length && sum; const L = tb.getBoundingClientRect().left, pl = n.getBoundingClientRect().right - L, mx = tw.scrollWidth - tw.clientWidth;
