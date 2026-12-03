@@ -1496,6 +1496,25 @@ header.hdA .nwseg.seg.pseg > button{background:rgba(0,0,0,.28) !important}
 html body header .nwseg.seg.pseg .ni svg{width:18px;height:18px;display:block}
 html body header .nwseg.seg.pseg > button.on{background:var(--brand) !important;color:#fff !important}
 html body header .nwseg.seg.pseg > button::after,html body header .nwseg.seg.pseg > button .tnud::after{display:none !important}
+/* Smaller Top bar: 4 bubbles like the News switch (17 px), the chosen one red */
+html.stb header .hsc{display:flex !important;gap:8px !important;scroll-snap-type:x mandatory !important;scroll-padding-left:var(--sp,0px);margin-top:10px !important;margin-bottom:2px !important}
+html.stb header:not(.hdA) .hsc{--sp:10px}
+html.stb header .hsc .dy{flex:none !important;width:calc((100vw - 40px - 24px) / 4) !important;scroll-snap-align:start;padding:9px 0 !important;border-radius:999px !important;background:rgba(255,255,255,.08) !important;gap:0 !important;display:flex !important;align-items:center;justify-content:center}
+html.stb header:not(.hdA) .hsc .dy{width:calc((100vw - 20px - 24px) / 4) !important}
+html.stb header.hdA .hsc .dy{background:rgba(0,0,0,.28) !important}
+html.stb header .hsc .dy b{width:auto !important;height:auto !important;line-height:1.2 !important;background:none !important;font-size:17px !important;font-weight:700;color:#c7c7cc !important;white-space:nowrap;padding:0 !important}
+html.stb header .hsc .dy.on{background:var(--brand) !important}html.stb header .hsc .dy.on b{color:#fff !important;background:none !important}
+html.stb header .hsc .dy small,html.stb header .hsc .dy::after,html.stb header .hsc .snp{display:none !important}
+html.stb .nwk{height:auto;margin-top:10px}
+/* Smaller Top bar: the strip and the News switch take exactly the same room (so cards start at the same height on every home screen) */
+html.stb header.lyc .hwk.hsc.hsc,html.stb header.lyc .nwk{margin:10px 0 2px !important;height:40px;box-sizing:border-box;align-items:center}
+html.stb header.lyc:not(.hdA) .hwk.hsc.hsc{margin-left:-10px !important;margin-right:-10px !important}
+html.stb header .hsc .dy,html.stb header .nwseg.seg.pseg > button{height:40px !important;box-sizing:border-box;padding-top:0 !important;padding-bottom:0 !important}
+html body header .nwseg.seg.pseg > button{padding-left:0 !important;padding-right:2px !important}html body header .nwseg.seg.pseg .ni{transform:translateY(.5px)} /* icon + text centred in the bubble, the icon on the letters middle */
+/* Smaller Top bar: the bubbles run on to the card's edges (scroll out from behind them, like the old strip); NFL 3 bubbles (the week's dates) */
+html.stb header.lyc.hdA .hwk.hsc.hsc{margin-left:-10px !important;margin-right:-10px !important;padding:0 10px !important;scroll-padding-left:10px}
+html.stb header .hsc.n3 .dy{width:calc((100vw - 40px - 16px) / 3) !important}
+html.stb header:not(.hdA) .hsc.n3 .dy{width:calc((100vw - 20px - 16px) / 3) !important}
 </style>
 </head>
 <body>
@@ -1519,7 +1538,7 @@ const THC = (() => { try { return JSON.parse(localStorage.getItem('thc') || '{}'
 const thcPut = (k, o) => { const c = THC[k] || {}; if (Object.keys(o).every(x => !o[x] || c[x] === o[x])) return; THC[k] = Object.assign(c, Object.fromEntries(Object.entries(o).filter(([, v]) => v))); try { localStorage.setItem('thc', JSON.stringify(THC)); } catch (e) {} };
 const HDR_BH = '<button class="back" data-back aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="home" data-home aria-label="Home"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg></button>', HDR_BHR = HDR_BH + '<button class="home" data-refresh aria-label="Refresh"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>';
 try { localStorage.removeItem('pstyle'); } catch (e) {}
-try { localStorage.removeItem('design'); localStorage.removeItem('font'); document.documentElement.classList.add('fbar'); localStorage.removeItem('sw2'); localStorage.removeItem('hstrip'); localStorage.removeItem('d2'); localStorage.removeItem('f12'); localStorage.removeItem('f1v2'); localStorage.removeItem('design2'); localStorage.removeItem('design3'); { const hs = localStorage.getItem('hstyle'); if (/^[MDJCIKB]$/.test(hs || '')) localStorage.removeItem('hstyle'); } Object.keys(localStorage).filter(k => /^tps[234]?_/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { document.documentElement.classList.add('fbar'); }
+try { localStorage.removeItem('design'); localStorage.removeItem('font'); document.documentElement.classList.add('fbar'); localStorage.removeItem('sw2'); localStorage.removeItem('hstrip'); if (localStorage.getItem('stb') === '1') document.documentElement.classList.add('stb'); localStorage.removeItem('d2'); localStorage.removeItem('f12'); localStorage.removeItem('f1v2'); localStorage.removeItem('design2'); localStorage.removeItem('design3'); { const hs = localStorage.getItem('hstyle'); if (/^[MDJCIKB]$/.test(hs || '')) localStorage.removeItem('hstyle'); } Object.keys(localStorage).filter(k => /^tps[234]?_/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { document.documentElement.classList.add('fbar'); }
 const API = 'https://site.api.espn.com/apis/site/v2/sports/';
 const WEB = 'https://site.web.api.espn.com/apis/common/v3/sports/';
 const LEAGUES = {
@@ -2249,7 +2268,13 @@ const hN2 = () => /^(N2|C4|C5)$/.test(hStyleRaw());
 const HLC = { nba: '#ff7a00', nfl: '#1f4fb5', nhl: '#e0b21b', f1: '#e5484d', fav: '#e5484d' }; /* fav = the News tab */
 const hNew = () => hStyle() === 'NA';
 /* scrollable strip: snaps to an item; dots for days that scroll into view */
-function stripWire() { const s = document.getElementById('strip'); if (!s || !s.classList.contains('hsc') || s._wired) return; s._wired = 1; s.dataset.w = 1;
+/* Smaller Top bar (hidden menu): the strip as 4 News-style bubbles — NBA / NHL the date, NFL the week's dates, F1 the country; the chosen one 2nd from the left */
+const stbOn = () => document.documentElement.classList.contains('stb');
+const STB_MO = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+const stbWk = attrs => { const w = /data-wr="([^|"]+)\|([^"]+)"/.exec(attrs || ''); if (!w) return ''; const u = (x, h) => new Date(new Date(x).getTime() + h * 36e5), a = u(w[1], 12), b = u(w[2], -12); return a.getUTCMonth() === b.getUTCMonth() ? `${STB_MO[a.getUTCMonth()]} ${a.getUTCDate()}–${b.getUTCDate()}` : `${STB_MO[a.getUTCMonth()]} ${a.getUTCDate()} – ${STB_MO[b.getUTCMonth()]} ${b.getUTCDate()}`; };
+const F1ISO3 = { au: 'AUS', cn: 'CHN', jp: 'JPN', bh: 'BHR', sa: 'KSA', us: 'USA', it: 'ITA', mc: 'MON', es: 'ESP', ca: 'CAN', at: 'AUT', gb: 'GBR', hu: 'HUN', be: 'BEL', nl: 'NED', az: 'AZE', sg: 'SGP', mx: 'MEX', br: 'BRA', qa: 'QAT', ae: 'UAE', pt: 'POR', fr: 'FRA', de: 'GER', ru: 'RUS', tr: 'TUR', my: 'MAS', kr: 'KOR', in: 'IND', vn: 'VIE', ar: 'ARG', za: 'RSA', th: 'THA', ma: 'MAR' };
+function stripWire() { if (stbOn()) { const s = document.getElementById('strip'); if (s && !s._wired) { s._wired = 1; /* plain bubbles: scroll freely, tap to pick; the chosen one sits 2nd from the left (or as far as the end allows) */
+    s._tgt = b => { const L = [...s.querySelectorAll('button')], i = L.indexOf(b), X = e => e.getBoundingClientRect().left, st = L[1] ? X(L[1]) - X(L[0]) : b.offsetWidth; return Math.max(0, Math.min(s.scrollWidth - s.clientWidth, Math.round(X(b) - X(L[0]) - st))); }; } /* exact (fractional) widths: offsetLeft rounding drifted by a third of a bubble over 60 days */ return; } const s = document.getElementById('strip'); if (!s || !s.classList.contains('hsc') || s._wired) return; s._wired = 1; s.dataset.w = 1;
   /* the strip fills edge to edge (no empty space after the last GP / before the first day). Near the ends, where the
      middle can't reach the first / last items, a virtual pointer slides on to them, so they can still be picked by dragging. */
   let BS = null, PG = 0, PW = ''; const bs = () => BS || (BS = [...s.querySelectorAll('button')]);
@@ -2417,7 +2442,7 @@ function hHead(HS, items, onIdx, fav, nseg) { /* fav = the News tab: its sport s
   if (!nfl && !fav && items.length) { const ds = items.slice(Math.max(0, onIdx - 3), onIdx + 4).map(dOf).filter(Boolean); setTimeout(() => hDots(lg, ds), 0); }
   const hA = hStyle() === 'NA';
   return `<header class="lyc hsh hB${hA ? ' hdA' : ''}"${hA ? ` style="--lc:${HLC[fav ? 'fav' : lg] || 'var(--brand)'}"` : ''}>${hA ? `<i class="hwm wm-${fav ? 'fav' : lg}">${esc(fav ? 'NEWS' : (LEAGUES[lg] ? LEAGUES[lg].name : ''))}</i>` : ''}<div class="hBt"><div><small>${small}</small><b>${big}</b></div><div class="hics">${icons}</div></div>
-    ${items.length ? `<div class="hwk hsc st" id="strip">${items.map(x => { const dd = dOf(x), m = /<small>(.*?)<\/small>(.*)/.exec(x[2]), ws = /data-wr="([^|"]+)\|/.exec(x[1]), wm = ws ? H_MO[new Date(new Date(ws[1]).getTime() + 12 * 36e5).getUTCMonth()].toUpperCase() : '', past = nfl && curWk >= 0 && items.indexOf(x) < curWk; const hc = dd ? ((HDOT[lg] || {})[ymd(dd)] || [0])[0] : 0; const hl = nfl ? x[2].replace(/<small>(.*?)<\/small>/, (m0, a) => /W$/.test(a) ? a : a + ' ').replace(/<[^>]*>/g, '').trim() : ''; return `<button ${x[1]}${hl ? ` data-hl="${esc(hl)}"` : ''} class="dy ${x[0] ? 'on' : ''}${x[3] ? ' tdy' : ''}${hc > 0 || past ? ' hg' : ''}" style="--h:${dd ? Math.min(1, hc / 14).toFixed(2) : past ? .5 : 0}">${dd ? `<small>${DAYS[dd.getDay()].slice(0, 1)}</small><b>${dd.getDate()}</b>` : m ? `<small>${wm || m[1]}</small><b>${m[2]}</b>` : x[2]}</button>`; }).join('')}</div>` : nseg ? `<div class="nwk">${nseg}</div>` : ''}</header>`;
+    ${items.length ? `<div class="hwk hsc st${nfl ? ' n3' : ''}" id="strip">${items.map(x => { const dd = dOf(x), m = /<small>(.*?)<\/small>(.*)/.exec(x[2]), ws = /data-wr="([^|"]+)\|/.exec(x[1]), wm = ws ? H_MO[new Date(new Date(ws[1]).getTime() + 12 * 36e5).getUTCMonth()].toUpperCase() : '', past = nfl && curWk >= 0 && items.indexOf(x) < curWk; const hc = dd ? ((HDOT[lg] || {})[ymd(dd)] || [0])[0] : 0; const hl = nfl ? x[2].replace(/<small>(.*?)<\/small>/, (m0, a) => /W$/.test(a) ? a : a + ' ').replace(/<[^>]*>/g, '').trim() : ''; return `<button ${x[1]}${hl ? ` data-hl="${esc(hl)}"` : ''} class="dy ${x[0] ? 'on' : ''}${x[3] ? ' tdy' : ''}${hc > 0 || past ? ' hg' : ''}" style="--h:${dd ? Math.min(1, hc / 14).toFixed(2) : past ? .5 : 0}">${stbOn() ? `<b>${dd ? dd.getDate() + '.' + (dd.getMonth() + 1) + '.' : esc(stbWk(x[1]) || (m ? m[2] : ''))}</b>` : dd ? `<small>${DAYS[dd.getDay()].slice(0, 1)}</small><b>${dd.getDate()}</b>` : m ? `<small>${wm || m[1]}</small><b>${m[2]}</b>` : x[2]}</button>`; }).join('')}</div>` : nseg ? `<div class="nwk">${nseg}</div>` : ''}</header>`;
 }
 function lyHead(o) { const lg = state.league, nws = lg === 'news';
   const lgs = [...Object.entries(LEAGUES).map(([id, v]) => [`data-league="${id}"`, v.name, id === lg, id === 'nfl' ? 'Football' : id === 'nba' ? 'Basketball' : id === 'nhl' ? 'Hockey' : v.name]), ['data-f1="1"', 'F1', lg === 'f1', 'Racing']];
@@ -5097,11 +5122,12 @@ function renderLeaders() {
     const o = document.createElement('div'); o.className = 'lpo';
     const m = document.createElement('div'); m.className = 'lpm';
     m.style.top = (r.bottom + 8) + 'px'; m.style.left = Math.min(r.left, window.innerWidth - 216) + 'px';
-    m.innerHTML = `<button data-cc>Clear cache</button>${[['2', 'Pill menu'], ['3', 'Bar menu']].map(([k, t], i) => `<button data-bmsw="${k}" class="${i ? '' : 'lyf '}${lyMenu() === k ? 'on' : ''}">${t}${lyMenu() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`;
+    m.innerHTML = `<button data-cc>Clear cache</button><button data-stbsw class="lyf ${document.documentElement.classList.contains('stb') ? 'on' : ''}">Smaller Top bar${document.documentElement.classList.contains('stb') ? '<span class="lpck">✓</span>' : ''}</button>${[['2', 'Pill menu'], ['3', 'Bar menu']].map(([k, t], i) => `<button data-bmsw="${k}" class="${i ? '' : 'lyf '}${lyMenu() === k ? 'on' : ''}">${t}${lyMenu() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`;
     /* show how much the cache takes (IndexedDB + localStorage) */
     (async () => { let b = 0; try { const e = navigator.storage && navigator.storage.estimate && await navigator.storage.estimate(); b = (e && e.usage) || 0; } catch (er) {} try { Object.keys(localStorage).forEach(k => { b += (k.length + String(localStorage.getItem(k) || '').length) * 2; }); } catch (er) {} const cb = m.querySelector('[data-cc]'); if (cb && b) cb.textContent = 'Clear cache · ' + (b > 1e6 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB'); })();
     o.addEventListener('click', close);
     m.addEventListener('click', ev => {
+      if (ev.target.closest('[data-stbsw]')) { const on = !document.documentElement.classList.contains('stb'); document.documentElement.classList.toggle('stb', on); try { localStorage.setItem('stb', on ? '1' : ''); } catch (er) {} close(); state.stripKey = null; render(); return; }
       { const hb = ev.target.closest('[data-hsw]'); if (hb) { try { localStorage.setItem('hstyle', hb.dataset.hsw); } catch (er) {} close(); render(); return; } }
       { const bmb = ev.target.closest('[data-bmsw]'); if (bmb) { const k = bmb.dataset.bmsw; try { localStorage.setItem('bmenu', k); } catch (er) {} close(); render(); return; } }
       
@@ -5392,7 +5418,7 @@ function renderF1List() {
   else if (!evs.length) body = msg(F1.listY ? 'No races in ' + F1.listY + '.' : 'No races.');
   else {
     const cur = f1CurEv(evs); F1.curId = cur.id; if (!F1.selId || !evs.some(e => e.id === F1.selId)) F1.selId = cur.id;
-    strip = evs.map((e, k) => { const rc = f1Comp(e, 'Race'), dn = f1Done(rc); return `<button class="dy ${e.id === F1.selId ? 'on' : ''}${e.id === F1.curId ? ' tdy' : ''}${dn ? ' hg' : !F1.listY && f1WkOn(e) ? ' hg hw' : ''}" style="--h:${dn ? .5 : 0}" data-f1go="${esc(e.id)}"><small>${esc(f1Iso(e) || 'GP')}</small><b>${k + 1}</b></button>`; }).join('');
+    strip = evs.map((e, k) => { const rc = f1Comp(e, 'Race'), dn = f1Done(rc); return `<button class="dy ${e.id === F1.selId ? 'on' : ''}${e.id === F1.curId ? ' tdy' : ''}${dn ? ' hg' : !F1.listY && f1WkOn(e) ? ' hg hw' : ''}" style="--h:${dn ? .5 : 0}" data-f1go="${esc(e.id)}">${stbOn() ? `<b>${esc(F1ISO3[String(f1Iso(e)).toLowerCase()] || String(f1Iso(e) || 'GP').toUpperCase())}</b>` : `<small>${esc(f1Iso(e) || 'GP')}</small><b>${k + 1}</b>`}</button>`; }).join('');
     F1._rnd = [evs.findIndex(e => e.id === cur.id) + 1, evs.length];
     { const k = Math.max(0, evs.findIndex(e => e.id === F1.selId)); body = f1BigHTML(evs[k], k); }
   }
