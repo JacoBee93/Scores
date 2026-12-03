@@ -1473,6 +1473,9 @@ header.hdA:not(.hf1) .hwm{right:auto;left:calc(100% + 4px - 1.5754em)}
 .lhd .grow{display:flex;justify-content:center}.lhd .h2lb{font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
 /* 17 px switchers: the game page's five tabs don't fit at 17 → they stay 15 */
 .dtabs.five button{font-size:15px !important}
+/* News tab: the sport switch sits where the day strip is, the header as tall as on the other home screens */
+.nwk{display:flex;align-items:center;box-sizing:border-box;height:65px;margin:14px 0 2px}header.hdA .nwk{margin:8px 0 0}.nwk .nwseg{flex:1;margin:0}
+main.nwtab > .pane.nwp{margin-top:0 !important}
 </style>
 </head>
 <body>
@@ -1649,7 +1652,9 @@ function tabHTML(k) {
   document.addEventListener('touchstart', e => { if (S && S.hz) { try { cleanup(S); } catch (er) {} } S = null; $app.querySelectorAll('.ghost').forEach(g => g.remove()); if (e.touches.length !== 1 || pop()) return; const t = e.target; if (!t.closest) return;
     if (window.isSAm && isSAm() && e.touches[0].clientX <= 24 && topView() !== 'list') return;
     const v = topView(), x = e.touches[0].clientX, y = e.touches[0].clientY, base = { x0: x, y0: y, t0: Date.now(), x: 0, hz: false, gh: [], sy0: window.scrollY };
-    if (v === 'list') { if (state.league === 'news' || t.closest('header, #fhome, #ptr')) return; const items = [...$app.querySelectorAll('.dy')], cur = items.findIndex(b => b.classList.contains('on')); if (cur < 0) return;
+    if (v === 'list' && state.league === 'news') { if (t.closest('header, #fhome, #ptr')) return; const items = [...$app.querySelectorAll('.nwseg button')], cur = items.findIndex(b => b.classList.contains('on')), el = $app.querySelector(':scope > main'); if (cur < 0 || !el) return;
+      S = Object.assign(base, { mode: 'day', el, cls: el.className, items, cur }); return; } /* News: swipe to the next / previous sport */
+    if (v === 'list') { if (t.closest('header, #fhome, #ptr')) return; const items = [...$app.querySelectorAll('.dy')], cur = items.findIndex(b => b.classList.contains('on')); if (cur < 0) return;
       S = Object.assign(base, { mode: 'day', el: $app.querySelector('main'), cls: ($app.querySelector('main') || {}).className || '', items, cur }); return; }
     const pe = t.closest('.pane') || (!t.closest('.stkw, header, .hpill, input') ? $app.querySelector(':scope > main > .pane') : null);
     if (!pe || t.closest('.brsw, .mstrip, .wpw, .rkw, .ysel, .ylist, .scf, .cmpr, input, .ghost, .hmx, .f2ch')) return;
@@ -1672,7 +1677,8 @@ function tabHTML(k) {
         let html = '';
         if (S.mode === 'tab' && S.seg) html = segGhostHTML(S.items[k]);
         else if (S.mode === 'tab') { window._ghk = keyOf(S.items[k]); html = tabHTML(window._ghk); }
-        else if (state.league === 'f1') { const evs = f1ListEvs() || [], e = evs[k]; html = e ? f1BigHTML(e, k) : ''; } /* F1 big card: swipe to the next / previous GP */
+        else if (state.league === 'f1') { const evs = f1ListEvs() || [], e = evs[k]; html = e ? f1BigHTML(e, k) : ''; }
+        else if (state.league === 'news') html = newsListHTML(NEWS_LG[k][0]); /* F1 big card: swipe to the next / previous GP */
         else { const n = neighborKeys()[off < 0 ? 0 : 1], ev = n && state.dayC[n.key]; html = Array.isArray(ev) ? (ev.length ? (hCardS() && HCARD[hCardS()] ? hBody(hCardS(), ev, state.league) : listBody(ev, state.league)) : msg('No games on this day.')) : msg('Loading…'); }
         ghost(S, html, off); });
       if (S.mode === 'day') { S.strip = document.getElementById('strip'); if (S.strip) { S.iw = (S.items[1] ? S.items[1].offsetLeft - S.items[0].offsetLeft : 70); S.sl0 = S.strip.scrollLeft; S.onk = S.cur; S.strip.style.scrollSnapType = 'none'; } }
@@ -1878,7 +1884,7 @@ function prefetchNeighbors() {
 async function loadList(silent) {
   if (state.league === 'f1') return loadF1List();
   prefetchLeague(state.league);
-  if (state.league === 'news') { loadLgNews(state.newsLg); return; }
+  if (state.league === 'news') { render(); loadLgNews(state.newsLg); return; } /* render now: cached stories don't trigger a render of their own */
   const lg = state.league, my = ++reqId, W = state.nflw, key = dayKey(lg, state.date, W && W.sel);
   const cached = Array.isArray(state.dayC[key]) ? state.dayC[key] : null;
   if (!silent) { if (cached) { state.loading = false; state.error = null; state.events = cached; render(); } else { state.loading = true; state.error = null; state.events = []; render(); } }
@@ -2375,7 +2381,7 @@ function hTitleSet(btn) { try { const h = $app.querySelector('header .hBt'), sm 
     if (btn.dataset.hl) bg.textContent = btn.dataset.hl; return; }
   const m = /(\d{4})-?(\d{2})-?(\d{2})/.exec(btn.dataset.date || ''); if (!m) return; const d = new Date(+m[1], +m[2] - 1, +m[3]), rel = hDayLab(d), isRel = rel !== DAYS[d.getDay()], dt = H_MO[d.getMonth()] + ' ' + d.getDate();
   sm.textContent = (isRel ? H_WD[d.getDay()] + ', ' + dt : dt).toUpperCase(); bg.textContent = isRel ? rel : H_WD[d.getDay()]; } catch (e) {} }
-function hHead(HS, items, onIdx, fav) { /* fav = the News tab (no strip, no Table / Stats) */
+function hHead(HS, items, onIdx, fav, nseg) { /* fav = the News tab: its sport switch (nseg) where the day strip is, no Table / Stats */
   const lg = state.league, nfl = lg === 'nfl', d = state.date, cur = items[onIdx], quick = !fav && LEAGUES[lg];
   const ic = (a, t, svg) => `<button class="hic" ${a} aria-label="${t}">${svg}</button>`;
   const icons = (quick ? ic('data-go2="standings"', 'Table', LY_TROPHY) + ic('data-go2="lstats"', 'Stats', LY_CHART) : '') + ic('data-search', 'Search', LY_SRCH);
@@ -2391,14 +2397,14 @@ function hHead(HS, items, onIdx, fav) { /* fav = the News tab (no strip, no Tabl
   if (!nfl && !fav && items.length) { const ds = items.slice(Math.max(0, onIdx - 3), onIdx + 4).map(dOf).filter(Boolean); setTimeout(() => hDots(lg, ds), 0); }
   const hA = hStyle() === 'NA';
   return `<header class="lyc hsh hB${hA ? ' hdA' : ''}"${hA ? ` style="--lc:${HLC[fav ? 'fav' : lg] || 'var(--brand)'}"` : ''}>${hA ? `<i class="hwm wm-${fav ? 'fav' : lg}">${esc(fav ? 'NEWS' : (LEAGUES[lg] ? LEAGUES[lg].name : ''))}</i>` : ''}<div class="hBt"><div><small>${small}</small><b>${big}</b></div><div class="hics">${icons}</div></div>
-    ${items.length ? `<div class="hwk hsc st" id="strip">${items.map(x => { const dd = dOf(x), m = /<small>(.*?)<\/small>(.*)/.exec(x[2]), ws = /data-wr="([^|"]+)\|/.exec(x[1]), wm = ws ? H_MO[new Date(new Date(ws[1]).getTime() + 12 * 36e5).getUTCMonth()].toUpperCase() : '', past = nfl && curWk >= 0 && items.indexOf(x) < curWk; const hc = dd ? ((HDOT[lg] || {})[ymd(dd)] || [0])[0] : 0; const hl = nfl ? x[2].replace(/<small>(.*?)<\/small>/, (m0, a) => /W$/.test(a) ? a : a + ' ').replace(/<[^>]*>/g, '').trim() : ''; return `<button ${x[1]}${hl ? ` data-hl="${esc(hl)}"` : ''} class="dy ${x[0] ? 'on' : ''}${x[3] ? ' tdy' : ''}${hc > 0 || past ? ' hg' : ''}" style="--h:${dd ? Math.min(1, hc / 14).toFixed(2) : past ? .5 : 0}">${dd ? `<small>${DAYS[dd.getDay()].slice(0, 1)}</small><b>${dd.getDate()}</b>` : m ? `<small>${wm || m[1]}</small><b>${m[2]}</b>` : x[2]}</button>`; }).join('')}</div>` : ''}</header>`;
+    ${items.length ? `<div class="hwk hsc st" id="strip">${items.map(x => { const dd = dOf(x), m = /<small>(.*?)<\/small>(.*)/.exec(x[2]), ws = /data-wr="([^|"]+)\|/.exec(x[1]), wm = ws ? H_MO[new Date(new Date(ws[1]).getTime() + 12 * 36e5).getUTCMonth()].toUpperCase() : '', past = nfl && curWk >= 0 && items.indexOf(x) < curWk; const hc = dd ? ((HDOT[lg] || {})[ymd(dd)] || [0])[0] : 0; const hl = nfl ? x[2].replace(/<small>(.*?)<\/small>/, (m0, a) => /W$/.test(a) ? a : a + ' ').replace(/<[^>]*>/g, '').trim() : ''; return `<button ${x[1]}${hl ? ` data-hl="${esc(hl)}"` : ''} class="dy ${x[0] ? 'on' : ''}${x[3] ? ' tdy' : ''}${hc > 0 || past ? ' hg' : ''}" style="--h:${dd ? Math.min(1, hc / 14).toFixed(2) : past ? .5 : 0}">${dd ? `<small>${DAYS[dd.getDay()].slice(0, 1)}</small><b>${dd.getDate()}</b>` : m ? `<small>${wm || m[1]}</small><b>${m[2]}</b>` : x[2]}</button>`; }).join('')}</div>` : nseg ? `<div class="nwk">${nseg}</div>` : ''}</header>`;
 }
 function lyHead(o) { const lg = state.league, nws = lg === 'news';
   const lgs = [...Object.entries(LEAGUES).map(([id, v]) => [`data-league="${id}"`, v.name, id === lg, id === 'nfl' ? 'Football' : id === 'nba' ? 'Basketball' : id === 'nhl' ? 'Hockey' : v.name]), ['data-f1="1"', 'F1', lg === 'f1', 'Racing']];
   const bm = lyMenu(), sic = { 'data-league="nfl"': LY_FB, 'data-league="nba"': LY_BB, 'data-league="nhl"': LY_PK, 'data-f1="1"': LY_FLG };
   const nav = `<nav class="lybar bm${bm}">${lgs.map(x => `<button ${x[0]} class="${x[2] ? 'on' : ''}">${sic[x[0]] || ''}<span>${x[1]}</span></button>`).join('')}<button data-league="news" class="${nws ? 'on' : ''}">${LY_NEWS}<span>News</span></button></nav>`;
   if (o.f1h) return f1HeadHTML(o) + nav;
-  return hHead(o.hs || '', o.items || [], o.onIdx || 0, nws) + nav; }
+  return hHead(o.hs || '', o.items || [], o.onIdx || 0, nws, o.nseg) + nav; }
 function renderList() {
   if (state.league === 'f1') return renderF1List();
   if (state.league === 'news') return renderNewsTab();
@@ -2637,14 +2643,18 @@ async function loadLgNews(lg) {
     .sort((a, b) => new Date(b.published || b.lastModified || 0) - new Date(a.published || a.lastModified || 0)).slice(0, 10);
   nw.loading = false; nw.t = Date.now(); if (state.league === 'news' && topView() === 'list') render();
 }
-function renderNewsTab() {
-  const lg = state.newsLg, o = state.newsC[lg]; if (!o || (!o.items && !o.loading)) loadLgNews(lg);
-  const seg = `<div class="seg pseg nwseg">${NEWS_LG.map(([k, t]) => `<button data-nwl="${k}" class="${k === lg ? 'on' : ''}">${t}</button>`).join('')}</div>`;
-  const sk = '<div class="nwi nsk"><span class="nwim"></span><div class="nwt"><div class="skl"></div><div class="skl s"></div></div></div>';
+function newsListHTML(lg) {
+  const o = state.newsC[lg], sk = '<div class="nwi nsk"><span class="nwim"></span><div class="nwt"><div class="skl"></div><div class="skl s"></div></div></div>';
   const list = !o || !o.items ? `<div class="nws">${sk.repeat(10)}</div>` : !o.items.length ? '<div class="nws"><div class="nwi nmn">No news available</div></div>'
     : `<div class="nws">${o.items.map((a, i) => { const im = a.images && a.images.find(x => x && (x.url || x.href)), src = im ? (im.url || im.href) : '';
       return `<div class="nwi" data-news="${i}" data-nk="lg">${src ? `<img class="nwim" src="${esc(src)}" alt="" decoding="sync" onerror="this.style.visibility='hidden'">` : '<span class="nwim"></span>'}<div class="nwt"><div class="nwh">${esc(a.headline)}</div><div class="nwd">${esc(agoTxt(a.published || a.lastModified))}</div></div></div>`; }).join('')}</div>`;
-  $app.innerHTML = `${lyHead({})}<main class="nwtab">${seg}<div class="pane nwp">${list}</div></main>`;
+  return `<div class="pane nwp">${list}</div>`;
+}
+function renderNewsTab() {
+  const lg = state.newsLg, o = state.newsC[lg]; if (!o || (!o.items && !o.loading)) loadLgNews(lg);
+  NEWS_LG.forEach(([k]) => { if (k !== lg && !state.newsC[k]) loadLgNews(k); }); /* the neighbours too, so a swipe shows them at once */
+  const seg = `<div class="seg pseg nwseg">${NEWS_LG.map(([k, t]) => `<button data-nwl="${k}" class="${k === lg ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  $app.innerHTML = `${lyHead({ nseg: seg })}<main class="nwtab">${newsListHTML(lg)}</main>`;
 }
 function recapCard(g) {
   const a = g.sum && g.sum.article; if (!a || !(a.headline || a.story || a.description)) return '';
