@@ -1607,6 +1607,12 @@ html.fbar .sch .tm,.sch .rg .tm{font-size:15px !important;font-weight:600 !impor
 .pane .schw .sch tr > :first-child{padding-left:14px !important}
 .gl2 td.go span{position:relative;top:1px}
 .pane .tw > table.gst th.n,.pane .tw > table.gst td.n{width:165px;min-width:165px;max-width:165px;box-sizing:border-box}
+/* Tables 2.0: two-line player names, half the row padding, narrower name column */
+html.tb2 .pane .tw > table.tb2t tbody td{padding-top:3.25px !important;padding-bottom:3.25px !important}
+html.tb2 td.n .two{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+html.tb2 td.n .two .pn{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+html.tb2 td.n small.t2{display:block;margin:1px 0 0 !important;color:var(--mut);font-family:var(--num);font-size:11px;font-weight:500;line-height:1.2;white-space:nowrap}
+html.tb2 .pane .tw > table.gst th.n,html.tb2 .pane .tw > table.gst td.n{width:140px;min-width:140px;max-width:140px}
 </style>
 </head>
 <body>
@@ -1631,7 +1637,7 @@ const thcPut = (k, o) => { const c = THC[k] || {}; if (Object.keys(o).every(x =>
 const HDR_BH = '<button class="back" data-back aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="home" data-home aria-label="Home"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg></button>', HDR_BHR = HDR_BH + '<button class="home" data-refresh aria-label="Refresh"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>';
 try { localStorage.removeItem('pstyle'); } catch (e) {}
 try { ['gld1', 'gld2', 'gld3', 'f1v2'].forEach(k => localStorage.removeItem(k)); } catch (e) {} /* leftovers of older versions */
-try { localStorage.removeItem('design'); localStorage.removeItem('font'); document.documentElement.classList.add('fbar'); localStorage.removeItem('sw2'); localStorage.removeItem('hstrip'); if (localStorage.getItem('f1x2') === '1') document.documentElement.classList.add('f12x'); if (localStorage.getItem('stb') === '1') document.documentElement.classList.add('stb'); localStorage.removeItem('d2'); localStorage.removeItem('f12'); localStorage.removeItem('f1v2'); localStorage.removeItem('design2'); localStorage.removeItem('design3'); { const hs = localStorage.getItem('hstyle'); if (/^[MDJCIKB]$/.test(hs || '')) localStorage.removeItem('hstyle'); } Object.keys(localStorage).filter(k => /^tps[234]?_/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { document.documentElement.classList.add('fbar'); }
+try { localStorage.removeItem('design'); localStorage.removeItem('font'); document.documentElement.classList.add('fbar'); localStorage.removeItem('sw2'); localStorage.removeItem('hstrip'); if (localStorage.getItem('f1x2') === '1') document.documentElement.classList.add('f12x'); if (localStorage.getItem('tb2') === '1') document.documentElement.classList.add('tb2'); if (localStorage.getItem('stb') === '1') document.documentElement.classList.add('stb'); localStorage.removeItem('d2'); localStorage.removeItem('f12'); localStorage.removeItem('f1v2'); localStorage.removeItem('design2'); localStorage.removeItem('design3'); { const hs = localStorage.getItem('hstyle'); if (/^[MDJCIKB]$/.test(hs || '')) localStorage.removeItem('hstyle'); } Object.keys(localStorage).filter(k => /^tps[234]?_/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { document.documentElement.classList.add('fbar'); }
 const API = 'https://site.api.espn.com/apis/site/v2/sports/';
 const WEB = 'https://site.web.api.espn.com/apis/common/v3/sports/';
 const LEAGUES = {
@@ -1731,7 +1737,7 @@ function twSnap(root) { (root || $app).querySelectorAll('.tw').forEach(tw => { c
   /* wide tables: the name column has ONE width everywhere (150 px, long names get shortened); the scroll end lands on a column edge thanks to a little empty space after the last column */
   const cs = [...tb.querySelectorAll(':scope > colgroup > col')], wide = /max\(100%/.test(tb.style.width || tb._w0 || '');
   if (tb._b === undefined) { tb._w0 = tb.style.width || ''; tb._b = cs.map(c => parseFloat(c.style.width) || 0); } else cs.forEach((c, i) => { c.style.width = tb._b[i] ? tb._b[i] + 'px' : ''; });
-  const NW = 165, sum = tb._b.slice(1).reduce((a, x) => a + x, 0), setW = ex => { if (!wide || !cs.length || !sum) return;  if (ex) cs[cs.length - 1].style.width = (tb._b[cs.length - 1] + ex) + 'px'; tb.style.width = `max(100%, ${(tb._b[0] ? tb._b[0] : NW) + sum + ex}px)`; };
+  const NW = document.documentElement.classList.contains('tb2') ? 140 : 165, sum = tb._b.slice(1).reduce((a, x) => a + x, 0), setW = ex => { if (!wide || !cs.length || !sum) return;  if (ex) { cs[cs.length - 1].style.width = (tb._b[cs.length - 1] + ex) + 'px'; tb.style.setProperty('--tx', ex + 'px'); } /* the extra room sits AFTER the last column's text (as padding), the text itself doesn't move */ tb.style.width = `max(100%, ${(tb._b[0] ? tb._b[0] : NW) + sum + ex}px)`; };
   setW(0); tb.style.removeProperty('--tx');
   if (tw.scrollWidth <= tw.clientWidth + 2) { tw.classList.remove('snp'); return; }
   { const fixd = wide && cs.length && sum; const L = tb.getBoundingClientRect().left, pl = n.getBoundingClientRect().right - L, mx = tw.scrollWidth - tw.clientWidth;
@@ -1743,7 +1749,14 @@ function twEdge(root) { (root || $app).querySelectorAll('.pane .tw > table').for
   const lw = parseFloat(cs[cs.length - 1].style.width); if (lw) { cs[cs.length - 1].style.width = (lw + 12) + 'px'; add += 12; }
   const fw = cs.length > 1 && parseFloat(cs[0].style.width); if (fw) { cs[0].style.width = (fw + 6) + 'px'; add += 6; }
   const m = /max\(100%,\s*([\d.]+)px\)/.exec(tb.style.width || ''); if (m && add) tb.style.width = `max(100%, ${+m[1] + add}px)`; else if (add && /px$/.test(tb.style.width || '')) tb.style.width = (parseFloat(tb.style.width) + add) + 'px'; }); }
-try { new MutationObserver(() => { try { if ($app.querySelector('.pane .tw > table:not([data-edg])')) { twEdge(); twSnap(); } } catch (e) {} }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch (e) {} /* tables painted outside render() */
+try { new MutationObserver(() => { try { if ($app.querySelector('.pane .tw > table:not([data-edg])')) { twEdge(); tb2Fix(); twSnap(); } } catch (e) {} }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch (e) {} /* tables painted outside render() */
+/* Tables 2.0 (hidden menu): player rows show the name on its own line and "TEAM · POS" small under it (no logo) – long names fit */
+function tb2Fix(root) { if (!document.documentElement.classList.contains('tb2')) return;
+  (root || $app).querySelectorAll('.pane .tw > table:not(.tb2t) tbody tr[data-player]').forEach(tr => { const td = tr.querySelector('td.n'), pn = td && td.querySelector('.pn'); if (!pn || pn.closest('.two')) return; const tb = tr.closest('table'); tb.classList.add('tb2t');
+    const img = td.querySelector('img'), sm = [...td.querySelectorAll('small')].find(x => !x.classList.contains('rk')); let ab = '';
+    if (img) { const m = /\/([a-z0-9]+)\.png/i.exec(img.getAttribute('src') || ''); ab = m ? m[1].toUpperCase() : ''; img.remove(); }
+    const pos = (sm && sm.textContent.trim()) || tr.dataset.pp || ''; if (sm) sm.remove();
+    const w = document.createElement('span'); w.className = 'two'; pn.replaceWith(w); w.appendChild(pn); const t = [ab, pos].filter(Boolean).join(' · '); if (t) { const s2 = document.createElement('small'); s2.className = 't2'; s2.textContent = t; w.appendChild(s2); } }); }
 function zebra(root) {
   (root || $app).querySelectorAll('table.nfx, table.fx, table.lbt, table.gst, table.ros, table.sch').forEach(tb => { const bd = tb.tBodies[0]; if (!bd) return; let z = false, last = false;
     [...bd.rows].forEach(r => { if (r.classList.contains('tot')) { r.classList.remove('zb'); return; } if (r.classList.contains('csub')) { r.classList.toggle('zb', last); return; } if (r.classList.contains('hid')) return; r.classList.toggle('zb', z); last = z; z = !z; }); });
@@ -1792,7 +1805,7 @@ function tabHTML(k) {
   const ghost = (st, html, off) => { const g = document.createElement('div'); g.className = st.cls + ' ghost'; g._off = off;
     g.style.cssText = `position:absolute;top:${(st.el.getBoundingClientRect().top - st.el.parentNode.getBoundingClientRect().top) + window.scrollY}px;left:${st.el.offsetLeft}px;width:${st.W}px;min-height:${st.mode === 'day' ? Math.max(st.el.offsetHeight, window.innerHeight) : 0}px;margin:0;pointer-events:none;will-change:transform;transform:translate3d(${off * st.P}px,0,0)`;
     g.style.setProperty('margin', '0', 'important'); if (st.mode === 'day') { const cs = getComputedStyle(st.el); g.style.padding = cs.padding; g.style.boxSizing = 'border-box'; }
-    g.innerHTML = html; try { twEdge(g); relabel(g); markSort(g); zebra(g); dashAlign(g); pmAlign(g); } catch (e) {} try { tNudge(g); } catch (e) {} st.el.parentNode.appendChild(g); try { tblAlign(g.parentNode); twSnap(g); alignGrp(g); if (st.mode !== 'day') addGlossary(topView(), g); } catch (e) {} try { glDash(g); stnFit(g); if (g.querySelector('.f1big')) f1TitleFit(g); } catch (e) {} if (st.mode !== 'day' && g.querySelector('.nws')) { const h = window._ovH || +(localStorage.getItem('ovH') || 0) || 415; g.style.minHeight = h + 'px'; g.classList.add('nwp'); } else if (st.mode !== 'day' && g.querySelector('tr.nomore')) { const h = window._ovH || +(localStorage.getItem('ovH') || 0); if (h > 200) g.style.minHeight = h + 'px'; }
+    g.innerHTML = html; try { twEdge(g); tb2Fix(g); relabel(g); markSort(g); zebra(g); dashAlign(g); pmAlign(g); } catch (e) {} try { tNudge(g); } catch (e) {} st.el.parentNode.appendChild(g); try { tblAlign(g.parentNode); twSnap(g); alignGrp(g); if (st.mode !== 'day') addGlossary(topView(), g); } catch (e) {} try { glDash(g); stnFit(g); if (g.querySelector('.f1big')) f1TitleFit(g); } catch (e) {} if (st.mode !== 'day' && g.querySelector('.nws')) { const h = window._ovH || +(localStorage.getItem('ovH') || 0) || 415; g.style.minHeight = h + 'px'; g.classList.add('nwp'); } else if (st.mode !== 'day' && g.querySelector('tr.nomore')) { const h = window._ovH || +(localStorage.getItem('ovH') || 0); if (h > 200) g.style.minHeight = h + 'px'; }
     st.gh.push(g);
     if (st.hp) { const c = st.hp.cloneNode(true); c._off = off; c.classList.add('ghost'); const day = st.hpGap == null; c.style.cssText = `position:absolute;left:${day ? st.hp.offsetLeft : g.offsetLeft}px;width:${day ? st.hp.offsetWidth : g.offsetWidth}px;top:${day ? st.hpTop : g.offsetTop + g.offsetHeight + st.hpGap}px;margin:0;pointer-events:none;will-change:transform;transform:translate3d(${off * st.P}px,0,0)`; st.el.parentNode.appendChild(c); st.gh.push(c); } };
   document.addEventListener('touchcancel', () => { const st = S; S = null; if (!st || !st.hz) return; if (raf) { cancelAnimationFrame(raf); raf = 0; } anim(st, 0, 200, () => cleanup(st)); }, { passive: true });
@@ -2328,7 +2341,7 @@ function render() {
     const tm = document.querySelector('meta[name="theme-color"]'); if (tm) tm.setAttribute('content', bg); })();
   if (v === 'game' && state.game && state.game.ncaa) $app.querySelectorAll('[data-player],[data-topen]').forEach(x => { x.removeAttribute('data-player'); x.removeAttribute('data-topen'); x.style.cursor = 'default'; });
   $app.classList.toggle('lst', v === 'list');
-  try { twEdge(); } catch (e) {}
+  try { twEdge(); tb2Fix(); } catch (e) {}
   try { alignGrp(); } catch (e) {}
   try { markSort(); } catch (e) {}
   try { zebra(); } catch (e) {}
@@ -5168,7 +5181,7 @@ async function loadLeaders(force) {
       }
     } catch (e) {}
   }
-  let [cg, sort] = byAthQuery(v.league, v.cat); if (v.srt) sort = v.srt; /* re-sorted by another column: ESPN's list for that stat (its own qualification, e.g. 3P% by made threes, PTS by games) */
+  let [cg, sort] = byAthQuery(v.league, v.cat); if (v.srt) sort = v.srt; else if (v.srt0) sort = v.srt0; /* re-sorted by another column: ESPN's list for that stat (its own qualification, e.g. 3P% by made threes, PTS by games) */
   if (v._qbr) { cg = 'offense:passing'; sort = ''; }
   if (v.league === 'nfl' && cg === 'offense:passing' && !v._qbr) { try { const jq = await getJson('https://site.web.api.espn.com/apis/fitt/v3/sports/football/nfl/qbr?region=us&lang=en&qbrType=seasons&seasontype=2&isqualified=true&sort=schedAdjQBR:desc&limit=100&season=' + (v.sy || seasonYear('nfl')));
     const qc = []; (jq.categories || []).forEach(c => (c.names || []).forEach((n, k) => qc.push({ n, l: (c.labels || [])[k], ci: c.name, k }))); let q = qc.find(x => /schedAdjQBR/i.test(x.n)) || qc.find(x => /^TQBR$/i.test(x.l));
@@ -5218,6 +5231,8 @@ async function loadLeaders(force) {
     v.data = { cols, rows };
     const keys = catKeys(v.cat);
     const li = leaderCol(cols, v, keys);
+    /* the list must be ESPN's list FOR this stat (else e.g. Penalty minutes = the top 100 scorers re-sorted, the real leader missing): wrong key → load again with the column's own key */
+    if (!v.srt && !v.srt0 && li >= 0 && cg !== 'goaltending' && !kq && !v._qbr) { const c = cols[li], key = c.ci && c.name ? c.ci + '.' + c.name : ''; if (key && key !== sort && !/^(gamesPlayed|games)$/.test(c.name)) { v.srt0 = key; v.data = null; v.loading = false; return loadLeaders(true); } }
     if (v.sk == null) { v.sk = li >= 0 ? li : 0; const sc = cols[v.sk] || {}; v.asc = v.asc0 = /^(avgGoalsAgainst|goalsAgainstAverage)$/i.test(sc.name || ''); }
   } catch (e) {
     try {
@@ -5272,11 +5287,12 @@ function renderLeaders() {
     const o = document.createElement('div'); o.className = 'lpo';
     const m = document.createElement('div'); m.className = 'lpm';
     m.style.top = (r.bottom + 8) + 'px'; m.style.left = Math.min(r.left, window.innerWidth - 216) + 'px';
-    m.innerHTML = `<button data-cc>Clear cache</button><button data-stbsw class="lyf ${document.documentElement.classList.contains('stb') ? 'on' : ''}">Smaller Top bar${document.documentElement.classList.contains('stb') ? '<span class="lpck">✓</span>' : ''}</button><button data-f12sw class="${document.documentElement.classList.contains('f12x') ? 'on' : ''}">F1 2.0${document.documentElement.classList.contains('f12x') ? '<span class="lpck">✓</span>' : ''}</button>${[['2', 'Pill menu'], ['3', 'Bar menu']].map(([k, t], i) => `<button data-bmsw="${k}" class="${i ? '' : 'lyf '}${lyMenu() === k ? 'on' : ''}">${t}${lyMenu() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`;
+    m.innerHTML = `<button data-cc>Clear cache</button><button data-stbsw class="lyf ${document.documentElement.classList.contains('stb') ? 'on' : ''}">Smaller Top bar${document.documentElement.classList.contains('stb') ? '<span class="lpck">✓</span>' : ''}</button><button data-f12sw class="${document.documentElement.classList.contains('f12x') ? 'on' : ''}">F1 2.0${document.documentElement.classList.contains('f12x') ? '<span class="lpck">✓</span>' : ''}</button><button data-tb2sw class="${document.documentElement.classList.contains('tb2') ? 'on' : ''}">Tables 2.0${document.documentElement.classList.contains('tb2') ? '<span class="lpck">✓</span>' : ''}</button>${[['2', 'Pill menu'], ['3', 'Bar menu']].map(([k, t], i) => `<button data-bmsw="${k}" class="${i ? '' : 'lyf '}${lyMenu() === k ? 'on' : ''}">${t}${lyMenu() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`;
     /* show how much the cache takes (IndexedDB + localStorage) */
     (async () => { let b = 0; try { const e = navigator.storage && navigator.storage.estimate && await navigator.storage.estimate(); b = (e && e.usage) || 0; } catch (er) {} try { Object.keys(localStorage).forEach(k => { b += (k.length + String(localStorage.getItem(k) || '').length) * 2; }); } catch (er) {} const cb = m.querySelector('[data-cc]'); if (cb && b) cb.textContent = 'Clear cache · ' + (b > 1e6 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB'); })();
     o.addEventListener('click', close);
     m.addEventListener('click', ev => {
+      if (ev.target.closest('[data-tb2sw]')) { const on = !document.documentElement.classList.contains('tb2'); document.documentElement.classList.toggle('tb2', on); try { localStorage.setItem('tb2', on ? '1' : ''); } catch (er) {} close(); render(); return; }
       if (ev.target.closest('[data-f12sw]')) { const on = !document.documentElement.classList.contains('f12x'); document.documentElement.classList.toggle('f12x', on); try { localStorage.setItem('f1x2', on ? '1' : ''); } catch (er) {} close(); render(); return; }
       if (ev.target.closest('[data-stbsw]')) { const on = !document.documentElement.classList.contains('stb'); document.documentElement.classList.toggle('stb', on); try { localStorage.setItem('stb', on ? '1' : ''); } catch (er) {} close(); state.stripKey = null; render(); return; }
       { const hb = ev.target.closest('[data-hsw]'); if (hb) { try { localStorage.setItem('hstyle', hb.dataset.hsw); } catch (er) {} close(); render(); return; } }
