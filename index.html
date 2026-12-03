@@ -1400,7 +1400,7 @@ header.hdA .hwm{position:absolute;right:-4px;top:-7px;font-family:var(--num);fon
 header.hdA .hBt{position:relative;padding:0 6px}
 header.hdA .hic{background:rgba(0,0,0,.28) !important}
 header.hdA .hwk.hsc{margin:8px 0 0 !important;padding:0 !important;-webkit-mask-image:none !important;mask-image:none !important}
-header.hdA .hsc .dy{width:calc((100vw - 52px) / 7) !important}
+header.hdA .hsc .dy{width:calc((100vw - 40px) / 7) !important} /* 7 days across the card (382 px wide, 10 px inner padding) */
 header.hdA .hsc .dy.on b{background:rgba(255,255,255,.26) !important;color:#fff !important}
 .nth{font-family:var(--num);font-size:13px;font-weight:700;letter-spacing:1.2px;color:var(--mut);text-transform:uppercase;margin:4px 4px 8px}.ntl + .nth{margin-top:18px}
 .nti .nm img{width:18px;height:18px;object-fit:contain;vertical-align:-3px;margin-right:6px}
@@ -1488,6 +1488,14 @@ main.nwtab > .pane.nwp{margin:0 0 14px !important;padding-top:12px !important}ma
 header.lyc.hdA{margin-left:10px !important;margin-right:10px !important;width:calc(100% - 20px) !important}
 header.lyc:not(.hdA){padding-left:10px;padding-right:10px}
 header.lyc:not(.hdA) .hwk.hsc,header.lyc:not(.hdA) .f1wk.strip{margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px}
+header.hdA:not(.hf1) .hwm.wm-fav{left:calc(100% + 4px - 2.1005em)} /* NEWS: one letter more than NFL / NBA / NHL → one letter further left */
+/* News: the sport switch as pills with the bottom-bar icons, the chosen one red */
+html body header .nwseg.seg.pseg{display:flex !important;gap:8px !important;justify-content:space-between;margin:0 !important;max-width:none !important}
+html body header .nwseg.seg.pseg > button{flex:1 !important;margin:0 !important;max-width:none !important;display:flex !important;align-items:center;justify-content:center;gap:6px;padding:9px 0 !important;border-radius:999px !important;background:rgba(255,255,255,.08) !important;color:#c7c7cc !important}
+header.hdA .nwseg.seg.pseg > button{background:rgba(0,0,0,.28) !important}
+html body header .nwseg.seg.pseg .ni svg{width:18px;height:18px;display:block}
+html body header .nwseg.seg.pseg > button.on{background:var(--brand) !important;color:#fff !important}
+html body header .nwseg.seg.pseg > button::after,html body header .nwseg.seg.pseg > button .tnud::after{display:none !important}
 </style>
 </head>
 <body>
@@ -2665,7 +2673,7 @@ function newsListHTML(lg) {
 function renderNewsTab() {
   const lg = state.newsLg, o = state.newsC[lg]; if (!o || (!o.items && !o.loading)) loadLgNews(lg);
   NEWS_LG.forEach(([k]) => { if (k !== lg && !state.newsC[k]) loadLgNews(k); }); /* the neighbours too, so a swipe shows them at once */
-  const seg = `<div class="seg pseg nwseg">${NEWS_LG.map(([k, t]) => `<button data-nwl="${k}" class="${k === lg ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  const seg = `<div class="seg pseg nwseg">${NEWS_LG.map(([k, t]) => `<button data-nwl="${k}" class="${k === lg ? 'on' : ''}"><span class="ni">${{ nfl: LY_FB, nba: LY_BB, nhl: LY_PK, f1: LY_FLG }[k]}</span>${t}</button>`).join('')}</div>`;
   $app.innerHTML = `${lyHead({ nseg: seg })}<main class="nwtab">${newsListHTML(lg)}</main>`;
 }
 function recapCard(g) {
