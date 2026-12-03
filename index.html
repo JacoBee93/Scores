@@ -1533,10 +1533,10 @@ header.lyc.hdA.hf1,.f2dh{background:linear-gradient(160deg,rgba(14,14,16,0) 0%,r
 html.f12x .f1card.f1big.fbD{min-height:486px !important;box-sizing:border-box;background:linear-gradient(170deg,color-mix(in srgb,var(--cc) 80%,#000) 0%,var(--card) 58%,#0a0a0b 100%) !important}
 html.f12x .f1big .f12fl{position:absolute;left:50%;bottom:18px;width:200px;transform:translateX(-50%);opacity:.045;pointer-events:none}
 html.f12x .f1big .kv.k2{bottom:auto;top:300px}
-html.f12x .f1big .kv.k2 > div{height:30px !important;border-top:0 !important}
+html.f12x .f1big .kv.k2 > .sp,html.f12x .f1big .kv.k2 .r{height:30px !important;border-top:0 !important}html.f12x .f1big .kv.k2 .r{display:flex;align-items:center;gap:10px}
 html.f12x .f1big .kv.k2 > .sp{height:17px !important;display:flex;align-items:center}html.f12x .f1big .kv.k2 > .sp hr{flex:1;margin:0;border:0;border-top:1px solid rgba(255,255,255,.1)}html.f12x .f1big .kv.k2 > .h{display:flex;align-items:center;font-size:11px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.6)}
 html.f12x .f1big .kv.k2 small{width:76px}html.f12x .f1big .kv.k2 span{margin-left:auto;color:#c7c7cc;font-weight:600;font-size:17px}
-html.f12x .f1big .kv.k2 small{line-height:1.05}html.f12x .f1big .kv.k2 small em{display:block;font-style:normal;font-size:11px;font-weight:600;letter-spacing:.5px;color:rgba(255,255,255,.4)}html.f12x .f1big .kv.k2 > div{height:34px !important}
+html.f12x .f1big .kv.k2 small{line-height:1.05}html.f12x .f1big .kv.k2 small em{display:block;font-style:normal;font-size:11px;font-weight:600;letter-spacing:.5px;color:rgba(255,255,255,.4)}html.f12x .f1big .kv.k2 .r{height:34px !important}
 /* race page: a bigger FL tag, tappable; its bubble */
 .f2r .n b .fl{font-size:13px !important;line-height:19px !important;padding:0 7px !important;border-radius:6px !important;cursor:pointer;vertical-align:.1em !important}
 #flpop{position:absolute;z-index:60;background:#2a2a2d;border-radius:12px;padding:8px 12px;font-family:var(--num);box-shadow:0 8px 20px rgba(0,0,0,.5);pointer-events:none;white-space:nowrap}
@@ -1559,7 +1559,12 @@ html.f12x .f1big .kv.k2 small{line-height:1.05}html.f12x .f1big .kv.k2 small em{
 /* finished F1 card: the flags at a fixed place (centred under a full results box), so they never move */
 html.f12x .f1big .f12fl{top:auto !important;bottom:44px !important}
 /* league watermark in the home header: the size of the game cards' watermark, top-right, running a little over the edge */
-.f1big .kv.k2 .r[data-f1race]{cursor:pointer}.f1big .kv.k2 .r[data-f1race]:active{opacity:.6}
+.f1big .kv.k2 .kg[data-f1race]{cursor:pointer}.f1big .kv.k2 .kg[data-f1race]:active{opacity:.6}
+html.f12x .f1big .kv.k2 > .kg{display:block !important;height:auto !important;border-top:0 !important}
+/* F1 2.0 upcoming: the two groups as small cards (like the results box), as far apart as from the card's sides (16 px) */
+html.f12x .f1big .kv.k2 > .kg{background:rgba(0,0,0,.35);border-radius:14px;padding:3px 12px}
+html.f12x .f1big .kv.k2 > .sp{height:16px !important}html.f12x .f1big .kv.k2 > .sp hr{display:none}
+html.f12x .f1big .kv.k2 .r + .r{border-top:1px solid rgba(255,255,255,.07) !important}html.f12x .f1big .kv.k2 small{width:74px}
 </style>
 </head>
 <body>
@@ -5443,9 +5448,9 @@ function f1BigHTML(e, k) { const y = e._y || F1.listY || f1ShowY(), TM = f1TM(y)
   const D = []; S.forEach(x => { let g = D.find(z => z.d === x.d); if (!g) D.push(g = { d: x.d, L: [] }); g.L.push(x); });
   const tl = done ? '' : `<div class="btl">${D.map(g => `<div class="dc"><h4>${esc(g.d)}</h4>${g.L.map(x => `<div class="nd ${x.st}${x.st === 'live' && fy ? ' yl' : ''}"><i></i><b>${esc(x.n)}</b><span>${x.st === 'next' ? 'in ' + cd(new Date(x.c.date)) : x.st === 'live' ? 'Live' : esc(x.h)}</span></div>`).join('')}</div>`).join('')}</div>`;
   if (!done && !wk) { const W = f1LastWin(e), cn = (e.circuit && e.circuit.fullName) || ''; bx = W ? `<div class="kv"><div><small>LAST WINNER</small><i style="background:${W.c}"></i><b>${esc(W.n)}</b></div></div>` : '';
-    if (f12x()) { const X = f1GpHist(e), R = (l, x, v, lk) => x ? `<div class="r"${lk && X && X.ev ? ` data-f1race="${esc(X.ev)}" data-f1ry="${esc(X.y)}"` : ''}><small>${l}</small><i style="background:${x.c}"></i><b>${esc(x.n)}</b>${v ? `<span>${esc(v)}</span>` : ''}</div>` : '';
+    if (f12x()) { const X = f1GpHist(e), R = (l, x, v) => x ? `<div class="r"><small>${l}</small><i style="background:${x.c}"></i><b>${esc(x.n)}</b>${v ? `<span>${esc(v)}</span>` : ''}</div>` : '';
       const a = (W ? R('LAST WIN', W, X && X.winT, 1) : '') + (X && X.pole ? R('LAST POLE', X.pole, X.pole.t, 1) : ''), b2 = (X && X.most ? R('MOST WINS<em>SINCE 2002</em>', X.most, X.most.k + '×') : '') + (X && X.mostP ? R('MOST POLES<em>SINCE 2002</em>', X.mostP, X.mostP.k + '×') : '');
-      bx = a || b2 ? `<div class="kv k2" data-f1nolink="1">${a}${a && b2 ? '<div class="sp"><hr></div>' : ''}${b2}</div>` : ''; } }
+      bx = a || b2 ? `<div class="kv k2" data-f1nolink="1">${a ? `<div class="kg"${X && X.ev ? ` data-f1race="${esc(X.ev)}" data-f1ry="${esc(X.y)}"` : ''}>${a}</div>` : ''}${a && b2 ? '<div class="sp"><hr></div>' : ''}${b2 ? `<div class="kg">${b2}</div>` : ''}</div>` : ''; /* Last win + Last pole: one button (last year's race) */ } }
   if (done && f12x()) bx += F1_FLAGS;
   return `<div class="card f1card f1big fbD${done ? ' fin' : ''}" data-f1race="${esc(e.id)}" data-f1ry="${esc(e._y || '')}" id="f1c${esc(e.id)}" style="--cc:${f1CCol(e)}"><div class="wm">${rd}</div>
     <div class="ph"><div class="pht">${f1Flag(e)}<b>${nmS}</b></div><small>GRAND PRIX · ${dt}</small></div>${done && !cnm ? `<div class="tag">FINISHED</div>` : cnm ? `<div class="cn">${esc(cnm.toUpperCase())}</div>` : `<div class="tag ${tcl}">${esc(tag.toUpperCase())}</div>`}${tl}${bx}</div>`; }
