@@ -1591,6 +1591,21 @@ html.f12x .f1big .kv.k2:not(.kld){visibility:hidden} /* shown once placed */
 .pane .tw > table{min-width:100%}
 .pane .tw > table tr > :first-child{padding-left:14px !important}
 .pane .tw > table tr > :last-child{padding-right:14px !important}
+/* type in tables: everything 15px / 500; names, scores, W/L and times 600 */
+.pane .tw > table tbody td.n,.pane .tw > table tbody td.n .pn{font-weight:600}
+.gl2 td.go span{font-size:15px !important;font-weight:500}
+html.fbar .gl2 .glr b,.gl2 .glr b{font-weight:600 !important}
+.gl2 td.gr .W,.gl2 td.gr .L,.gl2 td.gr .T{font-weight:600 !important}
+.sch .opp b,.sch .opp b.lng{font-size:15px !important;font-weight:500 !important;letter-spacing:0 !important}
+html.fbar .sch .sc2 b,.sch .sc2 b,.sch .sc2.tmc b{font-weight:600 !important;font-size:15px !important}
+html.fbar .sch .tm,.sch .rg .tm{font-size:15px !important;font-weight:600 !important}
+.sch .sc2 i{font-size:15px !important}
+.sch .rs .W,.sch .rs .L,.sch .rs .T{font-weight:600 !important}
+/* schedule rows run to the card's edges too (texts 14px from the edge) */
+.pane .schw{margin-left:-12px;margin-right:-12px}
+.pane .schw .sch tr > :last-child{padding-right:14px !important}
+.pane .schw .sch tr > :first-child{padding-left:14px !important}
+.gl2 td.go span{position:relative;top:1px}
 </style>
 </head>
 <body>
@@ -3651,7 +3666,7 @@ function gamelogHTML(p, o) {
     if (cols.length < 3) cols = labels.map((l, i) => [l, i]);
   }
   const w = l => p.league === 'nhl' ? (l === 'SV%' ? 52 : String(l).length > 3 || l === 'TOI' ? 50 : 38) : /\//.test(l) ? 56 : String(l).length > 3 ? 50 : /^(FG|3PT|FT|TOI)$/.test(l) ? 54 : 44;
-  const DW = 78, OW = 84, RW = p.league === 'nhl' ? 92 : p.league === 'nba' ? 116 : 104;
+  const DW = 56, OW = 88, RW = p.league === 'nhl' ? 92 : p.league === 'nba' ? 116 : 104;
   const tw = DW + OW + RW + cols.reduce((a, c) => a + w(c[0]), 0);
   const tAbbr = (p.bio && p.bio.team && p.bio.team.abbreviation) || '';
   const num = v => { const x = String(v == null ? '' : v).replace(/,/g, ''); let m; if ((m = x.match(/^(\d+):(\d+)$/))) return +m[1] * 60 + +m[2]; if ((m = x.match(/^(\d+)[-/](\d+)$/))) return +m[1] + +m[2] / 1000; const n = parseFloat(x); return isNaN(n) ? -1e9 : n; };
@@ -3661,7 +3676,7 @@ function gamelogHTML(p, o) {
     const trs = rows.map(r => {
       const m = r.m, opp = (m.opponent && (m.opponent.abbreviation || m.opponent.displayName)) || '', ol = m.opponent ? dk((m.opponent.logo) || teamLogoOf(p.league, { id: m.opponent.id, abbr: m.opponent.abbreviation })) : '';
       const sm = String(m.score || '').match(/^(\S+)\s*(.*)$/) || [], wl = m.gameResult || '', d = m.gameDate ? new Date(m.gameDate) : null;
-      return `<tr data-game="${esc(r.id)}" data-gl="${o.gl || p.league}"><td class="gd">${d ? `<span class="gdd"><small>${DAYS[d.getDay()]}</small><span>${d.getDate()}.${d.getMonth() + 1}.</span></span>` : ''}</td><td class="go"><small>${esc(m.atVs === '@' ? '@' : 'vs')}</small>${ol ? `<img src="${esc(ol)}" alt="" onerror="this.style.visibility='hidden'">` : ''}<span>${esc(opp)}</span></td><td class="gr">${(() => { const pr = String(sm[1] || '').split('-'); return `<span class="glr"><small>${esc(sm[2] || '')}</small><b>${esc(pr[0] || '')}</b><i>${pr.length > 1 ? '-' : ''}</i><b>${esc(pr[1] || '')}</b><span class="${wl === 'W' || wl === 'L' ? wl : 'T'}">${esc(wl)}</span></span>`; })()}</td>${cols.map((c, ci) => `<td class="${so && so.i === ci ? 'on' : ''}">${nv(String(r.s[c[1]] == null ? '' : r.s[c[1]]).replace(/,/g, ''))}</td>`).join('')}</tr>`;
+      return `<tr data-game="${esc(r.id)}" data-gl="${o.gl || p.league}"><td class="gd">${d ? `<span class="gdd"><span>${d.getDate()}.${d.getMonth() + 1}.</span></span>` : ''}</td><td class="go"><small>${esc(m.atVs === '@' ? '@' : 'vs')}</small>${ol ? `<img src="${esc(ol)}" alt="" onerror="this.style.visibility='hidden'">` : ''}<span>${esc(opp)}</span></td><td class="gr">${(() => { const pr = String(sm[1] || '').split('-'); return `<span class="glr"><small>${esc(sm[2] || '')}</small><b>${esc(pr[0] || '')}</b><i>${pr.length > 1 ? '-' : ''}</i><b>${esc(pr[1] || '')}</b><span class="${wl === 'W' || wl === 'L' ? wl : 'T'}">${esc(wl)}</span></span>`; })()}</td>${cols.map((c, ci) => `<td class="${so && so.i === ci ? 'on' : ''}">${nv(String(r.s[c[1]] == null ? '' : r.s[c[1]]).replace(/,/g, ''))}</td>`).join('')}</tr>`;
     }).join('');
     const gh = groups && groups.length > 1 ? groups.map(g => `<th class="grp" colspan="${g[1]}">${esc(g[0])}</th>`).join('') : `<th colspan="${cols.length}"></th>`;
     return `<section class="glsec"><div class="tw"><table class="gl2 ${p.league}" style="width:max(100%, ${tcw(tw)}px)"><colgroup><col style="width:${tcw(DW)}px"><col style="width:${tcw(OW)}px"><col style="width:${tcw(RW)}px">${cols.map(c => `<col style="width:${tcw(w(c[0]))}px">`).join('')}</colgroup>
