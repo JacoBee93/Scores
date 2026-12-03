@@ -1590,12 +1590,12 @@ html.f12x .f1big .kv.k2:not(.kld){visibility:hidden} /* shown once placed */
 .pane .tw{padding-left:0 !important;padding-right:0 !important;-webkit-mask-image:none !important;mask-image:none !important}
 .pane .tw > table{min-width:100%}
 .pane .tw > table tr > :first-child{padding-left:14px !important}
-.pane .tw > table tr > :last-child{padding-right:14px !important}
+.pane .tw > table tr > :last-child{padding-right:calc(14px + var(--tx, 0px)) !important}
 /* type in tables: everything 15px / 500; names, scores, W/L and times 600 */
 .pane .tw > table tbody td.n,.pane .tw > table tbody td.n .pn{font-weight:600}
 .gl2 td.go span{font-size:15px !important;font-weight:500}
-html.fbar .gl2 .glr b,.gl2 .glr b{font-weight:600 !important}
-.gl2 td.gr .W,.gl2 td.gr .L,.gl2 td.gr .T{font-weight:600 !important}
+html.fbar .gl2 .glr b,.gl2 .glr b{font-weight:500 !important}
+.gl2 td.gr .W,.gl2 td.gr .L,.gl2 td.gr .T{font-weight:500 !important}
 .sch .opp b,.sch .opp b.lng{font-size:15px !important;font-weight:500 !important;letter-spacing:0 !important}
 html.fbar .sch .sc2 b,.sch .sc2 b,.sch .sc2.tmc b{font-weight:600 !important;font-size:15px !important}
 html.fbar .sch .tm,.sch .rg .tm{font-size:15px !important;font-weight:600 !important}
@@ -1606,6 +1606,7 @@ html.fbar .sch .tm,.sch .rg .tm{font-size:15px !important;font-weight:600 !impor
 .pane .schw .sch tr > :last-child{padding-right:14px !important}
 .pane .schw .sch tr > :first-child{padding-left:14px !important}
 .gl2 td.go span{position:relative;top:1px}
+.pane .tw > table.gst th.n,.pane .tw > table.gst td.n{width:150px;min-width:150px;max-width:150px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -1727,13 +1728,15 @@ function tNudge(root) { if (!document.documentElement.classList.contains('fbar')
   (root || document).querySelectorAll('.seg button, .dtabs button, .ybtn, .hpill, .cl, .lpm button, .msg button, .cmpclr, .ylist button').forEach(b => { [...b.childNodes].forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) { const sp = document.createElement('span'); sp.className = 'tnud'; n.replaceWith(sp); sp.appendChild(n); } }); }); }
 /* wide tables: a sideways scroll always stops on a column edge right after the sticky first column – never half a column hidden under it */
 function twSnap(root) { (root || $app).querySelectorAll('.tw').forEach(tw => { const tb = tw.querySelector('table'), n = tb && tb.querySelector('thead th.n, tbody td.n'); if (!n) { tw.classList.remove('snp'); return; }
-  /* wide tables: the name column gets at least 28 px more (long names fit) – exactly as much as makes the scroll END on a column edge (nothing half hidden under the names at the far right) */
-  const c0 = tb.querySelector(':scope > colgroup > col'), set = x => { const m = /max\(100%,\s*([\d.]+)px\)/.exec(tb._w0 || ''); if (c0 && tb._c0) c0.style.width = (tb._c0 + x) + 'px'; if (m) tb.style.width = `max(100%, ${+m[1] + x}px)`; };
-  if (tb._w0 === undefined) { tb._w0 = tb.style.width || ''; tb._c0 = c0 ? parseFloat(c0.style.width) || 0 : 0; } else set(0);
+  /* wide tables: the name column has ONE width everywhere (150 px, long names get shortened); the scroll end lands on a column edge thanks to a little empty space after the last column */
+  const cs = [...tb.querySelectorAll(':scope > colgroup > col')], wide = /max\(100%/.test(tb.style.width || tb._w0 || '');
+  if (tb._b === undefined) { tb._w0 = tb.style.width || ''; tb._b = cs.map(c => parseFloat(c.style.width) || 0); } else cs.forEach((c, i) => { c.style.width = tb._b[i] ? tb._b[i] + 'px' : ''; });
+  const NW = 150, sum = tb._b.slice(1).reduce((a, x) => a + x, 0), setW = ex => { if (!wide || !cs.length || !sum) return;  if (ex) cs[cs.length - 1].style.width = (tb._b[cs.length - 1] + ex) + 'px'; tb.style.width = `max(100%, ${(tb._b[0] ? tb._b[0] : NW) + sum + ex}px)`; };
+  setW(0); tb.style.removeProperty('--tx');
   if (tw.scrollWidth <= tw.clientWidth + 2) { tw.classList.remove('snp'); return; }
-  if (/max\(100%/.test(tb._w0)) { const L = tb.getBoundingClientRect().left, pl = n.getBoundingClientRect().right - L, mx = tw.scrollWidth - tw.clientWidth;
-    const S = [...(tb.tHead ? tb.tHead.rows[tb.tHead.rows.length - 1].cells : [])].filter(c => !c.classList.contains('n')).map(c => Math.round(c.getBoundingClientRect().left - L - pl - mx)).filter(x => x >= 28).sort((a, b) => a - b);
-    set(S.length ? S[0] : 28); }
+  { const fixd = wide && cs.length && sum; const L = tb.getBoundingClientRect().left, pl = n.getBoundingClientRect().right - L, mx = tw.scrollWidth - tw.clientWidth;
+    const S = [...(tb.tHead ? tb.tHead.rows[tb.tHead.rows.length - 1].cells : [])].filter(c => !c.classList.contains('n')).map(c => Math.round(c.getBoundingClientRect().left - L - pl - mx)).filter(x => x >= 0).sort((a, b) => a - b);
+    if (S.length && S[0] > 0) { if (fixd) setW(S[0]); else tb.style.setProperty('--tx', S[0] + 'px'); } } /* tables without fixed columns (box score): the room goes into the last cells */
   const pl = Math.ceil(n.getBoundingClientRect().right - tw.getBoundingClientRect().left); tw.style.scrollPaddingLeft = pl + 'px'; tw.classList.add('snp'); }); }
 /* tables run to the card's edges: the first / last column get the side space (6 / 12 px) added to their width, so the texts keep their room (fixed table layout) */
 function twEdge(root) { (root || $app).querySelectorAll('.pane .tw > table').forEach(tb => { if (tb.dataset.edg) return; tb.dataset.edg = 1; const cs = tb.querySelectorAll(':scope > colgroup > col'); if (!cs.length) return; let add = 0;
@@ -1789,7 +1792,7 @@ function tabHTML(k) {
   const ghost = (st, html, off) => { const g = document.createElement('div'); g.className = st.cls + ' ghost'; g._off = off;
     g.style.cssText = `position:absolute;top:${(st.el.getBoundingClientRect().top - st.el.parentNode.getBoundingClientRect().top) + window.scrollY}px;left:${st.el.offsetLeft}px;width:${st.W}px;min-height:${st.mode === 'day' ? Math.max(st.el.offsetHeight, window.innerHeight) : 0}px;margin:0;pointer-events:none;will-change:transform;transform:translate3d(${off * st.P}px,0,0)`;
     g.style.setProperty('margin', '0', 'important'); if (st.mode === 'day') { const cs = getComputedStyle(st.el); g.style.padding = cs.padding; g.style.boxSizing = 'border-box'; }
-    g.innerHTML = html; try { twEdge(g); relabel(g); markSort(g); zebra(g); dashAlign(g); pmAlign(g); } catch (e) {} try { tNudge(g); } catch (e) {} st.el.parentNode.appendChild(g); try { tblAlign(g.parentNode); alignGrp(g); if (st.mode !== 'day') addGlossary(topView(), g); } catch (e) {} try { glDash(g); stnFit(g); if (g.querySelector('.f1big')) f1TitleFit(g); } catch (e) {} if (st.mode !== 'day' && g.querySelector('.nws')) { const h = window._ovH || +(localStorage.getItem('ovH') || 0) || 415; g.style.minHeight = h + 'px'; g.classList.add('nwp'); } else if (st.mode !== 'day' && g.querySelector('tr.nomore')) { const h = window._ovH || +(localStorage.getItem('ovH') || 0); if (h > 200) g.style.minHeight = h + 'px'; }
+    g.innerHTML = html; try { twEdge(g); relabel(g); markSort(g); zebra(g); dashAlign(g); pmAlign(g); } catch (e) {} try { tNudge(g); } catch (e) {} st.el.parentNode.appendChild(g); try { tblAlign(g.parentNode); twSnap(g); alignGrp(g); if (st.mode !== 'day') addGlossary(topView(), g); } catch (e) {} try { glDash(g); stnFit(g); if (g.querySelector('.f1big')) f1TitleFit(g); } catch (e) {} if (st.mode !== 'day' && g.querySelector('.nws')) { const h = window._ovH || +(localStorage.getItem('ovH') || 0) || 415; g.style.minHeight = h + 'px'; g.classList.add('nwp'); } else if (st.mode !== 'day' && g.querySelector('tr.nomore')) { const h = window._ovH || +(localStorage.getItem('ovH') || 0); if (h > 200) g.style.minHeight = h + 'px'; }
     st.gh.push(g);
     if (st.hp) { const c = st.hp.cloneNode(true); c._off = off; c.classList.add('ghost'); const day = st.hpGap == null; c.style.cssText = `position:absolute;left:${day ? st.hp.offsetLeft : g.offsetLeft}px;width:${day ? st.hp.offsetWidth : g.offsetWidth}px;top:${day ? st.hpTop : g.offsetTop + g.offsetHeight + st.hpGap}px;margin:0;pointer-events:none;will-change:transform;transform:translate3d(${off * st.P}px,0,0)`; st.el.parentNode.appendChild(c); st.gh.push(c); } };
   document.addEventListener('touchcancel', () => { const st = S; S = null; if (!st || !st.hz) return; if (raf) { cancelAnimationFrame(raf); raf = 0; } anim(st, 0, 200, () => cleanup(st)); }, { passive: true });
@@ -3666,7 +3669,7 @@ function gamelogHTML(p, o) {
     if (cols.length < 3) cols = labels.map((l, i) => [l, i]);
   }
   const w = l => p.league === 'nhl' ? (l === 'SV%' ? 52 : String(l).length > 3 || l === 'TOI' ? 50 : 38) : /\//.test(l) ? 56 : String(l).length > 3 ? 50 : /^(FG|3PT|FT|TOI)$/.test(l) ? 54 : 44;
-  const DW = 56, OW = 88, RW = p.league === 'nhl' ? 92 : p.league === 'nba' ? 116 : 104;
+  const DW = 56, OW = 88, RW = p.league === 'nhl' ? 98 : p.league === 'nba' ? 122 : 110;
   const tw = DW + OW + RW + cols.reduce((a, c) => a + w(c[0]), 0);
   const tAbbr = (p.bio && p.bio.team && p.bio.team.abbreviation) || '';
   const num = v => { const x = String(v == null ? '' : v).replace(/,/g, ''); let m; if ((m = x.match(/^(\d+):(\d+)$/))) return +m[1] * 60 + +m[2]; if ((m = x.match(/^(\d+)[-/](\d+)$/))) return +m[1] + +m[2] / 1000; const n = parseFloat(x); return isNaN(n) ? -1e9 : n; };
@@ -4156,9 +4159,9 @@ const CAT_NAME = { skating: 'Skaters', goaltending: 'Goalies', general: 'General
 const fitNm = n => { const t = String(n || '').trim(), p = t.split(/\s+/); return t.length >= 20 && p.length > 1 ? p[0][0] + '. ' + p.slice(1).join(' ') : t; };
 /* names that do not fit get shorter step by step, only as far as needed: Shai Gilgeous-Alexander → S. Gilgeous-Alexander → S.Gilgeous-Alexander → S.Alexander → S.Alexan. …
    works on every .fn (inside its box) and every .pn (its own box); runs after each DOM change */
-const nmSteps = t => { t = String(t || '').trim(); const ini = t.match(/^([^\s.])\.\s*(\S.*)$/), p = ini ? [ini[1], ini[2]] : t.split(/\s+/); if (p.length < 2) { const out = []; for (let n = t.length - 1; n >= 4; n--) out.push(t.slice(0, n) + '.'); return out; }
+const nmSteps = t => { t = String(t || '').trim(); const ini = t.match(/^([^\s.])\.\s*(\S.*)$/), p = ini ? [ini[1], ini[2]] : t.split(/\s+/); if (p.length < 2) { const out = []; for (let n = t.length - 1; n >= 4; n--) out.push(t.slice(0, n) + '…'); return out; }
   const i = p[0][0], rest = p.slice(1).join(' '), last = rest.split('-').pop(), c = [i + '. ' + rest];
-  if (last !== rest) c.push(i + '. ' + last); c.push(i + '.' + last); for (let n = last.length - 1; n >= 4; n--) c.push(i + '.' + last.slice(0, n) + '.'); /* S. Gilgeous-Alexander → S. Alexander → S.Alexander → S.Alexan. … */
+  for (let n = rest.length - 1; n >= 4; n--) c.push(i + '. ' + rest.slice(0, n).replace(/[\s-]+$/, '') + '…'); /* S. Gilgeous-Alexander → S. Gilgeous-Alex… : a cut name always ends with … */
   return [...new Set(c)].filter(x => x.length < t.length); };
 const fitNames = (root, again) => { const box = new Map();
   (root || document).querySelectorAll('.fn, .pn').forEach(el => { if (el.childElementCount || !el.offsetWidth && !el.offsetParent) return; if (el._full == null || (!el._cut && el.textContent !== el._full)) el._full = el.textContent;
