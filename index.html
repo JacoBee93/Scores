@@ -1478,6 +1478,9 @@ header.hdA:not(.hf1) .hwm{right:auto;left:calc(100% + 4px - 1.5754em)}
 main.nwtab > .pane.nwp{margin-top:0 !important;padding-top:12px !important}main.nwtab > .pane.nwp > .nws{margin-top:0} /* the stories as far from the card's top as from its sides */
 /* roster: an injured player gets a small white dot with a red cross after the name */
 .rinj{display:inline-block;flex:none;width:13px;height:13px;margin-left:6px;vertical-align:-1px;border-radius:50%;background:#ececec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23d00' d='M8 3.5h4V8h4.5v4H12v4.5H8V12H3.5V8H8z'/%3E%3C/svg%3E") center/100% no-repeat}
+/* player card: the team logo takes the taps on its whole area (the name block no longer covers it); injury status after "#88 · RW" */
+.stkw.v-player .phero.pp > div:not(.d2bg){pointer-events:none}
+.psub .pinj{display:inline-flex;align-items:center;gap:5px;margin-left:10px;color:#ff6b6b;font-weight:700;white-space:nowrap}.psub .pinj .rinj{margin-left:0;width:15px;height:15px}
 </style>
 </head>
 <body>
@@ -2052,9 +2055,9 @@ async function loadInj(p) {
     const [sp, lg] = LEAGUES[p.league].path.split('/');
     const j = await getJson('https://sports.core.api.espn.com/v2/sports/' + sp + '/leagues/' + lg + '/athletes/' + p.id + '/injuries?lang=en&region=us');
     const ref = j && j.items && j.items[0] && j.items[0].$ref;
-    if (ref) { const i = await getJson(ref.replace(/^http:/, 'https:')); if (i && (i.status || i.type) && (!i.date || Date.now() - new Date(i.date) < 45 * 864e5)) found = [i]; }
+    if (ref) { const i = await getJson(ref.replace(/^http:/, 'https:')); if (i && (i.status || i.type) && !/^active$/i.test(String(i.status || '')) && (!i.date || Date.now() - new Date(i.date) < 45 * 864e5)) found = [i]; }
   } catch (e) {}
-  if (found) { a.injuries = found; if (state.player === p && p.tab === 'bio' && topView() === 'player') render(); }
+  if (found) { a.injuries = found; if (state.player === p && topView() === 'player') render(); } /* any tab: the card's top shows the status too */
 }
 async function loadTeam() {
   const t = state.team; if (!t) return;
@@ -3444,11 +3447,13 @@ function renderPlayer() {
   const body = !p.done ? msg('Loading…') : (p.tab === 'ov' || p.tab === 'news') ? playerInfoHTML(p) : p.tab === 'gl' ? gamelogFull(p) : p.tab === 'bio' ? bioHTML(p) : statsTabHTML(p);
   const sub = [p.jersey ? '#' + p.jersey : '', p.pos].filter(Boolean).join(' · ');
   const ptm = p.bio && p.bio.team, plogo = ptm && !athNoTeam(p.bio) ? dk((ptm.logos && ptm.logos[0] && ptm.logos[0].href) || ptm.logo || ((state.teamList[p.league] || []).find(x => x.id === String(ptm.id)) || {}).logo || '') : '';
+  /* injured: a white dot with a red cross + ESPN's status (Out, Day-To-Day, Injured Reserve…) after "#88 · RW" */
+  const pi = p.bio && Array.isArray(p.bio.injuries) && p.bio.injuries.find(i => i && (i.status || i.type)), pInj = pi && !/^active$/i.test(String(pi.status || '')) ? String(pi.status || (pi.type && pi.type.description) || 'Injured') : '';
   const tab = (k, l) => `<button data-ptab="${k}" class="${p.tab === k ? 'on' : ''}">${l}</button>`;
   $app.innerHTML = `
     <header class="d"><div class="tabs">${HDR_BHR}</div></header>
     <main><div class="phero pp${p.bio || p.done ? '' : ' ld'}">${plogo ? d2Html(plogo, ` data-topen="${esc(ptm.id)}" data-tl="${p.league}" data-tn="${esc(ptm.displayName || '')}" data-tlogo="${esc(plogo)}"`) : p.bio ? d2Html(dk('https://a.espncdn.com/i/teamlogos/leagues/500/' + p.league + '.png'), ' data-lglogo="1"') : ''}<span class="phw"><img class="hs" src="https://a.espncdn.com/i/headshots/${p.league}/players/full/${esc(p.id)}.png" alt="" onerror="this.onerror=null;this.src=SIL"></span>
-      <div><div class="pname">${esc(p.name || 'Player')}</div><div class="psub">${esc(sub)}</div></div></div>
+      <div><div class="pname">${esc(p.name || 'Player')}</div><div class="psub">${esc(sub)}${pInj ? `<span class="pinj"><i class="rinj"></i>${esc(pInj)}</span>` : ''}</div></div></div>
       <div class="dtabs sm even"><button data-ptab="${p.infoSub || 'ov'}" class="${p.tab === 'ov' || p.tab === 'news' ? 'on' : ''}">Info</button>${tab('stats', 'Career')}${tab('gl', 'Gamelog')}${tab('bio', 'Bio')}</div>
       <div class="pane t">${body}</div></main>`;
   const gs = document.getElementById('glstrip'), go = gs && gs.querySelector('.on');
@@ -3838,18 +3843,23 @@ function teamHead(t) {
 }
 async function loadTeamInjX(t) { t.injX = 1; const [sp, lg] = LEAGUES[t.league].path.split('/'), out = [], fx = u => getJson(String(u).replace(/^http:/, 'https:'));
   try { const j = await getJson('https://sports.core.api.espn.com/v2/sports/' + sp + '/leagues/' + lg + '/teams/' + t.id + '/injuries?lang=en&region=us&limit=50');
-    await Promise.all(((j && j.items) || []).map(async it => { try { const i = await fx(it.$ref); if (!i || !(i.status || i.type)) return; /* ESPN's current list for the team: no age limit (a long injury stays) */
+    await Promise.all(((j && j.items) || []).map(async it => { try { const i = await fx(it.$ref); if (!i || !(i.status || i.type) || /^active$/i.test(String(i.status || (i.type && i.type.description) || ''))) return; /* "Active" = news / back healthy, not an injury; no age limit (a long injury stays) */
       const ar = i.athlete && i.athlete.$ref, id = (/athletes\/(\d+)/.exec(ar || it.$ref) || [])[1]; if (!id) return; let a = { id };
       try { const x = await fx(ar || ('https://sports.core.api.espn.com/v2/sports/' + sp + '/leagues/' + lg + '/athletes/' + id)); a = { id, displayName: x.displayName, shortName: x.shortName, fullName: x.fullName, lastName: x.lastName, jersey: x.jersey, position: x.position, headshot: x.headshot, displayHeight: x.displayHeight, displayWeight: x.displayWeight, age: x.age, experience: x.experience, dateOfBirth: x.dateOfBirth }; } catch (e) {}
-      a.injuries = [i]; out.push(a); } catch (e) {} })); } catch (e) {}
-  t.injX = out; if (state.team === t && (t.tab === 'inj' || t.tab === 'roster') && topView() === 'team') render(); }
+      a.injuries = [i]; a._d = new Date(i.date || 0).getTime() || 0; out.push(a); } catch (e) {} })); } catch (e) {}
+  /* one entry per player: his latest */
+  const by = {}; out.forEach(a => { if (!by[a.id] || a._d > by[a.id]._d) by[a.id] = a; });
+  t.injX = Object.values(by); if (state.team === t && (t.tab === 'inj' || t.tab === 'roster') && topView() === 'team') render(); }
 function teamInjHTML(t) {
   if (t.sy) return msg('Data not available for this season.');
   const r = t.roster; if (!r) return msg('Failed to load roster.');
   const list = []; (r.athletes || []).forEach(x => x && Array.isArray(x.items) ? list.push(...x.items) : list.push(x));
   const inj = list.filter(a => a && Array.isArray(a.injuries) && a.injuries.some(i => i && (i.status || i.type)));
   /* + ESPN's team injury list: players on injured reserve are often off the roster (Pastrnak on IR wasn't listed) */
-  if (!t.injX) loadTeamInjX(t); else if (t.injX !== 1) t.injX.forEach(a => { if (!inj.some(x => String(x.id) === String(a.id))) inj.push(a); });
+  if (!t.injX) loadTeamInjX(t); else if (t.injX !== 1) { const by = {}; t.injX.forEach(a => { by[a.id] = a; });
+    inj.forEach((x, k) => { const c = by[x.id]; if (c) inj[k] = Object.assign({}, x, { injuries: c.injuries }); }); /* ESPN's injury record: the fuller status (Day-To-Day, IR…) and detail */
+    list.forEach(x => { const c = by[x.id]; if (c && !inj.some(y => String(y.id) === String(x.id))) inj.push(Object.assign({}, x, { injuries: c.injuries })); });
+    if (t.league === 'nhl') t.injX.forEach(a => { if (a.displayName && !list.some(x => String(x.id) === String(a.id))) inj.push(a); }); } /* NHL: IR players are off the roster; the NFL list also keeps released players */
   if (!inj.length) return t.injX === 1 ? msg('Loading…') : msg('No reported injuries.');
   const rk = st => /out|^ir|injured|suspen/i.test(st) ? 0 : /doubt/i.test(st) ? 1 : 2;
   const rows = inj.map(a => { const i = a.injuries.find(x => x && (x.status || x.type)); const st = String(i.status || (i.type && (i.type.description || i.type.name)) || ''); return { a, st, det: (i.details && (i.details.type || i.details.detail)) || i.shortComment || '', ret: i.details && i.details.returnDate }; })
@@ -3899,7 +3909,7 @@ function rosterHTML(t) {
   const gp = g => { const x = String(g || ''); return /left/i.test(x) ? 'LW' : /right/i.test(x) ? 'RW' : /cent/i.test(x) ? 'C' : /defen/i.test(x) && t.league === 'nhl' ? 'D' : /goal/i.test(x) ? 'G' : ''; };
   (t.roster.athletes || []).forEach(a => { if (!a) return; if (Array.isArray(a.items)) { const g = t.league === 'nhl' ? gp(a.position) : ''; a.items.forEach(x => { if (g) x._gpos = g; all.push(x); }); } else all.push(a); });
   /* injured players (IR) ESPN leaves off the roster stay on it */
-  if (!t.injX) loadTeamInjX(t); else if (t.injX !== 1) t.injX.forEach(a => { if (a.displayName && !all.some(x => String(x.id) === String(a.id))) all.push(a); });
+  if (!t.injX) loadTeamInjX(t); else if (t.injX !== 1) { const by = {}; t.injX.forEach(a => { by[a.id] = a; }); all.forEach(x => { if (by[x.id]) x.injuries = by[x.id].injuries; }); if (t.league === 'nhl') t.injX.forEach(a => { if (a.displayName && !all.some(x => String(x.id) === String(a.id))) all.push(a); }); }
   if (!all.length) return msg('Roster not available.');
   const tn = teamHead(t).name, ord = ROS_ORD[t.league] || [], posOf = a => String(a._gpos || (a.position && a.position.abbreviation) || '').toUpperCase();
   const oi = a => { const i = ord.indexOf(posOf(a)); return i < 0 ? 99 : i; };
