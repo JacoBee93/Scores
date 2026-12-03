@@ -1396,7 +1396,7 @@ header .hwk.hsc:has(.dy[data-date]){-webkit-mask-image:linear-gradient(90deg,tra
 /* ===== New A: header as a tinted card (H1) ===== */
 header.lyc.hdA{position:relative;margin:calc(env(safe-area-inset-top) + 22px) 16px 12px !important;width:calc(100% - 32px) !important;max-width:none !important;box-sizing:border-box;padding:14px 10px 8px !important;border-radius:22px;overflow:clip;background:linear-gradient(160deg,color-mix(in srgb,var(--lc) 72%,#000),var(--card) 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 header.lyc.hdA:has(.ylist){overflow:visible}
-header.hdA .hwm{position:absolute;right:-4px;top:-7px;font-family:var(--num);font-style:normal;font-size:92px;font-weight:800;line-height:1;color:rgba(255,255,255,.04);pointer-events:none}
+header.hdA .hwm{position:absolute;right:-6px;top:-6px;white-space:nowrap;font-family:var(--num);font-style:normal;font-size:64px;font-weight:800;line-height:1;color:rgba(255,255,255,.04);pointer-events:none}
 header.hdA .hBt{position:relative;padding:0 6px}
 header.hdA .hic{background:rgba(0,0,0,.28) !important}
 header.hdA .hwk.hsc{margin:8px 0 0 !important;padding:0 !important;-webkit-mask-image:none !important;mask-image:none !important}
@@ -1415,7 +1415,6 @@ header.lyc.hdA.hf1{background:linear-gradient(160deg,rgba(14,14,16,0) 0%,rgba(14
 .h2r img,.h2r .ph{width:24px;height:24px;object-fit:contain;flex:none}.h2r > b{font-size:17px;width:40px}.h2r > b:nth-last-of-type(1){text-align:right}
 .h2r .h2d{width:62px;font-size:13px;font-weight:600;color:var(--mut)}.h2r .h2s{flex:1;text-align:center;font-size:19px;white-space:nowrap}.h2r .h2s u{text-decoration:none;margin:0 5px;color:var(--mut)}.h2r .lose{color:var(--mut)}
 /* watermark: same gap above (card edge) and below (day letters); it may run over the right edge, but NBA / NFL / NHL all start at the same place (where NFL starts) */
-header.hdA:not(.hf1) .hwm{right:auto;left:calc(100% + 4px - 1.5754em)}
 .pane.psb{background:none !important;box-shadow:none !important;padding-left:0 !important;padding-right:0 !important} /* Project simple stats: loading on the black page, no card behind it */
 /* Project simple tiles: players and teams exactly alike, as tall as a not-yet-started game card */
 .nti{padding:10px 14px 11px !important}.nti .v{font-size:32px !important;margin-top:1px !important}.nti .nm{margin-top:3px !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nti .nm span{color:rgba(255,255,255,.6);font-weight:600;font-size:13px}.nti > small{display:none}
@@ -1488,7 +1487,6 @@ header.hdA:not(.hf1) .hwm{right:auto;left:calc(100% + 4px - 1.5754em)}
 header.lyc.hdA{margin-left:10px !important;margin-right:10px !important;width:calc(100% - 20px) !important}
 header.lyc:not(.hdA){padding-left:10px;padding-right:10px}
 header.lyc:not(.hdA) .hwk.hsc,header.lyc:not(.hdA) .f1wk.strip{margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px}
-header.hdA:not(.hf1) .hwm.wm-fav{left:calc(100% + 4px - 2.1005em)} /* NEWS: one letter more than NFL / NBA / NHL → one letter further left */
 /* News: the sport switch as pills with the bottom-bar icons, the chosen one red */
 html body header .nwseg.seg.pseg{display:flex !important;gap:8px !important;justify-content:space-between;margin:0 !important;max-width:none !important}
 html body header .nwseg.seg.pseg > button{flex:1 !important;margin:0 !important;max-width:none !important;display:flex !important;align-items:center;justify-content:center;gap:6px;padding:9px 0 !important;border-radius:999px !important;background:rgba(255,255,255,.08) !important;color:#c7c7cc !important}
@@ -1535,9 +1533,9 @@ header.lyc.hdA.hf1,.f2dh{background:linear-gradient(160deg,rgba(14,14,16,0) 0%,r
 html.f12x .f1card.f1big.fbD{min-height:486px !important;box-sizing:border-box;background:linear-gradient(170deg,color-mix(in srgb,var(--cc) 80%,#000) 0%,var(--card) 58%,#0a0a0b 100%) !important}
 html.f12x .f1big .f12fl{position:absolute;left:50%;bottom:18px;width:200px;transform:translateX(-50%);opacity:.045;pointer-events:none}
 html.f12x .f1big .kv.k2{bottom:auto;top:300px}
-html.f12x .f1big .kv.k2 > div{height:30px !important;border-top:0 !important}html.f12x .f1big .kv.k2 > .r + .r{border-top:1px solid rgba(255,255,255,.07) !important}
-html.f12x .f1big .kv.k2 > .sp{height:16px !important}html.f12x .f1big .kv.k2 > .h{display:flex;align-items:center;font-size:11px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.6)}
-html.f12x .f1big .kv.k2 small{width:86px}html.f12x .f1big .kv.k2 span{margin-left:auto;color:#c7c7cc;font-weight:600;font-size:17px}
+html.f12x .f1big .kv.k2 > div{height:30px !important;border-top:0 !important}
+html.f12x .f1big .kv.k2 > .sp{height:17px !important;display:flex;align-items:center}html.f12x .f1big .kv.k2 > .sp hr{flex:1;margin:0;border:0;border-top:1px solid rgba(255,255,255,.1)}html.f12x .f1big .kv.k2 > .h{display:flex;align-items:center;font-size:11px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.6)}
+html.f12x .f1big .kv.k2 small{width:76px}html.f12x .f1big .kv.k2 span{margin-left:auto;color:#c7c7cc;font-weight:600;font-size:17px}
 html.f12x .f1big .kv.k2 small{line-height:1.05}html.f12x .f1big .kv.k2 small em{display:block;font-style:normal;font-size:11px;font-weight:600;letter-spacing:.5px;color:rgba(255,255,255,.4)}html.f12x .f1big .kv.k2 > div{height:34px !important}
 /* race page: a bigger FL tag, tappable; its bubble */
 .f2r .n b .fl{font-size:13px !important;line-height:19px !important;padding:0 7px !important;border-radius:6px !important;cursor:pointer;vertical-align:.1em !important}
@@ -1554,11 +1552,14 @@ html.f12x .f1big .kv.k2 small{line-height:1.05}html.f12x .f1big .kv.k2 small em{
 /* race page: the FL tag a bigger tap area, on the middle of the row like the arrows and the time */
 .f2r > em.fl.fl{position:relative;flex:none;align-self:center;width:auto !important;text-align:center;font-style:normal;font-family:var(--num);font-size:13px !important;line-height:19px;font-weight:700;background:#a855f7;color:#fff !important;border-radius:6px;padding:0 7px !important;margin:0 8px 0 4px;cursor:pointer}.f2r > .fl::after{content:'';position:absolute;inset:-12px -10px} /* on the row's middle next to the arrows / time, a bigger tap area */
 /* F1 watermark "Formula 1": one line, as high as the others, running a little over the right edge */
-header.hdA .hwm.wmf1{white-space:nowrap;right:-.12em;left:auto;top:-7px}
 .f1big .g > em.fl{flex:none;position:relative;font-style:normal;width:auto;font-size:13px;line-height:19px;font-weight:700;background:#a855f7;color:#fff;border-radius:6px;padding:0 7px;margin-left:auto;cursor:pointer}.f1big .g > em.fl::after{content:'';position:absolute;inset:-12px -10px}.f1big .g > em.fl + span{margin-left:10px}
 /* F1 big card: the loading results box exactly as tall as 5 result rows (nothing jumps when the times arrive); the flags wait until then */
 .f1big .bx .bxn.bxl{box-sizing:border-box;height:calc(5 * 31px) !important;padding:0 !important}
-.f1big:has(.bxl) .f12fl,.f1big:has(.bxl) .kv.k2{visibility:hidden}
+.f1big:has(.bxl) .kv.k2{visibility:hidden}
+/* finished F1 card: the flags at a fixed place (centred under a full results box), so they never move */
+html.f12x .f1big .f12fl{top:auto !important;bottom:44px !important}
+/* league watermark in the home header: the size of the game cards' watermark, top-right, running a little over the edge */
+.f1big .kv.k2 .r[data-f1race]{cursor:pointer}.f1big .kv.k2 .r[data-f1race]:active{opacity:.6}
 </style>
 </head>
 <body>
@@ -2485,7 +2486,7 @@ function hHead(HS, items, onIdx, fav, nseg) { /* fav = the News tab: its sport s
   const big = fav ? 'News' : nfl ? wk : isRel ? rel : H_WD[d.getDay()];
   if (!nfl && !fav && items.length) { const ds = items.slice(Math.max(0, onIdx - 3), onIdx + 4).map(dOf).filter(Boolean); setTimeout(() => hDots(lg, ds), 0); }
   const hA = hStyle() === 'NA';
-  return `<header class="lyc hsh hB${hA ? ' hdA' : ''}"${hA ? ` style="--lc:${HLC[fav ? 'fav' : lg] || 'var(--brand)'}"` : ''}>${hA ? `<i class="hwm wm-${fav ? 'fav' : lg}">${esc(fav ? 'NEWS' : (LEAGUES[lg] ? LEAGUES[lg].name : ''))}</i>` : ''}<div class="hBt"><div><small>${small}</small><b>${big}</b></div><div class="hics">${icons}</div></div>
+  return `<header class="lyc hsh hB${hA ? ' hdA' : ''}"${hA ? ` style="--lc:${HLC[fav ? 'fav' : lg] || 'var(--brand)'}"` : ''}>${hA ? `<i class="hwm wm-${fav ? 'fav' : lg}">${esc(fav ? 'News' : ({ nfl: 'Football', nba: 'Basketball', nhl: 'Hockey' }[lg] || (LEAGUES[lg] ? LEAGUES[lg].name : '')))}</i>` : ''}<div class="hBt"><div><small>${small}</small><b>${big}</b></div><div class="hics">${icons}</div></div>
     ${items.length ? `<div class="hwk hsc st${nfl ? ' n3' : ''}" id="strip">${items.map(x => { const dd = dOf(x), m = /<small>(.*?)<\/small>(.*)/.exec(x[2]), ws = /data-wr="([^|"]+)\|/.exec(x[1]), wm = ws ? H_MO[new Date(new Date(ws[1]).getTime() + 12 * 36e5).getUTCMonth()].toUpperCase() : '', past = nfl && curWk >= 0 && items.indexOf(x) < curWk; const hc = dd ? ((HDOT[lg] || {})[ymd(dd)] || [0])[0] : 0; const hl = nfl ? x[2].replace(/<small>(.*?)<\/small>/, (m0, a) => /W$/.test(a) ? a : a + ' ').replace(/<[^>]*>/g, '').trim() : ''; return `<button ${x[1]}${hl ? ` data-hl="${esc(hl)}"` : ''} class="dy ${x[0] ? 'on' : ''}${x[3] ? ' tdy' : ''}${hc > 0 || past ? ' hg' : ''}" style="--h:${dd ? Math.min(1, hc / 14).toFixed(2) : past ? .5 : 0}">${stbOn() ? `<b>${dd ? dd.getDate() + '.' + (dd.getMonth() + 1) + '.' : esc(stbWk(x[1]) || (m ? m[2] : ''))}</b>` : dd ? `<small>${DAYS[dd.getDay()].slice(0, 1)}</small><b>${dd.getDate()}</b>` : m ? `<small>${wm || m[1]}</small><b>${m[2]}</b>` : x[2]}</button>`; }).join('')}</div>` : nseg ? `<div class="nwk">${nseg}</div>` : ''}</header>`;
 }
 function lyHead(o) { const lg = state.league, nws = lg === 'news';
@@ -3819,11 +3820,12 @@ async function loadAwards(p) { p.aw = 1; const [sp, lg] = LEAGUES[p.league].path
   try { const j = await getJson('https://sports.core.api.espn.com/v2/sports/' + sp + '/leagues/' + lg + '/athletes/' + p.id + '/awards?lang=en&region=us&limit=100');
     await Promise.all(((j && j.items) || []).map(async (it, i) => { try { const a = await fx(it.$ref), y = +((/seasons\/(\d{4})/.exec(it.$ref) || [])[1] || 0); if (a && a.name) out.push({ y, n: a.name, d: a.description || '', i }); } catch (e) {} })); } catch (e) {}
   p.aw = out.sort((a, b) => b.y - a.y || a.i - b.i); if (state.player === p && p.tab === 'bio' && topView() === 'player') render(); }
+const AW_INFO = /trophy|memorial|smythe|payton|byng|rocket|bert bell|maxwell|munson|lindsay|selke|vezina|norris|calder|hart|jennings|masterton|messier|clancy|adams|podoloff|naismith|twyman|stokes|jerry west|larry bird|magic johnson|kareem|hakeem|kia /i; /* only awards whose name doesn't say what they are for (mostly the NHL trophies) get an explanation */
 function awardsHTML(p) { if (!p.aw) loadAwards(p); if (!p.aw || p.aw === 1) return msg('Loading…'); if (!p.aw.length) return msg('No awards.');
   const yr = y => p.league === 'nfl' ? String(y) : (y - 1) + '-' + String(y).slice(2);
   /* one row per season with awards (newest open), tap to roll out; tap an award → a bubble with what it is given for */
-  const Y = [...new Set(p.aw.map(a => a.y))]; if (!p.awOpen) p.awOpen = { [Y[0]]: 1 };
-  return `<section class="blk awl">${Y.map(y => { const L = p.aw.filter(a => a.y === y), on = !!p.awOpen[y]; return `<div class="awy${on ? ' on' : ''}" data-awy="${y}"><b>${esc(yr(y))}</b><span>${L.length}× award${L.length > 1 ? 's' : ''}</span><i class="chev ${on ? 'up' : 'dn'}"></i></div>${on ? L.map(a => `<div class="bh aw"${a.d ? ` data-flt="${esc(a.d)}" data-flh="AWARD"` : ''}><span class="awi">${LY_TROPHY}</span><div><div class="bt">${esc(a.n)}</div></div></div>`).join('') : ''}`; }).join('')}</section>`; }
+  const Y = [...new Set(p.aw.map(a => a.y))]; if (!p.awOpen) p.awOpen = {}; /* all closed at first */
+  return `<section class="blk awl">${Y.map(y => { const L = p.aw.filter(a => a.y === y), on = !!p.awOpen[y]; return `<div class="awy${on ? ' on' : ''}" data-awy="${y}"><b>${esc(yr(y))}</b><span>${L.length}× award${L.length > 1 ? 's' : ''}</span><i class="chev ${on ? 'up' : 'dn'}"></i></div>${on ? L.map(a => `<div class="bh aw"${a.d && AW_INFO.test(a.n) ? ` data-flt="${esc(a.d)}" data-flh="AWARD"` : ''}><span class="awi">${LY_TROPHY}</span><div><div class="bt">${esc(a.n)}</div></div></div>`).join('') : ''}`; }).join('')}</section>`; }
 async function loadNcaa(p) {
   if (p.ncaa || p.ncaaLoading) return;
   p.ncaaLoading = true; p.ncaaErr = null;
@@ -5366,7 +5368,7 @@ function f1HeadHTML(o) { const sy = f1ShowY(), y = F1.listY || sy || f1Year(), I
   const ic = (a, t, svg) => `<button class="hic" ${a} aria-label="${t}">${svg}</button>`;
   const line = !F1.listY && r && r[0] ? 'ROUND ' + r[0] + ' OF ' + r[1] : r && r[1] ? r[1] + ' ROUNDS' : 'SEASON';
   const hA = hStyle() === 'NA';
-  return `<header class="lyc hsh hB${hA ? ' hdA hf1' : ''}">${hA ? '<i class="hwm wmf1">Formula 1</i>' : ''}<div class="hBt"><div class="f1ys"><div class="f1yb" data-f1hist="1" role="button"><small>${esc(line)}</small><b>F1 ${y}<i class="chev ${F1.hOpen ? 'up' : ''}"></i></b></div>
+  return `<header class="lyc hsh hB${hA ? ' hdA hf1' : ''}">${hA ? '<i class="hwm">Formula 1</i>' : ''}<div class="hBt"><div class="f1ys"><div class="f1yb" data-f1hist="1" role="button"><small>${esc(line)}</small><b>F1 ${y}<i class="chev ${F1.hOpen ? 'up' : ''}"></i></b></div>
     ${F1.hOpen ? `<div class="ylist">${F1.listY ? `<button data-f1ly="0">Current season (${sy || f1Year()})</button>` : ''}${ys.map(x => `<button data-f1ly="${x}" class="${F1.listY === x ? 'on' : ''}">${x}</button>`).join('')}</div>` : ''}</div>
     <div class="hics">${(o.quick || []).map(q => ic(q[0], q[1], q[2])).join('')}${ic('data-search', 'Search', LY_SRCH)}</div></div>${o.strip ? `<div class="strip hwk hsc f1wk st" id="strip">${o.strip}</div>` : ''}</header>`; }
 /* race weekend under way: from the start of the first session (FP1) until the race is over */
@@ -5441,9 +5443,9 @@ function f1BigHTML(e, k) { const y = e._y || F1.listY || f1ShowY(), TM = f1TM(y)
   const D = []; S.forEach(x => { let g = D.find(z => z.d === x.d); if (!g) D.push(g = { d: x.d, L: [] }); g.L.push(x); });
   const tl = done ? '' : `<div class="btl">${D.map(g => `<div class="dc"><h4>${esc(g.d)}</h4>${g.L.map(x => `<div class="nd ${x.st}${x.st === 'live' && fy ? ' yl' : ''}"><i></i><b>${esc(x.n)}</b><span>${x.st === 'next' ? 'in ' + cd(new Date(x.c.date)) : x.st === 'live' ? 'Live' : esc(x.h)}</span></div>`).join('')}</div>`).join('')}</div>`;
   if (!done && !wk) { const W = f1LastWin(e), cn = (e.circuit && e.circuit.fullName) || ''; bx = W ? `<div class="kv"><div><small>LAST WINNER</small><i style="background:${W.c}"></i><b>${esc(W.n)}</b></div></div>` : '';
-    if (f12x()) { const X = f1GpHist(e), R = (l, x, v) => x ? `<div class="r"><small>${l}</small><i style="background:${x.c}"></i><b>${esc(x.n)}</b>${v ? `<span>${esc(v)}</span>` : ''}</div>` : '';
-      const a = (W ? R('LAST WIN', W) : '') + (X && X.pole ? R('LAST POLE', X.pole, X.pole.t) : ''), b2 = (X && X.most ? R('MOST WINS<em>SINCE 2002</em>', X.most, X.most.k + '×') : '') + (X && X.mostP ? R('MOST POLES<em>SINCE 2002</em>', X.mostP, X.mostP.k + '×') : '');
-      bx = a || b2 ? `<div class="kv k2">${a}${a && b2 ? '<div class="sp"></div>' : ''}${b2}</div>` : ''; } }
+    if (f12x()) { const X = f1GpHist(e), R = (l, x, v, lk) => x ? `<div class="r"${lk && X && X.ev ? ` data-f1race="${esc(X.ev)}" data-f1ry="${esc(X.y)}"` : ''}><small>${l}</small><i style="background:${x.c}"></i><b>${esc(x.n)}</b>${v ? `<span>${esc(v)}</span>` : ''}</div>` : '';
+      const a = (W ? R('LAST WIN', W, X && X.winT, 1) : '') + (X && X.pole ? R('LAST POLE', X.pole, X.pole.t, 1) : ''), b2 = (X && X.most ? R('MOST WINS<em>SINCE 2002</em>', X.most, X.most.k + '×') : '') + (X && X.mostP ? R('MOST POLES<em>SINCE 2002</em>', X.mostP, X.mostP.k + '×') : '');
+      bx = a || b2 ? `<div class="kv k2" data-f1nolink="1">${a}${a && b2 ? '<div class="sp"><hr></div>' : ''}${b2}</div>` : ''; } }
   if (done && f12x()) bx += F1_FLAGS;
   return `<div class="card f1card f1big fbD${done ? ' fin' : ''}" data-f1race="${esc(e.id)}" data-f1ry="${esc(e._y || '')}" id="f1c${esc(e.id)}" style="--cc:${f1CCol(e)}"><div class="wm">${rd}</div>
     <div class="ph"><div class="pht">${f1Flag(e)}<b>${nmS}</b></div><small>GRAND PRIX · ${dt}</small></div>${done && !cnm ? `<div class="tag">FINISHED</div>` : cnm ? `<div class="cn">${esc(cnm.toUpperCase())}</div>` : `<div class="tag ${tcl}">${esc(tag.toUpperCase())}</div>`}${tl}${bx}</div>`; }
@@ -5460,6 +5462,8 @@ function f1GpHist(e) { const k = e.id; if (k in F1.gh) return F1.gh[k]; F1.gh[k]
     const top = M => { const b = Object.values(M).sort((a, b) => b.k - a.k || b.y - a.y)[0]; return b ? { n: b.n, k: b.k, c: f1TM(b.y)[b.id] ? f1TCol(f1TM(b.y)[b.id]) : '#d4af37' } : null; };
     out.most = top(wins); out.mostP = top(poles);
     const ly = L[0] && L[0].p, q = ly && f1Comp(ly, 'Qual'), pw = q && f1Done(q) && (q.competitors || []).find(c => c.order === 1);
+    if (ly) { out.ev = ly.id; out.y = L[0].y; const rc = f1Comp(ly, 'Race'), w = rc && f1Done(rc) && (rc.competitors || []).find(c => c.order === 1);
+      if (w) try { const t = await new Promise(res => { let n = 0; const go = () => { const h = f1BigTimes(ly, rc); if (h || ++n > 20) res(h); else setTimeout(go, 400); }; go(); }); if (t && t[String(w.id)] && t[String(w.id)] !== 'TBD') out.winT = t[String(w.id)]; } catch (er) {} }
     if (pw) { const y = L[0].y; out.pole = { n: (pw.athlete && (pw.athlete.displayName || pw.athlete.fullName)) || f1Ab(pw), c: f1TM(y)[String(pw.id)] ? f1TCol(f1TM(y)[String(pw.id)]) : '#d4af37', t: '' };
       try { const t = await new Promise(res => { let n = 0; const go = () => { const h = f1BigTimes(ly, q); if (h || ++n > 20) res(h); else setTimeout(go, 400); }; go(); }); if (t && t[String(pw.id)] && t[String(pw.id)] !== 'TBD') out.pole.t = t[String(pw.id)]; } catch (er) {} }
     F1.gh[k] = out; if (topView() === 'list' && state.league === 'f1' && F1.selId === e.id) f1ShowBig(e.id); }).catch(() => { F1.gh[k] = {}; }); return null; }
@@ -5483,7 +5487,7 @@ function f1BigTimes(e, c) { const k = c.id, h = F1.bt[k]; if (h && h !== 1 && Ob
     Object.defineProperty(out, '_t', { value: Date.now(), enumerable: false }); F1.bt[k] = out; if (topView() === 'list' && state.league === 'f1' && F1.selId === e.id) f1ShowBig(e.id); })().catch(() => { F1.bt[k] = {}; }); return null; }
 /* the GP name stays on one line (it may run over the round number); only if it is wider than the card does it get smaller */
 { let q = 0; new MutationObserver(() => { if (q || !f12x() || state.league !== 'f1') return; q = requestAnimationFrame(() => { q = 0; f12Fit(); }); }).observe(document.getElementById('app'), { childList: true, subtree: true }); } /* F1 2.0: re-place the flags / Last year block after any change of the big card */
-function f12Fit() { $app.querySelectorAll('.f1big .f12fl').forEach(f => { const c = f.closest('.f1big'), cr = c.getBoundingClientRect(), bx = c.querySelector('.bx'); if (!bx) return; const b = bx.getBoundingClientRect().bottom - cr.top, h = f.getBoundingClientRect().height; f.style.bottom = 'auto'; f.style.top = Math.round(b + (cr.height - b - h) / 2) + 'px'; }); /* crossed flags midway between the results and the card's bottom */
+function f12Fit() { [].forEach(f => { const c = f.closest('.f1big'), cr = c.getBoundingClientRect(), bx = c.querySelector('.bx'); if (!bx) return; const b = bx.getBoundingClientRect().bottom - cr.top, h = f.getBoundingClientRect().height; f.style.bottom = 'auto'; f.style.top = Math.round(b + (cr.height - b - h) / 2) + 'px'; }); /* crossed flags midway between the results and the card's bottom */
   $app.querySelectorAll('.f1big .kv.k2').forEach(kv => { const c = kv.closest('.f1big'), cr = c.getBoundingClientRect(), bt = c.querySelector('.btl'); if (!bt) return; const last = Math.max(...[...bt.querySelectorAll('.nd span, .nd b')].map(x => x.getBoundingClientRect().bottom)) - cr.top, T = [...kv.querySelectorAll('small, b, span, .h')].map(x => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect(); }).filter(r => r.height), kr = kv.getBoundingClientRect(), t0 = Math.min(...T.map(r => r.top)) - kr.top, t1 = kr.bottom - Math.max(...T.map(r => r.bottom)), h = kv.offsetHeight - t0 - t1; kv.style.top = Math.round(last + (cr.height - last - h) / 2 - t0) + 'px'; return; kv.style.top = Math.round(last + (cr.height - last - h) / 2) + 'px'; }); } /* F1 2.0: Last year block midway between the schedule and the card's bottom */
 function f1BigFit() { requestAnimationFrame(() => $app.querySelectorAll('.f2po small,.f1big .cn').forEach(b => { b.style.fontSize = ''; b.style.letterSpacing = ''; let f = parseFloat(getComputedStyle(b).fontSize) || 14, l = 1; while (b.scrollWidth > b.clientWidth + 1 && f > 10.5) { if (l > .2) l -= .2; else f -= .5; b.style.letterSpacing = l.toFixed(1) + 'px'; b.style.fontSize = f + 'px'; } }));
   requestAnimationFrame(() => $app.querySelectorAll('.f1big .ph b, .f1big .kv b, .f2po .pht b').forEach(b => { b.style.fontSize = ''; let f = parseFloat(getComputedStyle(b).fontSize); while (b.scrollWidth > b.clientWidth + 1 && f > (b.closest('.kv') ? 13 : 24)) { f -= 1; b.style.fontSize = f + 'px'; } })); }
@@ -5890,13 +5894,14 @@ window.addEventListener('hashchange', route);
 const $app = document.getElementById('app');
 
 $app.addEventListener('click', ev => {
-  const b = ev.target.closest('[data-f1ly],[data-f1hist],[data-f1go],[data-f1race],[data-f1v],[data-f1m],[data-f1yo],[data-f1y],[data-f1drv],[data-f1con],[data-f1exp],[data-f1so],[data-f1s],[data-f1sub],[data-f1q],[data-f1ry2]'); if (!b) return;
+  const b = ev.target.closest('[data-f1nolink],[data-f1ly],[data-f1hist],[data-f1go],[data-f1race],[data-f1v],[data-f1m],[data-f1yo],[data-f1y],[data-f1drv],[data-f1con],[data-f1exp],[data-f1so],[data-f1s],[data-f1sub],[data-f1q],[data-f1ry2]'); if (!b) return;
   if (ev.isTrusted && b.dataset.f1go) { const sp = b.closest('#strip'); if (sp && sp._roll && sp._roll(b)) return; } /* the strip rolls to it first, then picks it */
   ev.stopPropagation(); const d = b.dataset, v = state.lv;
   if (d.f1ly !== undefined) { const y = +d.f1ly || null; F1.hOpen = false; F1.listY = y; F1.selId = null; F1.scrolled = 0; state.stripKey = null; render(); if (y) f1Season(y).then(() => { F1.scrolled = 0; state.stripKey = null; if (topView() === 'list' && state.league === 'f1') render(); }).catch(() => { F1.err = 'Failed to load ' + y; render(); }); return; }
   if (d.f1hist) { F1.hOpen = !F1.hOpen; if (F1.hOpen) document.addEventListener('click', function cl(e2) { if (!e2.target.closest('.f1ys')) { document.removeEventListener('click', cl, true); if (F1.hOpen) { F1.hOpen = false; render(); } } }, true); F1.tok++; f1Idx(); render(); return; } /* the opened card stays where it is; nothing below it is held in place */
   if (d.f1go) { F1.selId = d.f1go; $app.querySelectorAll('.strip .dy').forEach(x => x.classList.toggle('on', x === b)); f1ScrollTo(d.f1go, true); return; }
   if (d.f1v) { window._fromList = true; F1.goTop = 1; location.hash = '#/f1/' + d.f1v; return; }
+  if (d.f1nolink) return; /* the Last year block: only Last win / Last pole open (last year's race) */
   if (d.f1race) { f1CancelAnim(); F1.goTop = 1; window._f1y = d.f1ry || (v && v.y) || null; location.hash = '#/f1/race/' + d.f1race; return; }
   if (d.f1drv || d.f1con) { F1.goTop = 1; const ry = v && v.kind === 'f1race' ? ((F1.ev || {})[v.cat] || {})._y : v && v.y; window._f1y = ry || null; location.hash = '#/f1/' + (d.f1drv ? 'drv/' + d.f1drv : 'con/' + d.f1con); return; }
   if (!v) return;
