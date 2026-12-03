@@ -449,7 +449,7 @@ body{min-height:100vh}
 .artbox{-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:18px 18px calc(28px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#0e0e10;overflow-y:auto;max-height:88vh;max-width:620px;width:calc(100% - 20px);position:relative;box-shadow:0 18px 26px -10px rgba(0,0,0,.6),0 4px 6px -2px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07);pointer-events:auto;overscroll-behavior:contain;touch-action:pan-y;font-family:var(--num)}
 .artbox h2{font-family:var(--wide);font-stretch:105%;font-weight:800;font-size:19px;line-height:1.25;margin:-4px 40px 6px 0}
 .artbox h3{color:var(--mut);font-family:var(--num);font-weight:700;font-size:19px;margin:16px 0 4px}
-.artbox p{font-family:var(--num);font-weight:500;font-size:19px;line-height:1.4;color:var(--mut);margin:10px 0}
+.artbox p{font-family:var(--num);font-weight:500;font-size:17px;line-height:1.4;color:var(--mut);margin:10px 0}
 .artby{font-family:var(--num);font-weight:600;font-size:13px;color:var(--mut)}
 
 .artx{position:relative;width:36px;height:36px;border-radius:50%;background:#282829;font-size:24px;z-index:2;margin:-4px -4px 0 0}
@@ -1083,7 +1083,7 @@ td.n .slg{vertical-align:calc(var(--capc) - 10px);position:relative;top:1.5px}
 /* article: the close ball rides along in a sticky strip */
 .artbar{position:sticky;top:0;height:0;z-index:3;display:flex;justify-content:flex-end}
 .artbar .artx{flex:none;margin:0 -4px 0 0}
-.artul{margin:8px 0 10px;padding-left:22px;font-family:var(--num);font-weight:500;font-size:19px;line-height:1.35;color:var(--mut)}
+.artul{margin:8px 0 10px;padding-left:22px;font-family:var(--num);font-weight:500;font-size:17px;line-height:1.35;color:var(--mut)}
 .artul li{margin:6px 0}
 .artul li::marker{color:#636366}
 
@@ -1475,7 +1475,9 @@ header.hdA:not(.hf1) .hwm{right:auto;left:calc(100% + 4px - 1.5754em)}
 .dtabs.five button{font-size:15px !important}
 /* News tab: the sport switch sits where the day strip is, the header as tall as on the other home screens */
 .nwk{display:flex;align-items:center;box-sizing:border-box;height:65px;margin:14px 0 2px}header.hdA .nwk{margin:8px 0 0}.nwk .nwseg{flex:1;margin:0}
-main.nwtab > .pane.nwp{margin-top:0 !important}
+main.nwtab > .pane.nwp{margin-top:0 !important;padding-top:12px !important}main.nwtab > .pane.nwp > .nws{margin-top:0} /* the stories as far from the card's top as from its sides */
+/* roster: an injured player gets a small white dot with a red cross after the name */
+.rinj{display:inline-block;flex:none;width:13px;height:13px;margin-left:6px;vertical-align:-1px;border-radius:50%;background:#ececec url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23d00' d='M8 3.5h4V8h4.5v4H12v4.5H8V12H3.5V8H8z'/%3E%3C/svg%3E") center/100% no-repeat}
 </style>
 </head>
 <body>
@@ -3834,12 +3836,21 @@ function teamHead(t) {
   if (!t.sy && objs.length) thcPut(ck, { name, logo, sub, color: pick(o => o.color) || meta.color, alt: pick(o => o.alternateColor) || meta.alt, abbr: pick(o => o.abbreviation) || meta.abbr });
   return { name: name || cc.name || '', logo: logo || cc.logo || '', sub: sub || cc.sub || '' };
 }
+async function loadTeamInjX(t) { t.injX = 1; const [sp, lg] = LEAGUES[t.league].path.split('/'), out = [], fx = u => getJson(String(u).replace(/^http:/, 'https:'));
+  try { const j = await getJson('https://sports.core.api.espn.com/v2/sports/' + sp + '/leagues/' + lg + '/teams/' + t.id + '/injuries?lang=en&region=us&limit=50');
+    await Promise.all(((j && j.items) || []).map(async it => { try { const i = await fx(it.$ref); if (!i || !(i.status || i.type)) return; /* ESPN's current list for the team: no age limit (a long injury stays) */
+      const ar = i.athlete && i.athlete.$ref, id = (/athletes\/(\d+)/.exec(ar || it.$ref) || [])[1]; if (!id) return; let a = { id };
+      try { const x = await fx(ar || ('https://sports.core.api.espn.com/v2/sports/' + sp + '/leagues/' + lg + '/athletes/' + id)); a = { id, displayName: x.displayName, shortName: x.shortName, fullName: x.fullName, lastName: x.lastName, jersey: x.jersey, position: x.position, headshot: x.headshot, displayHeight: x.displayHeight, displayWeight: x.displayWeight, age: x.age, experience: x.experience, dateOfBirth: x.dateOfBirth }; } catch (e) {}
+      a.injuries = [i]; out.push(a); } catch (e) {} })); } catch (e) {}
+  t.injX = out; if (state.team === t && (t.tab === 'inj' || t.tab === 'roster') && topView() === 'team') render(); }
 function teamInjHTML(t) {
   if (t.sy) return msg('Data not available for this season.');
   const r = t.roster; if (!r) return msg('Failed to load roster.');
   const list = []; (r.athletes || []).forEach(x => x && Array.isArray(x.items) ? list.push(...x.items) : list.push(x));
   const inj = list.filter(a => a && Array.isArray(a.injuries) && a.injuries.some(i => i && (i.status || i.type)));
-  if (!inj.length) return msg('No reported injuries.');
+  /* + ESPN's team injury list: players on injured reserve are often off the roster (Pastrnak on IR wasn't listed) */
+  if (!t.injX) loadTeamInjX(t); else if (t.injX !== 1) t.injX.forEach(a => { if (!inj.some(x => String(x.id) === String(a.id))) inj.push(a); });
+  if (!inj.length) return t.injX === 1 ? msg('Loading…') : msg('No reported injuries.');
   const rk = st => /out|^ir|injured|suspen/i.test(st) ? 0 : /doubt/i.test(st) ? 1 : 2;
   const rows = inj.map(a => { const i = a.injuries.find(x => x && (x.status || x.type)); const st = String(i.status || (i.type && (i.type.description || i.type.name)) || ''); return { a, st, det: (i.details && (i.details.type || i.details.detail)) || i.shortComment || '', ret: i.details && i.details.returnDate }; })
     .sort((x, y) => rk(x.st) - rk(y.st));
@@ -3887,6 +3898,8 @@ function rosterHTML(t) {
   const all = [];
   const gp = g => { const x = String(g || ''); return /left/i.test(x) ? 'LW' : /right/i.test(x) ? 'RW' : /cent/i.test(x) ? 'C' : /defen/i.test(x) && t.league === 'nhl' ? 'D' : /goal/i.test(x) ? 'G' : ''; };
   (t.roster.athletes || []).forEach(a => { if (!a) return; if (Array.isArray(a.items)) { const g = t.league === 'nhl' ? gp(a.position) : ''; a.items.forEach(x => { if (g) x._gpos = g; all.push(x); }); } else all.push(a); });
+  /* injured players (IR) ESPN leaves off the roster stay on it */
+  if (!t.injX) loadTeamInjX(t); else if (t.injX !== 1) t.injX.forEach(a => { if (a.displayName && !all.some(x => String(x.id) === String(a.id))) all.push(a); });
   if (!all.length) return msg('Roster not available.');
   const tn = teamHead(t).name, ord = ROS_ORD[t.league] || [], posOf = a => String(a._gpos || (a.position && a.position.abbreviation) || '').toUpperCase();
   const oi = a => { const i = ord.indexOf(posOf(a)); return i < 0 ? 99 : i; };
@@ -3896,7 +3909,7 @@ function rosterHTML(t) {
     const ey = a.experience && a.experience.years != null ? a.experience.years : '', exp = ey === 0 || ey === '0' ? 'R' : ey === '' ? '–' : ey;
     const ht = String(a.displayHeight || '').replace(/\s/g, ''), wt = String(a.displayWeight || '').replace(/\s*lbs?\.?/i, '');
     return `<tr data-player="${esc(a.id)}" data-pl="${t.league}" data-pn="${esc(a.displayName || a.fullName || nm)}" data-pp="${esc(pos)}" data-pj="${esc(a.jersey || '')}" data-pt="${esc(tn)}">
-      <td class="n"><span class="pn">${esc(nm)}</span></td><td>${esc(pos)}</td><td>${esc(a.jersey || '–')}</td><td>${esc(exp)}</td><td>${esc(ht)}</td><td>${esc(wt)}</td><td>${esc(a.age)}</td></tr>`;
+      <td class="n"><span class="pn">${esc(nm)}</span>${Array.isArray(a.injuries) && a.injuries.some(i => i && (i.status || i.type)) ? '<i class="rinj" title="Injured"></i>' : ''}</td><td>${esc(pos)}</td><td>${esc(a.jersey || '–')}</td><td>${esc(exp)}</td><td>${esc(ht)}</td><td>${esc(wt)}</td><td>${esc(a.age)}</td></tr>`;
   };
   const tbl = (title, list) => `<section class="blk"><div class="tw"><table class="ros"><thead><tr><th class="n">${esc(title)}</th><th>POS</th><th>#</th><th>EXP</th><th>HT</th><th>WT</th><th>AGE</th></tr></thead><tbody>${list.map(tr).join('')}</tbody></table></div></section>`;
   const grp = ROS_GRP[t.league];
