@@ -1618,6 +1618,9 @@ html.tb2 td.n small.t2{display:block;margin:1px 0 0 !important;color:var(--mut);
 
 /* descenders (g, y, j) never clipped in the two-line names */
 html.tb2 td.n .two .pn{line-height:1.25;padding-bottom:1px}
+/* player page: the shadow follows the player's outline only once the photo is there (before, it was a dark square around the empty box) */
+.stkw.v-player .phw:not(.ld){filter:none}
+.stkw.v-player .phw:not(.ld) .hs{background:transparent !important;box-shadow:none !important}
 </style>
 </head>
 <body>
@@ -1742,7 +1745,7 @@ function twSnap(root) { (root || $app).querySelectorAll('.tw').forEach(tw => { c
   /* wide tables: the name column has ONE width everywhere (150 px, long names get shortened); the scroll end lands on a column edge thanks to a little empty space after the last column */
   const cs = [...tb.querySelectorAll(':scope > colgroup > col')], wide = /max\(100%/.test(tb.style.width || tb._w0 || '');
   if (tb._b === undefined) { tb._w0 = tb.style.width || ''; tb._b = cs.map(c => parseFloat(c.style.width) || 0); } else cs.forEach((c, i) => { c.style.width = tb._b[i] ? tb._b[i] + 'px' : ''; });
-  const NW = !tb.querySelector('tbody td.n .rk') ? 137 : document.documentElement.classList.contains('tb2') ? 140 : 165, /* no rank number in front of the names (box score, team stats…): narrower by the rank's room */ sum = tb._b.slice(1).reduce((a, x) => a + x, 0), setW = ex => { if (!wide || !cs.length || !sum) return;  if (ex) { cs[cs.length - 1].style.width = (tb._b[cs.length - 1] + ex) + 'px'; tb.style.setProperty('--tx', ex + 'px'); } /* the extra room sits AFTER the last column's text (as padding), the text itself doesn't move */ tb.style.width = `max(100%, ${(tb._b[0] ? tb._b[0] : NW) + sum + ex}px)`; };
+  const isNm = !tb.classList.contains('crt') && !!tb.querySelector('tbody td.n .pn'), NW = !tb.querySelector('tbody td.n .rk') ? 137 : document.documentElement.classList.contains('tb2') ? 140 : 165, /* no rank number in front of the names (box score, team stats…): narrower by the rank's room */ sum = tb._b.slice(1).reduce((a, x) => a + x, 0), setW = ex => { if (!wide || !cs.length || !sum) return; if (isNm) cs[0].style.width = NW + 'px'; /* player names: one width everywhere (team stats, box score…) */  if (ex) { cs[cs.length - 1].style.width = (tb._b[cs.length - 1] + ex) + 'px'; tb.style.setProperty('--tx', ex + 'px'); } /* the extra room sits AFTER the last column's text (as padding), the text itself doesn't move */ tb.style.width = `max(100%, ${(tb._b[0] && !isNm ? tb._b[0] : NW) + sum + ex}px)`; };
   setW(0); tb.style.removeProperty('--tx');
   if (tw.scrollWidth <= tw.clientWidth + 2) { tw.classList.remove('snp'); return; }
   { const fixd = wide && cs.length && sum; const L = tb.getBoundingClientRect().left, pl = n.getBoundingClientRect().right - L, mx = tw.scrollWidth - tw.clientWidth;
@@ -1762,6 +1765,9 @@ function tb2Fix(root) { if (!document.documentElement.classList.contains('tb2'))
     if (img) { const m = /\/([a-z0-9]+)\.png/i.exec(img.getAttribute('src') || ''); ab = m ? m[1].toUpperCase() : ''; img.remove(); }
     const pos = (sm && sm.textContent.trim()) || tr.dataset.pp || ''; if (sm) sm.remove();
     const w = document.createElement('span'); w.className = 'two'; pn.replaceWith(w); w.appendChild(pn); const t = [ab, pos].filter(Boolean).join(' · '); if (t) { const s2 = document.createElement('small'); s2.className = 't2'; s2.textContent = t; w.appendChild(s2); } }); }
+/* a table measured while it was not laid out yet (other team / tab, fonts still loading) has no snapping → measure again on the first touch */
+document.addEventListener('touchstart', e => { const tw = e.target && e.target.closest && e.target.closest('.tw'); if (!tw || tw._snpOk) return; tw._snpOk = 1; try { if (!tw.classList.contains('snp') || tw.scrollWidth > tw.clientWidth + 2) twSnap(tw.parentNode); } catch (er) {} }, { passive: true, capture: true });
+try { document.fonts && document.fonts.ready.then(() => { try { twSnap(); } catch (e) {} }); } catch (e) {}
 function zebra(root) {
   (root || $app).querySelectorAll('table.nfx, table.fx, table.lbt, table.gst, table.ros, table.sch').forEach(tb => { const bd = tb.tBodies[0]; if (!bd) return; let z = false, last = false;
     [...bd.rows].forEach(r => { if (r.classList.contains('tot')) { r.classList.remove('zb'); return; } if (r.classList.contains('csub')) { r.classList.toggle('zb', last); return; } if (r.classList.contains('hid')) return; r.classList.toggle('zb', z); last = z; z = !z; }); });
@@ -1878,7 +1884,7 @@ function tabHTML(k) {
   window.addEventListener('scroll', () => { if (document.documentElement.classList.contains('lock1') && !window._stAnim && window.scrollY !== 0 && !document.getElementById('artpop')) window.scrollTo(0, 0); }, { passive: true }); })();
 window.SIL = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="38" r="18" fill="#48484a"/><path d="M14 100c2-22 17-34 36-34s34 12 36 34z" fill="#48484a"/></svg>');
 /* player photos: ESPN's full headshot is ~1040×760 (often 200 kB+); every place shows it at most 104 px, so ask ESPN's resizer for 440×322 (one size: lists and the player page share the download). If the resizer fails, the original loads (error handler at the bottom). */
-const HSRX = /https:\/\/a\.espncdn\.com(\/i\/headshots\/[a-z]+\/players\/full\/\d+\.png)/g, hsSmall = h => h.replace(HSRX, 'https://a.espncdn.com/combiner/i?img=$1&amp;w=440&amp;h=322').replace(/<img class="hs/g, '<img loading="lazy" decoding="async" class="hs'); /* long rosters / leader lists: photos below the screen load when scrolled to (fixed size, nothing moves) */
+const HSRX = /https:\/\/a\.espncdn\.com(\/i\/headshots\/[a-z]+\/players\/full\/\d+\.png)/g, hsSmall = h => h; /* off: ESPN's resizer (combiner) answered slowly and shared the host with the logos → photos AND logos came late. Originals again, loaded at once (no lazy pop-in). */
 (() => { const D = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML'); if (!D || !D.set) return;
   Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, enumerable: D.enumerable, get() { return D.get.call(this); }, set(v) { D.set.call(this, typeof v === 'string' && v.indexOf('/i/headshots/') >= 0 ? hsSmall(v) : v); } });
   const A = Element.prototype.insertAdjacentHTML; Element.prototype.insertAdjacentHTML = function (w, v) { return A.call(this, w, typeof v === 'string' && v.indexOf('/i/headshots/') >= 0 ? hsSmall(v) : v); }; })();
@@ -3635,7 +3641,7 @@ function renderPlayer() {
   const tab = (k, l) => `<button data-ptab="${k}" class="${p.tab === k ? 'on' : ''}">${l}</button>`;
   $app.innerHTML = `
     <header class="d"><div class="tabs">${HDR_BHR}</div></header>
-    <main><div class="phero pp${p.bio || p.done ? '' : ' ld'}">${plogo ? d2Html(plogo, ` data-topen="${esc(ptm.id)}" data-tl="${p.league}" data-tn="${esc(ptm.displayName || '')}" data-tlogo="${esc(plogo)}"`) : p.bio ? d2Html(dk('https://a.espncdn.com/i/teamlogos/leagues/500/' + p.league + '.png'), ' data-lglogo="1"') : ''}<span class="phw"><img class="hs" src="https://a.espncdn.com/i/headshots/${p.league}/players/full/${esc(p.id)}.png" alt="" onerror="this.onerror=null;this.src=SIL"></span>
+    <main><div class="phero pp${p.bio || p.done ? '' : ' ld'}">${plogo ? d2Html(plogo, ` data-topen="${esc(ptm.id)}" data-tl="${p.league}" data-tn="${esc(ptm.displayName || '')}" data-tlogo="${esc(plogo)}"`) : p.bio ? d2Html(dk('https://a.espncdn.com/i/teamlogos/leagues/500/' + p.league + '.png'), ' data-lglogo="1"') : ''}<span class="phw"><img class="hs" src="https://a.espncdn.com/i/headshots/${p.league}/players/full/${esc(p.id)}.png" alt="" onload="this.parentNode.classList.add('ld')" onerror="this.onerror=null;this.src=SIL"></span>
       <div><div class="pname">${esc(p.name || 'Player')}</div><div class="psub">${esc(sub)}${pInj ? ` · <span class="pinj"><i class="rinj"></i>${esc(pInj)}</span>` : ''}</div></div></div>
       <div class="dtabs sm even"><button data-ptab="${p.infoSub || 'ov'}" class="${p.tab === 'ov' || p.tab === 'news' ? 'on' : ''}">Info</button>${tab('stats', 'Career')}${tab('gl', 'Gamelog')}${tab('bio', 'Bio')}</div>
       <div class="pane t">${body}</div></main>`;
