@@ -1625,6 +1625,7 @@ html.tbx header .hBt b:empty::before{content:'\00a0'} /* loading (NFL before its
 html.tbx.tbxf header .hBt b{font-size:var(--tbxFs) !important}
 html.tbx header .f1yb{padding:0 !important;margin:0 !important;border:0;background:none} /* F1 title starts where the other sports titles start */
 html.tbx header .hBt > .f1ys{margin-left:0 !important}
+#app:has(> main.pgld) > .hpw{display:none} /* game page still loading: no Home pill yet (it comes with the rest) */
 </style>
 </head>
 <body>
@@ -2628,6 +2629,7 @@ function cardHTML(e) {
   return `<div class="card${k2}" data-game="${e.id}" data-gl="${lgc}"${e.state === 'pre' ? ' data-pre' : ''}>${k2 ? `<div class="wm">${e.state === 'pre' ? 'UPCOMING' : e.state === 'in' ? 'LIVE' : 'FINAL'}</div>` : ''}<div class="top"><span class="${e.state === 'in' ? 'live' : ''}">${(m => e.state === 'in' && m ? `${esc(m[2])}<em>${esc(m[1])}</em>` : esc(statusText(e)))(/^\s*(\d{1,2}:\d{2}(?:\.\d)?)\s*-\s*(.+?)\s*$/.exec(statusText(e)))}</span>${(e.league || state.league) === 'nfl' && e.state !== 'in' && state.league !== 'fav' ? `<small class="ndt">${nflDay(e)}</small>` : ''}${e.league && state.league === 'fav' ? `<span class="lgt">${e.league.toUpperCase()}</span>` : ''}</div>${row(e.away)}${row(e.home)}</div>`;
 }
 
+const GIMG = new Set(), GIMP = new Map(); /* photos already loaded on a game page / being loaded */
 function renderGame() {
   const g = state.game, e = g.ev;
   let body;
@@ -2665,6 +2667,13 @@ function renderGame() {
       ${pre ? ab(e.home) : `<span class="s ${e.state === 'post' && !e.home.winner ? 'lose' : ''}">${esc(e.home.score)}${ball(e.home)}</span>`}
       ${side(e.home, true)}${srs ? `<div class="srs">${esc(srs)}</div>` : ''}</div>`;
   }
+  /* one loading screen until the page is complete: data, season leaders and the photos — no banner first, then a line, then rows, then faces */
+  const ldAll = !g.sum || !g.tabInit || (g.tab === 'preview' && body.indexOf(msg('Loading…')) >= 0) || (!g.err && body === msg('Loading…'));
+  let imgWait = false; if (!ldAll) { const urls = [...new Set([...hsSmall(hero + body).matchAll(/<img[^>]+src="(https?:[^"]+)"/g)].map(m => m[1]).filter(u => !GIMG.has(u)))];
+    if (urls.length) { if (!g._imgT) g._imgT = Date.now(); if (Date.now() - g._imgT < 2500) { imgWait = true; let left = urls.length; const done = () => { if (--left > 0) return; if (state.game === g && topView() === 'game') render(); };
+        urls.forEach(u => { if (GIMG.has(u)) return done(); if (GIMP.has(u)) { GIMP.get(u).push(done); return; } GIMP.set(u, [done]); const im = new Image(); im.decoding = 'async'; const fin = () => { GIMG.add(u); const L = GIMP.get(u) || []; GIMP.delete(u); L.forEach(f => f()); }; im.onload = fin; im.onerror = fin; im.src = u; });
+        setTimeout(() => { if (state.game === g && topView() === 'game') render(); }, 2600 - (Date.now() - g._imgT)); } } }
+  if (ldAll || imgWait) { $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main class="pgld">${g.err && !g.sum ? body : msg('Loading…')}</main>`; return; }
   $app.innerHTML = `
     <header class="d"><div class="tabs">${HDR_BHR}</div></header>
     <main>${hero}
