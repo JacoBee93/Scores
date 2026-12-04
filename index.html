@@ -1626,6 +1626,16 @@ html.tbx.tbxf header .hBt b{font-size:var(--tbxFs) !important}
 html.tbx header .f1yb{padding:0 !important;margin:0 !important;border:0;background:none} /* F1 title starts where the other sports titles start */
 html.tbx header .hBt > .f1ys{margin-left:0 !important}
 #app:has(> main.pgld) > .hpw{display:none} /* game page still loading: no Home pill yet (it comes with the rest) */
+/* loading: no spinner — LOADING with three dots that fill in one by one and start over; shown only after .35 s, so a quick load doesn't blink */
+.msg.ld::before{content:none !important;display:none !important}
+.msg.ld{animation:ldin .25s ease .35s both !important}
+.msg.ld .ldt{font-size:13px;letter-spacing:2px;color:rgba(255,255,255,.55)}
+.msg.ld .ldt i{font-style:normal;opacity:0;animation:ldd1 1.6s steps(1,end) infinite}
+.msg.ld .ldt i:nth-child(2){animation-name:ldd2}
+.msg.ld .ldt i:nth-child(3){animation-name:ldd3}
+@keyframes ldd1{0%{opacity:0}25%{opacity:1}}
+@keyframes ldd2{0%{opacity:0}50%{opacity:1}}
+@keyframes ldd3{0%{opacity:0}75%{opacity:1}}
 </style>
 </head>
 <body>
@@ -1863,7 +1873,7 @@ function tabHTML(k) {
     const vel = (st.x - (st.lx || 0)) / Math.max(1, (st.tt || 0) - (st.lt || 0)), dir = st.x < 0 ? 1 : -1, j = st.cur + dir;
     const go = j >= 0 && j < st.items.length && (Math.abs(st.x) > st.W * .22 || (Math.abs(vel) > .45 && Math.sign(vel) === Math.sign(st.x)));
     if (!go) { anim(st, 0, 220, () => cleanup(st)); return; }
-    anim(st, -dir * st.P, 240, () => { if (st.mode === 'day') { st.items.forEach(b => b.classList.remove('on')); st.items[j].classList.add('on'); window._noStripAnim = 1; } window._noSlide = 1; { const ap = document.getElementById('artpop'); if (ap) { ap.remove(); document.body.style.overflow = ''; } } st.items[j].click(); cleanup(st); if (st.mode === 'tab' && window._forceY) window._forceY(0); /* the new tab sits exactly at the top; nothing may nudge it a few px afterwards */ });
+    anim(st, -dir * st.P, 240, () => { if (st.mode === 'day') { st.items.forEach(b => b.classList.remove('on')); st.items[j].classList.add('on'); window._noStripAnim = 1; const s2 = st.strip; if (s2 && s2._tgt) { s2._u = 0; s2._tap = null; s2.scrollLeft = s2._tgt(st.items[j]); } } /* the strip is exactly on the new item before it is opened: a strip still rolling (quick flick) made the click roll it again, and the marker ran to the wrong day on the way */ window._noSlide = 1; { const ap = document.getElementById('artpop'); if (ap) { ap.remove(); document.body.style.overflow = ''; } } st.items[j].click(); cleanup(st); if (st.mode === 'tab' && window._forceY) window._forceY(0); /* the new tab sits exactly at the top; nothing may nudge it a few px afterwards */ });
   }, { passive: true });
 })();
 (() => { let tm = null, st = null, ready = null, x0 = 0, y0 = 0, HOLD = 1000;
@@ -1905,7 +1915,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
+const msg = t => /^Loading/.test(t) ? `<div class="msg ld"><span class="ldt">Loading<i>.</i><i>.</i><i>.</i></span></div>` : `<div class="msg">${esc(t)}</div>`; /* LOADING with dots running in, again and again */
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
 /* memory cache: newest 500 answers (league-wide dumps are megabytes – the session must not grow forever) */
@@ -2083,8 +2093,9 @@ async function loadList(silent) {
   if (state.league === 'f1') return loadF1List();
   prefetchLeague(state.league);
   if (state.league === 'news') { render(); loadLgNews(state.newsLg); return; } /* render now: cached stories don't trigger a render of their own */
-  const lg = state.league, my = ++reqId, W = state.nflw, key = dayKey(lg, state.date, W && W.sel);
-  const cached = Array.isArray(state.dayC[key]) ? state.dayC[key] : null;
+  const lg = state.league, my = ++reqId, W0 = state.nflw, stl = !!(W0 && W0.stale && W0.sel && W0.cur && W0.sel.t === W0.cur.t && W0.sel.w === W0.cur.w), W = stl ? null : W0, key = dayKey(lg, state.date, W && W.sel);
+  if (W0 && W0.stale && !stl) delete W0.stale; /* moved to another week: that week is asked for, not "the current one" */
+  const cached = Array.isArray(state.dayC[key]) ? state.dayC[key] : stl && Array.isArray(state.dayC[dayKey(lg, state.date, W0.sel)]) ? state.dayC[dayKey(lg, state.date, W0.sel)] : null;
   if (!silent) { if (cached) { state.loading = false; state.error = null; state.events = cached; render(); } else { state.loading = true; state.error = null; state.events = []; render(); } }
   try {
     const r = await fetchDay(lg, state.date, W && W.sel, W && W.year), j = r.j;
@@ -6283,7 +6294,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   const v = topView();
   /* NFL: after returning to the app re-ask ESPN which week is current (the app may sit in the background for days) */
-  { const W = state.nflw; if (W && W.cur && Date.now() - (W.t || 0) > 30 * MIN) { const onCur = W.sel && W.sel.t === W.cur.t && W.sel.w === W.cur.w; if (onCur) state.nflw = null; else W.t = Date.now(); } }
+  { const W = state.nflw; if (W && W.cur && Date.now() - (W.t || 0) > 30 * MIN) { const onCur = W.sel && W.sel.t === W.cur.t && W.sel.w === W.cur.w; if (onCur) W.stale = 1; else W.t = Date.now(); } } /* stale: the next load asks ESPN for the current week again, but the header (title + weeks) stays on screen meanwhile */
   if (v === 'game') loadGame(); else if (v === 'list' && state.league !== 'f1') loadList(true);
   if ((v === 'list' && state.league === 'f1') || (v === 'lv' && state.lv && /^f1/.test(state.lv.kind))) f1Refresh(true);
 });
