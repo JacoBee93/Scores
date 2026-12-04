@@ -5372,6 +5372,10 @@ const f1Dates = ev => { const a = new Date(ev.date), b = new Date(ev.endDate || 
 const f1TM = y => (F1.team[y || 0] = F1.team[y || 0] || {});
 const f1Comp = (ev, ab) => (ev.competitions || []).find(c => c.type && (c.type.abbreviation === ab || (ab === 'SR' && c.type.abbreviation === 'Sprint')));
 /* finished: ESPN says so – or the chequered flag has been shown (ESPN keeps "in progress" for a long while after it; the order is re-read on every refresh anyway) */
+/* ESPN sometimes 'forgets' a finished session (status back to Scheduled, no drivers) — what we already had stays */
+const f1Keep = (o, n) => { if (!o || !n) return; const od = o.status && o.status.type && o.status.type.completed, nd = n.status && n.status.type && (n.status.type.completed || n.status.type.state === 'in'); if ((o.competitors || []).length && !(n.competitors || []).length) n.competitors = o.competitors; if (od && !nd) n.status = o.status; };
+const f1Past = c => !!(c && c.date && Date.now() - new Date(c.date).getTime() > 2.5 * 36e5 && !(c.status && c.status.type && c.status.type.state === 'in')); /* long over, whatever ESPN's status says */
+const f1NmMap = () => { const m = {}; Object.values(F1.ev || {}).forEach(e => (e.competitions || []).forEach(c => (c.competitors || []).forEach(x => { const n = x.athlete && x.athlete.displayName; if (n && !m[x.id]) m[String(x.id)] = n; }))); return m; };
 const f1Done = c => !!(c && ((c.status && c.status.type && c.status.type.completed) || (typeof f1Chq === 'function' && f1Chq(c) && (c.competitors || []).length)));
 const f1Pos = (c, aid) => { const x = c && (c.competitors || []).find(z => String(z.id) === String(aid)); return x ? x.order : null; };
 const f1Cx = e => /CANCEL/i.test(String((e.status && e.status.type && (e.status.type.name || e.status.type.description)) || '')); /* cancelled GPs disappear (like on formula1.com) → rounds renumber automatically */
@@ -5435,11 +5439,11 @@ async function f1Refresh(now, force) {
     /* nothing can have changed unless a session has started and is not final yet → don't ask at all */
     const pend = Object.values(F1.ev || {}).some(e => (e.competitions || []).some(c => { const st = c.status && c.status.type || {}, d = new Date(c.date).getTime(); return d < t && t - d < 2 * 864e5 && !st.completed && st.state !== 'post'; }));
     if (!pend) return;
-    try { const j = await netJson(F1A + 'scoreboard', true); (j.events || []).forEach(ne => { const e = F1.ev[ne.id]; if (!e || f1Cx(ne)) return; const s0 = f1Sig([e]); (ne.competitions || []).forEach(nc => { const c = (e.competitions || []).find(x => String(x.id) === String(nc.id)); if (!c) return; if (nc.competitors) c.competitors = nc.competitors; if (nc.status) c.status = nc.status; });
+    try { const j = await netJson(F1A + 'scoreboard', true); (j.events || []).forEach(ne => { const e = F1.ev[ne.id]; if (!e || f1Cx(ne)) return; const s0 = f1Sig([e]); (ne.competitions || []).forEach(nc => { const c = (e.competitions || []).find(x => String(x.id) === String(nc.id)); if (!c) return; const o = { competitors: c.competitors, status: c.status }; if (nc.competitors) c.competitors = nc.competitors; if (nc.status) c.status = nc.status; f1Keep(o, c); });
       if (f1Sig([e]) !== s0) { changed = true; delete F1.agg[e._y]; delete F1.st[e._y]; F1.rdv = {}; F1.rdp = {}; F1.rd = {}; } }); } catch (e) {}
   } else { F1.lastFull = t;
   await Promise.all(Object.keys(F1.sb).filter(y => +y >= f1Year() - 1).map(async y => { try { const j = await getJson(F1A + 'scoreboard?dates=' + y, true), evs = (j.events || []).filter(e => !f1Cx(e)).sort((a, b) => new Date(a.date) - new Date(b.date));
-    if (f1Sig(evs) === f1Sig(F1.sb[y])) return; changed = true; F1.sb[y] = evs; f1VenRemember(evs, +y); evs.forEach(e => { f1FixCirc(e, +y); F1.ev[e.id] = Object.assign(e, { _y: +y }); });
+    evs.forEach(ne => { const oe = F1.ev[ne.id]; if (oe) (ne.competitions || []).forEach(nc => f1Keep((oe.competitions || []).find(x => String(x.id) === String(nc.id)), nc)); }); if (f1Sig(evs) === f1Sig(F1.sb[y])) return; changed = true; F1.sb[y] = evs; f1VenRemember(evs, +y); evs.forEach(e => { f1FixCirc(e, +y); F1.ev[e.id] = Object.assign(e, { _y: +y }); });
     delete F1.agg[y]; delete F1.st[y]; if (F1.tmY) delete F1.tmY[y]; F1.rdv = {}; F1.rdp = {}; F1.rd = {}; if (+y === f1Year()) F1.curY = 0; } catch (e) {} })); }
   if (!changed) return; await f1ResolveY().catch(() => {});
   const v = topView(); if (v === 'list' && state.league === 'f1') { F1.scrolled = F1.selId === F1.curId ? 0 : 1; render(); } else if (v === 'lv' && /^f1/.test(state.lv.kind)) { render(); f1Load(state.lv); }
@@ -5518,7 +5522,7 @@ async function f1LiveTick() { if (document.hidden || !Object.keys(F1.sb).length)
   const now = Date.now(); if (now - F1.lv.t < 25e3) return; F1.lv.t = now;
   let fin = false;
   try { const j = await netJson(F1A + 'scoreboard', true); (j.events || []).forEach(ne => { const e = F1.ev[ne.id]; if (!e) return; (ne.competitions || []).forEach(nc => { const c = (e.competitions || []).find(x => String(x.id) === String(nc.id)); if (!c) return; const was = f1CompLive(c);
-      if (nc.competitors) c.competitors = nc.competitors; if (nc.status) c.status = nc.status; if (was && !f1CompLive(c)) { fin = true; delete F1.rd[c.id]; delete F1.rd[c.id + 's']; if (F1.rdv) { delete F1.rdv[c.id]; delete F1.rdv[c.id + 's']; } if (F1.rdp) { F1.rdp[c.id] = 0; F1.rdp[c.id + 's'] = 0; } } }); }); } catch (e) {}
+      const o = { competitors: c.competitors, status: c.status }; if (nc.competitors) c.competitors = nc.competitors; if (nc.status) c.status = nc.status; f1Keep(o, c); if (was && !f1CompLive(c)) { fin = true; delete F1.rd[c.id]; delete F1.rd[c.id + 's']; if (F1.rdv) { delete F1.rdv[c.id]; delete F1.rdv[c.id + 's']; } if (F1.rdp) { F1.rdp[c.id] = 0; F1.rdp[c.id + 's'] = 0; } } }); }); } catch (e) {}
   await Promise.all(lev.map(e => { const c = f1LiveComp(e); return c ? netJson(F1C + 'events/' + e.id + '/competitions/' + c.id + '/status', true).then(st => { if (st) { c._flag = st.flag || ''; if (st.period != null) c._lap = st.period; if (f1Chq(c) && !F1.chq.has(String(c.id))) { F1.chq.add(String(c.id)); try { localStorage.setItem('f1chq', JSON.stringify([...F1.chq].slice(-30))); } catch (e) {} fin = true; delete F1.rd[c.id]; delete F1.rd[c.id + 's']; if (F1.rdv) { delete F1.rdv[c.id]; delete F1.rdv[c.id + 's']; } if (F1.rdp) { F1.rdp[c.id] = 0; F1.rdp[c.id + 's'] = 0; } } } }).catch(() => {}) : null; }));
   if (fin) F1.lastRef = 0;
   if (topView() === 'list' && state.league === 'f1') { if (fin) { F1.scrolled = 1; render(); } else f1LivePatch(); } else if (topView() === 'lv' && state.lv === v) render(); }
@@ -5835,7 +5839,7 @@ function f1Groups(ev) { const has = ab => !!f1Comp(ev, ab), G = []; const fp = [
   (ev.competitions || []).forEach(c => { const ab = c.type && c.type.abbreviation; if (!ab || known.has(ab) || G.some(g => g[2].includes(ab))) return; const tx = String((c.type && (c.type.text || c.type.name)) || ab); G.push(['x' + ab, tx, [ab], /sprint/i.test(tx) && (!/qual|shoot/i.test(tx) || +ev._y === 2021) ? 'sprint' : /qual|shoot/i.test(tx) ? 'qT' : 'fp']); });
   if (G.some(g => g[0][0] === 'x')) G.sort((a, b) => dt(a) - dt(b)); return G; }
 function f1GridMap(ev, v) { const c = f1Comp(ev, 'Race'); if (!c) return 0; const gk = 'g' + c.id; F1.grid = F1.grid || {}; if (F1.grid[gk] === undefined) { F1.grid[gk] = null; getJson(F1C + 'events/' + ev.id + '/competitions/' + c.id + '/competitors?limit=40').then(L => { const m = {}; (L.items || []).forEach(it => { if (it.vehicle && it.vehicle.manufacturer) f1TM(ev._y)[String(it.id)] = it.vehicle.manufacturer; if (it.startOrder > 0) m[String(it.id)] = it.startOrder; }); F1.grid[gk] = Object.keys(m).length >= 10 ? m : 0; if (F1.grid[gk] && v && v.gAuto && v.g === 'q' && !f1Done(c)) v.g = 'g'; if (v && state.lv === v) render(); if (!v && topView() === 'list' && state.league === 'f1' && F1.selId === ev.id) f1ShowBig(ev.id); }).catch(() => { F1.grid[gk] = 0; }); } return F1.grid[gk]; }
-function f1DefGroup(ev, G, v) { const D = ab => f1Done(f1Comp(ev, ab)), H = k => G.find(x => x[0] === k);
+function f1DefGroup(ev, G, v) { const D = ab => { const c = f1Comp(ev, ab); return f1Done(c) || f1Past(c); }, H = k => G.find(x => x[0] === k);
   { const lg = G.find(g => g[0] !== 'g' && g[2].some(ab => f1CompLive(f1Comp(ev, ab)))); if (lg) return lg; }
   if (H('r') && D('Race')) return H('r');
   if (H('q') && D('Qual')) return f1GridMap(ev, v) && H('g') ? H('g') : H('q');
@@ -5857,24 +5861,24 @@ function f1RaceHTML(v) {
   F1._ct = c && c.date ? new Date(c.date).getTime() : 0;
   const cd = c && c.date ? new Date(c.date) : null, when = cd && !isNaN(cd) ? `${DAYS[cd.getDay()]} ${cd.getDate()}.${cd.getMonth() + 1}. - ${String(cd.getHours()).padStart(2, '0')}:${String(cd.getMinutes()).padStart(2, '0')}` : '';
   const lvh = f1CompLive(c) ? (f1Chq(c) ? `<span class="f1when f1lvh"><i class="f1ld chq"></i>${f1Lap(c) ? f1LapT(ev, c) + ' · ' : ''}Chequered flag</span>` : `<span class="f1when f1lvh"><i class="f1ld"></i>${f1FlagT(c._flag) ? `<span class="flg" style="color:${f1FlagC(c._flag)}">${esc(f1FlagT(c._flag))}</span>${f1Lap(c) ? ' · ' + f1LapT(ev, c) : ''}` : f1Lap(c) ? f1LapT(ev, c) : c._flag === undefined ? '' : 'Live'}</span>`) : '';
-  const whenT = grp[0] === 'g' ? '' : c && f1Done(c) ? 'Finished' : when;
+  const whenT = grp[0] === 'g' ? '' : c && (f1Done(c) || f1Past(c)) ? 'Finished' : when;
   let body = `<div class="sec f1sh">${esc(grp[0] === 'fp' ? (F1SES[ab] || ab) : grp[1])}${lvh || (whenT ? `<span class="f1when">${esc(whenT)}</span>` : '')}</div>` + sub;
   if (!c) return { ysel, top, body: body + msg('No results availible') };
   const need0 = (cc, st) => { const k = cc.id + (st ? 's' : ''); F1.rdv = F1.rdv || {}; F1.rdp = F1.rdp || {}; if (F1.rdv[k] || F1.rdp[k]) return F1.rdv[k] || null; F1.rdp[k] = 1; f1Detail(ev.id, cc, st).then(rows => { F1.rdv[k] = rows; if (state.lv === v) render(); }).catch(() => { F1.rdp[k] = 0; F1.rdv[k] = []; if (state.lv === v) render(); }); return null; };
   if (grp[0] === 'g') { /* official grid (startOrder, incl. grid penalties); falls back to the qualifying order */
-    const qc = f1Comp(ev, 'Qual'); if (!qc || !f1Done(qc) || !(qc.competitors || []).length) return { ysel, top, body: body + msg('No results availible') };
+    const qc = f1Comp(ev, 'Qual'); if (!qc || !(f1Done(qc) || f1Past(qc)) || (!(qc.competitors || []).length && !f1Past(qc))) return { ysel, top, body: body + msg('No results availible') };
     const gm0 = f1GridMap(ev, v); if (gm0 === null) return { ysel, top, body: body + msg('Loading…') }; /* still asking ESPN for the official grid – no "not published" flash */
-    const det = need0(qc, false), gm = gm0, rows = f1Base(qc).map(r => gm && gm[r.id] ? Object.assign(r, { q: r.order, order: gm[r.id] }) : r);
+    const det = need0(qc, false), gm = gm0; if (!(qc.competitors || []).length && !det) return { ysel, top, body: body + msg('Loading…') }; const nmQ = f1NmMap(), rows = ((qc.competitors || []).length ? f1Base(qc) : (det || []).filter(r => r.order >= 1).map(r => ({ id: r.id, order: r.order, name: nmQ[r.id] || '', team: r.team }))).map(r => gm && gm[r.id] ? Object.assign(r, { q: r.order, order: gm[r.id] }) : r);
     return { ysel, top, body: body + (gm ? '' : `<div class="f1grid">Qualifying order – official grid not published yet</div>`) + f1Table(rows, det, 'grid', ey) }; }
   if (f1CompLive(c) && (c.competitors || []).length) { /* running now: live order (+ laps / gaps, re-read every minute) */
     F1.lvd = F1.lvd || {}; const L = F1.lvd[c.id] || (F1.lvd[c.id] = { rows: null, t: 0, p: 0 });
     if (!L.p && Date.now() - L.t > 55e3) { L.p = 1; f1Detail(ev.id, c, false, true).then(r => { L.rows = r; L.t = Date.now(); L.p = 0; if (state.lv === v && topView() === 'lv') render(); }).catch(() => { L.p = 0; L.t = Date.now(); }); }
     return { ysel, top, body: (isQ && sub ? body.replace(sub, '') : body) + f1Table(f1Base(c), L.rows, isQ ? 'liveQ' : 'live', ey) }; } /* Q1/Q2/Q3 tabs only once the times are in */
-  if (!f1Done(c)) { const qc = ab === 'SR' ? f1Comp(ev, 'SS') : null;
+  if (!f1Done(c) && !f1Past(c)) { const qc = ab === 'SR' ? f1Comp(ev, 'SS') : null;
     if (qc && f1Done(qc) && (qc.competitors || []).length) { const det = need0(qc, false);
       return { ysel, top, body: body + `<div class="f1grid">Starting grid (sprint qualifying order)</div>` + f1Table(f1Base(qc), det, 'grid', ey) }; }
     return { ysel, top, body: body + msg('No results availible') }; }
-  const det = need0(c, race), base = (c.competitors || []).length ? f1Base(c) : (det || []).map(r => ({ id: r.id, order: r.order, name: '', team: r.team }));
+  const det = need0(c, race), nmM = (c.competitors || []).length ? null : f1NmMap(), base = (c.competitors || []).length ? f1Base(c) : (det || []).filter(r => r.order >= 1).map(r => ({ id: r.id, order: r.order, name: nmM[r.id] || '', team: r.team }));
   if (det === null) { const n = (c.competitors || []).length || 20; return { ysel, top, body: body + `<section class="f2l f2ld" style="height:${n * 52 + 8}px"><span>Loading…</span></section>` }; } /* nothing pops in row by row: the results show up whole (names, teams, times, arrows) */
   if (!base.length) return { ysel, top, body: body + msg('No results availible') };
   F1._tw = 0; const tbl = f1Table(base, det, mode, ey), qMiss = /^(Qual|SS|SQ)$/.test(ab) && det && det.some(r => !(['qual1TimeMS', 'qual2TimeMS', 'qual3TimeMS'].some(n => r.st && r.st[n] && r.st[n].v > 0)));
