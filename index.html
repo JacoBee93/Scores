@@ -1580,7 +1580,7 @@ html.tbx header .hBt b{white-space:nowrap}
 html.tbx header .hics{flex:none}
 #calpop{position:fixed;inset:0;z-index:2000}
 #calpop .cpd{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .18s ease}
-#calpop .cps{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));background:#1c1c1e;border-radius:28px;padding:10px 18px 18px;color:#fff;font-family:var(--num);transform:translateY(105%);transition:transform .24s cubic-bezier(.2,.8,.2,1);max-height:80vh;overflow-y:auto;scrollbar-width:none}
+#calpop .cps{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.06);border-radius:28px;padding:10px 18px 18px;color:#fff;font-family:var(--num);transform:translateY(105%);transition:transform .24s cubic-bezier(.2,.8,.2,1);max-height:80vh;overflow-y:auto;scrollbar-width:none}
 #calpop.in .cpd{opacity:1}#calpop.in .cps{transform:none}
 #calpop .cpk{width:38px;height:5px;border-radius:3px;background:#48484a;margin:0 auto 14px}
 #calpop .cph{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;min-height:36px}
@@ -1612,14 +1612,14 @@ html.tbx header.hdA .hBt{align-items:flex-start}
 html.tbx header.hdA .hBt{transform:translateY(-1.5px)} /* equal space above the date line and below the title's baseline */
 html.tbx header .hics{margin-top:4px} /* the buttons start where the date line's letters start */
 /* Top bar 2.0: news card over the games (from where the first card starts to above the menu) */
-#nwcard{position:fixed;z-index:70;background:var(--card);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 0 0 .5px rgba(255,255,255,.05);opacity:0;transform:translateY(8px);transition:opacity .16s ease,transform .2s cubic-bezier(.2,.8,.2,1);overflow:hidden}
-#nwcard.in{opacity:1;transform:none}
-#nwcard .nwcb{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px 12px 16px;scrollbar-width:none}
-#nwcard .nwcb::-webkit-scrollbar{display:none}
-#nwcard .nwch{font-family:var(--num);font-weight:800;font-size:24px;line-height:36px;margin:0 44px 10px 6px}
-#nwcard .nwcx{position:absolute;top:14px;right:14px;z-index:2;margin:0}
-#nwcard .nwmore{display:block;width:100%;margin:12px 0 0;padding:12px 0;border-radius:999px;border:0;background:#2c2c2e;color:#fff;font:700 17px/1.2 var(--num)}
-#calfab{position:fixed;right:16px;z-index:65;width:52px;height:52px;border-radius:50%;border:0;padding:0;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--card);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 .5px rgba(255,255,255,.04),0 10px 30px rgba(0,0,0,.6)}
+.nwcard{position:fixed;z-index:70;background:var(--card);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 0 0 .5px rgba(255,255,255,.05);opacity:0;transform:translateY(8px);transition:opacity .16s ease,transform .2s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+.nwcard.in{opacity:1;transform:none}
+.nwcard .nwcb{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px 12px 16px;scrollbar-width:none}
+.nwcard .nwcb::-webkit-scrollbar{display:none}
+.nwcard .nwch{font-family:var(--num);font-weight:800;font-size:24px;line-height:36px;margin:0 44px 10px 6px}
+.nwcard .nwcx{position:absolute;top:14px;right:14px;z-index:2;margin:0}
+.nwcard .nwmore{display:block;width:100%;margin:12px 0 0;padding:12px 0;border-radius:999px;border:0;background:#2c2c2e;color:#fff;font:700 17px/1.2 var(--num)}
+html.tb2 #calpop .cps{background:#1c1c1e}
 </style>
 </head>
 <body>
@@ -1875,7 +1875,7 @@ function tabHTML(k) {
     const inp = document.getElementById('cq1'); if (inp) inp.focus(); window._noSnap = 1; location.hash = '#/compare'; }, { passive: false });
 })();
 (() => { let x0 = 0, y0 = 0; document.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-  document.addEventListener('touchmove', e => { if (!document.documentElement.classList.contains('lock1') || e.touches.length !== 1) return; const dx = Math.abs(e.touches[0].clientX - x0), dy = Math.abs(e.touches[0].clientY - y0); if (dy > dx && !e.target.closest('#artpop, .ylist')) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', e => { if (!document.documentElement.classList.contains('lock1') || e.touches.length !== 1) return; const dx = Math.abs(e.touches[0].clientX - x0), dy = Math.abs(e.touches[0].clientY - y0); if (dy > dx && !e.target.closest('#artpop, .ylist, .nwcard, #calpop')) e.preventDefault(); }, { passive: false });
   window.addEventListener('scroll', () => { if (document.documentElement.classList.contains('lock1') && !window._stAnim && window.scrollY !== 0 && !document.getElementById('artpop')) window.scrollTo(0, 0); }, { passive: true }); })();
 window.SIL = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="38" r="18" fill="#48484a"/><path d="M14 100c2-22 17-34 36-34s34 12 36 34z" fill="#48484a"/></svg>');
 /* player photos: ESPN's full headshot is ~1040×760 (often 200 kB+); every place shows it at most 104 px, so ask ESPN's resizer for 440×322 (one size: lists and the player page share the download). If the resizer fails, the original loads (error handler at the bottom). */
@@ -2570,7 +2570,7 @@ function hHead(HS, items, onIdx, fav, nseg) { /* fav = the News tab: its sport s
 function lyHead(o) { const lg = state.league, nws = lg === 'news';
   const lgs = [...Object.entries(LEAGUES).map(([id, v]) => [`data-league="${id}"`, v.name, id === lg, id === 'nfl' ? 'Football' : id === 'nba' ? 'Basketball' : id === 'nhl' ? 'Hockey' : v.name]), ['data-f1="1"', 'F1', lg === 'f1', 'Racing']];
   const bm = lyMenu(), sic = { 'data-league="nfl"': LY_FB, 'data-league="nba"': LY_BB, 'data-league="nhl"': LY_PK, 'data-f1="1"': LY_FLG };
-  const nav = `<nav class="lybar bm${bm}">${lgs.map(x => `<button ${x[0]} class="${x[2] ? 'on' : ''}">${sic[x[0]] || ''}<span>${x[1]}</span></button>`).join('')}<button data-league="news" class="${nws ? 'on' : ''}">${LY_NEWS}<span>News</span></button></nav>`;
+  const nav = `<nav class="lybar bm${bm}">${lgs.map(x => `<button ${x[0]} class="${x[2] ? 'on' : ''}">${sic[x[0]] || ''}<span>${x[1]}</span></button>`).join('')}${tbxOn() ? `<button data-cal data-calnav>${LY_CAL.replace('width="19" height="19"', 'width="20" height="20"')}<span>Date</span></button>` : `<button data-league="news" class="${nws ? 'on' : ''}">${LY_NEWS}<span>News</span></button>`}</nav>`;
   if (o.f1h) return f1HeadHTML(o) + nav;
   return hHead(o.hs || '', o.items || [], o.onIdx || 0, nws, o.nseg) + nav; }
 function renderList() {
@@ -2853,7 +2853,7 @@ function showArt(a, names0, web) {
   let ov = document.getElementById('artpop'); const keep = ov ? ov.querySelector('.artbox').scrollTop : 0;
   if (!ov) { ov = document.createElement('div'); ov.id = 'artpop'; document.body.appendChild(ov); }
   ov.innerHTML = `<div class="artbox"><div class="artbar"><button class="artx" data-artclose="1" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><h2>${esc(a.headline || '')}</h2>${a.byline ? `<div class="artby">${esc(a.byline)}</div>` : ''}${paras.map(([tg, t], i) => tg === 'LI' ? `${i && paras[i - 1][0] === 'LI' ? '' : '<ul class="artul">'}<li>${hl(t)}</li>${paras[i + 1] && paras[i + 1][0] === 'LI' ? '' : '</ul>'}` : tg === 'H' ? `<h3>${hl(t)}</h3>` : `<p>${hl(t)}</p>`).join('')}${web ? `<p><a class="rcm" href="${esc(web)}" target="_blank" rel="noopener">Read on ESPN ›</a></p>` : ''}</div>`;
-  { const bx = ov.querySelector('.artbox'), pn = $app.querySelector(':scope > main > .pane'); if (pn) { const r = pn.getBoundingClientRect(), sy = window.scrollY, top = r.top + sy, pb = r.bottom + sy, H = window.innerHeight, full = pb > H - 4; if (sy > 0) smoothTop(); Object.assign(bx.style, { position: 'fixed', top: top + 'px', left: r.left + 'px', width: r.width + 'px', height: (full ? H + 40 - top : Math.max(220, pb - top)) + 'px', maxHeight: 'none', maxWidth: 'none', borderRadius: full ? '22px 22px 0 0' : '22px', paddingBottom: full ? '58px' : '18px' }); } bx.scrollTop = keep; }
+  { const bx = ov.querySelector('.artbox'), pn = $app.querySelector(':scope > main > .pane'); if (pn) { const r = pn.getBoundingClientRect(), sy = window.scrollY, top = r.top + sy, pb = r.bottom + sy, H = window.innerHeight, full = pb > H - 4; if (sy > 0) { cancelAnimationFrame(_stA); window.scrollTo(0, 0); } /* at once, under the article (a slow scroll back showed through) */ Object.assign(bx.style, { position: 'fixed', top: top + 'px', left: r.left + 'px', width: r.width + 'px', height: (full ? H + 40 - top : Math.max(220, pb - top)) + 'px', maxHeight: 'none', maxWidth: 'none', borderRadius: full ? '22px 22px 0 0' : '22px', paddingBottom: full ? '58px' : '18px' }); } bx.scrollTop = keep; }
   { const bx = ov.querySelector('.artbox'), bar = ov.querySelector('.artbar'); const f = () => bar.classList.toggle('sc', bx.scrollTop > 6); bx.addEventListener('scroll', f, { passive: true }); f(); }
 }
 /* Fastest lap: tap FL → a bubble with the time above it; any other tap, a swipe or a scroll hides it */
@@ -6326,7 +6326,7 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
 (() => {
   let N = 0, LG = '';
   const lgNow = () => state.league === 'f1' ? 'f1' : state.league;
-  const close = () => { const c = document.getElementById('nwcard'); if (c) { c.id = ''; c.classList.remove('in'); setTimeout(() => c.remove(), 160); } LG = ''; };
+  const close = () => { const c = document.getElementById('nwcard'); if (c) { c.id = ''; c.classList.add('out'); c.classList.remove('in'); setTimeout(() => c.remove(), 160); } LG = ''; };
   const place = c => { const m = $app.querySelector(':scope > main'), f = m && [...m.children].find(x => x.offsetHeight > 30 && !x.classList.contains('ghost')), nav = document.querySelector('nav.lybar'), hd = $app.querySelector('header');
     const r = f ? f.getBoundingClientRect() : m ? m.getBoundingClientRect() : { top: 120, left: 10, width: innerWidth - 20 }, top = Math.max(r.top, hd ? hd.getBoundingClientRect().bottom + 8 : 0), bot = nav ? nav.getBoundingClientRect().top - 10 : innerHeight - 20;
     Object.assign(c.style, { top: top + 'px', left: r.left + 'px', width: r.width + 'px', height: Math.max(200, bot - top) + 'px' }); };
@@ -6338,21 +6338,16 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
     const b = c.querySelector('.nwcb'), sc = b.scrollTop; b.innerHTML = `<div class="nwch">${esc(nm)} News</div><div class="nws">${list}</div>${more}`; b.scrollTop = sc; };
   window.nwcDraw = draw;
   const open = () => { const lg = lgNow(); if (!lg || lg === 'news') return; if (LG === lg) return close(); close(); LG = lg; N = 5;
-    const c = document.createElement('div'); c.id = 'nwcard'; c.innerHTML = '<button class="artx nwcx" data-nwcx aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="nwcb"></div>';
+    const c = document.createElement('div'); c.id = 'nwcard'; c.className = 'nwcard'; c.innerHTML = '<button class="artx nwcx" data-nwcx aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="nwcb"></div>';
     document.body.appendChild(c); place(c); draw(lg); requestAnimationFrame(() => c.classList.add('in'));
     const o = state.newsC[lg]; if (!o || (!o.items && !o.loading) || (o.t && Date.now() - o.t > 5 * 60e3)) loadLgNews(lg); };
   document.addEventListener('click', e => { if (!e.target.closest) return;
     if (e.target.closest('[data-nwc]')) { e.preventDefault(); e.stopPropagation(); open(); return; }
     if (e.target.closest('[data-nwcx]')) { e.preventDefault(); e.stopPropagation(); close(); return; }
     if (e.target.closest('[data-nwmore]')) { e.preventDefault(); e.stopPropagation(); N += 5; draw(LG); return; }
-    if (LG && e.target.closest('nav.lybar, [data-calfab], [data-go2], [data-f1v], [data-search]')) close(); }, true);
+    if (LG && e.target.closest('nav.lybar, [data-go2], [data-f1v], [data-search]')) close(); }, true);
   /* calendar button bottom right (sports with a day / week / race strip); the news card stays only on the home of the sport it was opened on */
-  const fab = () => { const want = tbxOn() && topView() === 'list' && state.league !== 'news' && !!document.getElementById('strip'); let b = document.getElementById('calfab');
-    if (LG && (state.league === 'news' || topView() !== 'list' || lgNow() !== LG)) close();
-    if (!want) { if (b) b.remove(); return; }
-    if (!b) { b = document.createElement('button'); b.id = 'calfab'; b.setAttribute('data-calfab', ''); b.setAttribute('data-cal', ''); b.setAttribute('aria-label', 'Calendar'); b.innerHTML = LY_CAL.replace('width="19" height="19"', 'width="22" height="22"'); document.body.appendChild(b); }
-    const nav = document.querySelector('nav.lybar'); if (nav) b.style.bottom = (innerHeight - nav.getBoundingClientRect().top + 12) + 'px';
-    const c = document.getElementById('nwcard'); if (c) place(c); };
+  const fab = () => { if (LG && (state.league === 'news' || topView() !== 'list' || lgNow() !== LG)) close(); const c = document.getElementById('nwcard'); if (c) place(c); }; /* the calendar is the Date button in the menu */
   let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; fab(); }); }).observe(document.getElementById('app'), { childList: true, subtree: true });
   addEventListener('resize', fab);
 })();
