@@ -1637,6 +1637,15 @@ html.tbx header .hics{flex:none}
 #calpop .cpg .hg i{background:#8e8e93}
 #calpop .cpg .on i{background:var(--brand,#e5484d)}
 #calpop .cpt{display:block;width:100%;margin-top:12px;padding:12px 0;border-radius:999px;border:0;background:var(--brand,#e5484d);color:#fff;font:700 17px/1.2 var(--num)}
+#calpop .cpg .ot b{color:#636366}
+#calpop .cpg .off.ot b{color:#3a3a3c}
+#calpop .cpg .ot.on b{color:#fff}
+#calpop .cpg{will-change:transform;touch-action:pan-y}
+/* Top bar 2.0, Colorful header card: as tall as an upcoming game card, the text in the middle */
+html.tbx header.hdA{height:var(--hcH,82px);box-sizing:border-box;padding-top:0 !important;padding-bottom:0 !important;display:flex;flex-direction:column;justify-content:center}
+html.tbx header.hdA .hBt{align-items:flex-start}
+html.tbx header.hdA .hBt{transform:translateY(-1.5px)} /* equal space above the date line and below the title's baseline */
+html.tbx header .hics{margin-top:4px} /* the buttons start where the date line's letters start */
 </style>
 </head>
 <body>
@@ -1661,7 +1670,7 @@ const thcPut = (k, o) => { const c = THC[k] || {}; if (Object.keys(o).every(x =>
 const HDR_BH = '<button class="back" data-back aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="home" data-home aria-label="Home"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg></button>', HDR_BHR = HDR_BH + '<button class="home" data-refresh aria-label="Refresh"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>';
 try { localStorage.removeItem('pstyle'); } catch (e) {}
 try { ['gld1', 'gld2', 'gld3', 'f1v2'].forEach(k => localStorage.removeItem(k)); } catch (e) {} /* leftovers of older versions */
-try { localStorage.removeItem('design'); localStorage.removeItem('font'); document.documentElement.classList.add('fbar'); localStorage.removeItem('sw2'); localStorage.removeItem('hstrip'); if (localStorage.getItem('f1x2') !== '0') document.documentElement.classList.add('f12x'); if (localStorage.getItem('tbx') === '1') document.documentElement.classList.add('tbx'); if (localStorage.getItem('tb2') === '1') document.documentElement.classList.add('tb2'); if (localStorage.getItem('stb') === '1') document.documentElement.classList.add('stb'); localStorage.removeItem('d2'); localStorage.removeItem('f12'); localStorage.removeItem('f1v2'); localStorage.removeItem('design2'); localStorage.removeItem('design3'); { const hs = localStorage.getItem('hstyle'); if (/^[MDJCIKB]$/.test(hs || '')) localStorage.removeItem('hstyle'); } Object.keys(localStorage).filter(k => /^tps[234]?_/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { document.documentElement.classList.add('fbar'); }
+try { localStorage.removeItem('design'); localStorage.removeItem('font'); document.documentElement.classList.add('fbar'); localStorage.removeItem('sw2'); localStorage.removeItem('hstrip'); document.documentElement.classList.add('f12x'); if (localStorage.getItem('tbx') === '1') document.documentElement.classList.add('tbx'); if (localStorage.getItem('tb2') === '1') document.documentElement.classList.add('tb2'); if (localStorage.getItem('stb') === '1') document.documentElement.classList.add('stb'); localStorage.removeItem('d2'); localStorage.removeItem('f12'); localStorage.removeItem('f1v2'); localStorage.removeItem('design2'); localStorage.removeItem('design3'); { const hs = localStorage.getItem('hstyle'); if (/^[MDJCIKB]$/.test(hs || '')) localStorage.removeItem('hstyle'); } Object.keys(localStorage).filter(k => /^tps[234]?_/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { document.documentElement.classList.add('fbar'); }
 const API = 'https://site.api.espn.com/apis/site/v2/sports/';
 const WEB = 'https://site.web.api.espn.com/apis/common/v3/sports/';
 const LEAGUES = {
@@ -5344,7 +5353,7 @@ function renderLeaders() {
     const o = document.createElement('div'); o.className = 'lpo';
     const m = document.createElement('div'); m.className = 'lpm';
     m.style.top = (r.bottom + 8) + 'px'; m.style.left = Math.min(r.left, window.innerWidth - 216) + 'px';
-    m.innerHTML = `<button data-cc>Clear cache</button><button data-stbsw class="lyf ${document.documentElement.classList.contains('stb') ? 'on' : ''}">Smaller Top bar${document.documentElement.classList.contains('stb') ? '<span class="lpck">✓</span>' : ''}</button><button data-f12sw class="${document.documentElement.classList.contains('f12x') ? 'on' : ''}">F1 2.0${document.documentElement.classList.contains('f12x') ? '<span class="lpck">✓</span>' : ''}</button><button data-tb2sw class="${document.documentElement.classList.contains('tb2') ? 'on' : ''}">Cards 2.0${document.documentElement.classList.contains('tb2') ? '<span class="lpck">✓</span>' : ''}</button><button data-tbxsw class="${document.documentElement.classList.contains('tbx') ? 'on' : ''}">Top bar 2.0${document.documentElement.classList.contains('tbx') ? '<span class="lpck">✓</span>' : ''}</button>${[['2', 'Pill menu'], ['3', 'Bar menu']].map(([k, t], i) => `<button data-bmsw="${k}" class="${i ? '' : 'lyf '}${lyMenu() === k ? 'on' : ''}">${t}${lyMenu() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`;
+    m.innerHTML = `<button data-cc>Clear cache</button><button data-stbsw class="lyf ${document.documentElement.classList.contains('stb') ? 'on' : ''}">Smaller Top bar${document.documentElement.classList.contains('stb') ? '<span class="lpck">✓</span>' : ''}</button><button data-tb2sw class="${document.documentElement.classList.contains('tb2') ? 'on' : ''}">Cards 2.0${document.documentElement.classList.contains('tb2') ? '<span class="lpck">✓</span>' : ''}</button><button data-tbxsw class="${document.documentElement.classList.contains('tbx') ? 'on' : ''}">Top bar 2.0${document.documentElement.classList.contains('tbx') ? '<span class="lpck">✓</span>' : ''}</button>${[['2', 'Pill menu'], ['3', 'Bar menu']].map(([k, t], i) => `<button data-bmsw="${k}" class="${i ? '' : 'lyf '}${lyMenu() === k ? 'on' : ''}">${t}${lyMenu() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`;
     /* show how much the cache takes (IndexedDB + localStorage) */
     (async () => { let b = 0; try { const e = navigator.storage && navigator.storage.estimate && await navigator.storage.estimate(); b = (e && e.usage) || 0; } catch (er) {} try { Object.keys(localStorage).forEach(k => { b += (k.length + String(localStorage.getItem(k) || '').length) * 2; }); } catch (er) {} const cb = m.querySelector('[data-cc]'); if (cb && b) cb.textContent = 'Clear cache · ' + (b > 1e6 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB'); })();
     o.addEventListener('click', close);
@@ -6330,14 +6339,16 @@ document.addEventListener('error', e => { const im = e.target; if (im && im.tagN
   const close = () => { const p = document.getElementById('calpop'); if (!p) return; p.classList.remove('in'); setTimeout(() => p.remove(), 180); V = null; };
   const dOf = b => { const m = /^(\d{4})-?(\d{2})-?(\d{2})$/.exec(b.dataset.date || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
   const body = () => { const { items, dated } = V;
-    if (dated) { const y = V.y, mo = V.m, first = new Date(y, mo, 1), lead = (first.getDay() + 6) % 7, dim = new Date(y, mo + 1, 0).getDate(), by = new Map(); items.forEach((b, i) => { const d = dOf(b); if (d && d.getFullYear() === y && d.getMonth() === mo) by.set(d.getDate(), i); });
-      let c = ''; for (let k = 0; k < lead; k++) c += '<span class="cx"></span>';
-      for (let d = 1; d <= dim; d++) { const i = by.get(d), b = i != null ? items[i] : null; c += b ? `<button data-ci="${i}" class="${b.classList.contains('on') ? 'on' : ''}${b.classList.contains('tdy') ? ' td' : ''}${b.classList.contains('hg') ? ' hg' : ''}"><b>${d}</b><i></i></button>` : `<span class="cx off"><b>${d}</b><i></i></span>`; }
+    if (dated) { const y = V.y, mo = V.m, first = new Date(y, mo, 1), lead = (first.getDay() + 6) % 7 || 7; /* a month that starts on Monday (Feb 2027) still shows the week before */
+      /* always 6 weeks (like the Windows calendar): the end of the month before and the start of the next in grey — still tappable; every month the same height */
+      const ix = new Map(); items.forEach((b, i) => { const d = dOf(b); if (d) ix.set(ymd(d), i); });
+      let c = ''; for (let k = 0; k < 42; k++) { const dd = new Date(y, mo, 1 - lead + k), i = ix.get(ymd(dd)), b = i != null ? items[i] : null, ot = dd.getMonth() !== mo ? ' ot' : '';
+        c += b ? `<button data-ci="${i}" class="${b.classList.contains('on') ? 'on' : ''}${b.classList.contains('tdy') ? ' td' : ''}${b.classList.contains('hg') ? ' hg' : ''}${ot}"><b>${dd.getDate()}</b><i></i></button>` : `<span class="cx off${ot}"><b>${dd.getDate()}</b><i></i></span>`; }
       const mi = (V.y * 12 + V.m), lo = V.lo, hi = V.hi;
       return `<div class="cph"><b>${MN[mo]} ${y}</b><div class="cpa"><button data-cm="-1"${mi <= lo ? ' disabled' : ''}>‹</button><button data-cm="1"${mi >= hi ? ' disabled' : ''}>›</button></div></div><div class="cpw">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span>${x}</span>`).join('')}</div><div class="cpg">${c}</div>`; }
     const nfl = state.league === 'nfl', f1 = state.league === 'f1';
     const cells = items.map((b, i) => { let sm = '', big = '';
-      if (nfl) { const hl = b.dataset.hl || '', wr = /^([^|]+)\|/.exec(b.dataset.wr || ''), wk = b.dataset.wk || ''; const n = /\d+/.exec(hl); big = n ? n[0] : (hl.match(/\b[A-Z]/g) || []).join('') || hl.slice(0, 3).toUpperCase(); sm = /^1-/.test(wk) ? 'PRE' : wr ? MS[new Date(new Date(wr[1]).getTime() + 12 * 36e5).getUTCMonth()] : ''; }
+      if (nfl) { const hl = b.dataset.hl || '', wr = /^([^|]+)\|/.exec(b.dataset.wr || ''), wk = b.dataset.wk || ''; const n = /\d+/.exec(hl); big = n ? n[0] : (hl.match(/\b[A-Z]/g) || []).join('') || hl.slice(0, 3).toUpperCase(); sm = /^1-/.test(wk) ? 'PRE' : n ? 'WEEK' : ''; }
       else { const s0 = b.querySelector('small'), b0 = b.querySelector('b'); sm = s0 ? s0.textContent : (b0 ? b0.textContent : ''); big = f1 ? String(i + 1) : (b0 && s0 ? b0.textContent : String(i + 1)); }
       return `<button data-ci="${i}" class="${b.classList.contains('on') ? 'on' : ''}${b.classList.contains('tdy') ? ' td' : ''}${b.classList.contains('hg') ? ' hg' : ''}"><small>${esc(sm)}</small><b>${esc(big)}</b><i></i></button>`; }).join('');
     const ttl = f1 ? ((F1.listY || f1ShowY() || f1Year()) + ' Season') : nfl ? 'Season' : '';
@@ -6354,12 +6365,29 @@ document.addEventListener('error', e => { const im = e.target; if (im && im.tagN
     /* swipe down on the sheet closes it */
     let y0 = null; const sh = p.querySelector('.cps'); sh.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
     sh.addEventListener('touchmove', e => { if (y0 == null) return; const dy = Math.max(0, e.touches[0].clientY - y0); sh.style.transform = `translateY(${dy}px)`; sh.style.transition = 'none'; }, { passive: true });
-    sh.addEventListener('touchend', e => { if (y0 == null) return; const dy = (e.changedTouches[0].clientY - y0); y0 = null; sh.style.transition = ''; sh.style.transform = ''; if (dy > 80) close(); }, { passive: true }); };
+    sh.addEventListener('touchend', e => { if (y0 == null) return; const dy = (e.changedTouches[0].clientY - y0); y0 = null; sh.style.transition = ''; sh.style.transform = ''; if (dy > 80) close(); }, { passive: true });
+    /* sideways swipe on the grid: the next / previous month slides in */
+    let gx = null, gy = 0; p.addEventListener('touchstart', e => { const g = e.target.closest('.cpg'); if (!g || !V || !V.dated) return; gx = e.touches[0].clientX; gy = e.touches[0].clientY; y0 = null; }, { passive: true, capture: true });
+    p.addEventListener('touchmove', e => { if (gx == null) return; const g = p.querySelector('.cpg'), dx = e.touches[0].clientX - gx; if (Math.abs(dx) > Math.abs(e.touches[0].clientY - gy) && g) { g.style.transition = 'none'; g.style.transform = `translateX(${dx}px)`; g.style.opacity = String(Math.max(.3, 1 - Math.abs(dx) / 300)); } }, { passive: true });
+    p.addEventListener('touchend', e => { if (gx == null) return; const dx = e.changedTouches[0].clientX - gx, g = p.querySelector('.cpg'); gx = null; const st = dx < -50 ? 1 : dx > 50 ? -1 : 0, n = V.y * 12 + V.m + st;
+      if (st && n >= V.lo && n <= V.hi) { if (g) { g.style.transition = 'transform .14s ease, opacity .14s ease'; g.style.transform = `translateX(${-st * 120}px)`; g.style.opacity = '0'; } setTimeout(() => { V.y = Math.floor(n / 12); V.m = n % 12; draw(); const g2 = p.querySelector('.cpg'); if (!g2) return; g2.style.transition = 'none'; g2.style.transform = `translateX(${st * 120}px)`; g2.style.opacity = '0'; requestAnimationFrame(() => requestAnimationFrame(() => { g2.style.transition = 'transform .18s cubic-bezier(.2,.8,.2,1), opacity .18s ease'; g2.style.transform = ''; g2.style.opacity = ''; })); }, 140); }
+      else if (g) { g.style.transition = 'transform .18s ease, opacity .18s ease'; g.style.transform = ''; g.style.opacity = ''; } }, { passive: true }); };
   document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('[data-cal]'); if (!c) return; e.preventDefault(); e.stopPropagation(); open(); }, true);
 })();
-/* Top bar 2.0: a long title (Wednesday) shrinks so it never runs under the four buttons */
-{ const fit = () => { if (!tbxOn()) return; const h = $app.querySelector('header .hBt'); if (!h) return; const b = h.querySelector(':scope > div:first-child b'), ic = h.querySelector('.hics'); if (!b || !ic) return;
-    b.style.fontSize = ''; const room = ic.getBoundingClientRect().left - b.getBoundingClientRect().left - 8, w = b.scrollWidth; if (w > room && room > 60) b.style.fontSize = Math.max(32, Math.floor(44 * room / w)) + 'px'; };
+document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design */
+/* Top bar 2.0: the title has ONE size for every day / week / race — the size that fits the longest one (Wednesday, Yesterday…) next to
+   the four buttons — so Today and Wednesday look the same. Colorful header cards are as tall as an upcoming game card. */
+{ const cv = document.createElement('canvas').getContext('2d'); let lastK = '';
+  try { const v = +localStorage.getItem('hcH_' + (localStorage.getItem('hstyle') || '')); if (v > 40) document.documentElement.style.setProperty('--hcH', v + 'px'); } catch (e) {}
+  const fit = () => { if (!tbxOn()) return; const hd = $app.querySelector('header'), h = hd && hd.querySelector('.hBt'); if (!h) return; const b = h.querySelector(':scope > div:first-child b'), ic = h.querySelector('.hics'); if (!b || !ic) return;
+    /* card height: the first upcoming game card (else any game card) */
+    if (hd.classList.contains('hdA')) { const g = $app.querySelector('main [data-pre]') || $app.querySelector('main [data-game]'); const gh = g && !g.closest('.ghost') ? Math.round(g.getBoundingClientRect().height) : 0;
+      if (gh > 40) { const k = 'hcH_' + hStyleRaw(); if (String(gh) !== String(document.documentElement.style.getPropertyValue('--hcH')).replace('px', '')) document.documentElement.style.setProperty('--hcH', gh + 'px'); try { if (localStorage.getItem(k) !== String(gh)) localStorage.setItem(k, String(gh)); } catch (e) {} } }
+    const st = document.getElementById('strip'), lg = state.league;
+    const labs = lg === 'f1' ? [b.textContent] : lg === 'nfl' ? [b.textContent, ...[...(st ? st.querySelectorAll('[data-hl]') : [])].map(x => x.dataset.hl)] : ['Wednesday', 'Yesterday', 'Thursday', 'Saturday', 'Tomorrow', b.textContent];
+    const room = ic.getBoundingClientRect().left - b.getBoundingClientRect().left - 8, k = labs.join('|') + room; if (k === lastK && b.style.fontSize) return; lastK = k;
+    const cs = getComputedStyle(b); b.style.fontSize = ''; const fs0 = parseFloat(getComputedStyle(b).fontSize) || 44; cv.font = `${cs.fontStyle} ${cs.fontWeight} ${fs0}px ${cs.fontFamily}`; const w = Math.max(...labs.map(t => cv.measureText(t).width + (lg === 'f1' ? 30 : 0)));
+    b.style.fontSize = (w > room && room > 60 ? Math.max(30, Math.floor(fs0 * room / w)) : fs0) + 'px'; };
   let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; fit(); }); }).observe(document.getElementById('app'), { childList: true, subtree: true, characterData: true }); }
 </script>
 </body>
