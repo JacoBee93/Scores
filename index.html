@@ -1606,13 +1606,12 @@ html.fbar .sch .tm,.sch .rg .tm{font-size:15px !important;font-weight:600 !impor
 .pane .schw .sch tr > :last-child{padding-right:14px !important}
 .pane .schw .sch tr > :first-child{padding-left:14px !important}
 .gl2 td.go span{position:relative;top:1px}
-.pane .tw > table.gst th.n,.pane .tw > table.gst td.n{width:165px;min-width:165px;max-width:165px;box-sizing:border-box}
+.pane .tw > table.gst th.n,.pane .tw > table.gst td.n{width:137px;min-width:137px;max-width:137px;box-sizing:border-box}
 /* Tables 2.0: two-line player names, half the row padding, narrower name column */
-html.tb2 .pane .tw > table.tb2t tbody td{padding-top:3.25px !important;padding-bottom:3.25px !important}
+html.tb2 .pane .tw > table.lbt.tb2t tbody td{padding-top:3.25px !important;padding-bottom:3.25px !important}
 html.tb2 td.n .two{display:flex;flex-direction:column;min-width:0;line-height:1.15}
 html.tb2 td.n .two .pn{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 html.tb2 td.n small.t2{display:block;margin:1px 0 0 !important;color:var(--mut);font-family:var(--num);font-size:11px;font-weight:500;line-height:1.2;white-space:nowrap}
-html.tb2 .pane .tw > table.gst th.n,html.tb2 .pane .tw > table.gst td.n{width:140px;min-width:140px;max-width:140px}
 </style>
 </head>
 <body>
@@ -1737,7 +1736,7 @@ function twSnap(root) { (root || $app).querySelectorAll('.tw').forEach(tw => { c
   /* wide tables: the name column has ONE width everywhere (150 px, long names get shortened); the scroll end lands on a column edge thanks to a little empty space after the last column */
   const cs = [...tb.querySelectorAll(':scope > colgroup > col')], wide = /max\(100%/.test(tb.style.width || tb._w0 || '');
   if (tb._b === undefined) { tb._w0 = tb.style.width || ''; tb._b = cs.map(c => parseFloat(c.style.width) || 0); } else cs.forEach((c, i) => { c.style.width = tb._b[i] ? tb._b[i] + 'px' : ''; });
-  const NW = document.documentElement.classList.contains('tb2') ? 140 : 165, sum = tb._b.slice(1).reduce((a, x) => a + x, 0), setW = ex => { if (!wide || !cs.length || !sum) return;  if (ex) { cs[cs.length - 1].style.width = (tb._b[cs.length - 1] + ex) + 'px'; tb.style.setProperty('--tx', ex + 'px'); } /* the extra room sits AFTER the last column's text (as padding), the text itself doesn't move */ tb.style.width = `max(100%, ${(tb._b[0] ? tb._b[0] : NW) + sum + ex}px)`; };
+  const NW = !tb.querySelector('tbody td.n .rk') ? 137 : document.documentElement.classList.contains('tb2') ? 140 : 165, /* no rank number in front of the names (box score, team stats…): narrower by the rank's room */ sum = tb._b.slice(1).reduce((a, x) => a + x, 0), setW = ex => { if (!wide || !cs.length || !sum) return;  if (ex) { cs[cs.length - 1].style.width = (tb._b[cs.length - 1] + ex) + 'px'; tb.style.setProperty('--tx', ex + 'px'); } /* the extra room sits AFTER the last column's text (as padding), the text itself doesn't move */ tb.style.width = `max(100%, ${(tb._b[0] ? tb._b[0] : NW) + sum + ex}px)`; };
   setW(0); tb.style.removeProperty('--tx');
   if (tw.scrollWidth <= tw.clientWidth + 2) { tw.classList.remove('snp'); return; }
   { const fixd = wide && cs.length && sum; const L = tb.getBoundingClientRect().left, pl = n.getBoundingClientRect().right - L, mx = tw.scrollWidth - tw.clientWidth;
@@ -1752,7 +1751,7 @@ function twEdge(root) { (root || $app).querySelectorAll('.pane .tw > table').for
 try { new MutationObserver(() => { try { if ($app.querySelector('.pane .tw > table:not([data-edg])')) { twEdge(); tb2Fix(); twSnap(); } } catch (e) {} }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch (e) {} /* tables painted outside render() */
 /* Tables 2.0 (hidden menu): player rows show the name on its own line and "TEAM · POS" small under it (no logo) – long names fit */
 function tb2Fix(root) { if (!document.documentElement.classList.contains('tb2')) return;
-  (root || $app).querySelectorAll('.pane .tw > table:not(.tb2t) tbody tr[data-player]').forEach(tr => { const td = tr.querySelector('td.n'), pn = td && td.querySelector('.pn'); if (!pn || pn.closest('.two')) return; const tb = tr.closest('table'); tb.classList.add('tb2t');
+  (root || $app).querySelectorAll('.pane .tw > table.lbt:not(.tb2t) tbody tr[data-player]').forEach(tr => { const td = tr.querySelector('td.n'), pn = td && td.querySelector('.pn'); if (!pn || pn.closest('.two')) return; const tb = tr.closest('table'); tb.classList.add('tb2t');
     const img = td.querySelector('img'), sm = [...td.querySelectorAll('small')].find(x => !x.classList.contains('rk')); let ab = '';
     if (img) { const m = /\/([a-z0-9]+)\.png/i.exec(img.getAttribute('src') || ''); ab = m ? m[1].toUpperCase() : ''; img.remove(); }
     const pos = (sm && sm.textContent.trim()) || tr.dataset.pp || ''; if (sm) sm.remove();
@@ -2316,7 +2315,7 @@ function render() {
   if (window._restoreKey && (window._restoreKey !== location.hash || window._restoreVK !== snapVK())) window._restoreKey = null;
   if (window._restoreKey != null && window._restoreKey === location.hash && window._restoreVK === snapVK()) { window._restoreKey = null; state.lastView = viewKey(); window.scrollTo(0, window._restoreY || 0); window._backPend = false; requestAnimationFrame(() => { try { detLock(); listLock(); } catch (e) {} }); return; }
   const key = viewKey(), same = key === state.lastView, back = window._backH === location.hash && Date.now() - (window._backT || 0) < 4000, y = same ? (back && window._backPend && window.scrollY < window._backY ? window._backY : window.scrollY) : (back ? (window._backPend = true, window._backY || 0) : (window._backPend = false, 0)), v = topView();
-  const tws = same && !window._twReset ? [...document.querySelectorAll('.tw')].map(x => x.scrollLeft) : null; window._twReset = 0;
+  const twSig = x => { const r = x.querySelector('tbody tr'); return (x.querySelector('thead') || x).textContent.slice(0, 80) + '|' + (r ? r.textContent.slice(0, 40) : ''); }, tws = same && !window._twReset ? [...document.querySelectorAll('.tw')].map(x => [twSig(x), x.scrollLeft]) : null; window._twReset = 0; /* a table keeps its sideways position only if it is the SAME table (other team in the box score → from the start) */
   if (v === 'player') renderPlayer(); else if (v === 'game') renderGame(); else if (v === 'team') renderTeam();
   else if (v === 'lv') renderLV(); else if (v === 'cmp') renderCompare(); else if (v === 'search') renderSearch(); else renderList();
   state.lastView = key;
@@ -2368,7 +2367,7 @@ function render() {
   relabel($app);
   addGlossary(v);
   $app.querySelectorAll('img[src*="/teamlogos/"]').forEach(im => { const d = dk(im.getAttribute('src')); if (d !== im.getAttribute('src')) im.setAttribute('src', d); });
-  if (tws) document.querySelectorAll('.tw').forEach((x, i) => { if (tws[i]) x.scrollLeft = tws[i]; });
+  if (tws) document.querySelectorAll('.tw').forEach((x, i) => { if (tws[i] && tws[i][1] && tws[i][0] === twSig(x)) x.scrollLeft = tws[i][1]; });
   { const yo = window._yOv; window._yOv = null; window.scrollTo(0, yo != null ? yo : y); } if (window._backPend && Math.abs(window.scrollY - (window._backY || 0)) < 2) window._backPend = false;
 }
 const dk = u => String(u || '').replace(/(\/teamlogos\/\w+\/)500\/(?:scoreboard\/)?([\w-]+\.png)/, '$1500-dark/$2');
