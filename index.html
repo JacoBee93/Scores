@@ -4540,7 +4540,7 @@ async function loadLV() {
   /* league stats / standings: the last result is kept on disk → shown at once on the next launch, refreshed quietly when older than 20 min */
   const per = (v.kind === 'lstats' || v.kind === 'standings') && v.mode !== 'br' && v.mode !== 'po';
   if (per && !state.lvC[key] && !forceNow()) { state.lvC[key] = { loading: true }; const r = await IDB.get('lvc:' + key0).catch(() => null);
-    if (r && r.d && Date.now() - r.t < 12 * HR) { state.lvC[key0] = r.d; if (state.lv === v && topView() === 'lv') render(); if (Date.now() - r.t < 20 * MIN) return; bg = true; key = 'bg:' + key0; } }
+    if (r && r.d && Date.now() - r.t < 12 * HR) { await Promise.race([ensureTeams(v.league).catch(() => {}), new Promise(z => setTimeout(z, 2000))]); /* team colours / names of the tiles come with the team list – show the tiles with them, not grey first */ state.lvC[key0] = r.d; if (state.lv === v && topView() === 'lv') render(); if (!(state.teamList[v.league] || []).length) ensureTeams(v.league).then(() => { if (state.lv === v && topView() === 'lv') render(); }).catch(() => {}); if (Date.now() - r.t < 20 * MIN) return; bg = true; key = 'bg:' + key0; } }
   state.lvC[key] = { loading: true };
   const L = LEAGUES[v.league], parts = L.path.split('/');
   try {
@@ -5220,17 +5220,22 @@ async function loadLeaders(force) {
       else if (v._qbr) { cols.push({ label: 'QBR', name: 'qbr', ci: '', k: -1 }); qi = cols.length - 1; rows.forEach(r => r.vals.push(QM[String(r.a.id)] != null ? QM[String(r.a.id)] : '')); }
       if (v._qbr) { for (let i = rows.length - 1; i >= 0; i--) if (rows[i].vals[qi] === '' || rows[i].vals[qi] == null) rows.splice(i, 1); v.data = { cols, rows }; v.sk = qi; v.loading = false; if (state.lv === v) render(); return; } }
     
-    if (cg !== 'goaltending' && v.league !== 'nba') try { const lc = state.lvC['lstats' + v.league + (v.sy || '')], cc = lc && lc.cats && lc.cats.find(c => c.name === v.cat), top = cc ? cc.rows.map(r => r.a && String(r.a.id)).filter(Boolean) : [];
+    /* check against the Stats tiles (ESPN's own leaders): if their leaders are not in this list, ESPN didn't sort by our key → take the FULL list (sorted here), so nobody is missing */
+    if (cg !== 'goaltending' && !kq) try { const lc = state.lvC['lstats' + v.league + (v.sy || '')], C = lc ? [...(lc.cats || []), ...((lc.ps || []).map(x => x && x.c).filter(Boolean))] : [], cc = C.find(c => c && c.name === v.cat && (c.rows || []).length), top = cc ? cc.rows.slice(0, 5).map(r => r.a && String(r.a.id)).filter(Boolean) : [];
+      if (!cc) try { const jl = await getJson('https://sports.core.api.espn.com/v2/sports/' + parts[0] + '/leagues/' + parts[1] + '/seasons/' + (v.sy || seasonYear(v.league)) + '/types/2/leaders?limit=5&lang=en&region=us'), ct = (jl.categories || []).find(x => x.name === v.cat); (ct && ct.leaders || []).slice(0, 5).forEach(l => { const m = /athletes\/(\d+)/.exec((l.athlete && l.athlete.$ref) || ''); if (m) top.push(m[1]); }); } catch (e) {} /* opened without the Stats tiles: ESPN's leaders for this one stat */
       const have = new Set(rows.map(r => String(r.a.id))), miss = top.filter(id => !have.has(id));
-      if (miss.length) { const j2 = await getJson(u.replace('isqualified=true', 'isqualified=false').replace('limit=100', 'limit=1000'));
-        (j2.athletes || []).forEach(a => { const id = String((a.athlete || {}).id); if (!miss.includes(id)) return; const ac = a.categories || [];
-          rows.push({ a: a.athlete || {}, vals: cols.map(col => { const x = ac.find(q => q.name === col.ci); if (!x) return ''; const arr = x.totals || x.values || []; return arr[col.k] != null ? sackV(x, col.name, col.k, arr) : ''; }) }); }); } } catch (e) {}
+      if (miss.length) { let j2 = await getJson(u.replace('limit=100', 'limit=1000')).catch(() => null), A = (j2 && j2.athletes) || [];
+        if (!top.every(id => A.some(a => String((a.athlete || {}).id) === id))) { const j3 = await getJson(u.replace('isqualified=true', 'isqualified=false').replace('limit=100', 'limit=1000')).catch(() => null); if (j3 && (j3.athletes || []).length) { A = j3.athletes; const ci = leaderCol(cols, v, catKeys(v.cat)), cn = ci >= 0 ? String(cols[ci].name) : '';
+          /* averages / percentages: an unqualified full list would put 1-game players on top → only the missing leaders are added */
+          if (/pct|percent|avg|perGame|average|rating|qbr/i.test(cn + ' ' + v.cat)) { const keep = new Set(top); A.filter(a => keep.has(String((a.athlete || {}).id)) && !have.has(String((a.athlete || {}).id))).forEach(a => { const ac = a.categories || []; rows.push({ a: a.athlete || {}, vals: cols.map(col => { const x = ac.find(q => q.name === col.ci); if (!x) return ''; const arr = x.totals || x.values || []; return arr[col.k] != null ? sackV(x, col.name, col.k, arr) : ''; }) }); }); A = []; } } }
+        if (A.length > rows.length) { rows.length = 0; rows._full = 1; A.forEach(a => { const ac = a.categories || []; rows.push({ a: a.athlete || {}, vals: cols.map(col => { const x = ac.find(q => q.name === col.ci); if (!x) return ''; const arr = x.totals || x.values || []; return arr[col.k] != null ? sackV(x, col.name, col.k, arr) : ''; }) }); }); } } } catch (e) {}
     if (cg === 'goaltending') { const ix = n => cols.findIndex(c => c.name === n), gaI = ix('goalsAgainst'), tI = ix('timeOnIcePerGame'), gpI = Math.max(ix('gamesPlayed'), ix('games')), aI = Math.max(ix('avgGoalsAgainst'), ix('goalsAgainstAverage'));
       const mins = x => { const t = String(x == null ? '' : x).trim(), m = t.match(/^(\d+):(\d{2})$/); if (m) return +m[1] + m[2] / 60; const n = parseFloat(t.replace(/,/g, '')); return isNaN(n) ? NaN : n > 200 ? n / 60 : n; };
       if (gaI >= 0 && tI >= 0 && gpI >= 0 && aI >= 0) rows.forEach(r => { const ga = parseFloat(r.vals[gaI]), gp = parseFloat(r.vals[gpI]), tm = mins(r.vals[tI]) * gp; if (ga >= 0 && tm > 30) { const g = ga * 60 / tm; if (g > 0 && g < 10) r.vals[aI] = g.toFixed(2); } }); }
     v.data = { cols, rows };
     const keys = catKeys(v.cat);
     const li = leaderCol(cols, v, keys);
+    if (rows._full && li >= 0) { const nv2 = x => { const n = parseFloat(String(x == null ? '' : x).replace(/,/g, '')); return isNaN(n) ? -1e9 : n; }; rows.sort((a, b) => nv2(b.vals[li]) - nv2(a.vals[li])); rows.splice(100); } /* full list: the best 100 for this stat */
     /* the list must be ESPN's list FOR this stat (else e.g. Penalty minutes = the top 100 scorers re-sorted, the real leader missing): wrong key → load again with the column's own key */
     if (!v.srt && !v.srt0 && li >= 0 && cg !== 'goaltending' && !kq && !v._qbr) { const c = cols[li], key = c.ci && c.name ? c.ci + '.' + c.name : ''; if (key && key !== sort && !/^(gamesPlayed|games)$/.test(c.name)) { v.srt0 = key; v.data = null; v.loading = false; return loadLeaders(true); } }
     if (v.sk == null) { v.sk = li >= 0 ? li : 0; const sc = cols[v.sk] || {}; v.asc = v.asc0 = /^(avgGoalsAgainst|goalsAgainstAverage)$/i.test(sc.name || ''); }
