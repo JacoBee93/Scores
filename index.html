@@ -1626,16 +1626,8 @@ html.tbx.tbxf header .hBt b{font-size:var(--tbxFs) !important}
 html.tbx header .f1yb{padding:0 !important;margin:0 !important;border:0;background:none} /* F1 title starts where the other sports titles start */
 html.tbx header .hBt > .f1ys{margin-left:0 !important}
 #app:has(> main.pgld) > .hpw{display:none} /* game page still loading: no Home pill yet (it comes with the rest) */
-/* loading: no spinner — LOADING with three dots that fill in one by one and start over; shown only after .35 s, so a quick load doesn't blink */
-.msg.ld::before{content:none !important;display:none !important}
-.msg.ld{animation:ldin .25s ease .35s both !important}
-.msg.ld .ldt{font-size:13px;letter-spacing:2px;color:rgba(255,255,255,.55)}
-.msg.ld .ldt i{font-style:normal;opacity:0;animation:ldd1 1.6s steps(1,end) infinite}
-.msg.ld .ldt i:nth-child(2){animation-name:ldd2}
-.msg.ld .ldt i:nth-child(3){animation-name:ldd3}
-@keyframes ldd1{0%{opacity:0}25%{opacity:1}}
-@keyframes ldd2{0%{opacity:0}50%{opacity:1}}
-@keyframes ldd3{0%{opacity:0}75%{opacity:1}}
+/* loading: the spinner appears at once, without a fade, so a re-draw while loading doesn't blink */
+.msg.ld{animation:none !important}
 </style>
 </head>
 <body>
@@ -1915,7 +1907,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const msg = t => /^Loading/.test(t) ? `<div class="msg ld"><span class="ldt">Loading<i>.</i><i>.</i><i>.</i></span></div>` : `<div class="msg">${esc(t)}</div>`; /* LOADING with dots running in, again and again */
+const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
 /* memory cache: newest 500 answers (league-wide dumps are megabytes – the session must not grow forever) */
@@ -2647,7 +2639,7 @@ function imgGate(o, html, still) { const urls = [...new Set([...LGC.fix(hsSmall(
   let left = urls.length; const done = () => { if (--left > 0) return; if (still()) render(); };
   urls.forEach(u => { if (GIMG.has(u)) return done(); if (GIMP.has(u)) { GIMP.get(u).push(done); return; } GIMP.set(u, [done]); const im = new Image(); im.decoding = 'async'; const fin = () => { GIMG.add(u); const L = GIMP.get(u) || []; GIMP.delete(u); L.forEach(f => f()); }; im.onload = fin; im.onerror = fin; im.src = u; });
   setTimeout(() => { if (still()) render(); }, 2600 - age); return true; }
-const pgLoading = (extra) => { $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main class="pgld">${extra || msg('Loading…')}</main>`; };
+const pgLoading = (extra) => { if (!extra && $app.querySelector(':scope > main.pgld > .msg.ld')) return; /* already loading: keep the same spinner (re-drawing it every data step made it blink) */ $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main class="pgld">${extra || msg('Loading…')}</main>`; };
 function renderGame() {
   const g = state.game, e = g.ev;
   let body;
