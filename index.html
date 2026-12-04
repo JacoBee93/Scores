@@ -1908,7 +1908,7 @@ const IDB = (() => { let pr = null; const open = () => pr || (pr = new Promise(r
     prune: () => tx('readwrite', st => { const all = []; const c = st.openCursor(); c.onsuccess = () => { const cu = c.result; if (cu) { const v = cu.value || {}; if (!v.t || Date.now() - v.t > Math.max(v.ttl * 4, 2 * 864e5)) cu.delete(); else if (!(v.ttl >= 1e12)) all.push([cu.key, v.t, v.sz || 0]); cu.continue(); } else { all.sort((a, b) => b[1] - a[1]); let sum = 0; all.forEach((x, i) => { sum += x[2] || 60e3; if (i >= 800 || sum > 50e6) st.delete(x[0]); }); } }; return null; }) };
 })();
 /* tidy the disk cache once a day (the pass reads every entry, so not on every launch) */
-setTimeout(() => { IDB.del('f1persist9'); try { if (Date.now() - (+localStorage.getItem('idbPr') || 0) < 864e5) return; localStorage.setItem('idbPr', Date.now()); } catch (e) {} IDB.prune(); }, 4000);
+setTimeout(() => { IDB.del('f1persist9'); try { if (Date.now() - (+localStorage.getItem('idbPr') || 0) < 864e5) return; localStorage.setItem('idbPr', Date.now()); } catch (e) {} (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => IDB.prune()); }, 25000); /* well after the start: the tidy-up reads every entry */
 document.addEventListener('touchstart', e => { const t = e.target && e.target.closest && e.target.closest('[data-player],[data-game],[data-topen]'); if (!t) return; const d = t.dataset, pre = u => getJson(u).catch(() => null);
   try {
     if (d.player && LEAGUES[d.pl]) { const b = WEB + LEAGUES[d.pl].path + '/athletes/' + d.player; pre(b); pre(b + '/gamelog'); pre(b + '/stats'); }
@@ -1949,11 +1949,11 @@ async function netJson(url, fresh) { const u = fresh || forceNow() ? url + (url.
   let r; try { r = await fetch(u, { cache: fresh || forceNow() ? 'no-store' : 'no-cache', signal: ac ? ac.signal : undefined, priority: low ? 'low' : 'auto' }); } finally { if (tmo) clearTimeout(tmo); if (tmo2) clearTimeout(tmo2); if (low) lowDone(); } if (!r.ok) throw new Error('HTTP ' + r.status); const txt = await r.text(), j = JSON.parse(txt);
   const ttl = ttlFor(url, j), rec = { t: Date.now(), ttl, d: j }; jcSet(url, rec);
   /* league-wide stat dumps are only raw material for results that are cached on their own – keep them out of the disk cache */
-  if (ttl >= 2 * MIN && !(/statistics\/byathlete/.test(url) && /limit=(400|1000)/.test(url))) { rec.sz = txt.length; IDB.put(url, rec); } return j; }
+  if (ttl >= 2 * MIN && !/statistics\/byathlete/.test(url)) { rec.sz = txt.length; IDB.put(url, rec); } return j; }
 async function getJson(url, fresh) {
   const force = forceNow();
   let rec = JC.get(url);
-  if (!rec && !force) { rec = await IDB.get(url); if (rec) jcSet(url, rec); }
+  if (!rec && !force) { rec = await Promise.race([IDB.get(url), new Promise(z => setTimeout(() => z(null), 250))]); if (rec) jcSet(url, rec); } /* a busy disk cache (big writes, the daily tidy-up) must never hold the network back */
   let age = rec ? Date.now() - rec.t : 1e15;
   if (rec && age > 5 * MIN && rec.ttl > 5 * MIN && /racing\/leagues\/f1\/.*\/competitors\/\d+\/statistics/.test(url) && f1StNoTime(rec.d)) { rec.ttl = 0; }
   if (rec && !force && age < rec.ttl) return rec.d;
@@ -2710,11 +2710,12 @@ function tbl(title, labels, rows) {
 const TCW = .88, tcw = x => Math.round(x * TCW);
 function nflTbl(title, labels, rows, totals) {
   const S = gSort(title, labels, rows); rows = S.rows;
-  const w = l => 50;
-  const tw = 112 + labels.reduce((a, l) => a + w(l), 0);
+  const w = l => /^(C\/ATT|CMP\/ATT)$/i.test(l) ? 66 : /^(SACKS|SCK|FG|XP|XPM|FGM-A)$/i.test(l) ? 58 : /^(QBR|RTG|YDS|LONG|AVG)$/i.test(l) ? 52 : 50;
+  /* columns keep the same widths in every section (Passing / Rushing / Receiving…): spare room goes to an empty column at the end, not into the stats */
+  const tw = 137 / TCW + labels.reduce((a, l) => a + w(l), 0);
   const trs = rows.map(r => `<tr data-player="${esc(r.id)}" data-pn="${esc(r.name)}" data-pp="${esc(r.pos)}" data-pj="${esc(r.jersey)}" data-pl="nfl" data-pt="${esc(teamNameOf(r.ti))}">
-    <td class="n"><span class="pn">${esc(shortNm(r.name || r.short))}</span><small>${esc(r.pos)}</small></td>${gTd(S, r.vals)}</tr>`).join('') + (totals ? `<tr class="tot"><td class="n">Total</td>${labels.map((l, k) => `<td>${nv(totals[k] != null ? totals[k] : '')}</td>`).join('')}</tr>` : '');
-  return `<section class="blk"><div class="tw"><table class="nfx" style="width:max(100%, ${tcw(tw)}px)"><colgroup><col>${labels.map(l => `<col style="width:${tcw(w(l))}px">`).join('')}</colgroup><thead><tr><th class="n">${esc(title)}</th>${gTh(S, labels)}</tr></thead><tbody>${trs}</tbody></table></div></section>`;
+    <td class="n"><span class="pn">${esc(shortNm(r.name || r.short))}</span><small>${esc(r.pos)}</small></td>${gTd(S, r.vals)}<td class="flr"></td></tr>`).join('') + (totals ? `<tr class="tot"><td class="n">Total</td>${labels.map((l, k) => `<td>${nv(totals[k] != null ? totals[k] : '')}</td>`).join('')}<td class="flr"></td></tr>` : '');
+  return `<section class="blk"><div class="tw"><table class="nfx nbx" style="width:max(100%, ${tcw(tw)}px)"><colgroup><col style="width:137px">${labels.map(l => `<col style="width:${tcw(w(l))}px">`).join('')}<col class="flc"></colgroup><thead><tr><th class="n">${esc(title)}</th>${gTh(S, labels)}<th class="flr"></th></tr></thead><tbody>${trs}</tbody></table></div></section>`;
 }
 function mergedAthletes(t) {
   const map = new Map();
