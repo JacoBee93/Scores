@@ -2853,7 +2853,7 @@ function showArt(a, names0, web) {
   let ov = document.getElementById('artpop'); const keep = ov ? ov.querySelector('.artbox').scrollTop : 0;
   if (!ov) { ov = document.createElement('div'); ov.id = 'artpop'; document.body.appendChild(ov); }
   ov.innerHTML = `<div class="artbox"><div class="artbar"><button class="artx" data-artclose="1" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><h2>${esc(a.headline || '')}</h2>${a.byline ? `<div class="artby">${esc(a.byline)}</div>` : ''}${paras.map(([tg, t], i) => tg === 'LI' ? `${i && paras[i - 1][0] === 'LI' ? '' : '<ul class="artul">'}<li>${hl(t)}</li>${paras[i + 1] && paras[i + 1][0] === 'LI' ? '' : '</ul>'}` : tg === 'H' ? `<h3>${hl(t)}</h3>` : `<p>${hl(t)}</p>`).join('')}${web ? `<p><a class="rcm" href="${esc(web)}" target="_blank" rel="noopener">Read on ESPN ›</a></p>` : ''}</div>`;
-  { const bx = ov.querySelector('.artbox'), pn = $app.querySelector(':scope > main > .pane'); if (pn) { const r = pn.getBoundingClientRect(), sy = window.scrollY, top = r.top + sy, pb = r.bottom + sy, H = window.innerHeight, full = pb > H - 4; if (sy > 0) { cancelAnimationFrame(_stA); window.scrollTo(0, 0); } /* at once, under the article (a slow scroll back showed through) */ Object.assign(bx.style, { position: 'fixed', top: top + 'px', left: r.left + 'px', width: r.width + 'px', height: (full ? H + 40 - top : Math.max(220, pb - top)) + 'px', maxHeight: 'none', maxWidth: 'none', borderRadius: full ? '22px 22px 0 0' : '22px', paddingBottom: full ? '58px' : '18px' }); } bx.scrollTop = keep; }
+  { const bx = ov.querySelector('.artbox'), pn = $app.querySelector(':scope > main > .pane'), nc = document.querySelector('.nwcard.in'); if (nc) { const r = nc.getBoundingClientRect(); Object.assign(bx.style, { position: 'fixed', top: r.top + 'px', left: r.left + 'px', width: r.width + 'px', height: r.height + 'px', maxHeight: 'none', maxWidth: 'none', borderRadius: '22px', paddingBottom: '18px' }); } /* Top bar 2.0 news card: the story opens right over it */ else if (pn) { const r = pn.getBoundingClientRect(), sy = window.scrollY, top = r.top + sy, pb = r.bottom + sy, H = window.innerHeight, full = pb > H - 4; if (sy > 0) { cancelAnimationFrame(_stA); window.scrollTo(0, 0); } /* at once, under the article (a slow scroll back showed through) */ Object.assign(bx.style, { position: 'fixed', top: top + 'px', left: r.left + 'px', width: r.width + 'px', height: (full ? H + 40 - top : Math.max(220, pb - top)) + 'px', maxHeight: 'none', maxWidth: 'none', borderRadius: full ? '22px 22px 0 0' : '22px', paddingBottom: full ? '58px' : '18px' }); } bx.scrollTop = keep; }
   { const bx = ov.querySelector('.artbox'), bar = ov.querySelector('.artbar'); const f = () => bar.classList.toggle('sc', bx.scrollTop > 6); bx.addEventListener('scroll', f, { passive: true }); f(); }
 }
 /* Fastest lap: tap FL → a bubble with the time above it; any other tap, a swipe or a scroll hides it */
@@ -5279,7 +5279,7 @@ function renderLeaders() {
 (function () {
   let tmr = null, sx = 0, sy = 0;
   const close = () => { document.querySelectorAll('.lpo,.lpm').forEach(x => x.remove()); };
-  const pill = e => { const p = e.target.closest && e.target.closest('.lybar [data-league]'); return p && (LEAGUES[p.dataset.league] || p.dataset.league === 'news') ? p : null; };
+  const pill = e => { const p = e.target.closest && e.target.closest('.lybar [data-league], .lybar [data-calnav]'); return p && (p.hasAttribute('data-calnav') || LEAGUES[p.dataset.league] || p.dataset.league === 'news') ? p : null; }; const hid = p => p.dataset.league === 'news' || p.hasAttribute('data-calnav'); /* hidden menu: long press on News (Top bar 2.0: on Date) */
   const openCache = el => {
     window._lpAt = Date.now(); close();
     const r = el.getBoundingClientRect();
@@ -5307,10 +5307,10 @@ function renderLeaders() {
     });
     document.body.append(o, m); try { tNudge(m); } catch (e) {} if (r.top > window.innerHeight / 2) m.style.top = Math.max(8, r.top - 8 - m.offsetHeight) + 'px'; { const up = r.top > window.innerHeight / 2, room = up ? r.top - 16 : window.innerHeight - r.bottom - 16; if (m.offsetHeight > room) { m.style.maxHeight = room + 'px'; m.style.overflowY = 'auto'; if (up) m.style.top = '8px'; } } /* pressed in the bottom bar → menu opens upwards */
   };
-  document.addEventListener('touchstart', e => { const p = pill(e); if (!p) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; clearTimeout(tmr); tmr = p.dataset.league === 'news' ? setTimeout(() => openCache(p), 2000) : null; }, { passive: true });
+  document.addEventListener('touchstart', e => { const p = pill(e); if (!p) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; clearTimeout(tmr); tmr = hid(p) ? setTimeout(() => openCache(p), 2000) : null; }, { passive: true });
   document.addEventListener('touchmove', e => { if (tmr && (Math.abs(e.touches[0].clientX - sx) > 8 || Math.abs(e.touches[0].clientY - sy) > 8)) { clearTimeout(tmr); tmr = null; } }, { passive: true });
   document.addEventListener('touchend', () => { clearTimeout(tmr); tmr = null; });
-  document.addEventListener('contextmenu', e => { const p = pill(e); if (p) { e.preventDefault(); if (p.dataset.league === 'news') openCache(p); } });
+  document.addEventListener('contextmenu', e => { const p = pill(e); if (p) { e.preventDefault(); if (hid(p)) openCache(p); } });
 })();
 function renderSearch() {
   if (!document.getElementById('sq')) {
@@ -6304,7 +6304,7 @@ document.addEventListener('error', e => { const im = e.target; if (im && im.tagN
     p.addEventListener('touchend', e => { if (gx == null) return; const dx = e.changedTouches[0].clientX - gx, g = p.querySelector('.cpg'); gx = null; const st = dx < -50 ? 1 : dx > 50 ? -1 : 0, n = V.y * 12 + V.m + st;
       if (st && n >= V.lo && n <= V.hi) { if (g) { g.style.transition = 'transform .14s ease, opacity .14s ease'; g.style.transform = `translateX(${-st * 120}px)`; g.style.opacity = '0'; } setTimeout(() => { V.y = Math.floor(n / 12); V.m = n % 12; draw(); const g2 = p.querySelector('.cpg'); if (!g2) return; g2.style.transition = 'none'; g2.style.transform = `translateX(${st * 120}px)`; g2.style.opacity = '0'; requestAnimationFrame(() => requestAnimationFrame(() => { g2.style.transition = 'transform .18s cubic-bezier(.2,.8,.2,1), opacity .18s ease'; g2.style.transform = ''; g2.style.opacity = ''; })); }, 140); }
       else if (g) { g.style.transition = 'transform .18s ease, opacity .18s ease'; g.style.transform = ''; g.style.opacity = ''; } }, { passive: true }); };
-  document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('[data-cal]'); if (!c) return; e.preventDefault(); e.stopPropagation(); open(); }, true);
+  document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('[data-cal]'); if (!c) return; e.preventDefault(); e.stopPropagation(); if (Date.now() - (window._lpAt || 0) < 1500) return; /* the long press opened the hidden menu */ open(); }, true);
 })();
 document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design */
 /* Top bar 2.0: the title has ONE size for every day / week / race — the size that fits the longest one (Wednesday, Yesterday…) next to
