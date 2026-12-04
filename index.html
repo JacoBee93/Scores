@@ -1591,36 +1591,21 @@ html.f12x .f1big .kv.k2:not(.kld){visibility:hidden} /* shown once placed */
 .pane .tw > table{min-width:100%}
 .pane .tw > table tr > :first-child{padding-left:14px !important}
 .pane .tw > table tr > :last-child{padding-right:calc(14px + var(--tx, 0px)) !important}
-/* type in tables: everything 15px / 500; names, scores, W/L and times 600  – Tables 2.0 only; Classic keeps its type */
-html.tb2 .pane .tw > table tbody td.n,html.tb2 .pane .tw > table tbody td.n .pn{font-weight:600}
-html.tb2 .gl2 td.go span{font-size:15px !important;font-weight:500}
-html.tb2.fbar .gl2 .glr b,html.tb2 .gl2 .glr b{font-weight:500 !important}
-html.tb2 .gl2 td.gr .W,html.tb2 .gl2 td.gr .L,html.tb2 .gl2 td.gr .T{font-weight:500 !important}
-html.tb2 .sch .opp b,html.tb2 .sch .opp b.lng{font-size:15px !important;font-weight:500 !important;letter-spacing:0 !important}
-html.tb2.fbar .sch .sc2 b,html.tb2 .sch .sc2 b,html.tb2 .sch .sc2.tmc b{font-weight:600 !important;font-size:15px !important}
-html.tb2.fbar .sch .tm,html.tb2 .sch .rg .tm{font-size:15px !important;font-weight:600 !important}
-html.tb2 .sch .sc2 i{font-size:15px !important}
-html.tb2 .sch .rs .W,html.tb2 .sch .rs .L,html.tb2 .sch .rs .T{font-weight:600 !important}
 /* schedule rows run to the card's edges too (texts 14px from the edge) */
 .pane .schw{margin-left:-12px;margin-right:-12px}
 .pane .schw .sch tr > :last-child{padding-right:14px !important}
 .pane .schw .sch tr > :first-child{padding-left:14px !important}
-html.tb2 .gl2 td.go span{position:relative;top:1px}
 .pane .tw > table.gst th.n,.pane .tw > table.gst td.n{width:137px;min-width:137px;max-width:137px;box-sizing:border-box}
-/* Tables 2.0: two-line player names, half the row padding, narrower name column */
-html.tb2 .pane .tw > table.lbt.tb2t tbody td{padding-top:3.25px !important;padding-bottom:3.25px !important}
-html.tb2 td.n .two{display:flex;flex-direction:column;min-width:0;line-height:1.15}
-html.tb2 td.n .two .pn{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-html.tb2 td.n small.t2{display:block;margin:1px 0 0 !important;color:var(--mut);font-family:var(--num);font-size:11px;font-weight:500;line-height:1.2;white-space:nowrap}
 /* no scroll indicator on sideways tables (tapping it did odd things) */
 .tw,.f2hm .hmx{scrollbar-width:none}
 .tw::-webkit-scrollbar,.f2hm .hmx::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
 
-/* descenders (g, y, j) never clipped in the two-line names */
-html.tb2 td.n .two .pn{line-height:1.25;padding-bottom:1px}
 /* player page: the shadow follows the player's outline only once the photo is there (before, it was a dark square around the empty box) */
 .stkw.v-player .phw:not(.ld){filter:none}
 .stkw.v-player .phw:not(.ld) .hs{background:transparent !important;box-shadow:none !important}
+
+/* Cards 2.0 (hidden menu): the older grey cards on the home screens – Classic cards, and in the Colorful styles only the black ones (cards with team colours keep them) */
+html.tb2 .stkw.v-list ~ main{--card:#1c1c1e}
 </style>
 </head>
 <body>
@@ -1745,7 +1730,7 @@ function twSnap(root) { (root || $app).querySelectorAll('.tw').forEach(tw => { c
   /* wide tables: the name column has ONE width everywhere (150 px, long names get shortened); the scroll end lands on a column edge thanks to a little empty space after the last column */
   const cs = [...tb.querySelectorAll(':scope > colgroup > col')], wide = /max\(100%/.test(tb.style.width || tb._w0 || '');
   if (tb._b === undefined) { tb._w0 = tb.style.width || ''; tb._b = cs.map(c => parseFloat(c.style.width) || 0); } else cs.forEach((c, i) => { c.style.width = tb._b[i] ? tb._b[i] + 'px' : ''; });
-  const isNm = !tb.classList.contains('crt') && !!tb.querySelector('tbody td.n .pn'), NW = !tb.querySelector('tbody td.n .rk') ? 137 : document.documentElement.classList.contains('tb2') ? 140 : 165, /* no rank number in front of the names (box score, team stats…): narrower by the rank's room */ sum = tb._b.slice(1).reduce((a, x) => a + x, 0), setW = ex => { if (!wide || !cs.length || !sum) return; if (isNm) cs[0].style.width = NW + 'px'; /* player names: one width everywhere (team stats, box score…) */  if (ex) { cs[cs.length - 1].style.width = (tb._b[cs.length - 1] + ex) + 'px'; tb.style.setProperty('--tx', ex + 'px'); } /* the extra room sits AFTER the last column's text (as padding), the text itself doesn't move */ tb.style.width = `max(100%, ${(tb._b[0] && !isNm ? tb._b[0] : NW) + sum + ex}px)`; };
+  const isNm = !tb.classList.contains('crt') && !!tb.querySelector('tbody td.n .pn'), NW = !tb.querySelector('tbody td.n .rk') ? 137 : 165, /* no rank number in front of the names (box score, team stats…): narrower by the rank's room */ sum = tb._b.slice(1).reduce((a, x) => a + x, 0), setW = ex => { if (!wide || !cs.length || !sum) return; if (isNm) cs[0].style.width = NW + 'px'; /* player names: one width everywhere (team stats, box score…) */  if (ex) { cs[cs.length - 1].style.width = (tb._b[cs.length - 1] + ex) + 'px'; tb.style.setProperty('--tx', ex + 'px'); } /* the extra room sits AFTER the last column's text (as padding), the text itself doesn't move */ tb.style.width = `max(100%, ${(tb._b[0] && !isNm ? tb._b[0] : NW) + sum + ex}px)`; };
   setW(0); tb.style.removeProperty('--tx');
   if (tw.scrollWidth <= tw.clientWidth + 2) { tw.classList.remove('snp'); return; }
   { const fixd = wide && cs.length && sum; const L = tb.getBoundingClientRect().left, pl = n.getBoundingClientRect().right - L, mx = tw.scrollWidth - tw.clientWidth;
@@ -1758,13 +1743,7 @@ function twEdge(root) { (root || $app).querySelectorAll('.pane .tw > table').for
   const fw = cs.length > 1 && parseFloat(cs[0].style.width); if (fw) { cs[0].style.width = (fw + 6) + 'px'; add += 6; }
   const m = /max\(100%,\s*([\d.]+)px\)/.exec(tb.style.width || ''); if (m && add) tb.style.width = `max(100%, ${+m[1] + add}px)`; else if (add && /px$/.test(tb.style.width || '')) tb.style.width = (parseFloat(tb.style.width) + add) + 'px'; }); }
 try { new MutationObserver(() => { try { if ($app.querySelector('.pane .tw > table:not([data-edg])')) { twEdge(); tb2Fix(); twSnap(); } } catch (e) {} }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch (e) {} /* tables painted outside render() */
-/* Tables 2.0 (hidden menu): player rows show the name on its own line and "TEAM · POS" small under it (no logo) – long names fit */
-function tb2Fix(root) { if (!document.documentElement.classList.contains('tb2')) return;
-  (root || $app).querySelectorAll('.pane .tw > table.lbt:not(.tb2t) tbody tr[data-player]').forEach(tr => { const td = tr.querySelector('td.n'), pn = td && td.querySelector('.pn'); if (!pn || pn.closest('.two')) return; const tb = tr.closest('table'); tb.classList.add('tb2t');
-    const img = td.querySelector('img'), sm = [...td.querySelectorAll('small')].find(x => !x.classList.contains('rk')); let ab = '';
-    if (img) { const m = /\/([a-z0-9]+)\.png/i.exec(img.getAttribute('src') || ''); ab = m ? m[1].toUpperCase() : ''; img.remove(); }
-    const pos = (sm && sm.textContent.trim()) || tr.dataset.pp || ''; if (sm) sm.remove();
-    const w = document.createElement('span'); w.className = 'two'; pn.replaceWith(w); w.appendChild(pn); const t = [ab, pos].filter(Boolean).join(' · '); if (t) { const s2 = document.createElement('small'); s2.className = 't2'; s2.textContent = t; w.appendChild(s2); } }); }
+function tb2Fix() {} /* old Tables 2.0 (two-line names) removed */
 /* a table measured while it was not laid out yet (other team / tab, fonts still loading) has no snapping → measure again on the first touch */
 document.addEventListener('touchstart', e => { const tw = e.target && e.target.closest && e.target.closest('.tw'); if (!tw || tw._snpOk) return; tw._snpOk = 1; try { if (!tw.classList.contains('snp') || tw.scrollWidth > tw.clientWidth + 2) twSnap(tw.parentNode); } catch (er) {} }, { passive: true, capture: true });
 try { document.fonts && document.fonts.ready.then(() => { try { twSnap(); } catch (e) {} }); } catch (e) {}
@@ -2464,7 +2443,7 @@ function stripWire() { if (stbOn()) { const s = document.getElementById('strip')
   s.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!ev.isTrusted || !b || !s.contains(b)) return; const tgt = tgtOf(b); if (Math.abs(s.scrollLeft - tgt) < 3 || !b.classList.contains('on')) { s._u = 0; s._tap = null; return; } /* another day / week: opens at once (the new strip rolls to it by itself); only the current one rolls back into place first */ ev.preventDefault(); ev.stopPropagation(); s._u = 1; s._t = 0; s._sc = 1; s._tap = b; s._cur = s._cur || s.querySelector('.on'); s.scrollTo({ left: tgt, behavior: 'smooth' }); go(); rest = -12; }, true);
   s.addEventListener('scroll', () => { if (s._u) s._sc = 1; }, { passive: true });
   /* the chosen item can also change from outside (F1 tap that needs no roll, back to the current round…): keep the strip on it */
-  { let q = 0; new MutationObserver(() => { if (s._u) return; cancelAnimationFrame(q); q = requestAnimationFrame(() => { const on = s.querySelector('button.on'); if (on && Math.abs(s.scrollLeft - tgtOf(on)) > 3) s.scrollTo({ left: tgtOf(on), behavior: 'smooth' }); }); }).observe(s, { subtree: true, attributes: true, attributeFilter: ['class'] }); }
+  { let q = 0; new MutationObserver(() => { if (s._u) return; cancelAnimationFrame(q); q = requestAnimationFrame(() => { const on = s.querySelector('button.on'); if (on && Math.abs(s.scrollLeft - tgtOf(on)) > 1) s.scrollLeft = tgtOf(on); }); }).observe(s, /* a late re-layout (dots, fonts) re-centres at once – no visible roll from the edge */ { subtree: true, attributes: true, attributeFilter: ['class'] }); }
   let t = 0; s.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { const lg = state.league; if (!LEAGUES[lg] || lg === 'nfl') return; const L = s.scrollLeft, R2 = L + s.clientWidth, ds = [...s.querySelectorAll('button[data-date]')].filter(b => b.offsetLeft + b.offsetWidth > L && b.offsetLeft < R2).map(b => { const m = /(\d{4})-?(\d{2})-?(\d{2})/.exec(b.dataset.date); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }).filter(Boolean); if (ds.length) hDots(lg, ds); }, 160); }, { passive: true });
   snaps(); }
 const hStyle = () => { const v = hStyleRaw(); return hN2() ? 'NA' : v; };
@@ -2628,6 +2607,8 @@ function renderList() {
   const s = document.getElementById('strip'), on = s && s.querySelector('.on'); stripWire();
   if (on) {
     s.scrollLeft = s._tgt ? s._tgt(on) : stripTgt(s, on); /* no rolling animation – the strip simply shows the chosen day in the middle */
+    const re = () => { if (!s.isConnected || s._u) return; const o2 = s.querySelector('.on'); if (!o2) return; const t = s._tgt ? s._tgt(o2) : stripTgt(s, o2); if (Math.abs(s.scrollLeft - t) > 1) s.scrollLeft = t; };
+    requestAnimationFrame(() => { re(); requestAnimationFrame(re); }); setTimeout(re, 120); setTimeout(re, 400); try { document.fonts && document.fonts.ready.then(re); } catch (e) {}
   }
 }
 function cardHTML(e) {
@@ -2710,7 +2691,7 @@ function tbl(title, labels, rows) {
 const TCW = .88, tcw = x => Math.round(x * TCW);
 function nflTbl(title, labels, rows, totals) {
   const S = gSort(title, labels, rows); rows = S.rows;
-  const w = l => /^(C\/ATT|CMP\/ATT)$/i.test(l) ? 66 : /^(SACKS|SCK|FG|XP|XPM|FGM-A)$/i.test(l) ? 58 : /^(QBR|RTG|YDS|LONG|AVG)$/i.test(l) ? 52 : 50;
+  const w = l => 58; /* one width for every column: YDS, AVG, TD… sit under each other in all sections */
   /* columns keep the same widths in every section (Passing / Rushing / Receiving…): spare room goes to an empty column at the end, not into the stats */
   const tw = 137 / TCW + labels.reduce((a, l) => a + w(l), 0);
   const trs = rows.map(r => `<tr data-player="${esc(r.id)}" data-pn="${esc(r.name)}" data-pp="${esc(r.pos)}" data-pj="${esc(r.jersey)}" data-pl="nfl" data-pt="${esc(teamNameOf(r.ti))}">
@@ -3643,7 +3624,7 @@ function renderPlayer() {
   $app.innerHTML = `
     <header class="d"><div class="tabs">${HDR_BHR}</div></header>
     <main><div class="phero pp${p.bio || p.done ? '' : ' ld'}">${plogo ? d2Html(plogo, ` data-topen="${esc(ptm.id)}" data-tl="${p.league}" data-tn="${esc(ptm.displayName || '')}" data-tlogo="${esc(plogo)}"`) : p.bio ? d2Html(dk('https://a.espncdn.com/i/teamlogos/leagues/500/' + p.league + '.png'), ' data-lglogo="1"') : ''}<span class="phw"><img class="hs" src="https://a.espncdn.com/i/headshots/${p.league}/players/full/${esc(p.id)}.png" alt="" onload="this.parentNode.classList.add('ld')" onerror="this.onerror=null;this.src=SIL"></span>
-      <div><div class="pname">${esc(p.name || 'Player')}</div><div class="psub">${esc(sub)}${pInj ? ` · <span class="pinj"><i class="rinj"></i>${esc(pInj)}</span>` : ''}</div></div></div>
+      <div><div class="pname">${esc(p.name || 'Player').split(' ').map(w => /-/.test(w) ? `<span style="white-space:nowrap">${w}</span>` : w).join(' ')}</div><div class="psub">${esc(sub)}${pInj ? ` · <span class="pinj"><i class="rinj"></i>${esc(pInj)}</span>` : ''}</div></div></div>
       <div class="dtabs sm even"><button data-ptab="${p.infoSub || 'ov'}" class="${p.tab === 'ov' || p.tab === 'news' ? 'on' : ''}">Info</button>${tab('stats', 'Career')}${tab('gl', 'Gamelog')}${tab('bio', 'Bio')}</div>
       <div class="pane t">${body}</div></main>`;
   const gs = document.getElementById('glstrip'), go = gs && gs.querySelector('.on');
@@ -3694,7 +3675,7 @@ function gamelogHTML(p, o) {
     if (cols.length < 3) cols = labels.map((l, i) => [l, i]);
   }
   const w = l => p.league === 'nhl' ? (l === 'SV%' ? 52 : String(l).length > 3 || l === 'TOI' ? 50 : 38) : /\//.test(l) ? 56 : String(l).length > 3 ? 50 : /^(FG|3PT|FT|TOI)$/.test(l) ? 54 : 44;
-  const T2 = document.documentElement.classList.contains('tb2'), DW = T2 ? 56 : 78, OW = T2 ? 88 : 84, RW = p.league === 'nhl' ? 98 : p.league === 'nba' ? 122 : 110;
+  const DW = 78, OW = 84, RW = p.league === 'nhl' ? 98 : p.league === 'nba' ? 122 : 110;
   const tw = DW + OW + RW + cols.reduce((a, c) => a + w(c[0]), 0);
   const tAbbr = (p.bio && p.bio.team && p.bio.team.abbreviation) || '';
   const num = v => { const x = String(v == null ? '' : v).replace(/,/g, ''); let m; if ((m = x.match(/^(\d+):(\d+)$/))) return +m[1] * 60 + +m[2]; if ((m = x.match(/^(\d+)[-/](\d+)$/))) return +m[1] + +m[2] / 1000; const n = parseFloat(x); return isNaN(n) ? -1e9 : n; };
@@ -3704,7 +3685,7 @@ function gamelogHTML(p, o) {
     const trs = rows.map(r => {
       const m = r.m, opp = (m.opponent && (m.opponent.abbreviation || m.opponent.displayName)) || '', ol = m.opponent ? dk((m.opponent.logo) || teamLogoOf(p.league, { id: m.opponent.id, abbr: m.opponent.abbreviation })) : '';
       const sm = String(m.score || '').match(/^(\S+)\s*(.*)$/) || [], wl = m.gameResult || '', d = m.gameDate ? new Date(m.gameDate) : null;
-      return `<tr data-game="${esc(r.id)}" data-gl="${o.gl || p.league}"><td class="gd">${d ? `<span class="gdd">${document.documentElement.classList.contains('tb2') ? '' : `<small>${DAYS[d.getDay()]}</small>`}<span>${d.getDate()}.${d.getMonth() + 1}.</span></span>` : ''}</td><td class="go"><small>${esc(m.atVs === '@' ? '@' : 'vs')}</small>${ol ? `<img src="${esc(ol)}" alt="" onerror="this.style.visibility='hidden'">` : ''}<span>${esc(opp)}</span></td><td class="gr">${(() => { const pr = String(sm[1] || '').split('-'); return `<span class="glr"><small>${esc(sm[2] || '')}</small><b>${esc(pr[0] || '')}</b><i>${pr.length > 1 ? '-' : ''}</i><b>${esc(pr[1] || '')}</b><span class="${wl === 'W' || wl === 'L' ? wl : 'T'}">${esc(wl)}</span></span>`; })()}</td>${cols.map((c, ci) => `<td class="${so && so.i === ci ? 'on' : ''}">${nv(String(r.s[c[1]] == null ? '' : r.s[c[1]]).replace(/,/g, ''))}</td>`).join('')}</tr>`;
+      return `<tr data-game="${esc(r.id)}" data-gl="${o.gl || p.league}"><td class="gd">${d ? `<span class="gdd"><small>${DAYS[d.getDay()]}</small><span>${d.getDate()}.${d.getMonth() + 1}.</span></span>` : ''}</td><td class="go"><small>${esc(m.atVs === '@' ? '@' : 'vs')}</small>${ol ? `<img src="${esc(ol)}" alt="" onerror="this.style.visibility='hidden'">` : ''}<span>${esc(opp)}</span></td><td class="gr">${(() => { const pr = String(sm[1] || '').split('-'); return `<span class="glr"><small>${esc(sm[2] || '')}</small><b>${esc(pr[0] || '')}</b><i>${pr.length > 1 ? '-' : ''}</i><b>${esc(pr[1] || '')}</b><span class="${wl === 'W' || wl === 'L' ? wl : 'T'}">${esc(wl)}</span></span>`; })()}</td>${cols.map((c, ci) => `<td class="${so && so.i === ci ? 'on' : ''}">${nv(String(r.s[c[1]] == null ? '' : r.s[c[1]]).replace(/,/g, ''))}</td>`).join('')}</tr>`;
     }).join('');
     const gh = groups && groups.length > 1 ? groups.map(g => `<th class="grp" colspan="${g[1]}">${esc(g[0])}</th>`).join('') : `<th colspan="${cols.length}"></th>`;
     return `<section class="glsec"><div class="tw"><table class="gl2 ${p.league}" style="width:max(100%, ${tcw(tw)}px)"><colgroup><col style="width:${tcw(DW)}px"><col style="width:${tcw(OW)}px"><col style="width:${tcw(RW)}px">${cols.map(c => `<col style="width:${tcw(w(c[0]))}px">`).join('')}</colgroup>
@@ -5304,7 +5285,7 @@ function renderLeaders() {
     const o = document.createElement('div'); o.className = 'lpo';
     const m = document.createElement('div'); m.className = 'lpm';
     m.style.top = (r.bottom + 8) + 'px'; m.style.left = Math.min(r.left, window.innerWidth - 216) + 'px';
-    m.innerHTML = `<button data-cc>Clear cache</button><button data-stbsw class="lyf ${document.documentElement.classList.contains('stb') ? 'on' : ''}">Smaller Top bar${document.documentElement.classList.contains('stb') ? '<span class="lpck">✓</span>' : ''}</button><button data-f12sw class="${document.documentElement.classList.contains('f12x') ? 'on' : ''}">F1 2.0${document.documentElement.classList.contains('f12x') ? '<span class="lpck">✓</span>' : ''}</button><button data-tb2sw class="${document.documentElement.classList.contains('tb2') ? 'on' : ''}">Tables 2.0${document.documentElement.classList.contains('tb2') ? '<span class="lpck">✓</span>' : ''}</button>${[['2', 'Pill menu'], ['3', 'Bar menu']].map(([k, t], i) => `<button data-bmsw="${k}" class="${i ? '' : 'lyf '}${lyMenu() === k ? 'on' : ''}">${t}${lyMenu() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`;
+    m.innerHTML = `<button data-cc>Clear cache</button><button data-stbsw class="lyf ${document.documentElement.classList.contains('stb') ? 'on' : ''}">Smaller Top bar${document.documentElement.classList.contains('stb') ? '<span class="lpck">✓</span>' : ''}</button><button data-f12sw class="${document.documentElement.classList.contains('f12x') ? 'on' : ''}">F1 2.0${document.documentElement.classList.contains('f12x') ? '<span class="lpck">✓</span>' : ''}</button><button data-tb2sw class="${document.documentElement.classList.contains('tb2') ? 'on' : ''}">Cards 2.0${document.documentElement.classList.contains('tb2') ? '<span class="lpck">✓</span>' : ''}</button>${[['2', 'Pill menu'], ['3', 'Bar menu']].map(([k, t], i) => `<button data-bmsw="${k}" class="${i ? '' : 'lyf '}${lyMenu() === k ? 'on' : ''}">${t}${lyMenu() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`;
     /* show how much the cache takes (IndexedDB + localStorage) */
     (async () => { let b = 0; try { const e = navigator.storage && navigator.storage.estimate && await navigator.storage.estimate(); b = (e && e.usage) || 0; } catch (er) {} try { Object.keys(localStorage).forEach(k => { b += (k.length + String(localStorage.getItem(k) || '').length) * 2; }); } catch (er) {} const cb = m.querySelector('[data-cc]'); if (cb && b) cb.textContent = 'Clear cache · ' + (b > 1e6 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB'); })();
     o.addEventListener('click', close);
