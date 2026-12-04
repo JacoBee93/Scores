@@ -5376,6 +5376,15 @@ const f1Comp = (ev, ab) => (ev.competitions || []).find(c => c.type && (c.type.a
 const f1Keep = (o, n) => { if (!o || !n) return; const od = o.status && o.status.type && o.status.type.completed, nd = n.status && n.status.type && (n.status.type.completed || n.status.type.state === 'in'); if ((o.competitors || []).length && !(n.competitors || []).length) n.competitors = o.competitors; if (od && !nd) n.status = o.status; };
 const f1Past = c => !!(c && c.date && Date.now() - new Date(c.date).getTime() > 2.5 * 36e5 && !(c.status && c.status.type && c.status.type.state === 'in')); /* long over, whatever ESPN's status says */
 const f1NmMap = () => { const m = {}; Object.values(F1.ev || {}).forEach(e => (e.competitions || []).forEach(c => (c.competitors || []).forEach(x => { const n = x.athlete && x.athlete.displayName; if (n && !m[x.id]) m[String(x.id)] = n; }))); return m; };
+/* Backup source: a session that is long over but has no drivers in the scoreboard (ESPN bug, Qatar / Abu Dhabi 2026) gets its order
+   from the core API — one small request per session, only when needed; driver details are copied from other sessions (or read once) */
+async function f1Repair(evs) { if (!evs || !evs.length) return false; const todo = []; evs.forEach(e => (e.competitions || []).forEach(c => { if (f1Past(c) && !(c.competitors || []).length && !c._rep) todo.push([e, c]); })); if (!todo.length) return false;
+  const AM = {}; Object.values(F1.ev || {}).forEach(e => (e.competitions || []).forEach(c => (c.competitors || []).forEach(x => { if (x.athlete && !AM[x.id]) AM[String(x.id)] = x.athlete; })));
+  let ch = false; for (const [e, c] of todo.slice(0, 20)) { c._rep = 1; try { const L = await getJson(F1C + 'events/' + e.id + '/competitions/' + c.id + '/competitors?limit=40'), it = (L.items || []).filter(x => x.order >= 1); if (!it.length) continue;
+      for (const x of it) if (!AM[String(x.id)]) { try { const a = await getJson(F1C + 'athletes/' + x.id); if (a && a.displayName) AM[String(x.id)] = { id: String(x.id), displayName: a.displayName, shortName: a.shortName, lastName: a.lastName, abbreviation: a.abbreviation, flag: a.flag }; } catch (er) {} }
+      c.competitors = it.sort((a, b) => a.order - b.order).map(x => ({ id: String(x.id), order: x.order, winner: x.order === 1, athlete: AM[String(x.id)] || { displayName: '' }, vehicle: x.vehicle }));
+      c.status = { type: { id: '3', name: 'STATUS_FINAL', state: 'post', completed: true, description: 'Final', detail: 'Final', shortDetail: 'Final' } }; ch = true; if (e._y) { delete F1.agg[e._y]; delete F1.st[e._y]; } } catch (er) { c._rep = 0; } }
+  if (ch && state.league === 'f1') { const v = topView(); if (v === 'list') render(); else if (v === 'lv' && /^f1/.test(state.lv.kind)) render(); } return ch; }
 const f1Done = c => !!(c && ((c.status && c.status.type && c.status.type.completed) || (typeof f1Chq === 'function' && f1Chq(c) && (c.competitors || []).length)));
 const f1Pos = (c, aid) => { const x = c && (c.competitors || []).find(z => String(z.id) === String(aid)); return x ? x.order : null; };
 const f1Cx = e => /CANCEL/i.test(String((e.status && e.status.type && (e.status.type.name || e.status.type.description)) || '')); /* cancelled GPs disappear (like on formula1.com) → rounds renumber automatically */
@@ -5404,7 +5413,7 @@ function f1FixCirc(e, y) { const gk = f1GpKey(e.name || e.shortName || ''), L = 
   if (ok) return; e.circuit = Object.assign({}, e.circuit || {}, { fullName: r[2], id: undefined, _fix: 1 }); }
 /* the map of a corrected venue: the same circuit from another season, if ESPN has it there */
 async function f1Season(y) { y = y || f1Year(); if (F1.sb[y]) return F1.sb[y]; const j = await getJson(F1A + 'scoreboard?dates=' + y), cx = f1Cx; if (+y === f1Year()) F1.lastFull = Date.now();
-  const evs = (j.events || []).filter(e => !cx(e)).sort((a, b) => new Date(a.date) - new Date(b.date)); F1.sb[y] = evs; f1VenRemember(evs, +y); evs.forEach(e => { F1.ev = F1.ev || {}; f1FixCirc(e, +y); F1.ev[e.id] = Object.assign(e, { _y: y }); }); return evs; }
+  const evs = (j.events || []).filter(e => !cx(e)).sort((a, b) => new Date(a.date) - new Date(b.date)); F1.sb[y] = evs; f1VenRemember(evs, +y); evs.forEach(e => { F1.ev = F1.ev || {}; f1FixCirc(e, +y); F1.ev[e.id] = Object.assign(e, { _y: y }); }); if (+y >= f1Year() - 1) setTimeout(() => f1Repair(evs), 0); return evs; }
 async function f1Stand(y) { y = y || f1Year(); if (F1.st[y]) return F1.st[y]; const j = await getJson(F1S + '?season=' + y); if (Array.isArray(j.seasons) && j.seasons.length) F1.seasons = j.seasons.map(x => +x.year).filter(Boolean); const ch = j.children || []; const r = { drv: (ch.find(c => /driver/i.test(c.name)) || ch[0] || {}).standings, con: (ch.find(c => /constructor/i.test(c.name)) || ch[1] || {}).standings }; F1.st[y] = r; return r; }
 const f1SV = (en, n) => { const s = (en.stats || []).find(x => x.name === n); return s ? s.value : null; };
 const f1StMap = j => { const m = {}; ((((j || {}).splits || {}).categories) || []).forEach(c => (c.stats || []).forEach(s => { m[s.name] = { v: s.value, d: s.displayValue }; })); return m; };
@@ -5445,6 +5454,7 @@ async function f1Refresh(now, force) {
   await Promise.all(Object.keys(F1.sb).filter(y => +y >= f1Year() - 1).map(async y => { try { const j = await getJson(F1A + 'scoreboard?dates=' + y, true), evs = (j.events || []).filter(e => !f1Cx(e)).sort((a, b) => new Date(a.date) - new Date(b.date));
     evs.forEach(ne => { const oe = F1.ev[ne.id]; if (oe) (ne.competitions || []).forEach(nc => f1Keep((oe.competitions || []).find(x => String(x.id) === String(nc.id)), nc)); }); if (f1Sig(evs) === f1Sig(F1.sb[y])) return; changed = true; F1.sb[y] = evs; f1VenRemember(evs, +y); evs.forEach(e => { f1FixCirc(e, +y); F1.ev[e.id] = Object.assign(e, { _y: +y }); });
     delete F1.agg[y]; delete F1.st[y]; if (F1.tmY) delete F1.tmY[y]; F1.rdv = {}; F1.rdp = {}; F1.rd = {}; if (+y === f1Year()) F1.curY = 0; } catch (e) {} })); }
+  f1Repair(F1.sb[f1Year()] || []).catch(() => {});
   if (!changed) return; await f1ResolveY().catch(() => {});
   const v = topView(); if (v === 'list' && state.league === 'f1') { F1.scrolled = F1.selId === F1.curId ? 0 : 1; render(); } else if (v === 'lv' && /^f1/.test(state.lv.kind)) { render(); f1Load(state.lv); }
 }
