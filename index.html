@@ -1620,6 +1620,10 @@ html.tbx header .hics{margin-top:4px} /* the buttons start where the date line's
 .nwcard .nwcx{position:absolute;top:14px;right:14px;z-index:2;margin:0}
 .nwcard .nwmore{display:block;width:100%;margin:12px 0 0;padding:12px 0;border-radius:999px;border:0;background:#2c2c2e;color:#fff;font:700 17px/1.2 var(--num)}
 html.tb2 #calpop .cps{background:#1c1c1e}
+html.tbx header .hBt b:empty::before{content:'\00a0'} /* loading (NFL before its weeks arrive): the title line keeps its height */
+html.tbx.tbxf header .hBt b{font-size:var(--tbxFs) !important}
+html.tbx header .f1yb{padding:0 !important;margin:0 !important;border:0;background:none} /* F1 title starts where the other sports titles start */
+html.tbx header .hBt > .f1ys{margin-left:0 !important}
 </style>
 </head>
 <body>
@@ -6310,17 +6314,20 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
 /* Top bar 2.0: the title has ONE size for every day / week / race — the size that fits the longest one (Wednesday, Yesterday…) next to
    the four buttons — so Today and Wednesday look the same. Colorful header cards are as tall as an upcoming game card. */
 { const cv = document.createElement('canvas').getContext('2d'); let lastK = '';
-  try { const v = +localStorage.getItem('hcH_' + (localStorage.getItem('hstyle') || '')); if (v > 40) document.documentElement.style.setProperty('--hcH', v + 'px'); } catch (e) {}
+  try { const v = +localStorage.getItem('hcH_' + (localStorage.getItem('hstyle') || '')); if (v > 40) document.documentElement.style.setProperty('--hcH', v + 'px'); const f = localStorage.getItem('tbxFs_' + (localStorage.getItem('hstyle') || '')); if (f) { document.documentElement.style.setProperty('--tbxFs', f); document.documentElement.classList.add('tbxf'); } } catch (e) {}
   const fit = () => { if (!tbxOn()) return; const hd = $app.querySelector('header'), h = hd && hd.querySelector('.hBt'); if (!h) return; const b = h.querySelector(':scope > div:first-child b'), ic = h.querySelector('.hics'); if (!b || !ic) return;
     /* card height: the first upcoming game card (else any game card) */
     if (hd.classList.contains('hdA')) { const g = $app.querySelector('main [data-pre]') || $app.querySelector('main [data-game]'); const gh = g && !g.closest('.ghost') ? Math.round(g.getBoundingClientRect().height) : 0;
+      if (!(gh > 40)) { let v = 0; try { v = +localStorage.getItem('hcH_' + hStyleRaw()); } catch (e) {} const want = (v > 40 ? v : hK2() ? 96 : 82) + 'px'; if (document.documentElement.style.getPropertyValue('--hcH') !== want) document.documentElement.style.setProperty('--hcH', want); } /* no game card to measure (F1, loading, empty day): this style's height */
       if (gh > 40) { const k = 'hcH_' + hStyleRaw(); if (String(gh) !== String(document.documentElement.style.getPropertyValue('--hcH')).replace('px', '')) document.documentElement.style.setProperty('--hcH', gh + 'px'); try { if (localStorage.getItem(k) !== String(gh)) localStorage.setItem(k, String(gh)); } catch (e) {} } }
-    const st = document.getElementById('strip'), lg = state.league;
-    const labs = lg === 'f1' ? [b.textContent] : lg === 'nfl' ? [b.textContent, ...[...(st ? st.querySelectorAll('[data-hl]') : [])].map(x => x.dataset.hl)] : ['Wednesday', 'Yesterday', 'Thursday', 'Saturday', 'Tomorrow', b.textContent];
-    const room = ic.getBoundingClientRect().left - b.getBoundingClientRect().left - 8, k = labs.join('|') + room; if (k === lastK && b.style.fontSize) return; lastK = k;
-    const cs = getComputedStyle(b); b.style.fontSize = ''; const fs0 = parseFloat(getComputedStyle(b).fontSize) || 44; cv.font = `${cs.fontStyle} ${cs.fontWeight} ${fs0}px ${cs.fontFamily}`; const w = Math.max(...labs.map(t => cv.measureText(t).width + (lg === 'f1' ? 30 : 0)));
-    b.style.fontSize = (w > room && room > 60 ? Math.max(30, Math.floor(fs0 * room / w)) : fs0) + 'px'; };
-  let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; fit(); }); }).observe(document.getElementById('app'), { childList: true, subtree: true, characterData: true }); }
+    const lg = state.league; if (document.fonts && document.fonts.status !== 'loaded') { document.fonts.ready.then(() => requestAnimationFrame(fit)); return; } /* measure with the real font only */
+    const labs = ['Wednesday', 'Yesterday', 'Thursday', 'Saturday', 'Tomorrow', 'Week 18', 'Playoff W3', b.textContent]; /* one size for every sport and day — kept per style, so nothing jumps between NFL / NBA / NHL / F1 */
+    const room = ic.getBoundingClientRect().left - h.getBoundingClientRect().left - 8; if (room < 80) return; const k = hStyleRaw() + '|' + Math.round(room) + '|' + (lg === 'f1' ? b.textContent : ''); if (k === lastK) return; lastK = k;
+    const html = document.documentElement, was = html.style.getPropertyValue('--tbxFs'); html.classList.remove('tbxf'); const cs = getComputedStyle(b), fs0 = parseFloat(cs.fontSize) || 44; cv.font = `${cs.fontStyle} ${cs.fontWeight} ${fs0}px ${cs.fontFamily}`;
+    const w = Math.max(...labs.map((t, i) => cv.measureText(t).width + (lg === 'f1' && i === labs.length - 1 ? 30 : 0))), fs = (w > room ? Math.max(30, Math.floor(fs0 * room / w)) : fs0) + 'px';
+    if (lg === 'f1' && was) { html.classList.add('tbxf'); const cur = parseFloat(was); if (parseFloat(fs) >= cur) return; } /* F1 never makes the shared size bigger */
+    html.style.setProperty('--tbxFs', fs); html.classList.add('tbxf'); try { localStorage.setItem('tbxFs_' + hStyleRaw(), fs); } catch (e) {} };
+  let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; fit(); }); }).observe(document.getElementById('app'), { childList: true, subtree: true, characterData: true }); try { document.fonts.addEventListener('loadingdone', () => { lastK = ''; requestAnimationFrame(fit); }); } catch (e) {} }
 
 /* ===== Top bar 2.0: news card (header News button) + calendar button bottom right ===== */
 (() => {
