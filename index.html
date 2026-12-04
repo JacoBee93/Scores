@@ -1801,7 +1801,7 @@ function tabHTML(k) {
   const keyOf = b => b && (b.dataset.tab || b.dataset.ptab || b.dataset.ttab);
   const apply = () => { raf = 0; if (!S || !S.hz) return; const x = S.x;
     S.el.style.transform = `translate3d(${x}px,0,0)`; if (S.hp) S.hp.style.transform = `translate3d(${x}px,0,0)`; if (S.ap) S.ap.style.transform = `translate3d(${x}px,0,0)`; S.gh.forEach(g => g.style.transform = `translate3d(${x + g._off * S.P}px,0,0)`);
-    if (S.strip) { { const st = S.strip, j = S.cur + (x < 0 ? 1 : -1), f = Math.min(1, Math.abs(x) / S.P); if (st._tgt && S.items[j]) { const a0 = st._tgt(S.items[S.cur]), a1 = st._tgt(S.items[j]); st.scrollLeft = a0 + (a1 - a0) * f; } else st.scrollLeft = S.sl0 - (x / S.P) * S.iw; } /* the strip follows the swipe towards where the next item's resting place is (no push while the chosen one sits at an end) */ } }; /* the marker stays on the current item while dragging; it moves once the swipe lands (stripTo) — no flip-flop on a swipe that springs back */
+    /* the strip stays still while the finger drags (its scroll would move the day marker back and forth); it moves once the swipe lands (stripTo) */ }; /* the marker stays on the current item while dragging; it moves once the swipe lands (stripTo) — no flip-flop on a swipe that springs back */
   const stripTo = (st, to, ms) => { const s2 = st.strip; if (!s2) return; const k = st.cur + (to < 0 ? 1 : to > 0 ? -1 : 0);
     /* land exactly where the new page's strip will sit (its own resting place, ends included), so nothing shifts when it is rebuilt */
     const a = s2.scrollLeft, b = st.items[k] && s2._tgt ? s2._tgt(st.items[k]) : st.sl0 - (to / st.P) * st.iw, t0 = performance.now();
@@ -2629,7 +2629,14 @@ function cardHTML(e) {
   return `<div class="card${k2}" data-game="${e.id}" data-gl="${lgc}"${e.state === 'pre' ? ' data-pre' : ''}>${k2 ? `<div class="wm">${e.state === 'pre' ? 'UPCOMING' : e.state === 'in' ? 'LIVE' : 'FINAL'}</div>` : ''}<div class="top"><span class="${e.state === 'in' ? 'live' : ''}">${(m => e.state === 'in' && m ? `${esc(m[2])}<em>${esc(m[1])}</em>` : esc(statusText(e)))(/^\s*(\d{1,2}:\d{2}(?:\.\d)?)\s*-\s*(.+?)\s*$/.exec(statusText(e)))}</span>${(e.league || state.league) === 'nfl' && e.state !== 'in' && state.league !== 'fav' ? `<small class="ndt">${nflDay(e)}</small>` : ''}${e.league && state.league === 'fav' ? `<span class="lgt">${e.league.toUpperCase()}</span>` : ''}</div>${row(e.away)}${row(e.home)}</div>`;
 }
 
-const GIMG = new Set(), GIMP = new Map(); /* photos already loaded on a game page / being loaded */
+const GIMG = new Set(), GIMP = new Map(); /* photos / logos already loaded on a detail page / being loaded */
+/* a detail page (game / team / player) is shown only when its pictures are in — at most 2.5 s after it first could be shown */
+function imgGate(o, html, still) { const urls = [...new Set([...LGC.fix(hsSmall(html)).matchAll(/<img[^>]+src="(https?:[^"]+)"/g)].map(m => m[1]).filter(u => !GIMG.has(u)))]; if (!urls.length) return false;
+  if (!o._imgT) o._imgT = Date.now(); const age = Date.now() - o._imgT; if (age >= 2500) return false;
+  let left = urls.length; const done = () => { if (--left > 0) return; if (still()) render(); };
+  urls.forEach(u => { if (GIMG.has(u)) return done(); if (GIMP.has(u)) { GIMP.get(u).push(done); return; } GIMP.set(u, [done]); const im = new Image(); im.decoding = 'async'; const fin = () => { GIMG.add(u); const L = GIMP.get(u) || []; GIMP.delete(u); L.forEach(f => f()); }; im.onload = fin; im.onerror = fin; im.src = u; });
+  setTimeout(() => { if (still()) render(); }, 2600 - age); return true; }
+const pgLoading = (extra) => { $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main class="pgld">${extra || msg('Loading…')}</main>`; };
 function renderGame() {
   const g = state.game, e = g.ev;
   let body;
@@ -2669,11 +2676,7 @@ function renderGame() {
   }
   /* one loading screen until the page is complete: data, season leaders and the photos — no banner first, then a line, then rows, then faces */
   const ldAll = !g.sum || !g.tabInit || (g.tab === 'preview' && body.indexOf(msg('Loading…')) >= 0) || (!g.err && body === msg('Loading…'));
-  let imgWait = false; if (!ldAll) { const urls = [...new Set([...hsSmall(hero + body).matchAll(/<img[^>]+src="(https?:[^"]+)"/g)].map(m => m[1]).filter(u => !GIMG.has(u)))];
-    if (urls.length) { if (!g._imgT) g._imgT = Date.now(); if (Date.now() - g._imgT < 2500) { imgWait = true; let left = urls.length; const done = () => { if (--left > 0) return; if (state.game === g && topView() === 'game') render(); };
-        urls.forEach(u => { if (GIMG.has(u)) return done(); if (GIMP.has(u)) { GIMP.get(u).push(done); return; } GIMP.set(u, [done]); const im = new Image(); im.decoding = 'async'; const fin = () => { GIMG.add(u); const L = GIMP.get(u) || []; GIMP.delete(u); L.forEach(f => f()); }; im.onload = fin; im.onerror = fin; im.src = u; });
-        setTimeout(() => { if (state.game === g && topView() === 'game') render(); }, 2600 - (Date.now() - g._imgT)); } } }
-  if (ldAll || imgWait) { $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main class="pgld">${g.err && !g.sum ? body : msg('Loading…')}</main>`; return; }
+  if (ldAll || imgGate(g, hero + body, () => state.game === g && topView() === 'game')) { pgLoading(g.err && !g.sum ? body : ''); return; }
   $app.innerHTML = `
     <header class="d"><div class="tabs">${HDR_BHR}</div></header>
     <main>${hero}
@@ -3636,12 +3639,14 @@ function renderPlayer() {
   /* injured: a white dot with a red cross + ESPN's status (Out, Day-To-Day, Injured Reserve…) after "#88 · RW" */
   const pi = p.bio && Array.isArray(p.bio.injuries) && p.bio.injuries.find(i => i && (i.status || i.type)), pInj = pi && !/^active$/i.test(String(pi.status || '')) ? String(pi.status || (pi.type && pi.type.description) || 'Injured') : '';
   const tab = (k, l) => `<button data-ptab="${k}" class="${p.tab === k ? 'on' : ''}">${l}</button>`;
+  if (!p.done) { pgLoading(p.err ? `<div class="msg">${esc(p.err)}</div>` : ''); return; } /* one loading screen until the player is in */
   $app.innerHTML = `
     <header class="d"><div class="tabs">${HDR_BHR}</div></header>
     <main><div class="phero pp${p.bio || p.done ? '' : ' ld'}">${plogo ? d2Html(plogo, ` data-topen="${esc(ptm.id)}" data-tl="${p.league}" data-tn="${esc(ptm.displayName || '')}" data-tlogo="${esc(plogo)}"`) : p.bio ? d2Html(dk('https://a.espncdn.com/i/teamlogos/leagues/500/' + p.league + '.png'), ' data-lglogo="1"') : ''}<span class="phw"><img class="hs" src="https://a.espncdn.com/i/headshots/${p.league}/players/full/${esc(p.id)}.png" alt="" onload="this.parentNode.classList.add('ld')" onerror="this.onerror=null;this.src=SIL"></span>
       <div><div class="pname">${esc(p.name || 'Player').split(' ').map(w => /-/.test(w) ? `<span style="white-space:nowrap">${w}</span>` : w).join(' ')}</div><div class="psub">${esc(sub)}${pInj ? ` · <span class="pinj"><i class="rinj"></i>${esc(pInj)}</span>` : ''}</div></div></div>
       <div class="dtabs sm even"><button data-ptab="${p.infoSub || 'ov'}" class="${p.tab === 'ov' || p.tab === 'news' ? 'on' : ''}">Info</button>${tab('stats', 'Career')}${tab('gl', 'Gamelog')}${tab('bio', 'Bio')}</div>
       <div class="pane t">${body}</div></main>`;
+  if (!p._shown && imgGate(p, $app.innerHTML, () => state.player === p && topView() === 'player')) { pgLoading(); return; } p._shown = 1; /* (not painted yet) the photo, team logo and gamelog logos first */
   const gs = document.getElementById('glstrip'), go = gs && gs.querySelector('.on');
   if (go) gs.scrollLeft = go.offsetLeft - (gs.clientWidth - go.offsetWidth) / 2;
 }
@@ -4072,6 +4077,7 @@ function renderTeam() {
   const sseg = `<div class="seg pseg" style="max-width:240px"><button data-ttab="stats" class="${t.tab === 'stats' ? 'on' : ''}">Players</button><button data-ttab="tstats" class="${t.tab === 'tstats' ? 'on' : ''}">Team</button></div>`;
   const body0 = !t.done || (t.tab === 'tstats' && t.coreL) ? msg('Loading…') : (t.tab === 'roster' || t.tab === 'news') ? teamInfoHTML(t) : t.tab === 'sched' ? scheduleHTML(t) : t.tab === 'tstats' ? teamTabStatsHTML(t) : t.tab === 'inj' ? teamInjHTML(t) : teamStatsHTML(t);
   const body = t.done && (t.tab === 'stats' || t.tab === 'tstats') ? sseg + body0 : body0;
+  if (!t.done) { pgLoading(t.err ? `<div class="msg">${esc(t.err)}</div>` : ''); return; } /* one loading screen, no header that fills in later */
   $app.innerHTML = `
     <header class="d"><div class="tabs">${HDR_BHR}<span class="grow"></span>${(() => { const Y = brYears(t.league), y = t.sy || Y[0], ty = t.stype || 2, yl = yy => t.league === 'nfl' ? yy + '-' + String(yy + 1).slice(2) : (yy - 1) + '-' + String(yy).slice(2), lab = (yy, tt) => yl(yy) + (tt === 3 ? ' Postseason' : ' Reg. Season');
       const pk = 'po/' + t.league + '/' + t.id, PM = YHAS[pk] || {}, opts = []; Y.forEach((x, i) => { if (i > 0 && (PM[x] !== 0 || (x === y && ty === 3))) opts.push([x, 3]); opts.push([x, 2]); });
@@ -4082,6 +4088,7 @@ function renderTeam() {
       <button class="fstar ${isFav(t.league, t.id) ? 'on' : ''}" data-fav="${esc(t.id)}" data-fl="${t.league}" data-fn="${esc(h.name)}" data-flogo="${esc(h.logo)}" aria-label="Favorite team">${STAR_SVG}</button></div>
       <div class="dtabs sm even">${tab(t.infoSub || 'news', 'Info', t.tab === 'roster' || t.tab === 'news')}${tab('sched', 'Schedule')}${tab('stats', 'Stats', t.tab === 'tstats')}${tab('inj', 'Injuries')}</div>
       <div class="pane t">${body}</div></main>`;
+  if (!t._shown && imgGate(t, $app.innerHTML, () => state.team === t && topView() === 'team')) { pgLoading(); return; } t._shown = 1; /* (not painted yet) the header logo and the schedule / roster logos first */
   const ms = document.getElementById('mstrip'), on = ms && ms.querySelector('.on');
   if (on) ms.scrollLeft = on.offsetLeft - (ms.clientWidth - on.offsetWidth) / 2;
 }
