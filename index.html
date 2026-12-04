@@ -1614,11 +1614,12 @@ html.tbx header .hics{margin-top:4px} /* the buttons start where the date line's
 /* Top bar 2.0: news card over the games (from where the first card starts to above the menu) */
 .nwcard{position:fixed;z-index:70;background:var(--card);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 0 0 .5px rgba(255,255,255,.05);opacity:0;transform:translateY(8px);transition:opacity .16s ease,transform .2s cubic-bezier(.2,.8,.2,1);overflow:hidden}
 .nwcard.in{opacity:1;transform:none}
-.nwcard .nwcb{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px 12px 16px;scrollbar-width:none}
+.nwcard .nwcb{position:absolute;inset:0;overflow:hidden;overscroll-behavior:contain;padding:16px 12px 12px;scrollbar-width:none}
+.nwcard.nwsc .nwcb{overflow-y:auto;-webkit-overflow-scrolling:touch} /* scrolls only after More */
 .nwcard .nwcb::-webkit-scrollbar{display:none}
 .nwcard .nwch{font-family:var(--num);font-weight:800;font-size:24px;line-height:36px;margin:0 44px 10px 6px}
 .nwcard .nwcx{position:absolute;top:14px;right:14px;z-index:2;margin:0}
-.nwcard .nwmore{display:block;width:100%;margin:12px 0 0;padding:12px 0;border-radius:999px;border:0;background:#2c2c2e;color:#fff;font:700 17px/1.2 var(--num)}
+.nwcard .nwmore{display:block;margin:12px auto 0;padding:8px 26px;border-radius:999px;border:0;background:#2c2c2e;color:#fff;font:700 15px/1.2 var(--num)} /* small; as far from the last story as from the card's bottom (12 px) */
 html.tb2 #calpop .cps{background:#1c1c1e}
 html.tbx header .hBt b:empty::before{content:'\00a0'} /* loading (NFL before its weeks arrive): the title line keeps its height */
 html.tbx.tbxf header .hBt b{font-size:var(--tbxFs) !important}
@@ -6350,13 +6351,15 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
   const close = () => { const c = document.getElementById('nwcard'); if (c) { c.id = ''; c.classList.add('out'); c.classList.remove('in'); setTimeout(() => c.remove(), 160); } LG = ''; };
   const place = c => { const m = $app.querySelector(':scope > main'), f = m && [...m.children].find(x => x.offsetHeight > 30 && !x.classList.contains('ghost')), nav = document.querySelector('nav.lybar'), hd = $app.querySelector('header');
     const r = f ? f.getBoundingClientRect() : m ? m.getBoundingClientRect() : { top: 120, left: 10, width: innerWidth - 20 }, top = Math.max(r.top, hd ? hd.getBoundingClientRect().bottom + 8 : 0), bot = nav ? nav.getBoundingClientRect().top - 10 : innerHeight - 20;
-    Object.assign(c.style, { top: top + 'px', left: r.left + 'px', width: r.width + 'px', height: Math.max(200, bot - top) + 'px' }); };
+    const avail = Math.max(200, bot - top), b = c.querySelector('.nwcb'), open = N > 5; Object.assign(c.style, { top: top + 'px', left: r.left + 'px', width: r.width + 'px' });
+    /* 5 stories: the card is as tall as its content and does not scroll; after More it takes the space down to the menu and scrolls */
+    if (open || !b) { c.style.height = avail + 'px'; c.classList.add('nwsc'); } else { c.classList.remove('nwsc'); c.style.height = 'auto'; b.style.position = 'relative'; const h = b.scrollHeight; b.style.position = ''; c.style.height = Math.min(avail, h) + 'px'; } };
   const draw = lg => { const c = document.getElementById('nwcard'); if (!c || lg !== LG) return; const o = state.newsC[lg], nm = (NEWS_LG.find(x => x[0] === lg) || [0, lg.toUpperCase()])[1];
     const sk = '<div class="nwi nsk"><span class="nwim"></span><div class="nwt"><div class="skl"></div><div class="skl s"></div></div></div>';
     const list = !o || !o.items ? sk.repeat(5) : !o.items.length ? '<div class="nwi nmn">No news available</div>' : o.items.slice(0, N).map((a, i) => { const im = a.images && a.images.find(x => x && (x.url || x.href)), src = im ? (im.url || im.href) : '';
       return `<div class="nwi" data-news="${i}" data-nk="lg:${lg}">${src ? `<img class="nwim" src="${esc(src)}" alt="" decoding="sync" onerror="this.style.visibility='hidden'">` : '<span class="nwim"></span>'}<div class="nwt"><div class="nwh">${esc(a.headline)}</div><div class="nwd">${esc(agoTxt(a.published || a.lastModified))}</div></div></div>`; }).join('');
     const more = o && o.items && o.items.length > N ? '<button class="nwmore" data-nwmore>More</button>' : '';
-    const b = c.querySelector('.nwcb'), sc = b.scrollTop; b.innerHTML = `<div class="nwch">${esc(nm)} News</div><div class="nws">${list}</div>${more}`; b.scrollTop = sc; };
+    const b = c.querySelector('.nwcb'), sc = b.scrollTop; b.innerHTML = `<div class="nwch">${esc(nm)} News</div><div class="nws">${list}</div>${more}`; place(c); b.scrollTop = sc; };
   window.nwcDraw = draw;
   const open = () => { const lg = lgNow(); if (!lg || lg === 'news') return; if (LG === lg) return close(); close(); LG = lg; N = 5;
     const c = document.createElement('div'); c.id = 'nwcard'; c.className = 'nwcard'; c.innerHTML = '<button class="artx nwcx" data-nwcx aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="nwcb"></div>';
