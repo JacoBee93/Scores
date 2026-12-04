@@ -1606,6 +1606,7 @@ html.f12x .f1big .kv.k2:not(.kld){visibility:hidden} /* shown once placed */
 
 /* Cards 2.0 (hidden menu): the older grey cards on the home screens – Classic cards, and in the Colorful styles only the black ones (cards with team colours keep them) */
 html.tb2 .stkw.v-list ~ main{--card:#1c1c1e}
+html:not(.stb) header.lyc:not(.hdA) .hsc .dy{width:calc((100vw - 20px) / 7) !important} /* Classic: 7 whole days / weeks across, the chosen one in the middle */
 </style>
 </head>
 <body>
@@ -1749,7 +1750,9 @@ document.addEventListener('touchstart', e => { const tw = e.target && e.target.c
 try { document.fonts && document.fonts.ready.then(() => { try { twSnap(); } catch (e) {} }); } catch (e) {}
 function zebra(root) {
   (root || $app).querySelectorAll('table.nfx, table.fx, table.lbt, table.gst, table.ros, table.sch').forEach(tb => { const bd = tb.tBodies[0]; if (!bd) return; let z = false, last = false;
-    [...bd.rows].forEach(r => { if (r.classList.contains('tot')) { r.classList.remove('zb'); return; } if (r.classList.contains('csub')) { r.classList.toggle('zb', last); return; } if (r.classList.contains('hid')) return; r.classList.toggle('zb', z); last = z; z = !z; }); });
+    [...bd.rows].forEach(r => { if (r.classList.contains('tot')) { r.classList.remove('zb'); return; } if (r.classList.contains('csub')) { r.classList.toggle('zb', last); return; } if (r.classList.contains('hid')) return; r.classList.toggle('zb', z); last = z; z = !z; });
+    /* first row: the same space above as below, so the name and numbers sit in the middle of the row */
+    const f = bd.rows[0]; if (f && !f._fp) { f._fp = 1; const cs = [...f.cells].map(c => { const k = getComputedStyle(c); return [c, parseFloat(k.paddingTop) || 0, parseFloat(k.paddingBottom) || 0]; }); cs.forEach(([c, t, b]) => { if (t > b + .5) c.style.paddingTop = b + 'px'; }); } });
 }
 function markSort(root) {
   (root || document).querySelectorAll('table').forEach(tb => { const th = tb.tHead; if (!th || !th.rows.length) return; const hr = th.rows[th.rows.length - 1];
@@ -2088,6 +2091,14 @@ async function loadRound(g) {
     const R = { nba: ['First Round', 'Conference Semifinals', 'Conference Finals', 'NBA Finals'], nhl: ['First Round', 'Second Round', 'Conference Finals', 'Stanley Cup Final'] }[lg];
     g.rnd = R[r] + (n ? ' · Game ' + n : ''); if (state.game === g && topView() === 'game') render(); } catch (er) {}
 }
+/* NFL box score positions: from the two team rosters (cached 12 h) */
+async function nflPos(g, comp) {
+  const ids = ((comp && comp.competitors) || []).map(c => c.team && c.team.id).filter(Boolean); if (!ids.length) return;
+  const M = new Map(); const walk = a => { if (!a) return; if (Array.isArray(a)) return a.forEach(walk); if (a.items) return walk(a.items); if (a.id && a.position && a.position.abbreviation) M.set(String(a.id), a.position.abbreviation); };
+  const P = Promise.allSettled(ids.map(id => getJson(API + LEAGUES.nfl.path + '/teams/' + id + '/roster'))).then(rs => { rs.forEach(r => r.status === 'fulfilled' && walk(r.value && r.value.athletes)); g.posM = M; return true; });
+  const ok = await Promise.race([P, new Promise(r => setTimeout(() => r(false), 1500))]);
+  if (!ok) P.then(() => { if (state.game === g && topView() === 'game') render(); });
+}
 async function loadGame() {
   const g = state.game; if (!g) return;
   try {
@@ -2099,6 +2110,7 @@ async function loadGame() {
     if (!g.h2h && g.ev && !g.ncaa) loadH2H(g); /* loaded with the page, so switching to it doesn't jump */
     if (!g.tabInit) { g.tabInit = true; g.tab = g.ev && g.ev.state === 'pre' && !g.ncaa ? 'preview' : 'summary'; }
     if (g.ncaa) { if (state.game === g && topView() === 'game') render(); return; }
+    if (g.league === 'nfl' && !g.posM) await nflPos(g, comp); /* positions under the box score names (the summary has none) — waits up to 1.5 s, so the rows don't grow later */
     else if (g.ev && g.ev.state !== 'pre' && g.tab === 'preview' && !g.tabSet) g.tab = 'summary';
     if (g.ev && !g.rnd && !g.rndL) loadRound(g);
     if (g.ev && !g.ts && !g.tsLoading) loadPreviewStats(g);
@@ -2409,13 +2421,15 @@ function stripWire() { if (stbOn()) { const s = document.getElementById('strip')
   /* pointer for a scroll position: the middle of the strip; near the ends (where the middle can't reach the first / last
      items) it runs on at 1.5× over a zone twice as long, so every item has its own resting place (snap point) */
   const vcAt = sl => { const W = s.clientWidth, maxS = Math.max(0, s.scrollWidth - W), L0 = bs(), f = L0[0], l = L0[L0.length - 1]; let c = sl + W / 2; if (!f) return c;
-    const H1 = W / 2 - pos(f), H2 = pos(l) - (s.scrollWidth - W / 2), r = maxS - sl, G1 = Math.min(2 * H1, maxS / 2), G2 = Math.min(2 * H2, maxS / 2);
+    const H1 = W / 2 - pos(f), H2 = pos(l) - (s.scrollWidth - W / 2), r = maxS - sl, CL = !document.documentElement.classList.contains('stb'), G1 = CL ? Math.min(H1, maxS / 2, s._iw || H1) : Math.min(2 * H1, maxS / 2), G2 = CL ? Math.min(H2, maxS / 2, s._iw || H2) : Math.min(2 * H2, maxS / 2);
     if (H1 > 0 && G1 > 0 && sl < G1) c -= H1 * (1 - sl / G1); if (H2 > 0 && G2 > 0 && r < G2) c += H2 * (1 - r / G2); return c; };
   const vc = () => vcAt(s.scrollLeft);
   const slFor = p => { const maxS = Math.max(0, s.scrollWidth - s.clientWidth); let lo = 0, hi = maxS; if (vcAt(0) >= p) return 0; if (vcAt(maxS) <= p) return maxS; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (vcAt(m) < p) lo = m; else hi = m; } return (lo + hi) / 2; };
   /* snap points: invisible markers at each item's resting place (the items themselves no longer snap) */
   /* resting place of an item: near either end the strip sits fully at the end (no half item peeking in); the chosen one stays marked */
-  const restOf = b => { pos(b); const L = bs(), i = L.indexOf(b), n = L.length, maxS = Math.max(0, s.scrollWidth - s.clientWidth), k = Math.floor(Math.round(s.clientWidth / (s._iw || 1)) / 2); if (n > 2 * k + 1 && i >= 0) { if (i <= k) return 0; if (i >= n - 1 - k) return maxS; } return slFor(pos(b)); };
+  const restOf = b => { pos(b); const L = bs(), i = L.indexOf(b), n = L.length, maxS = Math.max(0, s.scrollWidth - s.clientWidth), CL = !document.documentElement.classList.contains('stb'), k = CL ? Math.floor(Math.floor((s.clientWidth + 1) / (s._iw || 1)) / 2) : Math.floor(Math.round(s.clientWidth / (s._iw || 1)) / 2); if (n > 2 * k + 1 && i >= 0) { if (i <= k) return 0; if (i >= n - 1 - k) return maxS; }
+    /* Classic: the chosen item sits exactly in the middle, with whole items around it */
+    if (CL) return Math.max(0, Math.min(maxS, pos(b) - s.clientWidth / 2)); return slFor(pos(b)); };
   let SW = ''; const snaps = () => { const w = s.scrollWidth + ':' + s.clientWidth; if (w === SW) return; SW = w; s.querySelectorAll(':scope > .snp').forEach(x => x.remove()); const W = s.clientWidth, fr = document.createDocumentFragment();
     bs().forEach(b => { const m = document.createElement('i'); m.className = 'snp'; m.style.left = (restOf(b) + W / 2).toFixed(1) + 'px'; fr.appendChild(m); }); s.appendChild(fr); };
   s._tgt = b => { snaps(); return restOf(b); };
@@ -3077,7 +3091,7 @@ function statsHTML(g) {
       const ath = (grp.athletes || []).filter(a => a.athlete && a.stats && a.stats.length);
       if (!ath.length) return;
       const rows = ath.map(a => ({ id: a.athlete.id, name: a.athlete.displayName || '', short: a.athlete.shortName || a.athlete.displayName || '',
-        pos: (a.athlete.position && a.athlete.position.abbreviation) || '', jersey: a.athlete.jersey || '', ti: idx, vals: a.stats }));
+        pos: (a.athlete.position && a.athlete.position.abbreviation) || (g.posM && g.posM.get(String(a.athlete.id))) || '', jersey: a.athlete.jersey || '', ti: idx, vals: a.stats }));
       let L2 = labels, tots = rows.length > 1 && grp.totals && grp.totals.length ? grp.totals : null;
       if (grp.name === 'defensive' && !labels.includes('FF')) {
         const ff = ffCounts(g, t), qi = labels.indexOf('QB HTS'), ti = labels.indexOf('TD'), at = qi >= 0 ? qi + 1 : ti >= 0 ? ti : labels.length;
