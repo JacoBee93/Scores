@@ -1951,7 +1951,7 @@ const IDB = (() => { let pr = null; const open = () => pr || (pr = new Promise(r
 setTimeout(() => { IDB.del('f1persist9'); try { if (Date.now() - (+localStorage.getItem('idbPr') || 0) < 864e5) return; localStorage.setItem('idbPr', Date.now()); } catch (e) {} (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => IDB.prune()); }, 25000); /* well after the start: the tidy-up reads every entry */
 document.addEventListener('touchstart', e => { const t = e.target && e.target.closest && e.target.closest('[data-player],[data-game],[data-topen]'); if (!t) return; const d = t.dataset, pre = u => getJson(u).catch(() => null);
   try {
-    if (d.player && LEAGUES[d.pl]) { const b = WEB + LEAGUES[d.pl].path + '/athletes/' + d.player; pre(b); pre(b + '/gamelog'); pre(b + '/stats'); }
+    if (d.player && LEAGUES[d.pl]) { const b = WEB + LEAGUES[d.pl].path + '/athletes/' + d.player; pre(b); pre(b + '/gamelog'); pre(b + '/stats'); /* the photo too: the page waits for it, so start it with the finger down */ try { const m = /src="([^"]+)"/.exec(LGC.fix(hsSmall(`<img src="https://a.espncdn.com/i/headshots/${d.pl}/players/full/${d.player}.png">`))); const u = m && m[1]; if (u && !GIMG.has(u) && !GIMP.has(u)) { GIMP.set(u, []); const im = new Image(); im.decoding = 'async'; const fin = () => { GIMG.add(u); const L = GIMP.get(u) || []; GIMP.delete(u); L.forEach(f => f()); }; im.onload = fin; im.onerror = fin; im.src = u; } } catch (er) {} }
     else if (d.game && LEAGUES[d.gl]) pre(API + LEAGUES[d.gl].path + '/summary?event=' + d.game);
     else if (d.topen && LEAGUES[d.tl]) { const b = API + LEAGUES[d.tl].path + '/teams/' + d.topen; pre(b); pre(b + '/roster'); pre(b + '/schedule'); }
   } catch (x) {} }, { passive: true, capture: true });
@@ -1993,7 +1993,7 @@ async function netJson(url, fresh) { const u = fresh || forceNow() ? url + (url.
 async function getJson(url, fresh) {
   const force = forceNow();
   let rec = JC.get(url);
-  if (!rec && !force) { rec = await Promise.race([IDB.get(url), new Promise(z => setTimeout(() => z(null), 250))]); if (rec) jcSet(url, rec); } /* a busy disk cache (big writes, the daily tidy-up) must never hold the network back */
+  if (!rec && !force) { rec = await Promise.race([IDB.get(url), new Promise(z => setTimeout(() => z(null), 120))]); if (rec) jcSet(url, rec); } /* a busy disk cache (big writes, the daily tidy-up) must never hold the network back */
   let age = rec ? Date.now() - rec.t : 1e15;
   if (rec && age > 5 * MIN && rec.ttl > 5 * MIN && /racing\/leagues\/f1\/.*\/competitors\/\d+\/statistics/.test(url) && f1StNoTime(rec.d)) { rec.ttl = 0; }
   if (rec && !force && age < rec.ttl) return rec.d;
