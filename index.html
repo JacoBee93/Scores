@@ -1726,7 +1726,7 @@ function stickTop(v) {
   const fit = () => { sp.style.height = w.offsetHeight + 'px'; }; fit(); try { if (window._stkRO) window._stkRO.disconnect(); window._stkRO = new ResizeObserver(fit); window._stkRO.observe(w); } catch (e) {}
 }
 function tblAlign(root) {
-  (root || $app).querySelectorAll('.pane').forEach(pn => {
+  const R0 = root || $app; [...(R0.matches && R0.matches('.pane') ? [R0] : []), ...R0.querySelectorAll('.pane')].forEach(pn => { /* the swipe ghost IS a .pane: align it too (it wasn't — its columns sat elsewhere and jumped when the page landed) */
     const G = [...pn.querySelectorAll('table.gst')]; const by = {};
     G.forEach(tb => { const hr = tb.tHead && tb.tHead.rows[0]; if (hr) (by[hr.cells.length] = by[hr.cells.length] || []).push(tb); });
     Object.values(by).forEach(list => { if (list.length < 2) return; list.forEach(tb => [...tb.tHead.rows[0].cells].forEach(c => { c.style.width = ''; c.style.minWidth = ''; }));
