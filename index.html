@@ -1628,6 +1628,14 @@ html.tbx header .hBt > .f1ys{margin-left:0 !important}
 #app:has(> main.pgld) > .hpw{display:none} /* game page still loading: no Home pill yet (it comes with the rest) */
 /* loading: the spinner appears at once, without a fade, so a re-draw while loading doesn't blink */
 .msg.ld{animation:none !important}
+em.fl.pen{background:#e5484d}
+em.fl.pen + em.fl{margin-left:6px}
+/* live race: pit stops column (after the gap) */
+.f2r u.pit{order:9;flex:none;width:30px;margin-left:10px;display:flex;flex-direction:column;align-items:center;text-decoration:none;line-height:1}
+.f2r u.pit b{font-size:17px;font-weight:700;color:#fff}
+.f2r u.pit small{font-size:9px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.45);margin-top:2px}
+.sch.sch-nhl .rg.rgw:not(.w3) .sc2:not(.tmc){grid-template-columns:24px 8px 24px} /* NHL: room for 10+ goals, the dash stays in one line for every row */
+.f2r em.fl.pen,em.fl.pen{background:#e5484d !important}
 </style>
 </head>
 <body>
@@ -1748,6 +1756,10 @@ function glDash(root) { (root || $app).querySelectorAll('table.gl2').forEach(tb 
 function tNudge(root) { if (!document.documentElement.classList.contains('fbar')) return;
   (root || document).querySelectorAll('.seg button, .dtabs button, .ybtn, .hpill, .cl, .lpm button, .msg button, .cmpclr, .ylist button').forEach(b => { [...b.childNodes].forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) { const sp = document.createElement('span'); sp.className = 'tnud'; n.replaceWith(sp); sp.appendChild(n); } }); }); }
 /* wide tables: a sideways scroll always stops on a column edge right after the sticky first column – never half a column hidden under it */
+/* a name with its position after it (NHL / NFL box score, team stats): the name is shortened so the position always fits next to it */
+function nmFit(root) { (root || $app).querySelectorAll('td.n > .pn + small').forEach(sm => { const pn = sm.previousElementSibling, td = sm.parentNode; if (!pn || !td) return; pn.style.maxWidth = '';
+  const cs = getComputedStyle(td), room = td.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - sm.offsetWidth - (parseFloat(getComputedStyle(sm).marginLeft) || 0) - 1;
+  if (room > 30 && pn.offsetWidth > room) pn.style.maxWidth = Math.floor(room) + 'px'; }); }
 function twSnap(root) { (root || $app).querySelectorAll('.tw').forEach(tw => { const tb = tw.querySelector('table'), n = tb && tb.querySelector('thead th.n, tbody td.n'); if (!n) { tw.classList.remove('snp'); return; }
   /* wide tables: the name column has ONE width everywhere (150 px, long names get shortened); the scroll end lands on a column edge thanks to a little empty space after the last column */
   const cs = [...tb.querySelectorAll(':scope > colgroup > col')], wide = /max\(100%/.test(tb.style.width || tb._w0 || '');
@@ -1809,7 +1821,7 @@ function tabHTML(k) {
     const a = s2.scrollLeft, b = st.items[k] && s2._tgt ? s2._tgt(st.items[k]) : st.sl0 - (to / st.P) * st.iw, t0 = performance.now();
     if (st.items[k]) { st.items.forEach(x => x.classList.remove('on')); st.items[k].classList.add('on'); }
     if (to && st.items[k] && state.league !== 'f1') hTitleSet(st.items[k]); /* the header title follows at once, not after the re-render */
-    const f = now => { const u = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - u, 3); s2.scrollLeft = a + (b - a) * e; if (u < 1 && st.strip) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+    const tok = s2._sa = (s2._sa || 0) + 1; const f = now => { if (s2._sa !== tok) return; /* a newer move (or the landing) took over */ const u = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - u, 3); s2.scrollLeft = a + (b - a) * e; if (u < 1 && st.strip) requestAnimationFrame(f); }; requestAnimationFrame(f); };
   const anim = (st, to, ms, done) => { const els = [st.el, ...st.gh].concat(st.hp ? [st.hp] : [], st.ap ? [st.ap] : []); if (st.hp) st.hp.style.transform = `translate3d(${to}px,0,0)`; if (st.ap) st.ap.style.transform = `translate3d(${to}px,0,0)`;
     els.forEach(e => { e.style.transition = `transform ${ms}ms cubic-bezier(.2,.8,.2,1)`; });
     st.el.style.transform = `translate3d(${to}px,0,0)`; st.gh.forEach(g => g.style.transform = `translate3d(${to + g._off * st.P}px,0,0)`);
@@ -1819,7 +1831,7 @@ function tabHTML(k) {
   const ghost = (st, html, off) => { const g = document.createElement('div'); g.className = st.cls + ' ghost'; g._off = off;
     g.style.cssText = `position:absolute;top:${(st.el.getBoundingClientRect().top - st.el.parentNode.getBoundingClientRect().top) + window.scrollY}px;left:${st.el.offsetLeft}px;width:${st.W}px;min-height:${st.mode === 'day' ? Math.max(st.el.offsetHeight, window.innerHeight) : 0}px;margin:0;pointer-events:none;will-change:transform;transform:translate3d(${off * st.P}px,0,0)`;
     g.style.setProperty('margin', '0', 'important'); if (st.mode === 'day') { const cs = getComputedStyle(st.el); g.style.padding = cs.padding; g.style.boxSizing = 'border-box'; }
-    g.innerHTML = html; try { twEdge(g); tb2Fix(g); relabel(g); markSort(g); zebra(g); dashAlign(g); pmAlign(g); } catch (e) {} try { tNudge(g); } catch (e) {} st.el.parentNode.appendChild(g); try { tblAlign(g.parentNode); twSnap(g); alignGrp(g); if (st.mode !== 'day') addGlossary(topView(), g); } catch (e) {} try { glDash(g); stnFit(g); if (g.querySelector('.f1big')) f1TitleFit(g); } catch (e) {} if (st.mode !== 'day' && g.querySelector('.nws')) { const h = window._ovH || +(localStorage.getItem('ovH') || 0) || 415; g.style.minHeight = h + 'px'; g.classList.add('nwp'); } else if (st.mode !== 'day' && g.querySelector('tr.nomore')) { const h = window._ovH || +(localStorage.getItem('ovH') || 0); if (h > 200) g.style.minHeight = h + 'px'; }
+    g.innerHTML = html; st.el.parentNode.appendChild(g); /* the ghost gets exactly the same finishing steps, in the same order, as the real page (render) — otherwise its table columns sat a few px elsewhere and jumped when the page landed */ { const F = [() => relabel(g), () => twEdge(g), () => tb2Fix(g), () => alignGrp(g), () => markSort(g), () => zebra(g), () => dashAlign(g), () => pmAlign(g), () => tNudge(g), () => glDash(g), () => stnFit(g), () => tblAlign(g), () => twSnap(g), () => nmFit(g), () => { if (st.mode !== 'day') addGlossary(topView(), g); }, () => { if (g.querySelector('.f1big')) f1TitleFit(g); }]; F.forEach(f => { try { f(); } catch (e) {} }); } if (st.mode !== 'day' && g.querySelector('.nws')) { const h = window._ovH || +(localStorage.getItem('ovH') || 0) || 415; g.style.minHeight = h + 'px'; g.classList.add('nwp'); } else if (st.mode !== 'day' && g.querySelector('tr.nomore')) { const h = window._ovH || +(localStorage.getItem('ovH') || 0); if (h > 200) g.style.minHeight = h + 'px'; }
     st.gh.push(g);
     if (st.hp) { const c = st.hp.cloneNode(true); c._off = off; c.classList.add('ghost'); const day = st.hpGap == null; c.style.cssText = `position:absolute;left:${day ? st.hp.offsetLeft : g.offsetLeft}px;width:${day ? st.hp.offsetWidth : g.offsetWidth}px;top:${day ? st.hpTop : g.offsetTop + g.offsetHeight + st.hpGap}px;margin:0;pointer-events:none;will-change:transform;transform:translate3d(${off * st.P}px,0,0)`; st.el.parentNode.appendChild(c); st.gh.push(c); } };
   document.addEventListener('touchcancel', () => { const st = S; S = null; if (!st || !st.hz) return; if (raf) { cancelAnimationFrame(raf); raf = 0; } anim(st, 0, 200, () => cleanup(st)); }, { passive: true });
@@ -1865,7 +1877,7 @@ function tabHTML(k) {
     const vel = (st.x - (st.lx || 0)) / Math.max(1, (st.tt || 0) - (st.lt || 0)), dir = st.x < 0 ? 1 : -1, j = st.cur + dir;
     const go = j >= 0 && j < st.items.length && (Math.abs(st.x) > st.W * .22 || (Math.abs(vel) > .45 && Math.sign(vel) === Math.sign(st.x)));
     if (!go) { anim(st, 0, 220, () => cleanup(st)); return; }
-    anim(st, -dir * st.P, 240, () => { if (st.mode === 'day') { st.items.forEach(b => b.classList.remove('on')); st.items[j].classList.add('on'); window._noStripAnim = 1; const s2 = st.strip; if (s2 && s2._tgt) { s2._u = 0; s2._tap = null; s2.scrollLeft = s2._tgt(st.items[j]); } } /* the strip is exactly on the new item before it is opened: a strip still rolling (quick flick) made the click roll it again, and the marker ran to the wrong day on the way */ window._noSlide = 1; { const ap = document.getElementById('artpop'); if (ap) { ap.remove(); document.body.style.overflow = ''; } } st.items[j].click(); cleanup(st); if (st.mode === 'tab' && window._forceY) window._forceY(0); /* the new tab sits exactly at the top; nothing may nudge it a few px afterwards */ });
+    anim(st, -dir * st.P, 240, () => { if (st.mode === 'day') { st.items.forEach(b => b.classList.remove('on')); st.items[j].classList.add('on'); window._noStripAnim = 1; const s2 = st.strip; if (s2 && s2._tgt) { s2._sa = (s2._sa || 0) + 1; /* stop the rolling animation: its late frames rolled the strip back and forth */ s2._u = 0; s2._tap = null; s2.scrollLeft = s2._tgt(st.items[j]); } } /* the strip is exactly on the new item before it is opened: a strip still rolling (quick flick) made the click roll it again, and the marker ran to the wrong day on the way */ window._noSlide = 1; { const ap = document.getElementById('artpop'); if (ap) { ap.remove(); document.body.style.overflow = ''; } } st.items[j].click(); cleanup(st); if (st.mode === 'tab' && window._forceY) window._forceY(0); /* the new tab sits exactly at the top; nothing may nudge it a few px afterwards */ });
   }, { passive: true });
 })();
 (() => { let tm = null, st = null, ready = null, x0 = 0, y0 = 0, HOLD = 1000;
@@ -2353,7 +2365,7 @@ function render() {
   if (window._restoreKey && (window._restoreKey !== location.hash || window._restoreVK !== snapVK())) window._restoreKey = null;
   if (window._restoreKey != null && window._restoreKey === location.hash && window._restoreVK === snapVK()) { window._restoreKey = null; state.lastView = viewKey(); window.scrollTo(0, window._restoreY || 0); window._backPend = false; requestAnimationFrame(() => { try { detLock(); listLock(); } catch (e) {} }); return; }
   const key = viewKey(), same = key === state.lastView, back = window._backH === location.hash && Date.now() - (window._backT || 0) < 4000, y = same ? (back && window._backPend && window.scrollY < window._backY ? window._backY : window.scrollY) : (back ? (window._backPend = true, window._backY || 0) : (window._backPend = false, 0)), v = topView();
-  const twSig = x => { const r = x.querySelector('tbody tr'); return (x.querySelector('thead') || x).textContent.slice(0, 80) + '|' + (r ? r.textContent.slice(0, 40) : ''); }, tws = same && !window._twReset ? [...document.querySelectorAll('.tw')].map(x => [twSig(x), x.scrollLeft]) : null; window._twReset = 0; /* a table keeps its sideways position only if it is the SAME table (other team in the box score → from the start) */
+  const twSig = x => { const ns = [...x.querySelectorAll('tbody tr')].map(r => (r.cells[0] ? r.cells[0].textContent : '').trim()).sort().join(','); return (x.querySelector('thead') || x).textContent.slice(0, 80) + '|' + ns.slice(0, 400); }, /* same table = same header + same rows in ANY order: a re-sort keeps its sideways scroll, another team's table doesn't */ tws = same && !window._twReset ? [...document.querySelectorAll('.tw')].map(x => [twSig(x), x.scrollLeft]) : null; window._twReset = 0; /* a table keeps its sideways position only if it is the SAME table (other team in the box score → from the start) */
   if (v === 'player') renderPlayer(); else if (v === 'game') renderGame(); else if (v === 'team') renderTeam();
   else if (v === 'lv') renderLV(); else if (v === 'cmp') renderCompare(); else if (v === 'search') renderSearch(); else renderList();
   state.lastView = key;
@@ -2390,6 +2402,7 @@ function render() {
   try { stnFit(); } catch (e) {}
   try { tblAlign(); } catch (e) {}
   try { twSnap(); } catch (e) {}
+  try { nmFit(); } catch (e) {}
   try { stickTop(v); } catch (e) {}
   try { const pn = $app.querySelector('.pane'); if (pn && v === 'player' && state.player && state.player.tab === 'ov' && state.player.done && pn.querySelector('.ssum') && pn.querySelector('.glsec') && !pn.querySelector('tr.nomore')) { const h = pn.offsetHeight; if (h > 200) { window._ovH = h; try { localStorage.setItem('ovH', String(h)); } catch (e) {} } }
     const nwOn = (v === 'player' && state.player && (state.player.tab === 'news' || (state.player.tab === 'ov' && state.player.done && !(pn && pn.querySelector('.ssum') && pn.querySelector('.glsec') && !pn.querySelector('tr.nomore'))))) || (v === 'team' && state.team && state.team.tab === 'news'); if (pn && nwOn) { const h = window._ovH || +(localStorage.getItem('ovH') || 0) || 415; if (h > 200) pn.style.minHeight = h + 'px'; if (pn.querySelector('.nws')) pn.classList.add('nwp'); } } catch (e) {}
@@ -4526,9 +4539,9 @@ const STD_COLS = {
   nba: [['W', ['wins']], ['L', ['losses']], ['PCT', ['winpercent']], ['HOME', ['home']], ['AWAY', ['road', 'away']], ['DIV', ['vsdiv', 'vs. div.', 'division']], ['CONF', ['vsconf', 'vs. conf.', 'conference']], ['PPG', ['avgpointsfor']], ['OPP PPG', ['avgpointsagainst']], ['DIFF', ['differential', 'pointdifferential']], ['STRK', ['streak']], ['L10', ['lasttengames', 'last ten games', 'l10']]],
   nhl: [['GP', ['gamesplayed']], ['W', ['wins']], ['L', ['losses']], ['OTL', ['otlosses', 'overtimelosses']], ['RW', ['regulationwins']], ['PTS', ['points']], ['GF', ['pointsfor']], ['GA', ['pointsagainst']], ['DIFF', ['differential', 'pointdifferential']], ['HOME', ['home']], ['AWAY', ['road', 'away']], ['L10', ['lasttengames', 'last ten games', 'l10']], ['STRK', ['streak']]]
 };
-state.lvC = {}; state.athC = lsGet('athc', 7 * 864e5) || {};
+state.lvC = {}; state.athC = lsGet('athc2', 7 * 864e5) || {}; /* keys carry the league (ids repeat across leagues: NHL 939 Thornton ≠ NFL 939 Harrison) */
 let _athSave = null;
-const saveAth = () => { clearTimeout(_athSave); _athSave = setTimeout(() => { const o = {}; Object.entries(state.athC).slice(-600).forEach(([k, a]) => { if (a && a.displayName) o[k] = { id: a.id, displayName: a.displayName, shortName: a.shortName, jersey: a.jersey, position: a.position && { abbreviation: a.position.abbreviation }, headshot: a.headshot && { href: a.headshot.href } }; }); lsSet('athc', o); }, 800); };
+const saveAth = () => { clearTimeout(_athSave); _athSave = setTimeout(() => { const o = {}; Object.entries(state.athC).slice(-600).forEach(([k, a]) => { if (a && a.displayName) o[k] = { id: a.id, displayName: a.displayName, shortName: a.shortName, lastName: a.lastName, team: a.team && a.team.$ref ? { $ref: a.team.$ref } : undefined, jersey: a.jersey, position: a.position && { abbreviation: a.position.abbreviation }, headshot: a.headshot && { href: a.headshot.href } }; }); lsSet('athc2', o); }, 800); };
 const athTid = (a, lg) => { let tid = a.teamId || (a.team && a.team.id); if (!tid && a.teamShortName) { const tm = (state.teamList[lg] || []).find(z => z.abbr === a.teamShortName); if (tm) tid = tm.id; } return tid ? String(tid) : ''; };
 const NHLQ = {};
 async function nhlGoalieQual(sy) {
@@ -4557,7 +4570,7 @@ async function loadLV() {
   if (state.lvC[key] && !(v.mode === 'br' && state.lvC[key].ts && Date.now() - state.lvC[key].ts > 3e5)) return;
   /* league stats / standings: the last result is kept on disk → shown at once on the next launch, refreshed quietly when older than 20 min */
   const per = (v.kind === 'lstats' || v.kind === 'standings') && v.mode !== 'br' && v.mode !== 'po';
-  if (per && !state.lvC[key] && !forceNow()) { state.lvC[key] = { loading: true }; const r = await IDB.get('lvc:' + key0).catch(() => null);
+  if (per && !state.lvC[key] && !forceNow()) { state.lvC[key] = { loading: true }; const r = await IDB.get('lvc2:' + key0).catch(() => null);
     if (r && r.d && Date.now() - r.t < 12 * HR) { await Promise.race([ensureTeams(v.league).catch(() => {}), new Promise(z => setTimeout(z, 2000))]); /* team colours / names of the tiles come with the team list – show the tiles with them, not grey first */ state.lvC[key0] = r.d; if (state.lv === v && topView() === 'lv') render(); if (!(state.teamList[v.league] || []).length) ensureTeams(v.league).then(() => { if (state.lv === v && topView() === 'lv') render(); }).catch(() => {}); if (Date.now() - r.t < 20 * MIN) return; bg = true; key = 'bg:' + key0; } }
   state.lvC[key] = { loading: true };
   const L = LEAGUES[v.league], parts = L.path.split('/');
@@ -4603,7 +4616,8 @@ async function loadLV() {
         PA = v.league === 'nba' ? getJson('https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete?region=us&lang=en&contentorigin=espn&isqualified=true&limit=1000&page=1&seasontype=2' + (v.sy ? '&season=' + v.sy : '')).catch(() => null) : null,
         PG = v.league === 'nhl' && cats.some(c => /savePct|savePercentage|goalsAgainstAverage|avgGoalsAgainst/i.test(String(c.name))) ? nhlGoalieQual(v.sy).catch(() => null) : null;
       let i = 0;
-      const worker = async () => { while (i < all.length) { const r = all[i++]; const id = (r.ref.match(/athletes\/(\d+)/) || [])[1]; try { r.a = state.athC[id] || (state.athC[id] = await getJson(String(r.ref).replace(/^http:/, 'https:'))); } catch (e) { r.a = { id, displayName: '' }; } } };
+      const worker = async () => { while (i < all.length) { const r = all[i++]; const id = (r.ref.match(/athletes\/(\d+)/) || [])[1], sy = v.sy && (r.ref.match(/seasons\/(\d+)\//) || [])[1], ck = v.league + ':' + id + (sy ? '@' + sy : ''); try { r.a = state.athC[ck] || (state.athC[ck] = await getJson(String(r.ref).replace(/^http:/, 'https:'))); } catch (e) { r.a = { id, displayName: '' }; }
+        /* a past season: the team he played for THAT season (ESPN's leader list gives his latest team — Brady 2005 'Buccaneers') */ if (sy) { const tm = ((r.a && r.a.team && r.a.team.$ref) || '').match(/teams\/(\d+)/); if (tm) r.tid = [0, tm[1]]; } } };
       await Promise.all(Array.from({ length: 8 }, worker));
       saveAth();
       if (v.league === 'nba') { const tc = cats.find(c => /three|3p/i.test(String(c.name)) && /made/i.test(String(c.name)) && !/pergame|^avg/i.test(String(c.name)));
@@ -4636,7 +4650,7 @@ async function loadLV() {
   } catch (e) { state.lvC[key] = { err: 'Failed to load data (' + (e.message || e) + ').' }; }
   const res = state.lvC[key], ok = res && !res.err && !res.loading;
   if (bg) { delete state.lvC[key]; if (!ok) return; state.lvC[key0] = res; } /* background refresh: swap only a good result */
-  if (per && ok) try { IDB.put('lvc:' + key0, { t: Date.now(), ttl: 20 * MIN, d: res }); } catch (e) {}
+  if (per && ok) try { IDB.put('lvc2:' + key0, { t: Date.now(), ttl: 20 * MIN, d: res }); } catch (e) {}
   if (state.lv === v && topView() === 'lv') render();
 }
 const lvKey = v => v.kind + v.league + (v.kind === 'lstats' && v.sy ? v.sy : '') + (v.kind === 'standings' ? v.mode + (v.brY || seasonYear(v.league)) : '');
@@ -4852,7 +4866,7 @@ function nStatsHTML(v, c) { const lg = v.league, TM = tid => (state.teamList[lg]
     if (hh !== shown) { if (open) out += '</div>'; out += (hh ? `<div class="nth">${esc(String(hh).replace(/\s*Leaders$/i, ''))}</div>` : '') + '<div class="ntl">'; open = true; shown = hh; } const a = r.a || {}, tm = TM(r.tid && r.tid[1]);
     /* return tiles: ESPN's leaders table has no proper list for them → the tile opens the leading player instead */
     const tap = cat.fbc === 'returning' && a.id ? `data-player="${esc(a.id)}" data-pl="${lg}" data-pn="${esc(a.displayName || '')}" data-pp="${esc((a.position && a.position.abbreviation) || '')}" data-pt="${esc(tm.name || '')}"` : `data-cl="${esc(cat.name || '')}" data-cla="${esc(cat.abbr || '')}" data-clt="${esc(x.t)}"`;
-    out += `<div class="nti" ${tap} style="--tc:${col(tm)}"><div class="wm">${psWm(x.t)}</div><div class="lb">${esc(x.t)}</div><b class="v">${esc(r.val)}</b><b class="nm">${esc(a.displayName ? String(a.displayName).split(' ').slice(-1)[0] : '…')}${tm.name ? ` <span>· ${esc(String(tm.name).split(' ').slice(-1)[0])}</span>` : ''}</b></div>`; });
+    out += `<div class="nti" ${tap} style="--tc:${col(tm)}"><div class="wm">${psWm(x.t)}</div><div class="lb">${esc(x.t)}</div><b class="v">${esc(r.val)}</b><b class="nm">${esc(a.displayName ? (a.lastName && String(a.displayName).endsWith(a.lastName) ? a.lastName : String(a.displayName).replace(/\s+(Jr\.?|Sr\.?|II|III|IV|V)$/i, ' $1').split(' ').filter(Boolean).reduce((o, w, i, L) => i === L.length - 1 ? (/^(Jr\.?|Sr\.?|II|III|IV|V)$/i.test(w) && L.length > 1 ? L[i - 1] + ' ' + w : w) : o, '')) : '…')}${tm.name ? ` <span>· ${esc(String(tm.name).split(' ').slice(-1)[0])}</span>` : ''}</b></div>`; });
   return out + (open ? '</div>' : ''); }
 function nTeamsHTML(v, c) { const lg = v.league, C = c.catsPS && c.catsPS.length ? c.catsPS : c.cats;
   let out = '', open = false;
@@ -5092,7 +5106,7 @@ async function loadDraft(v) {
 async function loadDraftRound(v) {
   const r = v.dd && v.dd.find(x => x.n === v.rd); if (!r || r.loading || r.done) return; r.loading = true; await Promise.race([ensureTeams(v.league).catch(() => {}), new Promise(res => setTimeout(res, 6000))]);
   let i = 0; const TO2 = pr => Promise.race([pr, new Promise((_, rj) => setTimeout(() => rj(new Error('t')), 9000))]); const w = async () => { while (i < r.picks.length) { const p = r.picks[i++]; if (!p.aref) continue; try { const a = await TO2(getJson(String(p.aref).replace(/^http:/, 'https:')));
-    const rid = ((a.athlete && a.athlete.$ref) || '').match(new RegExp('leagues/' + LEAGUES[v.league].path.split('/')[1] + '/(?:seasons/\\d+/)?athletes/(\\d+)')); p.a = { real: !!rid, id: rid ? rid[1] : String(a.id || ''), name: a.displayName || a.fullName || '', pos: (a.position && (a.position.abbreviation || a.position.name)) || '', col: (a.team && a.team.$ref) ? '' : '' }; } catch (e) {} } };
+    const rid = ((a.athlete && a.athlete.$ref) || '').match(/leagues\/[a-z-]+\/(?:seasons\/\d+\/)?athletes\/(\d+)/); /* the college ref carries the same ESPN athlete id as the pro one (a draft id is something else) */ p.a = { real: !!rid, id: rid ? rid[1] : String(a.id || ''), name: a.displayName || a.fullName || '', pos: (a.position && (a.position.abbreviation || a.position.name)) || '', col: (a.team && a.team.$ref) ? '' : '' }; } catch (e) {} } };
   await Promise.all(Array.from({ length: 8 }, w)); r.loading = false; r.done = true; if (state.lv === v && topView() === 'lv') render();
 }
 (() => { let x0 = null, y0 = 0; document.addEventListener('touchstart', e => { x0 = null; if (topView() !== 'lv' || !state.lv || state.lv.kind !== 'draft' || e.touches.length !== 1) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
@@ -5263,7 +5277,7 @@ async function loadLeaders(force) {
       const c = (j.categories || []).find(x => x.name === v.cat) || (j.categories || [])[0];
       const rows = ((c && c.leaders) || []).map(l => ({ ref: l.athlete && l.athlete.$ref, tid: ((l.team && l.team.$ref) || '').match(/teams\/(\d+)/), vals: [l.displayValue != null ? l.displayValue : l.value], a: null }));
       let i = 0;
-      const worker = async () => { while (i < rows.length) { const r = rows[i++]; const id = ((r.ref || '').match(/athletes\/(\d+)/) || [])[1]; try { r.a = state.athC[id] || (state.athC[id] = await getJson(String(r.ref).replace(/^http:/, 'https:'))); } catch (er) { r.a = { id }; } } };
+      const worker = async () => { while (i < rows.length) { const r = rows[i++]; const id = ((r.ref || '').match(/athletes\/(\d+)/) || [])[1]; const ck = v.league + ':' + id + ((String(r.ref).match(/seasons\/(\d+)\//) || [])[1] && v.sy ? '@' + v.sy : ''); try { r.a = state.athC[ck] || (state.athC[ck] = await getJson(String(r.ref).replace(/^http:/, 'https:'))); } catch (er) { r.a = { id }; } } };
       await Promise.all(Array.from({ length: 8 }, worker));
       v.title = v.title || (c && (c.displayName || c.name));
       v.data = { cols: [{ label: (c && (c.shortDisplayName || c.abbreviation)) || 'VAL' }], rows };
@@ -5447,7 +5461,7 @@ async function f1Detail(eid, c, withStatus, fresh) {
       try { st = f1StMap(await getJson(base + '/' + id + '/statistics')); } catch (e) {}
       if (withStatus) try { status = await getJson(base + '/' + id + '/status'); } catch (e) {}
       return { id, order: it.order, start: it.startOrder, team: (it.vehicle && it.vehicle.manufacturer) || '', color: (it.vehicle && it.vehicle.teamColor) || '', num: (it.vehicle && it.vehicle.number) || '', st, status }; }));
-    rows.sort((a, b) => (a.order || 99) - (b.order || 99)); return rows; })();
+    rows.sort((a, b) => (a.order || 99) - (b.order || 99)); Object.defineProperty(rows, '_cid', { value: cid, enumerable: false }); return rows; })();
   F1.rd[k] = p; p.catch(() => { delete F1.rd[k]; }); return p;
 }
 async function f1Teams(evs) { const done = evs.filter(e => f1Done(f1Comp(e, 'Race'))); const last = done[done.length - 1]; if (!last) return {}; if (F1.tm && F1.tm[last.id]) return F1.tm[last.id];
@@ -5575,7 +5589,9 @@ function f1BigHTML(e, k) { const y = e._y || F1.listY || f1ShowY(), TM = f1TM(y)
   const MED = ['', '#d4af37', '#c0c0c0', '#cd7f32'], tc = c => TM[String(c.id)] ? f1TCol(TM[String(c.id)]) : MED[c.order] || '#3a3a3c';
   const full = c => { const a = c.athlete || {}; return a.displayName || a.fullName || [a.firstName, a.lastName].filter(Boolean).join(' ') || f1Ab(c); };
   const top5 = comp => [1, 2, 3, 4, 5].map(o => ((comp && comp.competitors) || []).find(c => c.order === o)).filter(Boolean);
-  const box = (cls, title, right, comp, gaps) => { const L = top5(comp), T0 = !gaps && comp && L.length ? f1BigTimes(e, comp) : null, TW = !!T0 && Object.keys(T0).length > 0 && Object.values(T0).every(x => x === 'TBD'), T = TW ? {} : T0, G = gaps && comp && L.length ? f1BigLive(e, comp) : null; if (gaps && L.length && !G) return `<div class="bx ${cls}"><div class="bxh"><b>${esc(title)}</b>${right ? `<u>${right}</u>` : ''}</div><div class="bxn bxl">Loading…</div></div>`; if (!gaps && L.length && !T) return `<div class="bx ${cls}"><div class="bxh"><b>${esc(title)}</b></div><div class="bxn bxl">Loading…</div></div>`; return `<div class="bx ${cls}"><div class="bxh"><b>${esc(title)}</b>${right ? `<u>${right}</u>` : ''}</div>${L.length ? L.map(c => `<div class="g"><em>${c.order}</em><i style="background:${tc(c)}"></i><b>${esc(full(c))}</b>${!gaps && T && T._fl && T._fl.id === String(c.id) ? `<em class="fl" data-flt="${esc(T._fl.t)}">FL</em>` : ''}${gaps ? (c.order === 1 ? `<span>${esc(c.time || c.displayValue || 'Leader')}</span>` : (G && G[String(c.id)]) || c.gap ? `<span>${esc((G && G[String(c.id)]) || c.gap)}</span>` : '') : c._q && c.order > c._q ? `<span class="qp"><em>Penalty</em>Qualified P${c._q}</span>` : T && T[String(c.id)] ? `<span>${esc(T[String(c.id)])}</span>` : ''}</div>`).join('') : '<div class="bxn">Results not available yet</div>'}${TW ? '<div class="bxw">Waiting for times</div>' : ''}</div>`; };
+  /* live: the order comes from the same fresh data as the gaps (the scoreboard order lags behind — names and gaps didn't match) */
+  const top5L = comp => { const R0 = comp && F1.lvd && F1.lvd[comp.id] && F1.lvd[comp.id].rows; if (!R0 || !R0.length) return top5(comp); const out = R0.filter(r => r.order >= 1 && r.order <= 5).map(r => { const c0 = (comp.competitors || []).find(x => String(x.id) === r.id); return c0 ? Object.assign({}, c0, { order: r.order }) : null; }).filter(Boolean); return out.length === 5 ? out : top5(comp); };
+  const box = (cls, title, right, comp, gaps) => { const L = gaps ? top5L(comp) : top5(comp), T0 = !gaps && comp && L.length ? f1BigTimes(e, comp) : null, TW = !!T0 && Object.keys(T0).length > 0 && Object.values(T0).every(x => x === 'TBD'), T = TW ? {} : T0, G = gaps && comp && L.length ? f1BigLive(e, comp) : null; if (gaps && L.length && !G) return `<div class="bx ${cls}"><div class="bxh"><b>${esc(title)}</b>${right ? `<u>${right}</u>` : ''}</div><div class="bxn bxl">Loading…</div></div>`; if (!gaps && L.length && !T) return `<div class="bx ${cls}"><div class="bxh"><b>${esc(title)}</b></div><div class="bxn bxl">Loading…</div></div>`; return `<div class="bx ${cls}"><div class="bxh"><b>${esc(title)}</b>${right ? `<u>${right}</u>` : ''}</div>${L.length ? L.map(c => `<div class="g"><em>${c.order}</em><i style="background:${tc(c)}"></i><b>${esc(full(c))}</b>${!gaps && T && T._fl && T._fl.id === String(c.id) ? `<em class="fl" data-flt="${esc(T._fl.t)}">FL</em>` : ''}${gaps ? (c.order === 1 ? `<span>${esc(c.time || c.displayValue || 'Leader')}</span>` : (G && G[String(c.id)]) || c.gap ? `<span>${esc((G && G[String(c.id)]) || c.gap)}</span>` : '') : c._q && c.order > c._q ? `<span class="qp"><em>Penalty</em>Qualified P${c._q}</span>` : T && T[String(c.id)] ? `<span>${esc(T[String(c.id)])}</span>` : ''}</div>`).join('') : '<div class="bxn">Results not available yet</div>'}${TW ? '<div class="bxw">Waiting for times</div>' : ''}</div>`; };
   const cnm = (e.circuit && e.circuit.fullName) || '', nmS = esc(f1Short(e).replace(/\s*Grand Prix\s*/i, ' ').replace(/\bGP\b/, '').replace(/\s+/g, ' ').trim()), dt = esc(f1DatesY(e)), rd = esc(String(e._y || new Date(e.date).getFullYear() || ''));
   let tag = '', tcl = '', bx = '';
   if (done) { tag = 'FINISHED'; bx = box('', 'Results', '', rc, false); }
@@ -5620,7 +5636,7 @@ function f1LastWin(e) { const y = +(e._y || F1.listY || f1ShowY() || f1Year()) -
   f1Season(y).then(evs => { const p = (evs || []).find(x => key(x) === key(e)) || (evs || []).find(x => x.circuit && e.circuit && x.circuit.id === e.circuit.id); const rc = p && f1Comp(p, 'Race'), w = rc && (rc.competitors || []).find(c => c.order === 1);
     return (w ? f1RaceCol(p, rc, w.id, y) : Promise.resolve('')).then(c => { F1.lw[k] = w ? { n: (w.athlete && (w.athlete.displayName || w.athlete.fullName)) || f1Ab(w), c } : 0; /* stays loading until the colour is known */
     if (topView() === 'list' && state.league === 'f1' && F1.selId === e.id) f1ShowBig(e.id); }); }).catch(() => { F1.lw[k] = 0; }); return null; }
-function f1BigTimes(e, c) { const k = c.id, h = F1.bt[k]; if (h && h !== 1 && Object.values(h).includes('TBD') && Date.now() - (h._t || 0) > 120e3) { delete F1.bt[k]; F1.rd && delete F1.rd[c.id]; } else if (h && h !== 1) return h; if (F1.bt[k] && F1.bt[k] !== 1) return F1.bt[k]; if (h === 1) return null; const fresh = !!h; F1.bt[k] = 1; const gj = fresh ? (u => netJson(u, true)) : getJson;
+function f1BigTimes(e, c) { const k = c.id, h = F1.bt[k]; if (h && h !== 1 && Object.values(h).includes('TBD') && Date.now() - (h._t || 0) > 30e3) { delete F1.bt[k]; F1.rd && delete F1.rd[c.id]; } else if (h && h !== 1) return h; if (F1.bt[k] && F1.bt[k] !== 1) return F1.bt[k]; if (h === 1) return null; const fresh = !!h; F1.bt[k] = 1; const gj = fresh ? (u => netJson(u, true)) : getJson;
   const base = F1C + 'events/' + e.id + '/competitions/' + c.id + '/competitors', ab = String((c.type && c.type.abbreviation) || '');
   (async () => { const L = await gj(base + '?limit=40'), race0 = /^(Race)$/.test(ab), it = (L.items || []).filter(x => x.order >= 1 && (race0 || x.order <= 5)).sort((a, b) => a.order - b.order); /* race: every driver (the fastest lap can be anyone's) */
     const R = await Promise.all(it.map(async x => { let st = {}; try { st = f1StMap(await gj(base + '/' + x.id + '/statistics')); } catch (er) {} return { id: String(x.id), o: x.order, st, team: (x.vehicle && x.vehicle.manufacturer) || '' }; }));
@@ -5642,7 +5658,7 @@ function f1BigFit() { requestAnimationFrame(() => $app.querySelectorAll('.f2po s
 function f1TitleFit(root) { root.querySelectorAll('.f1big .ph b, .f1big .kv b, .f2po .pht b').forEach(b => { b.style.fontSize = ''; let f = parseFloat(getComputedStyle(b).fontSize); while (b.scrollWidth > b.clientWidth + 1 && f > (b.closest('.kv') ? 13 : 24)) { f -= 1; b.style.fontSize = f + 'px'; } }); }
 /* live gaps for the big card: same source as the race page (driver details, re-read at most every 55 s) */
 function f1BigLive(e, c) { F1.lvd = F1.lvd || {}; const L = F1.lvd[c.id] || (F1.lvd[c.id] = { rows: null, t: 0, p: 0 });
-  if (!L.p && Date.now() - L.t > 55e3) { L.p = 1; f1Detail(e.id, c, false, true).then(r => { L.rows = r; L.t = Date.now(); L.p = 0; if (topView() === 'list' && state.league === 'f1' && F1.selId === e.id) f1ShowBig(e.id); }).catch(() => { L.p = 0; L.t = Date.now(); L.rows = L.rows || []; }); }
+  if (!L.p && Date.now() - L.t > 20e3) { L.p = 1; f1Detail(e.id, c, false, true).then(r => { L.rows = r; L.t = Date.now(); L.p = 0; if (topView() === 'list' && state.league === 'f1' && F1.selId === e.id) f1ShowBig(e.id); }).catch(() => { L.p = 0; L.t = Date.now(); L.rows = L.rows || []; }); }
   if (!L.rows) return null; const m = {}, lc = r => (r.st && r.st.lapsCompleted && r.st.lapsCompleted.v) || 0, LL = Math.max(0, ...L.rows.map(lc));
   L.rows.forEach(r => { const S2 = r.st || {}, g = (S2.gapToLeader && S2.gapToLeader.v > 0 && S2.gapToLeader) || (S2.behindTime && S2.behindTime.v > 0 && S2.behindTime); if (g) { m[r.id] = g.d; return; }
     const b = S2.gapToLeader || S2.behindTime; if (b && /lap/i.test(String(b.d || ''))) { m[r.id] = b.d; return; } const l = lc(r); if (l && LL && l < LL) m[r.id] = '+' + (LL - l) + ' Lap' + (LL - l > 1 ? 's' : ''); }); return m; }
@@ -5762,14 +5778,14 @@ function f12HeatHTML(v, y) { const S = F1.st[y], evs = F1.sb[y]; if (!S || !evs)
   return `<section class="f2hm"><div class="hmw"><div class="hmL">${names}</div><div class="hmx"><div class="hmi">${F1.hms != null ? `<b class="hmk" style="left:${F1.hms * 27 - 2}px"></b>` : ''}${head}${rows}</div></div></div><div class="lg"><i class="c z1">1</i><i class="c z2">2</i><i class="c z3">3</i><i class="c zp6"></i><span>points</span><i class="c zn"></i><span>no points</span><i class="c zd">✕</i><span>DNF</span><i class="c ze">✕</i><span>did not race</span></div></section>`; }
 function f12ResHTML(R, timeOf, fl, dm, y) { const W = f1Wait(R, timeOf); if (W) timeOf = () => ''; return `${W ? '' : ''}<section class="f2l">${R.sort((a, b) => (a.order || 99) - (b.order || 99)).map(r => { const d = dm[r.id] || {}, st = +d.start || 0, mv = st && r.order ? st - r.order : 0, t = timeOf(r), out = /DNF|DSQ|DNS/.test(t);
     const ar = out || !st ? '<u class="eq"></u>' : mv > 0 ? `<u class="up">▲${mv}</u>` : mv < 0 ? `<u class="dn">▼${-mv}</u>` : '<u class="eq">–</u>', col = d.color ? '#' + String(d.color).replace('#', '') : f1TCol(r.team);
-    return `<div class="f2r rr" data-f1drv="${esc(r.id)}"><em class="${r.order <= 3 ? 'w' + r.order : ''}">${esc(String(r.order || ''))}</em><i class="tb" style="background:${col}"></i><div class="n"><b>${esc(r.name || '')}</b><small>${esc(r.team || '')}</small></div>${fl && fl.id === r.id ? `<em class="fl" data-flt="${esc((r.st && r.st.fastestLap && r.st.fastestLap.d) || f1Ms(fl.v))}">FL</em>` : ''}${ar}<span>${esc(t)}</span></div>`; }).join('')}</section>${W ? '<div class="f2wait">Waiting for times</div>' : ''}`; }
+    return `<div class="f2r rr" data-f1drv="${esc(r.id)}"><em class="${r.order <= 3 ? 'w' + r.order : ''}">${esc(String(r.order || ''))}</em><i class="tb" style="background:${col}"></i><div class="n"><b>${esc(r.name || '')}</b><small>${esc(r.team || '')}</small></div>${r._pen ? `<em class="fl pen" data-flh="TIME PENALTY" data-flt="+${r._pen} s">+${r._pen}s</em>` : ''}${fl && fl.id === r.id ? `<em class="fl" data-flt="${esc((r.st && r.st.fastestLap && r.st.fastestLap.d) || f1Ms(fl.v))}">FL</em>` : ''}${ar}<span>${esc(t)}</span></div>`; }).join('')}</section>${W ? '<div class="f2wait">Waiting for times</div>' : ''}`; }
 /* F1 2.0 race page: tinted GP card on top */
 function f12RaceTop(ev) { const nm = esc(f1Short(ev).replace(/\s*Grand Prix\s*/i, ' ').replace(/\s+/g, ' ').trim()), circ = esc((ev.circuit && ev.circuit.fullName) || ''), k = Math.max(0, (F1.sb[ev._y] || []).findIndex(e => e.id === ev.id));
   return `<div class="f2po" style="--cc:${f1CCol(ev)}"><div class="wm">${esc(String(ev._y || new Date(ev.date).getFullYear() || ''))}</div><div class="pht">${f1Flag(ev)}<b>${nm}</b></div><small>GRAND PRIX · ${esc(f1DatesY(ev))}${circ ? ' · ' + circ.toUpperCase() : ''}</small></div>`; }
 /* any session as team-bar rows (no photos) */
 /* every time still 'TBD' (finished, ESPN hasn't published the times): one line under the list instead of TBD in every row */
 const f1Wait = (R, timeOf) => { const w = R.length > 0 && R.every(r => timeOf(r) === 'TBD'); if (w) F1._tw = 1; return w; };
-function f12Rows(R, timeOf, outFrom) { const W = f1Wait(R, timeOf); if (W) timeOf = () => ''; return `<section class="f2l">${R.map(r => `<div class="f2r rr${r.order >= outFrom ? ' out' : ''}" data-f1drv="${esc(r.id)}"><em>${esc(String(r.order || ''))}</em><i class="tb" style="background:${f1TCol(r.team)}"></i><div class="n"><b>${esc(r.name || '')}</b><small>${esc(r.team || '')}</small></div>${r.q && r.order > r.q ? `<small class="f1pen f2pen"><em>Penalty</em><br>Qualified P${r.q}</small>` : `<span>${esc(timeOf(r) || '')}</span>`}</div>`).join('')}</section>${W ? '<div class="f2wait">Waiting for times</div>' : ''}`; }
+function f12Rows(R, timeOf, outFrom) { const W = f1Wait(R, timeOf); if (W) timeOf = () => ''; return `<section class="f2l">${R.map(r => `<div class="f2r rr${r.order >= outFrom ? ' out' : ''}" data-f1drv="${esc(r.id)}"><em>${esc(String(r.order || ''))}</em><i class="tb" style="background:${f1TCol(r.team)}"></i><div class="n"><b>${esc(r.name || '')}</b><small>${esc(r.team || '')}</small></div>${r.q && r.order > r.q ? `<small class="f1pen f2pen"><em>Penalty</em><br>Qualified P${r.q}</small>` : `${r._pit != null ? `<u class="pit"><b>${esc(String(r._pit))}</b><small>PIT</small></u>` : ''}<span>${esc(timeOf(r) || '')}</span>`}</div>`).join('')}</section>${W ? '<div class="f2wait">Waiting for times</div>' : ''}`; }
 /* F1 2.0 driver page: compact header, race-position chart, qualifying-position chart, championship position by season, results list */
 function f12PosChart(title, P, n, labels, tc, maxP) { const W = Math.max(280, Math.round((document.documentElement.clientWidth || 402) - 44)), /* real pixel width: the pane edge is the only margin, nothing gets stretched */ H = 128, L = 30, B = 16, N = Math.max(2, n), X = i => L + 6 + i * (W - L - 14) / (N - 1), hh = (H - B - 17) / 2, Y = p => { p = Math.min(p, maxP); return 7 + (p <= 10 ? (p - 1) / 9 * hh : hh + (p - 10) / Math.max(1, maxP - 10) * hh); }; /* P1–P10 takes the same height as P10–last */
   const tk = [1, 10, maxP].filter((t, i, A) => t <= maxP && A.indexOf(t) === i); const grid = tk.map(t => `<line x1="${L}" x2="${W}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}"/><text x="0" y="${(Y(t) + 4).toFixed(1)}" text-anchor="start">P${t}</text>`).join('') + labels.map((l, i) => l ? `<text class="xl" x="${X(i).toFixed(1)}" y="${H - 2}" text-anchor="middle">${esc(l)}</text>` : '').join('');
@@ -5902,7 +5918,8 @@ function f1RaceHTML(v) {
     return { ysel, top, body: body + (gm ? '' : `<div class="f1grid">Qualifying order – official grid not published yet</div>`) + f1Table(rows, det, 'grid', ey) }; }
   if (f1CompLive(c) && (c.competitors || []).length) { /* running now: live order (+ laps / gaps, re-read every minute) */
     F1.lvd = F1.lvd || {}; const L = F1.lvd[c.id] || (F1.lvd[c.id] = { rows: null, t: 0, p: 0 });
-    if (!L.p && Date.now() - L.t > 55e3) { L.p = 1; f1Detail(ev.id, c, false, true).then(r => { L.rows = r; L.t = Date.now(); L.p = 0; if (state.lv === v && topView() === 'lv') render(); }).catch(() => { L.p = 0; L.t = Date.now(); }); }
+    if (!L.p && Date.now() - L.t > 20e3) { L.p = 1; f1Detail(ev.id, c, false, true).then(r => { L.rows = r; L.t = Date.now(); L.p = 0; if (state.lv === v && topView() === 'lv') render(); }).catch(() => { L.p = 0; L.t = Date.now(); }); }
+    if (!L.rows) { const n = (c.competitors || []).length || 20; return { ysel, top, body: (isQ && sub ? body.replace(sub, '') : body) + `<section class="f2l f2ld" style="height:${n * 52 + 8}px"><span>Loading…</span></section>` }; } /* live too: the table shows up whole, with its gaps and red names — nothing flashes in */
     return { ysel, top, body: (isQ && sub ? body.replace(sub, '') : body) + f1Table(f1Base(c), L.rows, isQ ? 'liveQ' : 'live', ey) }; } /* Q1/Q2/Q3 tabs only once the times are in */
   if (!f1Done(c) && !f1Past(c)) { const qc = ab === 'SR' ? f1Comp(ev, 'SS') : null;
     if (qc && f1Done(qc) && (qc.competitors || []).length) { const det = need0(qc, false);
@@ -5929,26 +5946,34 @@ function f1Table(rows, det, mode, y) {
   if (pc && det) { const lead = R.find(r => r.order === 1), LL = lead ? V(lead, 'lapsCompleted') : 0;
     R.forEach(r => { const x = V(r, 'fastestLap'); if (x && (!fl || x < fl.v)) fl = { v: x, id: r.id }; });
     const dnf = r => f1IsDnf(r, LL);
+    /* ESPN's order sometimes lags behind a penalty: classified cars on the lead lap are ordered by their (final) gap */
+    { const G = r => r.order === 1 ? 0 : V(r, 'behindTime'), C = R.filter(r => !dnf(r) && V(r, 'lapsCompleted') === LL && (r.order === 1 || G(r) > 0)), ok = C.every((r, i) => !i || G(C[i - 1]) <= G(r));
+      if (C.length > 1 && !ok && C.find(r => r.order === 1)) { const os = C.map(r => r.order).sort((a, b) => a - b); const S2 = [...C].sort((a, b) => G(a) - G(b)); if (S2[0].order === 1) S2.forEach((r, i) => { r.order = os[i]; }); } }
+    /* time penalty after the flag: the finish time grew by whole seconds since we first saw it → +Xs pill (tap = bubble) */
+    if (det && det._cid && LL) { const k = 'f1tt_' + det._cid; let M = {}; try { M = JSON.parse(localStorage.getItem(k) || '{}'); } catch (e) {} let ch = 0;
+      R.forEach(r => { const v = V(r, 'totalTime'); if (!(v > 0) || dnf(r)) return; const o = M[r.id]; if (!o) { M[r.id] = v; ch = 1; } else if (v - o >= 900) { const d = Math.round((v - o) / 1000); if (d >= 1 && Math.abs(v - o - d * 1000) < 400) r._pen = d; } });
+      if (ch) try { localStorage.setItem(k, JSON.stringify(M)); } catch (e) {} }
     timeOf = r => { if (r.order === 1) return (S(r, 'totalTime') || {}).d || ''; if (dnf(r)) return 'DNF'; const l = V(r, 'lapsCompleted'); if (l && LL && l < LL) { const n = LL - l; return '+' + n + ' Lap' + (n > 1 ? 's' : ''); } const b = S(r, 'behindTime'); return b && b.v > 0 ? b.d : ''; };
     const T = f1PtsTable(y, mode === 'sprint');
     ptsOf = r => { if (dnf(r)) return ''; let p = T[(r.order || 99) - 1] || 0; if (mode === 'race' && y >= 2019 && y <= 2024 && fl && fl.id === r.id && r.order <= 10) p++; return p ? String(p) : ''; }; }
   else if ((mode === 'fp' || mode === 'qT') && det) { /* lap time per driver: qualifying best → fastest lap → session time; gaps to the leader (older seasons have no "behind" data) */
     const qt = (r, n) => V(r, 'qual' + n + 'TimeMS'), own = r => (mode === 'qT' ? (qt(r, 3) || qt(r, 2) || qt(r, 1)) : 0) || V(r, 'fastestLap') || V(r, 'totalTime');
     const ldr = R.filter(r => own(r) > 0).sort((a, b) => (a.order || 99) - (b.order || 99))[0], L0 = ldr ? own(ldr) : 0, withT = R.filter(r => own(r) > 0 || V(r, 'behindTime') > 0).length, many = withT >= R.length / 2;
-    timeOf = r => { const t = own(r); if (r === ldr) return f1Ms(t); const b = S(r, 'behindTime'); if (b && b.v > 0) return b.d; if (t && L0) return '+' + ((t - L0) / 1000).toFixed(3); return mode === 'qT' && many ? 'DNF' : ''; };
+    timeOf = r => { const t = own(r); if (r === ldr) return f1Ms(t); const b = S(r, 'behindTime'); if (b && b.v > 0) return b.d; if (t && L0) return '+' + ((t - L0) / 1000).toFixed(3); return mode === 'qT' && many ? 'No time' : ''; };
     /* qualifying total = the final classification: until every driver has his time it stays TBD (only Q1/Q2/Q3 are live) */
-    if (mode === 'qT' && R.some(r => !(own(r) > 0)) && !f1Old()) timeOf = () => 'TBD'; }
+    if (mode === 'qT' && R.filter(r => !(own(r) > 0)).length > 2 && !f1Old()) timeOf = () => 'TBD'; } /* one or two without a lap = they set no time (not 'times not published yet') */
   let outFrom = 99;
   if (mode === 'liveQ') { /* live qualifying: ESPN fills Q1 (Q2) times only for the drivers knocked out, once that segment is over → those are red and keep their time; the rest show the live gap to the leader */
     const n = R.length, k = n >= 22 ? 6 : 5, q = (r, m) => V(r, 'qual' + m + 'TimeMS'), seg = R.some(r => q(r, 2) > 0) ? 3 : R.some(r => q(r, 1) > 0) ? 2 : 1;
     if (seg >= 2) outFrom = n - k + 1; if (seg >= 3) outFrom = n - 2 * k + 1;
     const gap = R.some(r => r.order < outFrom && V(r, 'gapToLeader') > 0);
-    timeOf = r => { if (r.order >= outFrom) { const t = r.order > n - k ? q(r, 1) : q(r, 2); return t ? f1Ms(t) : ''; } if (!gap) return ''; const b = S(r, 'gapToLeader'); return r.order === 1 ? 'Leader' : b && b.v > 0 ? b.d : ''; };
+    timeOf = r => { if (r.order >= outFrom) { const t = r.order > n - k ? q(r, 1) : q(r, 2); return t ? f1Ms(t) : R.some(x => x.order >= outFrom && x !== r && (x.order > n - k ? q(x, 1) : q(x, 2)) > 0) ? 'No time' : ''; } /* knocked out without a lap (the others already have theirs) */ if (!gap) return ''; const b = S(r, 'gapToLeader'); return r.order === 1 ? 'Leader' : b && b.v > 0 ? b.d : ''; };
     mode = gap ? 'liveG' : R.some(r => timeOf(r)) ? 'liveT' : 'liveN'; }
   if (mode === 'live') { const gk = R.some(r => V(r, 'gapToLeader') > 0) ? 'gapToLeader' : R.some(r => V(r, 'behindTime') > 0) ? 'behindTime' : '';
     const ldr = R.find(r => r.order === 1), LL = ldr ? V(ldr, 'lapsCompleted') : 0, lapped = r => { const b = S(r, gk) || S(r, 'behindTime'); if (b && b.d && /lap/i.test(String(b.d))) return b.d; const bl = V(r, 'behindLaps') || V(r, 'lapsBehind'); if (bl) return '+' + bl + ' Lap' + (bl > 1 ? 's' : ''); const l = V(r, 'lapsCompleted'); return l && LL && l < LL ? '+' + (LL - l) + ' Lap' + (LL - l > 1 ? 's' : '') : ''; };
     /* lapped cars have no time gap: show how many laps down */
-    timeOf = r => { if (gk) { const b = S(r, gk); return r.order === 1 ? 'Leader' : b && b.v > 0 ? b.d : lapped(r); } const l = V(r, 'lapsCompleted'); return l ? String(l) : ''; }; mode = gk ? 'liveG' : 'liveL'; }
+    timeOf = r => { if (gk) { const b = S(r, gk); return r.order === 1 ? 'Leader' : b && b.v > 0 ? b.d : lapped(r); } const l = V(r, 'lapsCompleted'); return l ? String(l) : ''; }; mode = gk ? 'liveG' : 'liveL';
+    if (R.some(r => r.st && r.st.pitsTaken)) R.forEach(r => { r._pit = V(r, 'pitsTaken') || 0; }); } /* live race: pit stops after the gap */
   else if (/^q[123]$/.test(mode) && det) { const k = +mode.slice(1), qt = (r, n) => V(r, 'qual' + n + 'TimeMS'), n = R.length, kk = n >= 22 ? 6 : 5;
     /* Q1: everybody, the last kk are out · Q2: the top n-kk, the last kk of them are out · Q3: the top n-2kk.
        The classification (order) tells who went through; a driver who went through but whose time ESPN hasn't filled yet shows TBD, never DNF */
@@ -5997,7 +6022,7 @@ function route() {
   m = h.match(/^#\/tleaders\/(\w+)/);
   if (m && LEAGUES[m[1]]) { const sy = window._ldY || null, tk = window._tlk || null; window._ldY = null; window._tlk = null; if (!state.lv || state.lv.kind !== 'tleaders' || state.lv.league !== m[1] || (tk && state.lv.tk !== tk)) { const pv = state.lvC['lteams' + m[1] + (sy || seasonYear(m[1]))], col = pv && pv.cols && pv.cols.find(x => x.key === tk); const pp = String(tk || '').split('|'); state.lv = { kind: 'tleaders', league: m[1], sy, tk: pp[1] || null, grp: pp[1] ? pp[0] : null }; } render(); return; }
   m = h.match(/^#\/leaders\/(\w+)\/(\w+)/);
-  if (m && LEAGUES[m[1]]) { const sy = window._ldY || null, ll = window._ldL || {}; window._ldY = null; window._ldL = null; if (!state.lv || state.lv.kind !== 'leaders' || state.lv.cat !== m[2] || (sy || null) !== (state.lv.sy || null)) state.lv = { kind: 'leaders', league: m[1], cat: m[2], sk: null, asc: false, sy, lab: ll.lab || '', title: ll.title || '' }; render(); loadLeaders(); return; }
+  if (m && LEAGUES[m[1]]) { const nav = !!window._ldNav, sy = window._ldY || null, ll = window._ldL || {}; window._ldNav = false; window._ldY = null; window._ldL = null; if (!state.lv || state.lv.kind !== 'leaders' || state.lv.league !== m[1] || state.lv.cat !== m[2] || (nav && (sy || null) !== (state.lv.sy || null))) /* back from a player: the same list, same (historic) season */ state.lv = { kind: 'leaders', league: m[1], cat: m[2], sk: null, asc: false, sy, lab: ll.lab || '', title: ll.title || '' }; render(); loadLeaders(); return; }
   m = h.match(/^#\/f1\/(stats|std|race|drv|con)(?:\/(\w+))?/);
   if (m) { const k = 'f1' + m[1], y = window._f1y || null, fwd = !!F1.goTop; window._f1y = null; F1.mem = F1.mem || {}; const mem = F1.mem[location.hash];
     if (mem && (k === 'f1std' || k === 'f1stats') && !(state.lv && /^f1(drv|con|race)$/.test(state.lv.kind))) mem.m = 'drv'; /* a fresh visit always opens on Drivers; coming back from a driver / team keeps the tab */ if (!fwd && mem) state.lv = mem; else if (!state.lv || state.lv.kind !== k || (state.lv.cat || null) !== (m[2] || null) || fwd) state.lv = { kind: k, league: 'f1', cat: m[2] || null, y: y ? +y : null, m: 'drv' };
@@ -6108,9 +6133,9 @@ $app.addEventListener('click', ev => {
     window._fromList = true; window._gFwd = topView() === 'game'; location.hash = '#/game/' + (d.gl || state.league) + '/' + d.game;
   } else if (d.sstat) {
     state.lv = { kind: 'leaders', league: state.player.league, cat: d.sstat, sk: null, asc: false, title: d.sstl || '', lab: d.sslab || '' };
-    window._fromList = true; location.hash = '#/leaders/' + state.player.league + '/' + d.sstat;
+    window._fromList = true; window._ldNav = true; location.hash = '#/leaders/' + state.player.league + '/' + d.sstat;
   } else if (d.cl !== undefined) {
-    window._fromList = true; window._ldY = state.lv.sy || null; window._ldL = { lab: d.cla || '', title: d.clt || '' }; location.hash = '#/leaders/' + state.lv.league + '/' + (d.cl || 'x');
+    window._fromList = true; window._ldNav = true; window._ldY = state.lv.sy || null; window._ldL = { lab: d.cla || '', title: d.clt || '' }; location.hash = '#/leaders/' + state.lv.league + '/' + (d.cl || 'x');
   } else if (d.lsort !== undefined) {
     const v = state.lv, k = +d.lsort; if (v.sk0 == null) v.sk0 = v.sk;
     if (!v.manual && v.sk === k) { v.manual = true; v.asc = !v.asc0; v.dfl = 1; } else if (v.manual && v.sk === k && (v.dfl || v.asc)) { v.sk = v.sk0; v.asc = !!v.asc0; v.manual = false; v.dfl = 0; } else if (v.sk === k && v.manual) v.asc = true; else { v.sk = k; v.asc = false; v.manual = true; v.dfl = 0; }
@@ -6146,7 +6171,7 @@ $app.addEventListener('click', ev => {
   } else if (d.drp !== undefined) {
     const lg = state.lv.league, go = id => playerNav({ player: id, pl: lg, pn: d.pn, pp: d.pp, pj: '', pt: '' });
     if (d.drr2 === '1') go(d.drp);
-    else { b.style.opacity = '.5'; searchPlayers(d.pn, lg).then(r => { const n = String(d.pn).toLowerCase(), m = r.find(x => x.name.toLowerCase() === n) || r[0]; b.style.opacity = ''; go(m ? m.id : d.drp); }).catch(() => { b.style.opacity = ''; go(d.drp); }); }
+    else { b.style.opacity = '.5'; searchPlayers(d.pn, lg).then(r => { const nz = x => String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\b(jr|sr|ii|iii|iv)\b/g, '').replace(/[^a-z]/g, ''), n = nz(d.pn), m = r.find(x => nz(x.name) === n) || r[0]; b.style.opacity = ''; go(m ? m.id : d.drp); }).catch(() => { b.style.opacity = ''; go(d.drp); }); }
   } else if (d.drr) {
     state.lv.rd = +d.drr; render(); loadDraftRound(state.lv);
   } else if (d.lyo) {
@@ -6383,6 +6408,8 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
   const open = () => { const lg = lgNow(); if (!lg || lg === 'news') return; if (LG === lg) return close(); close(); LG = lg; N = 5;
     const c = document.createElement('div'); c.id = 'nwcard'; c.className = 'nwcard'; c.innerHTML = '<button class="artx nwcx" data-nwcx aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="nwcb"></div>';
     document.body.appendChild(c); place(c); draw(lg); requestAnimationFrame(() => c.classList.add('in'));
+    /* before More nothing scrolls — neither the card nor the page behind it; after More only the card's list does */
+    c.addEventListener('touchmove', e => { const b = c.querySelector('.nwcb'); if (!c.classList.contains('nwsc') || !b || b.scrollHeight <= b.clientHeight + 1) e.preventDefault(); }, { passive: false });
     const o = state.newsC[lg]; if (!o || (!o.items && !o.loading) || (o.t && Date.now() - o.t > 5 * 60e3)) loadLgNews(lg); };
   document.addEventListener('click', e => { if (!e.target.closest) return;
     if (e.target.closest('[data-nwc]')) { e.preventDefault(); e.stopPropagation(); open(); return; }
