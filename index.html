@@ -1570,7 +1570,6 @@ html.f12x .f1big .kv.k2:not(.kld){visibility:hidden} /* shown once placed */
 .stkw.v-player .phw:not(.ld) .hs{background:transparent !important;box-shadow:none !important}
 
 /* Cards 2.0 (hidden menu): the older grey cards on the home screens – Classic cards, and in the Colorful styles only the black ones (cards with team colours keep them) */
-html.tb2 .stkw.v-list ~ main{--card:#1c1c1e}
 html header.lyc:not(.hdA) .hsc .dy{width:calc((100vw - 20px) / 7) !important} /* Classic: 7 whole days / weeks across, the chosen one in the middle */
 /* ===== Top bar 2.0: no strip, a calendar sheet ===== */
 html.tbx header #strip{display:none !important}
@@ -1620,7 +1619,6 @@ html.tbx header .hics{margin-top:4px} /* the buttons start where the date line's
 .nwcard .nwch{font-family:var(--num);font-weight:800;font-size:24px;line-height:36px;margin:0 44px 10px 6px}
 .nwcard .nwcx{position:absolute;top:14px;right:14px;z-index:2;margin:0}
 .nwcard .nwmore{display:block;margin:12px auto 0;padding:8px 26px;border-radius:999px;border:0;background:#2c2c2e;color:#fff;font:700 15px/1.2 var(--num)} /* small; as far from the last story as from the card's bottom (12 px) */
-html.tb2 #calpop .cps{background:#1c1c1e}
 html.tbx header .hBt b:empty::before{content:'\00a0'} /* loading (NFL before its weeks arrive): the title line keeps its height */
 html.tbx.tbxf header .hBt b{font-size:var(--tbxFs) !important}
 html.tbx header .f1yb{padding:0 !important;margin:0 !important;border:0;background:none} /* F1 title starts where the other sports titles start */
@@ -1636,6 +1634,8 @@ em.fl.pen + em.fl{margin-left:6px}
 .f2r u.pit small{font-size:9px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.45);margin-top:2px}
 .sch.sch-nhl .rg.rgw:not(.w3) .sc2:not(.tmc){grid-template-columns:24px 8px 24px} /* NHL: room for 10+ goals, the dash stays in one line for every row */
 .f2r em.fl.pen,em.fl.pen{background:#e5484d !important}
+.lpsw{color:var(--mut);font-size:15px}
+.lpm button .lpsw{float:right;padding-left:12px}
 </style>
 </head>
 <body>
@@ -1660,7 +1660,7 @@ const thcPut = (k, o) => { const c = THC[k] || {}; if (Object.keys(o).every(x =>
 const HDR_BH = '<button class="back" data-back aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="home" data-home aria-label="Home"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg></button>', HDR_BHR = HDR_BH + '<button class="home" data-refresh aria-label="Refresh"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>';
 try { localStorage.removeItem('pstyle'); } catch (e) {}
 try { ['gld1', 'gld2', 'gld3', 'f1v2'].forEach(k => localStorage.removeItem(k)); } catch (e) {} /* leftovers of older versions */
-try { localStorage.removeItem('design'); localStorage.removeItem('font'); document.documentElement.classList.add('fbar'); localStorage.removeItem('sw2'); localStorage.removeItem('hstrip'); document.documentElement.classList.add('f12x'); if (localStorage.getItem('tbx') === '1') document.documentElement.classList.add('tbx'); try { ['gsf', 'f1x2', 'athc'].forEach(k => localStorage.removeItem(k)); } catch (e) {} /* switches / caches that no longer exist */ if (localStorage.getItem('tb2') === '1') document.documentElement.classList.add('tb2'); localStorage.removeItem('stb'); localStorage.removeItem('gld4'); /* Smaller Top bar and Colorful TOP are gone */ localStorage.removeItem('d2'); localStorage.removeItem('f12'); localStorage.removeItem('f1v2'); localStorage.removeItem('design2'); localStorage.removeItem('design3'); { const hs = localStorage.getItem('hstyle'); if (/^[MDJCIKB]$/.test(hs || '')) localStorage.removeItem('hstyle'); } Object.keys(localStorage).filter(k => /^tps[234]?_/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { document.documentElement.classList.add('fbar'); }
+try { localStorage.removeItem('design'); localStorage.removeItem('font'); document.documentElement.classList.add('fbar'); localStorage.removeItem('sw2'); localStorage.removeItem('hstrip'); document.documentElement.classList.add('f12x'); if (localStorage.getItem('tbx') === '1') document.documentElement.classList.add('tbx'); try { ['gsf', 'f1x2', 'athc'].forEach(k => localStorage.removeItem(k)); } catch (e) {} /* switches / caches that no longer exist */ localStorage.removeItem('tb2'); /* Cards 2.0 removed */ localStorage.removeItem('stb'); localStorage.removeItem('gld4'); /* Smaller Top bar and Colorful TOP are gone */ localStorage.removeItem('d2'); localStorage.removeItem('f12'); localStorage.removeItem('f1v2'); localStorage.removeItem('design2'); localStorage.removeItem('design3'); { const hs = localStorage.getItem('hstyle'); if (/^[MDJCIKB]$/.test(hs || '')) localStorage.removeItem('hstyle'); } Object.keys(localStorage).filter(k => /^tps[234]?_/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { document.documentElement.classList.add('fbar'); }
 const API = 'https://site.api.espn.com/apis/site/v2/sports/';
 const WEB = 'https://site.web.api.espn.com/apis/common/v3/sports/';
 const LEAGUES = {
@@ -2450,6 +2450,7 @@ function listBody(evs, lg) {
 }
 /* ===== home layout: title + icons (Table / Stats / Search) + day strip, leagues + Favorites in a floating bottom bar ===== */
 const LY_CAL = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg>';
+const hColorOn = () => { let v = ''; try { v = localStorage.getItem('hbc') || ''; } catch (e) {} return v ? v === 'c' : hStyle() === 'NA'; }; /* not chosen yet: as the design had it */
 const tbxOn = () => document.documentElement.classList.contains('tbx'); /* Top bar 2.0 (hidden menu): no strip, a calendar button instead; swiping still moves day / week / race */
 const LY_TROPHY = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/></svg>';
 const LY_CHART = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>';
@@ -2600,7 +2601,7 @@ function hHead(HS, items, onIdx, fav, nseg) { /* fav = the News tab: its sport s
   const small = fav ? 'LATEST FROM ESPN' : nfl ? (wr ? (usd(wr[1], 12) + ' – ' + usd(wr[2], -12)).toUpperCase() : esc(LEAGUES.nfl.name)) : (isRel ? H_WD[d.getDay()] + ', ' + dt : dt).toUpperCase();
   const big = fav ? 'News' : nfl ? wk : isRel ? rel : H_WD[d.getDay()];
   if (!nfl && !fav && items.length) { const d0 = dOf(items[onIdx]), toSun = d0 ? (7 - d0.getDay()) % 7 : 3, ds = items.slice(Math.max(0, onIdx - 3), onIdx + 1 + Math.max(3, toSun)).map(dOf).filter(Boolean); /* the whole week up to Sunday (Monday chosen → dots till Sunday) */ setTimeout(() => hDots(lg, ds), 0); }
-  const hA = hStyle() === 'NA';
+  const hA = hColorOn(); /* header colour (hidden menu): Black = the Classic design's header, Colorful = the tinted card — with any design, with or without the day strip */
   return `<header class="lyc hsh hB${hA ? ' hdA' : ''}"${hA ? ` style="--lc:${HLC[fav ? 'fav' : lg] || 'var(--brand)'}"` : ''}>${hA ? `<i class="hwm wm-${fav ? 'fav' : lg}">${esc(fav ? 'News' : ({ nfl: 'Football', nba: 'Basketball', nhl: 'Hockey' }[lg] || (LEAGUES[lg] ? LEAGUES[lg].name : '')))}</i>` : ''}<div class="hBt"><div><small>${small}</small><b>${big}</b></div><div class="hics">${icons}</div></div>
     ${items.length ? `<div class="hwk hsc st${nfl ? ' n3' : ''}" id="strip">${items.map(x => { const dd = dOf(x), m = /<small>(.*?)<\/small>(.*)/.exec(x[2]), ws = /data-wr="([^|"]+)\|/.exec(x[1]), wm = ws ? H_MO[new Date(new Date(ws[1]).getTime() + 12 * 36e5).getUTCMonth()].toUpperCase() : '', past = nfl && curWk >= 0 && items.indexOf(x) < curWk; const hc = dd ? ((HDOT[lg] || {})[ymd(dd)] || [0])[0] : 0; const hl = nfl ? x[2].replace(/<small>(.*?)<\/small>/, (m0, a) => /W$/.test(a) ? a : a + ' ').replace(/<[^>]*>/g, '').trim() : ''; return `<button ${x[1]}${hl ? ` data-hl="${esc(hl)}"` : ''} class="dy ${x[0] ? 'on' : ''}${x[3] ? ' tdy' : ''}${hc > 0 || past ? ' hg' : ''}" style="--h:${dd ? Math.min(1, hc / 14).toFixed(2) : past ? .5 : 0}">${dd ? `<small>${DAYS[dd.getDay()].slice(0, 1)}</small><b>${dd.getDate()}</b>` : m ? `<small>${wm || m[1]}</small><b>${m[2]}</b>` : x[2]}</button>`; }).join('')}</div>` : nseg ? `<div class="nwk">${nseg}</div>` : ''}</header>`;
 }
@@ -5339,12 +5340,12 @@ function renderLeaders() {
     const o = document.createElement('div'); o.className = 'lpo';
     const m = document.createElement('div'); m.className = 'lpm';
     m.style.top = (r.bottom + 8) + 'px'; m.style.left = Math.min(r.left, window.innerWidth - 216) + 'px';
-    m.innerHTML = `<button data-cc>Clear cache</button><button data-tb2sw class="${document.documentElement.classList.contains('tb2') ? 'on' : ''}">Cards 2.0${document.documentElement.classList.contains('tb2') ? '<span class="lpck">✓</span>' : ''}</button><button data-tbxsw class="${document.documentElement.classList.contains('tbx') ? 'on' : ''}">Top bar 2.0${document.documentElement.classList.contains('tbx') ? '<span class="lpck">✓</span>' : ''}</button>${[['2', 'Pill menu'], ['3', 'Bar menu']].map(([k, t], i) => `<button data-bmsw="${k}" class="${i ? '' : 'lyf '}${lyMenu() === k ? 'on' : ''}">${t}${lyMenu() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`;
+    m.innerHTML = `<button data-cc>Clear cache</button><button data-tbxsw class="lyf on">${tbxOn() ? 'Top bar: Thin' : 'Top bar: Classic'}<span class="lpsw">⇄</span></button><button data-hbcsw class="on">${hColorOn() ? 'Top bar: Colorful' : 'Top bar: Black'}<span class="lpsw">⇄</span></button><button data-bmsw="${lyMenu() === '3' ? '2' : '3'}" class="on">${lyMenu() === '3' ? 'Menu: Bar' : 'Menu: Pill'}<span class="lpsw">⇄</span></button>${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`;
     /* show how much the cache takes (IndexedDB + localStorage) */
     (async () => { let b = 0; try { const e = navigator.storage && navigator.storage.estimate && await navigator.storage.estimate(); b = (e && e.usage) || 0; } catch (er) {} try { Object.keys(localStorage).forEach(k => { b += (k.length + String(localStorage.getItem(k) || '').length) * 2; }); } catch (er) {} const cb = m.querySelector('[data-cc]'); if (cb && b) cb.textContent = 'Clear cache · ' + (b > 1e6 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB'); })();
     o.addEventListener('click', close);
     m.addEventListener('click', ev => {
-      if (ev.target.closest('[data-tb2sw]')) { const on = !document.documentElement.classList.contains('tb2'); document.documentElement.classList.toggle('tb2', on); try { localStorage.setItem('tb2', on ? '1' : ''); } catch (er) {} close(); render(); return; }
+      if (ev.target.closest('[data-hbcsw]')) { const c = !hColorOn(); try { localStorage.setItem('hbc', c ? 'c' : 'b'); } catch (er) {} close(); state.stripKey = null; render(); return; }
       if (ev.target.closest('[data-tbxsw]')) { const on = !document.documentElement.classList.contains('tbx'); document.documentElement.classList.toggle('tbx', on); try { localStorage.setItem('tbx', on ? '1' : ''); } catch (er) {} close(); state.stripKey = null; render(); return; }
       { const hb = ev.target.closest('[data-hsw]'); if (hb) { try { localStorage.setItem('hstyle', hb.dataset.hsw); } catch (er) {} close(); render(); return; } }
       { const bmb = ev.target.closest('[data-bmsw]'); if (bmb) { const k = bmb.dataset.bmsw; try { localStorage.setItem('bmenu', k); } catch (er) {} close(); render(); return; } }
@@ -5540,7 +5541,7 @@ function f1CurEv(evs) { if (F1.listY) return evs[0]; const now = Date.now(); ret
 function f1HeadHTML(o) { const sy = f1ShowY(), y = F1.listY || sy || f1Year(), I = F1.idx && F1.idx.ready ? F1.idx : null, ys = (I && I.years.length ? I.years : (F1.seasons && F1.seasons.length ? F1.seasons : f1Years())).filter(x => x !== sy && x <= f1Year()).sort((a, b) => b - a), r = F1._rnd;
   const ic = (a, t, svg) => `<button class="hic" ${a} aria-label="${t}">${svg}</button>`;
   const line = !F1.listY && r && r[0] ? 'ROUND ' + r[0] + ' OF ' + r[1] : r && r[1] ? r[1] + ' ROUNDS' : 'SEASON';
-  const hA = hStyle() === 'NA';
+  const hA = hColorOn(); /* header colour (hidden menu): Black = the Classic design's header, Colorful = the tinted card — with any design, with or without the day strip */
   return `<header class="lyc hsh hB${hA ? ' hdA hf1' : ''}">${hA ? '<i class="hwm">Formula 1</i>' : ''}<div class="hBt"><div class="f1ys"><div class="f1yb" data-f1hist="1" role="button"><small>${esc(line)}</small><b>F1 ${tbxOn() ? '\'' + String(y).slice(2) : y}<i class="chev ${F1.hOpen ? 'up' : ''}"></i></b></div>
     ${F1.hOpen ? `<div class="ylist">${F1.listY ? `<button data-f1ly="0">Current season (${sy || f1Year()})</button>` : ''}${ys.map(x => `<button data-f1ly="${x}" class="${F1.listY === x ? 'on' : ''}">${x}</button>`).join('')}</div>` : ''}</div>
     <div class="hics">${tbxOn() ? ic('data-nwc', 'News', LY_NEWS) : ''}${(o.quick || []).map(q => ic(q[0], q[1], q[2])).join('')}${ic('data-search', 'Search', LY_SRCH)}</div></div>${o.strip ? `<div class="strip hwk hsc f1wk st" id="strip">${o.strip}</div>` : ''}</header>`; }
