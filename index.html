@@ -1641,7 +1641,9 @@ em.fl.pen + em.fl{margin-left:6px}
 <body>
 <div id="app"></div>
 
-<script>
+<script>/* touch started inside something that scrolls on its own (vertical) → not a pull-to-refresh */
+function ptrInScroll(t) { for (let el = t; el && el !== document.body && el.nodeType === 1; el = el.parentElement) { if (el.scrollHeight > el.clientHeight + 2) { const o = getComputedStyle(el).overflowY; if (o === 'auto' || o === 'scroll') return true; } } return false; }
+
 /* Design 2.0: trim the transparent margin around a team logo so it can sit right under the status bar */
 /* logo geometry (bounding box of the opaque part) is remembered across launches, so the logo is placed right on the first paint */
 const D2G = (() => { try { return JSON.parse(localStorage.getItem('d2g') || '{}'); } catch (e) { return {}; } })();
@@ -1697,7 +1699,7 @@ document.getElementById('fhome').addEventListener('click', () => {
   const ind = document.createElement('div'); ind.id = 'ptr'; ind.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>'; document.body.appendChild(ind);
   let y0 = null, x0 = 0, dy = 0, act = false;
   const TH = 150, DZ = 30, SA = () => window.isSAm(); /* a deliberate pull: nothing shows for the first 30 px, refresh only past 150 px */
-  document.addEventListener('touchstart', e => { if (!SA() || window.scrollY > 0 || document.getElementById('wpov') || document.getElementById('brpop') || document.getElementById('artpop') || document.getElementById('calpop') || document.getElementById('nwcard') || e.touches.length !== 1) { y0 = null; return; } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; act = false; }, { passive: true });
+  document.addEventListener('touchstart', e => { if (!SA() || window.scrollY > 0 || document.getElementById('wpov') || document.getElementById('brpop') || document.getElementById('artpop') || document.getElementById('calpop') || document.getElementById('nwcard') || document.querySelector('.ylist, .lpm, .sgpop') || ptrInScroll(e.target) || e.touches.length !== 1) { y0 = null; return; } /* an open list (season / year picker, hidden menu) or any box that scrolls by itself: dragging in it never refreshes the page */ y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; act = false; }, { passive: true });
   document.addEventListener('touchmove', e => { if (y0 == null) return; const t = e.touches[0]; dy = t.clientY - y0; const dx = Math.abs(t.clientX - x0);
     if (!act && (dy < DZ || dx > dy)) { if (dx > 12 || dy < -4) y0 = null; return; }
     act = true; const d = Math.max(0, Math.min(dy, 200) - DZ); ind.style.opacity = Math.min(1, d / (TH - DZ)); ind.style.transform = `translate(-50%, ${Math.min(d * .55, 70)}px) rotate(${d * 2.2}deg)`; ind.classList.toggle('ready', dy >= TH); }, { passive: true });
