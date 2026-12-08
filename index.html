@@ -1636,16 +1636,17 @@ em.fl.pen + em.fl{margin-left:6px}
 .f2r u.pit small{font-size:9px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.45);margin-top:2px}
 .sch.sch-nhl .rg.rgw:not(.w3) .sc2:not(.tmc){grid-template-columns:24px 8px 24px} /* NHL: room for 10+ goals, the dash stays in one line for every row */
 .f2r em.fl.pen,em.fl.pen{background:#e5484d !important}
-/* hidden menu: Google Sans everywhere (wider than Barlow Condensed: a touch smaller so tables and titles still fit) */
-html.gsf{--num:'Google Sans','Product Sans',-apple-system,sans-serif !important;--wide:'Google Sans','Product Sans',-apple-system,sans-serif !important}
-html.gsf body,html.gsf body *:not(svg):not(path){font-family:'Google Sans','Product Sans',-apple-system,sans-serif !important}
+/* hidden menu: Google Sans (Flex). Letters are as tall as Barlow Condensed's (cap height +2 %), but 36 % wider at normal width —
+   measured on real text: width axis 52 gives the same text width as Barlow Condensed, so every table, title and card keeps its size */
+html.gsf{--num:'Google Sans Flex','Google Sans',-apple-system,sans-serif !important;--wide:'Google Sans Flex','Google Sans',-apple-system,sans-serif !important}
+html.gsf body,html.gsf body *:not(svg):not(path){font-family:'Google Sans Flex','Google Sans',-apple-system,sans-serif !important;font-stretch:52%;font-variation-settings:'wdth' 52}
 </style>
 </head>
 <body>
 <div id="app"></div>
 
 <script>/* hidden menu: Google Sans (the Google Keep / Android font) instead of Barlow Condensed — loaded only when switched on */
-function gsfOn(on) { const h = document.documentElement; h.classList.toggle('gsf', !!on); if (on && !document.getElementById('gsfl')) { const l = document.createElement('link'); l.id = 'gsfl'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap'; document.head.appendChild(l); } }
+function gsfOn(on) { const h = document.documentElement; h.classList.toggle('gsf', !!on); if (on && !document.getElementById('gsfl')) { const l = document.createElement('link'); l.id = 'gsfl'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght@6..144,25..151,100..1000&display=swap'; /* Flex: has a width axis */ document.head.appendChild(l); } }
 
 /* Design 2.0: trim the transparent margin around a team logo so it can sit right under the status bar */
 /* logo geometry (bounding box of the opaque part) is remembered across launches, so the logo is placed right on the first paint */
