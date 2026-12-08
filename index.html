@@ -2466,7 +2466,7 @@ const LY_BB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const LY_PK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="9.5" rx="8" ry="3.5"/><path d="M4 9.5v4c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5v-4"/></svg>';
 const LY_FLG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 21V4M5 4h13l-2.5 4.5L18 13H5"/></svg>';
 /* ===== home styles (hidden menu): Classic & Classic Alt (B header + classic cards), A colour cards · B big day ===== */
-const HSTY = [['', 'Classic'], ['N2', 'Colorful'], ['C5', 'Colorful 2.0']]; /* C4: + the TOP of each team; C5: Colorful, the home game cards in the Classic layout (team colours + watermark) */ /* N2 / C3 / C4 = the tab layout (NA everywhere in the code); game cards: N2 no TOP, C3 one TOP player, C4 the TOP of each team */
+const HSTY = [['', 'Amoled'], ['C5', 'Colorful'], ['N2', 'Colorful 2.0']]; /* names only; the stored keys stay (old 'Colorful' = N2 is now called Colorful 2.0) */ /* C4: + the TOP of each team; C5: Colorful, the home game cards in the Classic layout (team colours + watermark) */ /* N2 / C3 / C4 = the tab layout (NA everywhere in the code); game cards: N2 no TOP, C3 one TOP player, C4 the TOP of each team */
 const hStyleRaw = () => { try { let v = localStorage.getItem('hstyle') || ''; if (v === 'NA') { v = 'N2'; localStorage.setItem('hstyle', v); } if (v === 'K2') { v = 'C5'; localStorage.setItem('hstyle', v); } if (v === 'C4') { v = 'N2'; localStorage.setItem('hstyle', v); } /* Colorful TOP is gone → Colorful */ if (v === 'C3') { v = 'C4'; localStorage.setItem('hstyle', v); } if (v === 'C6') { v = 'N2'; localStorage.setItem('hstyle', v); } /* Classic 2.0 → Colorful 2.0 (C5); the one-TOP Colorful 2.0 is gone → Colorful TOP */ /* the old Tabs is now Colorful */ return HSTY.some(x => x[0] === v) ? v : ''; } catch (e) { return ''; } };
 const hN2 = () => /^(N2|C5)$/.test(hStyleRaw());
 /* New A: the header is a card tinted in the league's colour */
@@ -2541,7 +2541,8 @@ const HCARD = {
   NA: e => { const a = e.away, h = e.home, lg = e.league || state.league, GC = hGC(e), S = hStyleRaw(), on = e.state === 'in' || e.state === 'post', pre = e.state === 'pre';
     /* logo + abbreviation / record at the sides, the state above the score (live time, FINAL, NFL day); Colorful 2.0 / 3.0 add the TOP bubbles */
     const dd = new Date(e.date), preDay = ymd(dd) === ymd(new Date()) ? 'Today' : DAYS[dd.getDay()];
-    const st = e.state === 'in' ? `<span class="st lv">● ${esc(hLiveT(e))}</span>` : e.state === 'post' ? '<span class="st">&nbsp;</span>' : /* FINAL: the watermark says it */ lg === 'nfl' ? `<span class="st">${esc(preDay)}</span>` : '<span class="st">&nbsp;</span>';
+    const nflDay = DAYS[dd.getDay()] + ' ' + dd.getDate() + '.' + (dd.getMonth() + 1) + '.'; /* NFL lists a whole week: every game says its day (upcoming and final) */
+    const st = e.state === 'in' ? `<span class="st lv">● ${esc(hLiveT(e))}</span>` : lg === 'nfl' ? `<span class="st">${esc(nflDay)}</span>` : '<span class="st">&nbsp;</span>';
     const sc = pre ? `<span class="tm">${e.tbd ? 'TBD' : fmtTime(e.date)}</span>` : `<span class="${hLose(e, a) ? 'lose' : ''}">${esc(a.score)}</span><i>–</i><span class="${hLose(e, h) ? 'lose' : ''}">${esc(h.score)}</span>`;
     const tm = (t, r) => { const n = `<div><b class="${hLose(e, t) ? 'lose' : ''}">${esc(t.abbr || t.name)}</b><span class="rc">${hRec(t)}</span></div>`; return `<div class="t${r ? ' h' : ''}">${r ? n + logoImg(t.logo) : logoImg(t.logo) + n}</div>`; };
     return `<div class="nA" ${hAttr(e)} style="--ca:${GC[0]};--ch:${GC[1]}"><div class="wm">${pre ? 'UPCOMING' : e.state === 'in' ? 'LIVE' : 'FINAL'}</div>
