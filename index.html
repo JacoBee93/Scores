@@ -1636,18 +1636,12 @@ em.fl.pen + em.fl{margin-left:6px}
 .f2r u.pit small{font-size:9px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.45);margin-top:2px}
 .sch.sch-nhl .rg.rgw:not(.w3) .sc2:not(.tmc){grid-template-columns:24px 8px 24px} /* NHL: room for 10+ goals, the dash stays in one line for every row */
 .f2r em.fl.pen,em.fl.pen{background:#e5484d !important}
-/* hidden menu: Google Sans (Flex). Letters are as tall as Barlow Condensed's (cap height +2 %), but 36 % wider at normal width —
-   measured on real text: width axis 52 gives the same text width as Barlow Condensed, so every table, title and card keeps its size */
-html.gsf{--num:'Google Sans Flex','Google Sans',-apple-system,sans-serif !important;--wide:'Google Sans Flex','Google Sans',-apple-system,sans-serif !important}
-html.gsf body,html.gsf body *:not(svg):not(path){font-family:'Google Sans Flex','Google Sans',-apple-system,sans-serif !important;font-stretch:52%;font-variation-settings:'wdth' 52}
 </style>
 </head>
 <body>
 <div id="app"></div>
 
-<script>/* hidden menu: Google Sans (the Google Keep / Android font) instead of Barlow Condensed — loaded only when switched on */
-function gsfOn(on) { const h = document.documentElement; h.classList.toggle('gsf', !!on); if (on && !document.getElementById('gsfl')) { const l = document.createElement('link'); l.id = 'gsfl'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wdth,wght@6..144,25..151,100..1000&display=swap'; /* Flex: has a width axis */ document.head.appendChild(l); } }
-
+<script>
 /* Design 2.0: trim the transparent margin around a team logo so it can sit right under the status bar */
 /* logo geometry (bounding box of the opaque part) is remembered across launches, so the logo is placed right on the first paint */
 const D2G = (() => { try { return JSON.parse(localStorage.getItem('d2g') || '{}'); } catch (e) { return {}; } })();
@@ -1666,7 +1660,7 @@ const thcPut = (k, o) => { const c = THC[k] || {}; if (Object.keys(o).every(x =>
 const HDR_BH = '<button class="back" data-back aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="home" data-home aria-label="Home"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg></button>', HDR_BHR = HDR_BH + '<button class="home" data-refresh aria-label="Refresh"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>';
 try { localStorage.removeItem('pstyle'); } catch (e) {}
 try { ['gld1', 'gld2', 'gld3', 'f1v2'].forEach(k => localStorage.removeItem(k)); } catch (e) {} /* leftovers of older versions */
-try { localStorage.removeItem('design'); localStorage.removeItem('font'); document.documentElement.classList.add('fbar'); localStorage.removeItem('sw2'); localStorage.removeItem('hstrip'); document.documentElement.classList.add('f12x'); if (localStorage.getItem('tbx') === '1') document.documentElement.classList.add('tbx'); if (localStorage.getItem('gsf') === '1') gsfOn(true); if (localStorage.getItem('tb2') === '1') document.documentElement.classList.add('tb2'); localStorage.removeItem('stb'); localStorage.removeItem('gld4'); /* Smaller Top bar and Colorful TOP are gone */ localStorage.removeItem('d2'); localStorage.removeItem('f12'); localStorage.removeItem('f1v2'); localStorage.removeItem('design2'); localStorage.removeItem('design3'); { const hs = localStorage.getItem('hstyle'); if (/^[MDJCIKB]$/.test(hs || '')) localStorage.removeItem('hstyle'); } Object.keys(localStorage).filter(k => /^tps[234]?_/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { document.documentElement.classList.add('fbar'); }
+try { localStorage.removeItem('design'); localStorage.removeItem('font'); document.documentElement.classList.add('fbar'); localStorage.removeItem('sw2'); localStorage.removeItem('hstrip'); document.documentElement.classList.add('f12x'); if (localStorage.getItem('tbx') === '1') document.documentElement.classList.add('tbx'); try { ['gsf', 'f1x2', 'athc'].forEach(k => localStorage.removeItem(k)); } catch (e) {} /* switches / caches that no longer exist */ if (localStorage.getItem('tb2') === '1') document.documentElement.classList.add('tb2'); localStorage.removeItem('stb'); localStorage.removeItem('gld4'); /* Smaller Top bar and Colorful TOP are gone */ localStorage.removeItem('d2'); localStorage.removeItem('f12'); localStorage.removeItem('f1v2'); localStorage.removeItem('design2'); localStorage.removeItem('design3'); { const hs = localStorage.getItem('hstyle'); if (/^[MDJCIKB]$/.test(hs || '')) localStorage.removeItem('hstyle'); } Object.keys(localStorage).filter(k => /^tps[234]?_/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { document.documentElement.classList.add('fbar'); }
 const API = 'https://site.api.espn.com/apis/site/v2/sports/';
 const WEB = 'https://site.web.api.espn.com/apis/common/v3/sports/';
 const LEAGUES = {
@@ -1693,7 +1687,7 @@ const todayLoc = () => { const d = new Date(); return new Date(d.getFullYear(), 
 const FAVKEY = 'favs';
 const getFavs = () => { try { return JSON.parse(localStorage.getItem(FAVKEY) || '[]'); } catch (e) { return []; } };
 const isFav = (l, id) => getFavs().some(f => f.l === l && f.id === String(id));
-function toggleFav(f) { let a = getFavs(); const i = a.findIndex(x => x.l === f.l && x.id === f.id); if (i >= 0) a.splice(i, 1); else a.push(f); try { localStorage.setItem(FAVKEY, JSON.stringify(a)); } catch (e) {} state.favVer = (state.favVer || 0) + 1; state.favLoaded = false; }
+function toggleFav(f) { let a = getFavs(); const i = a.findIndex(x => x.l === f.l && x.id === f.id); if (i >= 0) a.splice(i, 1); else a.push(f); try { localStorage.setItem(FAVKEY, JSON.stringify(a)); } catch (e) {} state.favVer = (state.favVer || 0) + 1; }
 document.body.insertAdjacentHTML('beforeend', '<button id="fhome" hidden aria-label="Home"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg></button>');
 document.getElementById('fhome').addEventListener('click', () => {
   document.getElementById('wpov') && closeWp(); const bp = document.getElementById('brpop'); if (bp) bp.remove();
@@ -1759,7 +1753,7 @@ function glDash(root) { (root || $app).querySelectorAll('table.gl2').forEach(tb 
   rows.forEach(r => { const g = r.querySelector('.glr'); if (g) g.style.marginLeft = sh + 'px'; });
   /* the RESULT header starts exactly where the scores start */
   const h = tb.querySelector('th.grh'); if (h && h.firstChild) { h.style.setProperty('padding-left', (23 + sh) + 'px', 'important'); const sl = Math.min(...rows.map(r => { const b = r.querySelector('.glr b'); return b && b.textContent.trim() ? tx(b).left : 1e9; })), hl = tx(h).left; if (sl < 1e8) h.style.setProperty('padding-left', Math.max(0, 23 + sh + sl - hl) + 'px', 'important'); } }); }
-function tNudge(root) { if (!document.documentElement.classList.contains('fbar')) return;
+function tNudge(root) {
   (root || document).querySelectorAll('.seg button, .dtabs button, .ybtn, .hpill, .cl, .lpm button, .msg button, .cmpclr, .ylist button').forEach(b => { [...b.childNodes].forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) { const sp = document.createElement('span'); sp.className = 'tnud'; n.replaceWith(sp); sp.appendChild(n); } }); }); }
 /* wide tables: a sideways scroll always stops on a column edge right after the sticky first column – never half a column hidden under it */
 /* a name with its position after it (NHL / NFL box score, team stats): the name is shortened so the position always fits next to it */
@@ -1895,7 +1889,7 @@ function tabHTML(k) {
     const vel = (st.x - (st.lx || 0)) / Math.max(1, (st.tt || 0) - (st.lt || 0)), dir = st.x < 0 ? 1 : -1, j = st.cur + dir;
     const go = j >= 0 && j < st.items.length && (Math.abs(st.x) > st.W * .22 || (Math.abs(vel) > .45 && Math.sign(vel) === Math.sign(st.x)));
     if (!go) { anim(st, 0, 220, () => cleanup(st)); return; }
-    anim(st, -dir * st.P, 240, () => { if (st.mode === 'day') { st.items.forEach(b => b.classList.remove('on')); st.items[j].classList.add('on'); window._noStripAnim = 1; const s2 = st.strip; if (s2 && s2._tgt) { s2._sa = (s2._sa || 0) + 1; s2._roll2 = 0; /* stop the rolling animation: its late frames rolled the strip back and forth */ s2._u = 0; s2._tap = null; s2.scrollLeft = s2._tgt(st.items[j]); } } /* the strip is exactly on the new item before it is opened: a strip still rolling (quick flick) made the click roll it again, and the marker ran to the wrong day on the way */ window._noSlide = 1; { const ap = document.getElementById('artpop'); if (ap) { ap.remove(); document.body.style.overflow = ''; } } st.items[j].click(); cleanup(st); if (st.mode === 'tab' && window._forceY) window._forceY(0); /* the new tab sits exactly at the top; nothing may nudge it a few px afterwards */ });
+    anim(st, -dir * st.P, 240, () => { if (st.mode === 'day') { st.items.forEach(b => b.classList.remove('on')); st.items[j].classList.add('on'); const s2 = st.strip; if (s2 && s2._tgt) { s2._sa = (s2._sa || 0) + 1; s2._roll2 = 0; /* stop the rolling animation: its late frames rolled the strip back and forth */ s2._u = 0; s2._tap = null; s2.scrollLeft = s2._tgt(st.items[j]); } } /* the strip is exactly on the new item before it is opened: a strip still rolling (quick flick) made the click roll it again, and the marker ran to the wrong day on the way */ window._noSlide = 1; { const ap = document.getElementById('artpop'); if (ap) { ap.remove(); document.body.style.overflow = ''; } } st.items[j].click(); cleanup(st); if (st.mode === 'tab' && window._forceY) window._forceY(0); /* the new tab sits exactly at the top; nothing may nudge it a few px afterwards */ });
   }, { passive: true });
 })();
 (() => { let tm = null, st = null, ready = null, x0 = 0, y0 = 0, HOLD = 1000;
@@ -1909,7 +1903,7 @@ function tabHTML(k) {
   document.addEventListener('touchmove', e => { if (!tm && !st && !ready) return; const t = e.touches[0]; if (Math.abs(t.clientX - x0) > 10 || Math.abs(t.clientY - y0) > 10) { clear(); ready = null; } }, { passive: true });
   document.addEventListener('touchend', e => { if (!ready) { if (tm) { clear(); e.preventDefault(); } else clear(); return; } const r = ready.el; clear(); ready = null; e.preventDefault();
     const d = r.dataset; state.cmp = { league: d.pl, q: [d.pn || '', ''], res: [[], []], sel: [{ id: d.player, name: d.pn || '', league: d.pl }, null], data: [null, null] };
-    state.search = false; state.cmpOn = true; window._fromList = true; state.lastView = null; $app.innerHTML = ''; render(); loadCmp(0);
+    state.search = false; state.cmpOn = true; state.lastView = null; $app.innerHTML = ''; render(); loadCmp(0);
     const inp = document.getElementById('cq1'); if (inp) inp.focus(); window._noSnap = 1; location.hash = '#/compare'; }, { passive: false });
 })();
 (() => { let x0 = 0, y0 = 0; document.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
@@ -1917,7 +1911,7 @@ function tabHTML(k) {
   window.addEventListener('scroll', () => { if (document.documentElement.classList.contains('lock1') && !window._stAnim && window.scrollY !== 0 && !document.getElementById('artpop')) window.scrollTo(0, 0); }, { passive: true }); })();
 window.SIL = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="38" r="18" fill="#48484a"/><path d="M14 100c2-22 17-34 36-34s34 12 36 34z" fill="#48484a"/></svg>');
 /* player photos: ESPN's full headshot is ~1040×760 (often 200 kB+); every place shows it at most 104 px, so ask ESPN's resizer for 440×322 (one size: lists and the player page share the download). If the resizer fails, the original loads (error handler at the bottom). */
-const HSRX = /https:\/\/a\.espncdn\.com(\/i\/headshots\/[a-z]+\/players\/full\/\d+\.png)/g, hsSmall = h => h; /* off: ESPN's resizer (combiner) answered slowly and shared the host with the logos → photos AND logos came late. Originals again, loaded at once (no lazy pop-in). */
+const hsSmall = h => h; /* off: ESPN's resizer (combiner) answered slowly and shared the host with the logos → photos AND logos came late. Originals again, loaded at once (no lazy pop-in). */
 /* team logos kept by the app itself (Cache Storage), not only in the browser's HTTP cache, which iOS empties now and then — then a few
    logos took seconds to come back after a relaunch. Logos seen once are stored; on launch they are read back into memory and the
    pages use them straight from there (no network wait). */
@@ -1927,7 +1921,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
   if (ok) caches.open(N).then(c => c.keys().then(ks => Promise.all(ks.map(k => c.match(k).then(r => r && r.blob()).then(b => { if (b && b.size && /image/.test(b.type)) M.set(k.url, URL.createObjectURL(b)); }).catch(() => {}))))).catch(() => {}).finally(() => { ready = true; swap(); pump(); });
   const pump = () => { if (!ok || busy || !ready || !Q.size) return; const w = 4000 - (Date.now() - t0); if (w > 0) { setTimeout(pump, w); return; } busy = true; /* after the launch rush, two at a time */
     caches.open(N).then(c => { const go = () => { const u = Q.values().next().value; if (!u) { busy = false; return; } Q.delete(u);
-      fetch(u, { mode: 'cors', priority: 'low' }).then(r => { if (!r.ok || !/image/.test(r.headers.get('content-type') || '')) return; return c.put(u, r.clone()).then(() => r.blob()).then(b => { if (b && b.size && !M.has(u)) M.set(u, URL.createObjectURL(b)); }); }).catch(() => {}).finally(() => setTimeout(go, 30)); }; go(); go(); }).catch(() => { busy = false; }); };
+      fetch(u, { mode: 'cors', priority: 'low', cache: 'force-cache' }) /* straight from the browser cache the logo was just shown from – no second download */.then(r => { if (!r.ok || !/image/.test(r.headers.get('content-type') || '')) return; return c.put(u, r.clone()).then(() => r.blob()).then(b => { if (b && b.size && !M.has(u)) M.set(u, URL.createObjectURL(b)); }); }).catch(() => {}).finally(() => setTimeout(go, 30)); }; go(); go(); }).catch(() => { busy = false; }); };
   const fix = v => v.indexOf('/i/teamlogos/') < 0 ? v : v.replace(RX, (m, u) => { const b = M.get(u); if (b) return 'src="' + b + '"'; if (ok && !Q.has(u) && Q.size < 400) { Q.add(u); setTimeout(pump, 0); } return m; });
   return { fix }; })();
 (() => { const D = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML'); if (!D || !D.set) return;
@@ -2017,7 +2011,7 @@ const state = {
 };
 function setDate(d) { state.date = d; state.isToday = ymd(d) === ymd(todayLoc()); }
 let reqId = 0;
-window._fromList = false;
+
 
 /* ---------- normalizace ---------- */
 function normTeam(c) {
@@ -2572,16 +2566,18 @@ function hDots(lg, days) {
   const miss = days.filter(d => !has(ymd(d)));
   const paint = () => document.querySelectorAll('.hwk button[data-date]').forEach(b => { const k = String(b.dataset.date).replace(/-/g, ''); b.classList.toggle('hg', has(k) && M[k][0] > 0); b.style.setProperty('--h', has(k) ? Math.min(1, M[k][0] / 14).toFixed(2) : 0); });
   paint();
-  if (!miss.length || !LEAGUES[lg] || hDots.busy === lg + ymd(miss[0])) return;
-  hDots.busy = lg + ymd(miss[0]);
+  if (!miss.length || !LEAGUES[lg]) return;
+  /* one range request at a time per league: a second call while one runs waits and then asks only for what is still missing (two overlapping week requests at start) */
+  if (hDots.busy === lg) { hDots.next = [lg, days]; return; }
+  hDots.busy = lg;
   const base = API + LEAGUES[lg].path + '/scoreboard?dates=';
   const tally = evs => { const seen = new Set(), c = {}; miss.forEach(d => { c[ymd(d)] = 0; }); evs.forEach(ev => { if (!ev || seen.has(ev.id)) return; seen.add(ev.id); const k = ymd(new Date(ev.date)); if (k in c) c[k]++; }); Object.entries(c).forEach(([k, n]) => put(k, n)); hdSave(); if (state.league === lg) paint(); };
   /* ESPN dates are US days: local day d = ESPN day d-1 (late games) + d. Range request if it works here, else one request per ESPN day – same URLs the day view uses, so they come from cache */
   const a = new Date(miss[0]); a.setDate(a.getDate() - 1), spanDays = [a].concat(miss);
   const perDay = () => Promise.all(spanDays.map(d => getJson(base + ymd(d)).then(j => (j && j.events) || [], () => []))).then(L => tally([].concat(...L)));
   let mode = ''; try { mode = localStorage.getItem('hdotMode') || ''; } catch (e) {}
-  (mode === 'day' ? perDay() : getJson(base + ymd(a) + '-' + ymd(miss[miss.length - 1]) + '&limit=900').then(j => { if (!j || !Array.isArray(j.events)) throw 0; tally(j.events); },
-    () => { try { localStorage.setItem('hdotMode', 'day'); } catch (e) {} return perDay(); })).finally(() => { hDots.busy = null; });
+  (mode === 'day' || miss.length <= 2 ? perDay() : /* one or two odd days: ask for those days, not the whole span between them */ getJson(base + ymd(a) + '-' + ymd(miss[miss.length - 1]) + '&limit=900').then(j => { if (!j || !Array.isArray(j.events)) throw 0; tally(j.events); },
+    () => { try { localStorage.setItem('hdotMode', 'day'); } catch (e) {} return perDay(); })).finally(() => { hDots.busy = null; const n = hDots.next; hDots.next = null; if (n) hDots(n[0], n[1]); });
 }
 /* header title (small date line + big label) for a strip button – same rules as hHead; used to update the title the moment a swipe lands */
 function hTitleSet(btn) { try { const h = $app.querySelector('header .hBt'), sm = h && h.querySelector('small'), bg = h && h.querySelector('b'); if (!sm || !bg) return;
@@ -4798,7 +4794,7 @@ function openBrPop(k) {
 }
 document.addEventListener('click', ev => {
   const pop = document.getElementById('brpop');
-  if (pop && pop.contains(ev.target)) { const r = ev.target.closest('[data-bpg]'); if (r) { pop.remove(); window._fromList = true; location.hash = '#/game/' + window._brL + '/' + r.dataset.bpg; } else if (!ev.target.closest('.bpbox')) pop.remove(); return; }
+  if (pop && pop.contains(ev.target)) { const r = ev.target.closest('[data-bpg]'); if (r) { pop.remove(); location.hash = '#/game/' + window._brL + '/' + r.dataset.bpg; } else if (!ev.target.closest('.bpbox')) pop.remove(); return; }
   const b = ev.target.closest('[data-brm]'); if (b) openBrPop(+b.dataset.brm);
 });
 window.addEventListener('hashchange', () => { const p = document.getElementById('brpop'); if (p) p.remove(); });
@@ -5343,13 +5339,12 @@ function renderLeaders() {
     const o = document.createElement('div'); o.className = 'lpo';
     const m = document.createElement('div'); m.className = 'lpm';
     m.style.top = (r.bottom + 8) + 'px'; m.style.left = Math.min(r.left, window.innerWidth - 216) + 'px';
-    m.innerHTML = `<button data-cc>Clear cache</button><button data-tb2sw class="${document.documentElement.classList.contains('tb2') ? 'on' : ''}">Cards 2.0${document.documentElement.classList.contains('tb2') ? '<span class="lpck">✓</span>' : ''}</button><button data-tbxsw class="${document.documentElement.classList.contains('tbx') ? 'on' : ''}">Top bar 2.0${document.documentElement.classList.contains('tbx') ? '<span class="lpck">✓</span>' : ''}</button><button data-gsfsw class="${document.documentElement.classList.contains('gsf') ? 'on' : ''}">Google Sans${document.documentElement.classList.contains('gsf') ? '<span class="lpck">✓</span>' : ''}</button>${[['2', 'Pill menu'], ['3', 'Bar menu']].map(([k, t], i) => `<button data-bmsw="${k}" class="${i ? '' : 'lyf '}${lyMenu() === k ? 'on' : ''}">${t}${lyMenu() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`;
+    m.innerHTML = `<button data-cc>Clear cache</button><button data-tb2sw class="${document.documentElement.classList.contains('tb2') ? 'on' : ''}">Cards 2.0${document.documentElement.classList.contains('tb2') ? '<span class="lpck">✓</span>' : ''}</button><button data-tbxsw class="${document.documentElement.classList.contains('tbx') ? 'on' : ''}">Top bar 2.0${document.documentElement.classList.contains('tbx') ? '<span class="lpck">✓</span>' : ''}</button>${[['2', 'Pill menu'], ['3', 'Bar menu']].map(([k, t], i) => `<button data-bmsw="${k}" class="${i ? '' : 'lyf '}${lyMenu() === k ? 'on' : ''}">${t}${lyMenu() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`;
     /* show how much the cache takes (IndexedDB + localStorage) */
     (async () => { let b = 0; try { const e = navigator.storage && navigator.storage.estimate && await navigator.storage.estimate(); b = (e && e.usage) || 0; } catch (er) {} try { Object.keys(localStorage).forEach(k => { b += (k.length + String(localStorage.getItem(k) || '').length) * 2; }); } catch (er) {} const cb = m.querySelector('[data-cc]'); if (cb && b) cb.textContent = 'Clear cache · ' + (b > 1e6 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB'); })();
     o.addEventListener('click', close);
     m.addEventListener('click', ev => {
       if (ev.target.closest('[data-tb2sw]')) { const on = !document.documentElement.classList.contains('tb2'); document.documentElement.classList.toggle('tb2', on); try { localStorage.setItem('tb2', on ? '1' : ''); } catch (er) {} close(); render(); return; }
-      if (ev.target.closest('[data-gsfsw]')) { const on = !document.documentElement.classList.contains('gsf'); gsfOn(on); try { localStorage.setItem('gsf', on ? '1' : ''); } catch (er) {} close(); render(); return; }
       if (ev.target.closest('[data-tbxsw]')) { const on = !document.documentElement.classList.contains('tbx'); document.documentElement.classList.toggle('tbx', on); try { localStorage.setItem('tbx', on ? '1' : ''); } catch (er) {} close(); state.stripKey = null; render(); return; }
       { const hb = ev.target.closest('[data-hsw]'); if (hb) { try { localStorage.setItem('hstyle', hb.dataset.hsw); } catch (er) {} close(); render(); return; } }
       { const bmb = ev.target.closest('[data-bmsw]'); if (bmb) { const k = bmb.dataset.bmsw; try { localStorage.setItem('bmenu', k); } catch (er) {} close(); render(); return; } }
@@ -5395,7 +5390,7 @@ function openTeam(league, id) {
 }
 function playerNav(d) {
   state.pmeta = { league: d.pl, id: d.player, name: d.pn || '', pos: d.pp || '', jersey: d.pj || '', team: d.pt || '', tab: 'ov', loaded: false, done: false };
-  window._fromList = true;
+ 
   location.hash = '#/player/' + d.pl + '/' + d.player;
 }
 /* ===================== F1 ===================== */
@@ -5622,16 +5617,15 @@ function f1BigHTML(e, k) { const y = e._y || F1.listY || f1ShowY(), TM = f1TM(y)
   else tag = C[0] ? 'Starts in ' + cd(new Date(C[0].date)) : esc(dt);
   const D = []; S.forEach(x => { let g = D.find(z => z.d === x.d); if (!g) D.push(g = { d: x.d, L: [] }); g.L.push(x); });
   const tl = done ? '' : `<div class="btl">${D.map(g => `<div class="dc"><h4>${esc(g.d)}</h4>${g.L.map(x => `<div class="nd ${x.st}${x.st === 'live' && fy ? ' yl' : ''}"><i></i><b>${esc(x.n)}</b><span>${x.st === 'next' ? 'in ' + cd(new Date(x.c.date)) : x.st === 'live' ? 'Live' : esc(x.h)}</span></div>`).join('')}</div>`).join('')}</div>`;
-  if (!done && !wk) { const W = f1LastWin(e), cn = (e.circuit && e.circuit.fullName) || ''; bx = W ? `<div class="kv"><div><small>LAST WINNER</small><i style="background:${W.c}"></i><b>${esc(W.n)}</b></div></div>` : '';
-    if (f12x() && (W === null || f1GpHist(e) === null)) bx = '<div class="kv k2 kld" data-f1nolink="1">Loading…</div>'; /* nothing jumps: the block shows up once everything (names, times, counts) is in */
-    else if (f12x()) { const X = f1GpHist(e), R = (l, x, v) => x ? `<div class="r"><small>${l}</small><i style="background:${x.c}"></i><b>${esc(x.n)}</b>${v ? `<span>${esc(v)}</span>` : ''}</div>` : '';
+  if (!done && !wk) { const W = f1LastWin(e), cn = (e.circuit && e.circuit.fullName) || '';
+    if (W === null || f1GpHist(e) === null) bx = '<div class="kv k2 kld" data-f1nolink="1">Loading…</div>'; /* nothing jumps: the block shows up once everything (names, times, counts) is in */
+    else { const X = f1GpHist(e), R = (l, x, v) => x ? `<div class="r"><small>${l}</small><i style="background:${x.c}"></i><b>${esc(x.n)}</b>${v ? `<span>${esc(v)}</span>` : ''}</div>` : '';
       const a = (W ? R('LAST WIN', W, X && X.winT, 1) : '') + (X && X.pole ? R('LAST POLE', X.pole, X.pole.t, 1) : ''), b2 = (X && X.most ? R('MOST WINS<em>SINCE 2002</em>', X.most, X.most.k + '×') : '') + (X && X.mostP ? R('MOST POLES<em>SINCE 2002</em>', X.mostP, X.mostP.k + '×') : '');
       bx = a || b2 ? `<div class="kv k2" data-f1nolink="1">${a ? `<div class="kg"${X && X.ev ? ` data-f1race="${esc(X.ev)}" data-f1ry="${esc(X.y)}"` : ''}>${a}</div>` : ''}${a && b2 ? '<div class="sp"><hr></div>' : ''}${b2 ? `<div class="kg">${b2}</div>` : ''}</div>` : ''; /* Last win + Last pole: one button (last year's race) */ } }
-  if (done && f12x()) bx += F1_FLAGS;
+  if (done) bx += F1_FLAGS;
   return `<div class="card f1card f1big fbD${done ? ' fin' : ''}" data-f1race="${esc(e.id)}" data-f1ry="${esc(e._y || '')}" id="f1c${esc(e.id)}" style="--cc:${f1CCol(e)}"><div class="wm">${rd}</div>
     <div class="ph"><div class="pht">${f1Flag(e)}<b>${nmS}</b></div><small>GRAND PRIX · ${dt}</small></div>${done && !cnm ? `<div class="tag">FINISHED</div>` : cnm ? `<div class="cn">${esc(cnm.toUpperCase())}</div>` : `<div class="tag ${tcl}">${esc(tag.toUpperCase())}</div>`}${tl}${bx}</div>`; }
 F1.bt = F1.bt || {}; F1.lw = F1.lw || {}; F1.gh = F1.gh || {};
-const f12x = () => document.documentElement.classList.contains('f12x'); /* F1 2.0 (hidden menu) */
 const F1_FLAGS = `<svg class="f12fl" viewBox="0 13 300 158" fill="#fff" stroke="#fff">${(() => { const fl = (x0, flip) => { let o = ''; const P = (u, v) => [x0 + (flip ? -1 : 1) * u * 118, 22 + v * 76 + 9 * Math.sin(u * Math.PI * 1.7 + .3) + u * 16]; for (let i = 0; i < 6; i++) for (let j = 0; j < 5; j++) if (!((i + j) % 2)) o += `<polygon points="${[P(i / 6, j / 5), P((i + 1) / 6, j / 5), P((i + 1) / 6, (j + 1) / 5), P(i / 6, (j + 1) / 5)].map(p => p.map(n => n.toFixed(1)).join(',')).join(' ')}"/>`; const T = []; for (let k = 0; k <= 30; k++) T.push(P(k / 30, 0)); for (let k = 30; k >= 0; k--) T.push(P(k / 30, 1)); return o + `<path fill="none" stroke-width="2.5" d="M${T.map(p => p.map(n => n.toFixed(1)).join(',')).join(' L')} Z"/>`; }; return fl(128, 1) + fl(172, 0); })()}<line x1="128" y1="16" x2="186" y2="168" stroke-width="6" stroke-linecap="round"/><line x1="172" y1="16" x2="114" y2="168" stroke-width="6" stroke-linecap="round"/></svg>`;
 /* history of the same Grand Prix: last year's pole (with its time) and the most wins over the last 10 seasons; null while loading */
 /* team colour of a driver in one race (its entry list) – the season team map may not be loaded yet, so the same driver could get two colours */
@@ -5669,7 +5663,7 @@ function f1BigTimes(e, c) { const k = c.id, h = F1.bt[k]; if (h && h !== 1 && Ob
     else if (F1.rdv) { delete F1.rdv[c.id]; if (F1.rdp) F1.rdp[c.id] = 0; } /* the times are in: the race page reads them again too */
     Object.defineProperty(out, '_t', { value: Date.now(), enumerable: false }); F1.bt[k] = out; if (topView() === 'list' && state.league === 'f1' && F1.selId === e.id) f1ShowBig(e.id); })().catch(() => { F1.bt[k] = {}; }); return null; }
 /* the GP name stays on one line (it may run over the round number); only if it is wider than the card does it get smaller */
-{ let q = 0; new MutationObserver(() => { if (q || !f12x() || state.league !== 'f1') return; q = requestAnimationFrame(() => { q = 0; f12Fit(); }); }).observe(document.getElementById('app'), { childList: true, subtree: true }); } /* F1 2.0: re-place the flags / Last year block after any change of the big card */
+{ let q = 0; new MutationObserver(() => { if (q || state.league !== 'f1') return; q = requestAnimationFrame(() => { q = 0; f12Fit(); }); }).observe(document.getElementById('app'), { childList: true, subtree: true }); } /* F1 2.0: re-place the flags / Last year block after any change of the big card */
 function f12Fit() { [].forEach(f => { const c = f.closest('.f1big'), cr = c.getBoundingClientRect(), bx = c.querySelector('.bx'); if (!bx) return; const b = bx.getBoundingClientRect().bottom - cr.top, h = f.getBoundingClientRect().height; f.style.bottom = 'auto'; f.style.top = Math.round(b + (cr.height - b - h) / 2) + 'px'; }); /* crossed flags midway between the results and the card's bottom */
   $app.querySelectorAll('.f1big .kv.k2:not(.kld)').forEach(kv => { const c = kv.closest('.f1big'), cr = c.getBoundingClientRect(), bt = c.querySelector('.btl'); if (!bt) return; const last = Math.max(...[...bt.querySelectorAll('.nd span, .nd b')].map(x => x.getBoundingClientRect().bottom)) - cr.top, T = [...kv.querySelectorAll('small, b, span, .h')].map(x => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect(); }).filter(r => r.height), kr = kv.getBoundingClientRect(), t0 = Math.min(...T.map(r => r.top)) - kr.top, t1 = kr.bottom - Math.max(...T.map(r => r.bottom)), h = kv.offsetHeight - t0 - t1; kv.style.top = Math.round(last + (cr.height - last - h) / 2 - t0) + 'px'; kv.style.visibility = 'visible'; return; kv.style.top = Math.round(last + (cr.height - last - h) / 2) + 'px'; }); } /* F1 2.0: Last year block midway between the schedule and the card's bottom */
 function f1BigFit() { requestAnimationFrame(() => $app.querySelectorAll('.f2po small,.f1big .cn').forEach(b => { b.style.fontSize = ''; b.style.letterSpacing = ''; let f = parseFloat(getComputedStyle(b).fontSize) || 14, l = 1; while (b.scrollWidth > b.clientWidth + 1 && f > 10.5) { if (l > .2) l -= .2; else f -= .5; b.style.letterSpacing = l.toFixed(1) + 'px'; b.style.fontSize = f + 'px'; } }));
@@ -6064,7 +6058,7 @@ window._scrollMem = {}; window._hstack = [location.hash];
 window.addEventListener('scroll', () => { if (!window._stAnim) window._scrollMem[location.hash] = window.scrollY; }, { passive: true });
 window._snap = {}; window._curH = location.hash;
 try { document.fonts.ready.then(() => { try { glDash(); } catch (e) {} try { stnFit(); } catch (e) {} }); } catch (e) {}
-window.goHome = () => { const st = window._hstack || [], d = st.length - 1; window._fromList = false;
+window.goHome = () => { const st = window._hstack || [], d = st.length - 1;
   const rt = d > 0 && (st[0] === '' || st[0] === '#'), sn0 = rt && window._snap[st[0]], keep = state.league === 'f1' && typeof F1 !== 'undefined' && !F1.listY && sn0 && Date.now() - sn0.t < 30 * 60e3 && sn0.f && sn0.f.querySelector && sn0.f.querySelector('.f1list');
   if (keep) { F1.hOpen = false; window._f1Home = 1; setTimeout(() => { window._f1Home = 0; }, 1500); history.go(-d); return; }
   if (state.league === 'f1' && typeof F1 !== 'undefined') { F1.listY = null; F1.hOpen = false; F1.selId = null; F1.scrolled = 0; state.stripKey = null; }
@@ -6097,13 +6091,13 @@ $app.addEventListener('click', ev => {
   if (d.f1ly !== undefined) { const y = +d.f1ly || null; F1.hOpen = false; F1.listY = y; F1.selId = null; F1.picked = 0; F1.scrolled = 0; state.stripKey = null; render(); if (y) f1Season(y).then(() => { if (F1.picked) return; /* the user already chose a race – don't throw him back to round 1 */ F1.scrolled = 0; state.stripKey = null; if (topView() === 'list' && state.league === 'f1') render(); }).catch(() => { F1.err = 'Failed to load ' + y; render(); }); return; }
   if (d.f1hist) { F1.hOpen = !F1.hOpen; if (F1.hOpen) document.addEventListener('click', function cl(e2) { if (!e2.target.closest('.f1ys')) { document.removeEventListener('click', cl, true); if (F1.hOpen) { F1.hOpen = false; render(); } } }, true); F1.tok++; f1Idx(); render(); return; } /* the opened card stays where it is; nothing below it is held in place */
   if (d.f1go) { F1.selId = d.f1go; F1.picked = 1; $app.querySelectorAll('.strip .dy').forEach(x => x.classList.toggle('on', x === b)); f1ScrollTo(d.f1go, true); return; }
-  if (d.f1v) { window._fromList = true; F1.goTop = 1; location.hash = '#/f1/' + d.f1v; return; }
+  if (d.f1v) { F1.goTop = 1; location.hash = '#/f1/' + d.f1v; return; }
   if (d.hms !== undefined) { const k = +d.hms, sl = (b.closest('.hmx') || {}).scrollLeft || 0; F1.hms = F1.hms === k ? null : k; render(); const x = $app.querySelector('.f2hm .hmx'); if (x) x.scrollLeft = sl; return; } /* keep the sideways position */ /* heatmap: tap a race → sorted by that race, tap again → back to the standings order */
   if (d.f1nolink) return; /* the Last year block: only Last win / Last pole open (last year's race) */
   if (d.f1race) { f1CancelAnim(); F1.goTop = 1; window._f1y = d.f1ry || (v && v.y) || null; location.hash = '#/f1/race/' + d.f1race; return; }
   if (d.f1drv || d.f1con) { F1.goTop = 1; const ry = v && v.kind === 'f1race' ? ((F1.ev || {})[v.cat] || {})._y : v && v.y; window._f1y = ry || null; location.hash = '#/f1/' + (d.f1drv ? 'drv/' + d.f1drv : 'con/' + d.f1con); return; }
   if (!v) return;
-  if (d.f1m) { const ch = v.m !== d.f1m; v.m = d.f1m; window._f1m = d.f1m; render(); if (ch) window.scrollTo(0, 0); /* the other table opens at its top straight away */ return; }
+  if (d.f1m) { const ch = v.m !== d.f1m; v.m = d.f1m; render(); if (ch) window.scrollTo(0, 0); /* the other table opens at its top straight away */ return; }
   if (d.f1yo) { v.yOpen = !v.yOpen; v.sOpen = false; render(); return; }
   if (d.f1so) { v.sOpen = !v.sOpen; v.yOpen = false; render(); return; }
   if (d.f1y) { v.y = +d.f1y; v.yOpen = false; v.exp = {}; v.err = null; render(); f1Load(v); return; }
@@ -6145,18 +6139,18 @@ $app.addEventListener('click', ev => {
     playerNav(d);
   } else if (d.topen) {
     state.tmeta = { league: d.tl, id: d.topen, name: d.tn || '', logo: d.tlogo || '' };
-    window._fromList = true; location.hash = '#/team/' + d.tl + '/' + d.topen;
+    location.hash = '#/team/' + d.tl + '/' + d.topen;
   } else if (d.search !== undefined) {
-    state.sleague = state.league; window._fromList = true; state.search = true; render(); const sq = document.getElementById('sq'); if (sq) sq.focus(); window._noSnap = 1; location.hash = '#/search';
+    state.sleague = state.league; state.search = true; render(); const sq = document.getElementById('sq'); if (sq) sq.focus(); window._noSnap = 1; location.hash = '#/search';
   } else if (d.month) {
     state.team.month = d.month; render();
   } else if (d.game !== undefined) {
-    window._fromList = true; window._gFwd = topView() === 'game'; location.hash = '#/game/' + (d.gl || state.league) + '/' + d.game;
+    window._gFwd = topView() === 'game'; location.hash = '#/game/' + (d.gl || state.league) + '/' + d.game;
   } else if (d.sstat) {
     state.lv = { kind: 'leaders', league: state.player.league, cat: d.sstat, sk: null, asc: false, title: d.sstl || '', lab: d.sslab || '' };
-    window._fromList = true; window._ldNav = true; location.hash = '#/leaders/' + state.player.league + '/' + d.sstat;
+    window._ldNav = true; location.hash = '#/leaders/' + state.player.league + '/' + d.sstat;
   } else if (d.cl !== undefined) {
-    window._fromList = true; window._ldNav = true; window._ldY = state.lv.sy || null; window._ldL = { lab: d.cla || '', title: d.clt || '' }; location.hash = '#/leaders/' + state.lv.league + '/' + (d.cl || 'x');
+    window._ldNav = true; window._ldY = state.lv.sy || null; window._ldL = { lab: d.cla || '', title: d.clt || '' }; location.hash = '#/leaders/' + state.lv.league + '/' + (d.cl || 'x');
   } else if (d.lsort !== undefined) {
     const v = state.lv, k = +d.lsort; if (v.sk0 == null) v.sk0 = v.sk;
     if (!v.manual && v.sk === k) { v.manual = true; v.asc = !v.asc0; v.dfl = 1; } else if (v.manual && v.sk === k && (v.dfl || v.asc)) { v.sk = v.sk0; v.asc = !!v.asc0; v.manual = false; v.dfl = 0; } else if (v.sk === k && v.manual) v.asc = true; else { v.sk = k; v.asc = false; v.manual = true; v.dfl = 0; }
@@ -6182,13 +6176,13 @@ $app.addEventListener('click', ev => {
   } else if (d.lsyo) {
     state.lv.syOpen = !state.lv.syOpen; render();
   } else if (d.tlc) {
-    window._fromList = true; window._ldY = state.lv.sy || null; window._tlk = d.tlc; location.hash = '#/tleaders/' + state.lv.league;
+    window._ldY = state.lv.sy || null; window._tlk = d.tlc; location.hash = '#/tleaders/' + state.lv.league;
   } else if (d.tgrp) {
     const v = state.lv; v.grp = d.tgrp; v.tk = null; v.tasc = null; v.tclk = 0; v.sl = null; v.forceL = 1; render();
   } else if (d.tlsort) {
     const v = state.lv; if (v.tk === d.tlsort && (v.tclk === 1 || !v.tclk)) { v.tasc = !v._low; v.tclk = 2; } else if (v.tk === d.tlsort && v.tclk === 2) { v.tk = null; v.tasc = null; v.tclk = 0; v.sl = null; } else { v.tk = d.tlsort; v.tasc = null; v.tclk = 1; } v._slk = v.tk; render();
   } else if (d.draft) {
-    window._fromList = true; location.hash = '#/draft/' + state.player.league + '/' + d.draft;
+    location.hash = '#/draft/' + state.player.league + '/' + d.draft;
   } else if (d.drp !== undefined) {
     const lg = state.lv.league, go = id => playerNav({ player: id, pl: lg, pn: d.pn, pp: d.pp, pj: '', pt: '' });
     const srch = () => { b.style.opacity = '.5'; searchPlayers(d.pn, lg).then(r => { const nz = x => String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\b(jr|sr|ii|iii|iv)\b/g, '').replace(/[^a-z]/g, ''), n = nz(d.pn), m = r.find(x => nz(x.name) === n) || r[0]; b.style.opacity = ''; go(m ? m.id : d.drp); }).catch(() => { b.style.opacity = ''; go(d.drp); }); };
@@ -6281,7 +6275,7 @@ $app.addEventListener('click', ev => {
   } else if (d.glm) {
     state.player.glm = d.glm; render();
   } else if (d.cmpgo) {
-    window._fromList = true; location.hash = '#/compare';
+    location.hash = '#/compare';
   } else if (d.cmpl) {
     const c = state.cmp; if (c.league !== d.cmpl) { c.league = d.cmpl; c.q = ['', '']; c.res = [[], []]; c.sel = [null, null]; c.data = [null, null]; state.lastView = null; $app.innerHTML = ''; } render();
   } else if (d.cmpp !== undefined) {
@@ -6300,7 +6294,7 @@ $app.addEventListener('click', ev => {
   } else if (d.cmpx !== undefined) {
     const c = state.cmp, i = +d.cmpx; c.sel[i] = null; c.data[i] = null; c.q[i] = ''; c.res[i] = []; const inp = document.getElementById('cq' + i); if (inp) { inp.value = ''; inp.focus(); } paintCompare();
   } else if (d.go2) {
-    window._fromList = true; location.hash = '#/' + d.go2 + '/' + state.league;
+    location.hash = '#/' + d.go2 + '/' + state.league;
   } else if (d.home !== undefined) {
     if (topView() === 'list') { if (state.league === 'f1') { const was = F1.listY; F1.listY = null; F1.hOpen = false; F1.selId = F1.curId; if (was) { F1.selId = null; F1.scrolled = 0; state.stripKey = null; render(); } else { $app.querySelectorAll('.strip .dy').forEach(x => x.classList.toggle('on', x.dataset.f1go === F1.curId)); f1CenterStrip(true); f1ScrollTo(F1.curId, true); } return; } window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     goHome();
