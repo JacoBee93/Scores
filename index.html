@@ -6449,6 +6449,16 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
   let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; fab(); }); }).observe(document.getElementById('app'), { childList: true, subtree: true });
   addEventListener('resize', fab);
 })();
+/* open dropdown list (year / season / date…): the chosen item is always visible – centred, or as far as the list goes; a re-render of an already open list keeps its scroll */
+(() => {
+  const seen = new WeakSet(); let lastTop = 0;
+  document.addEventListener('scroll', e => { const t = e.target; if (t && t.classList && t.classList.contains('ylist')) lastTop = t.scrollTop; }, true);
+  const ctr = l => { const o = l.querySelector('button.on'); if (!o || l.scrollHeight <= l.clientHeight) return; l.scrollTop = Math.max(0, o.offsetTop - (l.clientHeight - o.offsetHeight) / 2); };
+  new MutationObserver(ms => {
+    let rem = false; for (const m of ms) for (const n of m.removedNodes) if (n.nodeType === 1 && (n.classList.contains('ylist') || n.querySelector && n.querySelector('.ylist'))) rem = true;
+    document.querySelectorAll('.ylist').forEach(l => { if (seen.has(l)) return; seen.add(l); if (rem) { if (!l.scrollTop && lastTop) l.scrollTop = lastTop; } else { lastTop = 0; ctr(l); lastTop = l.scrollTop; } });
+  }).observe(document.body, { childList: true, subtree: true });
+})();
 </script>
 </body>
 </html>
