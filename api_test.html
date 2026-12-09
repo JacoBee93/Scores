@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plán B – test zdrojů</title>
+<style>
+body{margin:0;background:#000;color:#fff;font:15px/1.35 -apple-system,system-ui,sans-serif;padding:16px 14px 40px}
+h1{font-size:24px;margin:8px 0 4px}h2{font-size:17px;margin:22px 0 8px;color:#e5484d;letter-spacing:.5px}
+p.s{color:#8e8e93;margin:0 0 12px;font-size:13px}
+.r{background:#1c1c1e;border-radius:14px;padding:10px 12px;margin:6px 0}
+.r b{display:block;font-size:15px}.r small{display:block;color:#8e8e93;font-size:12px;word-break:break-all;margin-top:2px}
+.r .k{margin-top:6px;font-size:12px;color:#c7c7cc;word-break:break-word}
+.ok{color:#30d158}.no{color:#ff453a}.wt{color:#8e8e93}
+button{background:#e5484d;color:#fff;border:0;border-radius:999px;padding:10px 22px;font:600 15px -apple-system,sans-serif;margin-top:6px}
+</style></head><body>
+<h1>Plán B – test zdrojů</h1>
+<p class="s">Otevři tuhle stránku stejně jako aplikaci (stejná adresa / hosting). Testuje, jestli jde každý zdroj volat přímo z prohlížeče (CORS) a co vrací.</p>
+<button id="go">Spustit test</button> <span id="sum" class="wt"></span>
+<div id="out"></div>
+<script>
+const T = [
+ ['NHL', 'Výsledky dne (NHL oficiální)', 'https://api-web.nhle.com/v1/score/now', j => `zápasů ${(j.games||[]).length}; klíče zápasu: ${Object.keys((j.games||[])[0]||{}).slice(0,14).join(', ')}`],
+ ['NHL', 'Tabulka', 'https://api-web.nhle.com/v1/standings/now', j => `týmů ${(j.standings||[]).length}`],
+ ['NHL', 'Leaders (body)', 'https://api-web.nhle.com/v1/skater-stats-leaders/current?categories=points&limit=5', j => (j.points||[]).map(p => (p.lastName&&p.lastName.default)+' '+p.value).join(', ')],
+ ['NHL', 'Hráč (McDavid)', 'https://api-web.nhle.com/v1/player/8478402/landing', j => `${j.firstName&&j.firstName.default} ${j.lastName&&j.lastName.default}; gamelog: ${!!j.last5Games}; kariéra: ${!!j.careerTotals}`],
+ ['NHL', 'Box score', 'https://api-web.nhle.com/v1/score/now', null, async j => { const g = (j.games||[]).find(x => x.gameState === 'OFF' || x.gameState === 'FINAL') || (j.games||[])[0]; if (!g) return 'žádný zápas'; const b = await (await fetch('https://api-web.nhle.com/v1/gamecenter/' + g.id + '/boxscore')).json(); const f = b.playerByGameStats && b.playerByGameStats.homeTeam.forwards[0]; return 'hráč: ' + Object.keys(f||{}).join(', '); }],
+ ['NBA', 'Výsledky dne (cdn.nba.com)', 'https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json', j => `zápasů ${(j.scoreboard&&j.scoreboard.games||[]).length}`],
+ ['NBA', 'Rozpis sezóny', 'https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json', j => `dní ${(j.leagueSchedule&&j.leagueSchedule.gameDates||[]).length}`],
+ ['NBA', 'Box score (live CDN)', 'https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json', null, async j => { const g = (j.scoreboard.games||[])[0]; if (!g) return 'dnes žádný zápas'; const b = await (await fetch('https://cdn.nba.com/static/json/liveData/boxscore/boxscore_' + g.gameId + '.json')).json(); const p = b.game.homeTeam.players[0]; return 'hráč: ' + Object.keys(p.statistics||{}).slice(0,20).join(', '); }],
+ ['NBA', 'Statistiky / leaders (stats.nba.com)', 'https://stats.nba.com/stats/leagueleaders?LeagueID=00&PerMode=PerGame&Scope=S&Season=2026-27&SeasonType=Regular%20Season&StatCategory=PTS', j => 'řádků ' + ((j.resultSet&&j.resultSet.rowSet)||[]).length],
+ ['NFL', 'Aktuální týden (Sleeper)', 'https://api.sleeper.app/v1/state/nfl', j => `sezóna ${j.season}, týden ${j.week}, ${j.season_type}`],
+ ['NFL', 'Statistiky týdne (Sleeper)', 'https://api.sleeper.app/v1/stats/nfl/regular/2026/13', j => `hráčů ${Object.keys(j||{}).length}`],
+ ['NFL', 'Rozpis + výsledky (nflverse games.csv)', 'https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv', null, null, t => { const L = t.trim().split('\n'); return `řádků ${L.length}; sloupce: ${L[0].split(',').slice(0,14).join(', ')}…; poslední: ${L[L.length-1].split(',').slice(0,9).join(' ')}`; }],
+ ['NFL', 'Výsledky (api-ninjas demo)', 'https://api.api-ninjas.com/v1/americanfootballgames?team=PHI&season_type=reg', j => Array.isArray(j) ? `zápasů ${j.length}` : JSON.stringify(j).slice(0,120)],
+ ['F1', 'Výsledky (Jolpica)', 'https://api.jolpi.ca/ergast/f1/current/last/results.json', j => { const r = j.MRData.RaceTable.Races[0]; return r ? `${r.raceName}; 1. ${r.Results[0].Driver.familyName}; pole: ${Object.keys(r.Results[0]).join(', ')}` : 'nic'; }],
+ ['F1', 'Pořadí šampionátu (Jolpica)', 'https://api.jolpi.ca/ergast/f1/current/driverStandings.json', j => { const s = j.MRData.StandingsTable.StandingsLists[0]; return s ? s.DriverStandings.slice(0,3).map(d => d.Driver.code + ' ' + d.points).join(', ') : 'nic'; }],
+ ['F1', 'Pitstopy (Jolpica)', 'https://api.jolpi.ca/ergast/f1/current/last/pitstops.json?limit=5', j => 'záznamů ' + ((j.MRData.RaceTable.Races[0]||{}).PitStops||[]).length],
+ ['F1', 'Session (OpenF1)', 'https://api.openf1.org/v1/sessions?session_key=latest', j => (j||[]).map(s => s.session_name + ' ' + s.location).join(', ')],
+ ['F1', 'Pozice live/poslední (OpenF1)', 'https://api.openf1.org/v1/position?session_key=latest&position<=3', j => 'záznamů ' + (j||[]).length],
+ ['F1', 'Intervaly / odstupy (OpenF1)', 'https://api.openf1.org/v1/intervals?session_key=latest&interval<0.5', j => 'záznamů ' + (j||[]).length],
+];
+const out = document.getElementById('out');
+document.getElementById('go').onclick = async () => {
+  out.innerHTML = ''; let ok = 0, n = 0, last = '';
+  for (const [lg, name, url, fn, deep, txt] of T) {
+    if (lg !== last) { out.insertAdjacentHTML('beforeend', `<h2>${lg}</h2>`); last = lg; }
+    const d = document.createElement('div'); d.className = 'r'; d.innerHTML = `<b><span class="wt">…</span> ${name}</b><small>${url}</small>`; out.appendChild(d); n++;
+    const t0 = performance.now();
+    try { const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status);
+      let info; if (txt) info = txt(await r.text()); else { const j = await r.json(); info = deep ? await deep(j) : fn(j); }
+      ok++; d.querySelector('b').innerHTML = `<span class="ok">✓</span> ${name} <span class="wt">${Math.round(performance.now() - t0)} ms</span>`; d.insertAdjacentHTML('beforeend', `<div class="k">${String(info).replace(/</g,'&lt;')}</div>`);
+    } catch (e) { d.querySelector('b').innerHTML = `<span class="no">✗</span> ${name}`; d.insertAdjacentHTML('beforeend', `<div class="k no">${String(e.message || e).replace(/</g,'&lt;')} ${/Failed|Load failed|NetworkError/.test(e.message) ? '(nejspíš CORS = z prohlížeče nejde)' : ''}</div>`); }
+    document.getElementById('sum').textContent = `${ok}/${n} funguje`;
+  }
+};
+</script></body></html>
