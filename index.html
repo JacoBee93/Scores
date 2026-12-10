@@ -5498,7 +5498,7 @@ const f1Hdr = (extra) => `<header class="d"><div class="tabs">${HDR_BHR}<span cl
 const f1Drv = (id, name, team) => `<div class="f1d"><img class="hs" src="${esc(f1Hs(id))}" alt="" onerror="this.onerror=null;this.src=SIL"><div class="f1dn"><b>${esc(name)}</b><small>${team ? esc(team) : '&nbsp;'}</small></div></div>`;
 const f1Con = name => `<div class="f1d"><div class="f1dn"><b>${esc(name)}</b></div></div>`;
 /* auto refresh: race weekend every 3 min, otherwise every 30 min (pull-to-refresh / refresh button force it) */
-const f1Sig = evs => (evs || []).map(e => e.id + (e.competitions || []).map(c => f1Done(c) ? 1 : 0).join('')).join('|');
+const f1Sig = evs => (evs || []).map(e => e.id + '@' + e.date + (e.competitions || []).map(c => c.id + ':' + c.date + ':' + (f1Done(c) ? 1 : 0)).join(',')).join('|'); /* new / moved sessions or a moved date count as a change too (TBD → real times) */
 const f1Weekend = () => { const now = Date.now(); return Object.values(F1.sb).some(evs => (evs || []).some(e => now >= new Date(e.date).getTime() - 864e5 && now <= new Date(e.endDate || e.date).getTime() + 864e5)); };
 async function f1Refresh(now, force) {
   const t = Date.now(), iv = f1Weekend() ? 10 * MIN : 30 * MIN; /* live sessions are followed by f1LiveTick (small scoreboard) */ if (!force) { if (!now && t - (F1.lastRef || 0) < iv) return; if (now && t - (F1.lastRef || 0) < MIN) return; } F1.lastRef = t;
