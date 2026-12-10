@@ -1644,6 +1644,8 @@ em.fl.pen + em.fl{margin-left:6px}
 
 .f1big .wm small{display:block;text-align:right;font-size:.42em;letter-spacing:1px;margin-top:2px;padding-right:6px}
 .f1big .kv .r.nd0 i{background:rgba(255,255,255,.15) !important}.f1big .kv .r.nd0 b{color:rgba(255,255,255,.4);font-weight:600}
+
+#strip.ntr .dy b,#strip.ntr .dy::after,#strip.ntr .dy small{transition:none !important}
 </style>
 </head>
 <body>
@@ -6113,6 +6115,7 @@ $app.addEventListener('click', ev => {
   if (d.f1ly !== undefined) { const y = +d.f1ly || null; if (y === (F1.listY || null)) { F1.hOpen = false; render(); return; } F1.hOpen = false; F1.listY = y; F1.selId = null; F1.picked = 0; F1.scrolled = 0; state.stripKey = null; render(); if (y) f1Season(y).then(() => { if (F1.picked) return; /* the user already chose a race – don't throw him back to round 1 */ F1.scrolled = 0; state.stripKey = null; if (topView() === 'list' && state.league === 'f1') render(); }).catch(() => { F1.err = 'Failed to load ' + y; render(); }); return; }
   if (d.f1hist) { F1.hOpen = !F1.hOpen; if (F1.hOpen) document.addEventListener('click', function cl(e2) { if (!e2.target.closest('.f1ys')) { document.removeEventListener('click', cl, true); if (F1.hOpen) { F1.hOpen = false; render(); } } }, true); F1.tok++; f1Idx(); render(); return; } /* the opened card stays where it is; nothing below it is held in place */
   if (d.f1go) { F1.selId = d.f1go; F1.picked = 1; const sp = b.closest('#strip');
+    if (sp) { sp.classList.add('ntr'); clearTimeout(sp._ntr); sp._ntr = setTimeout(() => sp.classList.remove('ntr'), 450); } /* the marker jumps straight onto the tapped round, like a tapped day elsewhere (no fade from the old one) */
     $app.querySelectorAll('.strip .dy').forEach(x => x.classList.toggle('on', x === b));
     /* a tapped round opens at once and the strip glides to it frame by frame (as a swipe lands): the picker loop is off, the keep-centred watcher waits, the marker stays on the tapped round – no stops on the rounds in between */
     if (sp && sp._tgt) { sp._u = 0; sp._tap = null; const a0 = sp.scrollLeft, b0 = sp._tgt(b), t0 = performance.now(), ms = 320; if (Math.abs(b0 - a0) > 1) { const tok = sp._sa = (sp._sa || 0) + 1; sp._roll2 = 1; sp._tapRoll = 1; const f = now => { if (sp._sa !== tok) return; const u = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - u, 3); sp.scrollLeft = a0 + (b0 - a0) * e; if (u < 1) requestAnimationFrame(f); else { sp._roll2 = 0; sp._tapRoll = 0; } }; requestAnimationFrame(f); } }
