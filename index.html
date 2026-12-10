@@ -1599,7 +1599,7 @@ html.tbx header .hics{flex:none}
 #calpop .cpg .on b{background:var(--brand,#e5484d);box-shadow:none}
 #calpop .cpg i{width:5px;height:5px;border-radius:50%;background:transparent}
 #calpop .cpg .hg i{background:#8e8e93}
-#calpop .cpg .on i{background:var(--brand,#e5484d)}
+#calpop .cpg .hg.on i{background:var(--brand,#e5484d)}
 #calpop .cpt{display:block;width:100%;margin-top:12px;padding:12px 0;border-radius:999px;border:0;background:var(--brand,#e5484d);color:#fff;font:700 17px/1.2 var(--num)}
 #calpop .cpg .ot b{color:#636366}
 #calpop .cpg .off.ot b{color:#3a3a3c}
@@ -5752,6 +5752,8 @@ function renderF1() {
   if (v.kind === 'f1stats' || v.kind === 'f1std') {
     const y = v.y || F1.listY || f1CurY();
     top = `<div class="seg pseg lvseg"><button data-f1m="drv" class="${v.m !== 'con' ? 'on' : ''}">Drivers</button><button data-f1m="con" class="${v.m === 'con' ? 'on' : ''}">Constructors</button></div>`;
+    { const YS = [...new Set((F1.seasons && F1.seasons.length ? F1.seasons : f1Years()).map(Number).concat([+y]))].filter(x => x && x <= Math.max(f1CurY(), +y)).sort((p, q) => q - p);
+      ysel = `<div class="ysel"><button class="ybtn" data-f1yo="1">${esc(String(y))} Season<i class="chev ${v.yOpen ? 'up' : ''}"></i></button>${v.yOpen ? `<div class="ylist">${YS.map(x => `<button data-f1y="${x}" class="${x === +y ? 'on' : ''}">${x} Season</button>`).join('')}</div>` : ''}</div>`; }
     if ((v.kind === 'f1stats')) top = ''; body = v.kind === 'f1std' ? f1StdHTML(v, y) : (f12HeatHTML(v, y));
   } else if (v.kind === 'f1drv' || v.kind === 'f1con') { const y = v.y || F1.listY || f1CurY(); body = f1PartHTML(v, y); }
   else if (v.kind === 'f1race') { const r = f1RaceHTML(v); ysel = r.ysel; top = r.top; body = r.body; }
@@ -6109,7 +6111,7 @@ $app.addEventListener('click', ev => {
   if (d.f1m) { const ch = v.m !== d.f1m; v.m = d.f1m; render(); if (ch) window.scrollTo(0, 0); /* the other table opens at its top straight away */ return; }
   if (d.f1yo) { v.yOpen = !v.yOpen; v.sOpen = false; render(); return; }
   if (d.f1so) { v.sOpen = !v.sOpen; v.yOpen = false; render(); return; }
-  if (d.f1y) { v.y = +d.f1y; v.yOpen = false; v.exp = {}; v.err = null; render(); f1Load(v); return; }
+  if (d.f1y) { if (+d.f1y === +(v.y || F1.listY || f1CurY())) { v.yOpen = false; render(); return; } v.y = +d.f1y; v.yOpen = false; v.exp = {}; v.err = null; render(); f1Load(v); return; }
   if (d.f1exp) { v.exp = v.exp || {}; v.exp[d.f1exp] = !v.exp[d.f1exp]; if (!v.exp[d.f1exp]) v._scrollSec = d.f1exp; render(); return; }
   if (d.f1s) { v.g = d.f1s; v.gAuto = false; v.sOpen = false; v.q = 'T'; render(); return; }
   if (d.f1sub) { v.fp = d.f1sub; render(); return; }
