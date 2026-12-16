@@ -1791,7 +1791,11 @@ const FWD_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" str
 function fwdBtn() { const b = $app.querySelector('header .tabs > .back'); if (!b) return; const has = (window._fwd || []).length > 0, f = b.parentNode.querySelector(':scope > .fwd');
   const hm = b.parentNode.querySelector(':scope > .home[data-home]') || b; if (has && !f) hm.insertAdjacentHTML('afterend', `<button class="back fwd" data-fwd aria-label="Forward">${FWD_SVG}</button>`); else if (!has && f) f.remove(); }
 document.addEventListener('click', e => { const f = e.target.closest && e.target.closest('[data-fwd]'); if (!f) return; e.preventDefault(); e.stopPropagation(); history.forward(); }, true);
-function twSnap(root) { (root || $app).querySelectorAll('.tw').forEach(tw => { const tb = tw.querySelector('table'), n = tb && tb.querySelector('thead th.n, tbody td.n'); if (!n) { tw.classList.remove('snp'); return; }
+/* twSnap re-measures the table (width reset, then the end room back): a table scrolled to the end lost that room for a moment and ended up one column to the left – on every first touch of a table, i.e. the tap on a sort header (the 'jump'). The sideways position is now kept across the re-measure */
+function twSnap(root) { const keep = [...(root || $app).querySelectorAll('.tw')].map(tw => [tw, tw.scrollLeft, tw.scrollLeft > 0 && tw.scrollLeft >= tw.scrollWidth - tw.clientWidth - 2]);
+  twSnap0(root);
+  keep.forEach(([tw, l, end]) => { if (!l || !tw.isConnected) return; const mx = Math.max(0, tw.scrollWidth - tw.clientWidth), t = end ? mx : Math.min(l, mx); if (Math.abs(tw.scrollLeft - t) > .5) { const ss = tw.style.scrollSnapType; tw.style.scrollSnapType = 'none'; tw.scrollLeft = t; tw.style.scrollSnapType = ss; } }); }
+function twSnap0(root) { (root || $app).querySelectorAll('.tw').forEach(tw => { const tb = tw.querySelector('table'), n = tb && tb.querySelector('thead th.n, tbody td.n'); if (!n) { tw.classList.remove('snp'); return; }
   /* wide tables: the name column has ONE width everywhere (150 px, long names get shortened); the scroll end lands on a column edge thanks to a little empty space after the last column */
   const cs = [...tb.querySelectorAll(':scope > colgroup > col')], wide = /max\(100%/.test(tb.style.width || tb._w0 || '');
   if (tb._b === undefined) { tb._w0 = tb.style.width || ''; tb._b = cs.map(c => parseFloat(c.style.width) || 0); } else cs.forEach((c, i) => { c.style.width = tb._b[i] ? tb._b[i] + 'px' : ''; });
