@@ -1653,6 +1653,12 @@ em.fl.pen + em.fl{margin-left:6px}
 .nti .nm.pn2 > span{flex:0 0 auto;white-space:pre;margin-left:4px}
 .nti{height:var(--nth,100px)}
 #app[style*="--hpb"] > .hpw{padding-bottom:calc(env(safe-area-inset-bottom) + var(--hpb))}
+
+.nfx .tot2l{width:30px;height:20px;margin-left:-1px;gap:0;display:inline-block;overflow:hidden;line-height:20px;text-align:center;vertical-align:calc(var(--capc) - 10px);position:relative;top:.5px}
+.nfx .tot2l .tot2{display:inline;line-height:20px;letter-spacing:0}
+.nfx tr.ctot .tot2l .chev{margin-left:0}
+.nfx tr.ctot.open .tot2{color:var(--brand) !important;text-decoration:underline}
+.nfx tr.csub td{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -3939,7 +3945,7 @@ function nflRelevant(pos, title) {
 function seasonLogo(league, r) {
   const ab = /^[A-Z]{2,4}$/.test(String(r.sub || '')) ? r.sub : '';
   const u = teamLogoOf(league, { id: r.tid, abbr: ab });
-  if (!r.tid && !ab) return `<small class="tot2">TOT</small>`;
+  if (!r.tid && !ab) return `<span class="tot2l"><small class="tot2">TOT</small></span>`;
   const tm = (state.teamList[league] || []).find(x => (r.tid && x.id === String(r.tid)) || (ab && x.abbr === ab)), op = tm ? ` data-topen="${esc(tm.id)}" data-tl="${league}" data-tn="${esc(tm.name || '')}" data-tlogo="${esc(tm.logo || u || '')}"` : '';
   return u ? `<img class="slg"${op} src="${esc(u)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('small'),{textContent:'${esc(ab)}'}))">` : (ab ? `<small>${esc(ab)}</small>` : '');
 }
@@ -4061,8 +4067,8 @@ function careerHTML(p, cats) {
         const blk = rows.slice(q, z + 1), r = blk.find(isTot), sub = blk.filter(x => !isTot(x)); q = z;
         if (!r || !sub.length) { blk.forEach(x => out.push(RT(x, '', '', null))); continue; }
         const key = mode + r.n, open = !!(p.cexp && p.cexp[key]);
-        const lg2 = `<span class="tot2l"><small class="tot2">TOT</small><i class="chev ${open ? 'up' : ''}"></i></span>`;
-        out.push(RT(r, 'ctot', `data-cexp="${esc(key)}"`, lg2)); sub.forEach(x => out.push(RT(x, 'csub' + (open ? '' : ' hid'), '', null))); }
+        const lg2 = `<span class="tot2l"><small class="tot2">TOT</small></span>`; /* centred where the team logos sit in the other rows */
+        out.push(RT(r, 'ctot' + (open ? ' open' : ''), `data-cexp="${esc(key)}"`, lg2)); sub.forEach(x => out.push(RT(x, 'csub' + (open ? '' : ' hid'), '', null))); }
       return out.join(''); })()}${tot ? `<tr class="tot"><td class="n">Career</td>${tot.map(v => `<td>${nv(clean(v))}</td>`).join('')}</tr>` : ''}</tbody></table></div></section>`;
   }).join('');
   if (!out) return seg + msg(mode === 'ncaa' ? 'NCAA stats not available.' : !cats.length ? 'No data' : mode === 'post' ? (p.postDone ? 'No playoff games.' : 'Loading playoffs…') : 'Stats not available.');
