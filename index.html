@@ -19,6 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..800&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<script>try{['800 13px "Archivo"','700 13px "Archivo"','600 13px "Archivo"','500 13px "Barlow Condensed"','600 13px "Barlow Condensed"','700 13px "Barlow Condensed"'].forEach(function(f){document.fonts.load(f,'Favorites FAVORITES Today abc 0123')})}catch(e){}</script>
 <title>Scores</title>
 <style>
 :root{--brand:#e5484d;--bg:#000;--card:#0e0e10;--mut:#8e8e93;--line:#1c1c1d;--acc:#6b2cf5;--live:#ff453a;
@@ -1646,6 +1647,12 @@ em.fl.pen + em.fl{margin-left:6px}
 .f1big .kv .r.nd0 i{background:rgba(255,255,255,.15) !important}.f1big .kv .r.nd0 b{color:rgba(255,255,255,.4);font-weight:600}
 
 #strip.ntr .dy b,#strip.ntr .dy::after,#strip.ntr .dy small{transition:none !important}
+
+.nti .nm.pn2{display:flex;align-items:baseline;min-width:0}
+.nti .nm.pn2 .nn{font-style:normal;min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nti .nm.pn2 > span{flex:0 0 auto;white-space:pre;margin-left:4px}
+.nti{height:var(--nth,100px)}
+#app[style*="--hpb"] > .hpw{padding-bottom:calc(env(safe-area-inset-bottom) + var(--hpb))}
 </style>
 </head>
 <body>
@@ -2443,7 +2450,7 @@ function render() {
   relabel($app);
   addGlossary(v);
   $app.querySelectorAll('img[src*="/teamlogos/"]').forEach(im => { const d = dk(im.getAttribute('src')); if (d !== im.getAttribute('src')) im.setAttribute('src', d); });
-  if (tws) document.querySelectorAll('.tw').forEach((x, i) => { if (tws[i] && tws[i][1] && (tws[i][0] === twSig(x) || (Date.now() - (window._twSortT || 0) < 4000 && tws[i][4] === twHdS(x)))) { const ss = x.style.scrollSnapType, put = () => { x.scrollLeft = tws[i][2] ? x.scrollWidth : twColAt(x, tws[i][3], tws[i][1]); }; x.style.scrollSnapType = 'none'; put(); requestAnimationFrame(() => { if (x.isConnected && x.style.scrollSnapType === 'none') put(); }); /* column snapping comes back only when the finger touches the table again — re-enabling it at once made the browser glide to another column */ x.addEventListener('touchstart', () => { x.style.scrollSnapType = ss; }, { once: true, passive: true }); } /* exactly where it was (the end stays the end); no column-snap on the way back */ });
+  if (tws) document.querySelectorAll('.tw').forEach((x, i) => { if (tws[i] && tws[i][1] && (tws[i][0] === twSig(x) || (Date.now() - (window._twSortT || 0) < 4000 && tws[i][4] === twHdS(x)))) { const ss = x.style.scrollSnapType, put = () => { x.scrollLeft = tws[i][2] ? x.scrollWidth : twColAt(x, tws[i][3], tws[i][1]); }; x.style.scrollSnapType = 'none'; put(); requestAnimationFrame(() => { if (x.isConnected && x.style.scrollSnapType === 'none') put(); }); /* column snapping comes back only when the finger touches the table again — re-enabling it at once made the browser glide to another column */ x.addEventListener('touchmove', () => { x.style.scrollSnapType = ss; }, { once: true, passive: true }); } /* exactly where it was (the end stays the end); no column-snap on the way back */ });
   { const yo = window._yOv; window._yOv = null; window.scrollTo(0, yo != null ? yo : y); } if (window._backPend && Math.abs(window.scrollY - (window._backY || 0)) < 2) window._backPend = false;
 }
 const dk = u => String(u || '').replace(/(\/teamlogos\/\w+\/)500\/(?:scoreboard\/)?([\w-]+\.png)/, '$1500-dark/$2');
@@ -4895,7 +4902,7 @@ function nStatsHTML(v, c) { const lg = v.league, TM = tid => (state.teamList[lg]
     if (hh !== shown) { if (open) out += '</div>'; out += (hh ? `<div class="nth">${esc(String(hh).replace(/\s*Leaders$/i, ''))}</div>` : '') + '<div class="ntl">'; open = true; shown = hh; } const a = r.a || {}, tm = TM(r.tid && r.tid[1]);
     /* return tiles: ESPN's leaders table has no proper list for them → the tile opens the leading player instead */
     const tap = cat.fbc === 'returning' && a.id ? `data-player="${esc(a.id)}" data-pl="${lg}" data-pn="${esc(a.displayName || '')}" data-pp="${esc((a.position && a.position.abbreviation) || '')}" data-pt="${esc(tm.name || '')}"` : `data-cl="${esc(cat.name || '')}" data-cla="${esc(cat.abbr || '')}" data-clt="${esc(x.t)}"`;
-    out += `<div class="nti" ${tap} style="--tc:${col(tm)}"><div class="wm">${psWm(x.t)}</div><div class="lb">${esc(x.t)}</div><b class="v">${esc(r.val)}</b><b class="nm">${esc(a.displayName ? (a.lastName && String(a.displayName).endsWith(a.lastName) ? a.lastName : String(a.displayName).replace(/\s+(Jr\.?|Sr\.?|II|III|IV|V)$/i, ' $1').split(' ').filter(Boolean).reduce((o, w, i, L) => i === L.length - 1 ? (/^(Jr\.?|Sr\.?|II|III|IV|V)$/i.test(w) && L.length > 1 ? L[i - 1] + ' ' + w : w) : o, '')) : '…')}${tm.name ? ` <span>· ${esc(String(tm.name).split(' ').slice(-1)[0])}</span>` : ''}</b></div>`; });
+    out += `<div class="nti" ${tap} style="--tc:${col(tm)}"><div class="wm">${psWm(x.t)}</div><div class="lb">${esc(x.t)}</div><b class="v">${esc(r.val)}</b><b class="nm pn2"><i class="nn">${esc(a.displayName ? (a.lastName && String(a.displayName).endsWith(a.lastName) ? a.lastName : String(a.displayName).replace(/\s+(Jr\.?|Sr\.?|II|III|IV|V)$/i, ' $1').split(' ').filter(Boolean).reduce((o, w, i, L) => i === L.length - 1 ? (/^(Jr\.?|Sr\.?|II|III|IV|V)$/i.test(w) && L.length > 1 ? L[i - 1] + ' ' + w : w) : o, '')) : '…')}</i>${tm.name ? ` <span>· ${esc(String(tm.name).split(' ').slice(-1)[0])}</span>` : ''}</b></div>`; });
   return out + (open ? '</div>' : ''); }
 function nTeamsHTML(v, c) { const lg = v.league, C = c.catsPS && c.catsPS.length ? c.catsPS : c.cats;
   let out = '', open = false;
@@ -6478,6 +6485,24 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
     let rem = false; for (const m of ms) for (const n of m.removedNodes) if (n.nodeType === 1 && (n.classList.contains('ylist') || n.querySelector && n.querySelector('.ylist'))) rem = true;
     document.querySelectorAll('.ylist').forEach(l => { if (seen.has(l)) return; seen.add(l); if (rem) { if (!l.scrollTop && lastTop) l.scrollTop = lastTop; } else { lastTop = 0; ctr(l); lastTop = l.scrollTop; } });
   }).observe(document.body, { childList: true, subtree: true });
+})();
+
+/* stats home (player / team tiles): where it only just overflows, it shrinks a little so the page + Home pill fit on one screen (no scrolling) */
+(() => {
+  let q = 0;
+  const fit = () => { q = 0; const a = document.getElementById('app'); if (!a) return;
+    a.style.removeProperty('--nth'); a.style.removeProperty('--hpb');
+    const g = a.querySelectorAll('.ntl'); if (!g.length || !a.querySelector(':scope > .hpw')) return;
+    const de = document.documentElement; let over = de.scrollHeight - window.innerHeight; if (over <= 0) return;
+    const rows = [...g].reduce((n, x) => n + Math.ceil(x.children.length / 2), 0), dh = Math.min(8, Math.ceil(over / Math.max(1, rows)));
+    if (over > rows * 8 + 18) return; /* a long list (NFL…) keeps scrolling as before */
+    a.style.setProperty('--nth', (100 - dh) + 'px'); over = de.scrollHeight - window.innerHeight;
+    if (over > 0) a.style.setProperty('--hpb', Math.max(2, 22 - over) + 'px'); };
+  const ask = () => { if (!q) q = requestAnimationFrame(fit); };
+  try { new MutationObserver(ask).observe(document.getElementById('app'), { childList: true, subtree: true }); } catch (e) {}
+  addEventListener('resize', ask); addEventListener('orientationchange', ask);
+  try { document.fonts && document.fonts.ready.then(ask); } catch (e) {}
+  ask();
 })();
 </script>
 </body>
