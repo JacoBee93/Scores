@@ -163,6 +163,7 @@ main{padding:6px 16px 0}
 .seg + .blk{margin-top:8px}
 .pv{margin-bottom:6px}
 .pv .sec{margin:22px 0 8px;font-size:15px}
+.pvall{display:block;width:100%;margin:2px 0 0;padding:12px 0;background:none;border:0;border-top:1px solid var(--line,#1c1c1d);color:var(--mut);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .pane > .pv:first-child .sec{margin-top:6px}
 
 .lhd{display:flex;align-items:center;gap:8px;margin:2px 0 10px;font-family:var(--num);font-weight:700;font-size:19px;letter-spacing:.5px}
@@ -2207,6 +2208,7 @@ async function loadGame() {
     if (g.ev && !g.rnd && !g.rndL) loadRound(g);
     if (g.ev && !g.ts && !g.tsLoading) loadPreviewStats(g);
     if (g.ev && !g.sl && !g.slLoading) loadSeasonLeaders(g);
+    if (g.ev && !g.injT && !g.injLoading) loadPvInj(g);
     if (g.ev && !(sum.lastFiveGames && sum.lastFiveGames.length) && !g.l5x && !g.l5Loading) loadL5(g);
   } catch (e) { g.err = 'Failed to load game (' + (e.message || e) + ').'; }
   if (state.game === g && topView() === 'game') render();
@@ -3487,18 +3489,25 @@ function pvStats(g) {
 }
 const ordinal = n => { const v = n % 100, s = ['th', 'st', 'nd', 'rd']; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 const injMap = {};
+async function loadPvInj(g) { g.injLoading = true; g.injT = [g.ev.away, g.ev.home].map(x => ({ league: g.league, id: x.id }));
+  try { await Promise.all(g.injT.map(t => loadTeamInjX(t))); } catch (e) {}
+  g.injLoading = false; if (state.game === g && topView() === 'game') render(); }
 function pvInjuries(g) {
   const e = g.ev, inj = (g.sum.injuries || []).filter(x => x && x.injuries);
   inj.forEach(x => x.injuries.forEach(i => { const id = i && i.athlete && i.athlete.id; if (id) injMap[String(id)] = i; }));
-  if (!inj.length) return '';
+  if (!inj.length && !(g.injT && g.injT.some(t => Array.isArray(t.injX) && t.injX.length))) return '';
   const teams = [e.away, e.home], idx = Math.min(g.pvTeam || 0, 1), t = teams[idx];
   const mine = (inj.find(x => String(x.team && x.team.id) === String(t.id)) || {}).injuries || [];
   const city = teams[0].loc && teams[1].loc && teams[0].loc !== teams[1].loc, seg = `<div class="seg">${teams.map((x, i) => `<button data-pvt="${i}" class="${i === idx ? 'on' : ''}">${esc(city ? x.loc : x.name || x.abbr)}</button>`).join('')}</div>`;
-  const rows = mine.length ? mine.slice(0, 12).map(i => {
-    const a = i.athlete || {}, st = String(i.status || (i.type && i.type.description) || ''), det = (i.details && (i.details.type || i.details.detail)) || i.shortComment || '';
+  /* the same list as the team's Injuries tab: ESPN's team injury list first (all players, return dates), the game summary only adds who is missing there */
+  const cx = g.injT && g.injT[idx] && Array.isArray(g.injT[idx].injX) ? g.injT[idx].injX : [], rk = st => /out|^ir|injured|suspen/i.test(st) ? 0 : /doubt/i.test(st) ? 1 : 2, ids = new Set(cx.map(a => String(a.id)));
+  const all = cx.map(a => Object.assign({}, a.injuries[0], { athlete: a })).concat(mine.filter(i => i && i.athlete && !ids.has(String(i.athlete.id))))
+    .sort((x, y) => rk(String(x.status || (x.type && x.type.description) || '')) - rk(String(y.status || (y.type && y.type.description) || '')));
+  const lim = g.pvAll ? all.length : 5, rows = all.length ? all.slice(0, lim).map(i => {
+    const a = i.athlete || {}, st = String(i.status || (i.type && i.type.description) || ''), det = [(i.details && (i.details.type || i.details.detail)) || i.shortComment || '', i.details && i.details.returnDate ? 'Return ' + fmtShort(i.details.returnDate) : ''].filter(Boolean).join(' · ');
     const red = /out|^ir|injured reserve|suspen/i.test(st), pos = (a.position && a.position.abbreviation) || '';
  return `<div class="ir" data-player="${esc(a.id)}" data-pl="${g.league}" data-pn="${esc(a.displayName || '')}" data-pp="${esc(pos)}" data-pj="${esc(a.jersey || '')}" data-pt="${esc(t.name || '')}"><img class="hs" src="${esc(hsOf(a, g.league))}" alt="" onerror="this.onerror=null;this.src=SIL"><div class="grow"><div class="ln">${esc(a.displayName || a.shortName || '')}</div><div class="ls">${esc([pos, a.jersey ? '#' + a.jersey : ''].filter(Boolean).join(' · '))}</div></div><div class="is"><span class="chip ${red ? 'red' : ''}">${esc(st)}</span><div class="ls">${esc(det)}</div></div></div>`;
-  }).join('') : msg('No reported injuries.');
+  }).join('') + (all.length > 5 ? `<button class="pvall" data-pvt="all">${g.pvAll ? 'Show less' : 'Show all (' + all.length + ')'}</button>` : '') : msg('No reported injuries.');
   return `<section class="pv"><div class="sec">Injury report</div>${seg}${rows}</section>`;
 }
 async function loadL5(g) {
@@ -3530,8 +3539,8 @@ function pvLast5(g) {
   };
   const m = g.l5m === 'h2h' ? 'h2h' : 'rec', seg = `<div class="seg pseg l5seg"><button data-l5m="rec" class="${m === 'rec' ? 'on' : ''}">Recent games</button><button data-l5m="h2h" class="${m === 'h2h' ? 'on' : ''}">Head to head</button></div>`;
   if (m === 'h2h') { if (!g.h2h) loadH2H(g);
-    const body = !g.h2h || g.h2h === 1 ? msg('Loading…') : !g.h2h.length ? msg('No recent meetings.') : g.h2h.map(x => { const d = new Date(x.date), a = x.away, h = x.home, aw = +a.score > +h.score;
-      return `<div class="h2r" data-game="${esc(x.id)}" data-gl="${g.league}"><span class="h2d">${d.getDate()}.${d.getMonth() + 1}.${String(d.getFullYear()).slice(2)}</span>${logoImg(a.logo)}<b class="${aw ? '' : 'lose'}">${esc(a.abbr)}</b><span class="h2s"><b class="${aw ? '' : 'lose'}">${esc(a.score)}</b><u>-</u><b class="${aw ? 'lose' : ''}">${esc(h.score)}</b></span><b class="${aw ? 'lose' : ''}">${esc(h.abbr)}</b>${logoImg(h.logo)}</div>`; }).join('');
+    const body = !g.h2h || g.h2h === 1 ? msg('Loading…') : !g.h2h.length ? msg('No recent meetings.') : g.h2h.map(x => { const d = new Date(x.date), a = x.away, h = x.home, la = +h.score > +a.score ? 'lose' : '', lh = +a.score > +h.score ? 'lose' : '';
+      return `<div class="h2r" data-game="${esc(x.id)}" data-gl="${g.league}"><span class="h2d">${d.getDate()}.${d.getMonth() + 1}.${String(d.getFullYear()).slice(2)}</span>${logoImg(a.logo)}<b class="${la}">${esc(a.abbr)}</b><span class="h2s"><b class="${la}">${esc(a.score)}</b><u>-</u><b class="${lh}">${esc(h.score)}</b></span><b class="${lh}">${esc(h.abbr)}</b>${logoImg(h.logo)}</div>`; }).join('');
     /* the same head row as Recent games (logos + abbreviations), with the wins of each team in these meetings, so the switch doesn't jump */
     const H = Array.isArray(g.h2h) ? g.h2h : [], wn = t => H.filter(x => { const me = String(x.home.id) === String(t.id) ? x.home : x.away, ot = me === x.home ? x.away : x.home; return +me.score > +ot.score; }).length;
     const hd = `<div class="lhd">${logoImg(e.away.logo)}<b>${esc(e.away.abbr)}</b>${H.length ? `<span class="h2w">${wn(e.away)}</span>` : ''}<span class="grow">${H.length ? `<small class="h2lb">Last ${H.length}</small>` : ''}</span>${H.length ? `<span class="h2w">${wn(e.home)}</span>` : ''}<b>${esc(e.home.abbr)}</b>${logoImg(e.home.logo)}</div>`;
@@ -3550,8 +3559,8 @@ async function loadH2H(g) { g.h2h = 1; const e = g.ev, lg = g.league, Y = season
 function previewHTML(g) {
   if (!g.sum || !g.ev) return msg('Loading…');
   /* the preview appears in one piece: Loading… until season leaders, team stats and recent games are all in (at most 8 s), nothing pops in afterwards */
-  if (g.slLoading || g.tsLoading || g.l5Loading) { g.pvT0 = g.pvT0 || Date.now(); const left = 8000 - (Date.now() - g.pvT0); if (left > 0) { clearTimeout(g.pvTm); g.pvTm = setTimeout(() => { if (state.game === g && topView() === 'game') render(); }, left + 20); return msg('Loading…'); } }
-  const out = pvLeaders(g) + pvStats(g) + pvInjuries(g) + pvLast5(g);
+  if (g.slLoading || g.tsLoading || g.l5Loading || g.injLoading) { g.pvT0 = g.pvT0 || Date.now(); const left = 8000 - (Date.now() - g.pvT0); if (left > 0) { clearTimeout(g.pvTm); g.pvTm = setTimeout(() => { if (state.game === g && topView() === 'game') render(); }, left + 20); return msg('Loading…'); } }
+  const out = pvLeaders(g) + pvStats(g) + pvLast5(g) + pvInjuries(g);
   return out || msg('Preview not available yet.');
 }
 
@@ -6290,7 +6299,7 @@ $app.addEventListener('click', ev => {
     const t = state.team; t.sort = t.sort || {}; const cur = t.sort[d.sg];
     const k = +d.sort; if (cur && cur.k === k && cur.asc) delete t.sort[d.sg]; else t.sort[d.sg] = { k, asc: !!(cur && cur.k === k) || (!cur && b.classList.contains('dflt')) }; render();
   } else if (d.pvt !== undefined) {
-    state.game.pvTeam = +d.pvt; render();
+    if (d.pvt === 'all') state.game.pvAll = !state.game.pvAll; else state.game.pvTeam = +d.pvt; render();
   } else if (d.ttab) {
     window._twReset = 1;
     state.team.sort = {}; if (b.closest('.dtabs') && state.team.tab !== d.ttab) window.scrollTo(0, 0); else if (b.closest('.iseg') && state.team.tab !== d.ttab) window.scrollTo(0, 0); state.team.tab = d.ttab; if (d.ttab === 'news' || d.ttab === 'roster') state.team.infoSub = d.ttab; if (d.ttab === 'stats' && state.team.done) loadTeamPlayers(state.team); render();
