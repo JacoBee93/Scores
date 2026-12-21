@@ -1378,8 +1378,7 @@ header .hwk.hsc:has(.dy[data-date]){-webkit-mask-image:linear-gradient(90deg,tra
 
 
 /* New A / New C: standings + stats */
-.nstd{margin-bottom:14px}
-.stn td.n .rk.clx,.f2r.nst > em.clx{display:flex;align-items:center;justify-content:center}.cli{display:block;flex:none}.f2r.nst > em.clx{color:inherit}.nstd .nlb{font-family:var(--num);font-size:13px;font-weight:700;letter-spacing:1.2px;color:var(--mut);text-transform:uppercase;padding:10px 0 2px}
+.nstd{margin-bottom:14px}.nstd .nlb{font-family:var(--num);font-size:13px;font-weight:700;letter-spacing:1.2px;color:var(--mut);text-transform:uppercase;padding:10px 0 2px}
 .f2r.nst img,.f2r.nst .ph{width:24px;height:24px;flex:none;object-fit:contain}.f2r.nst > span small{color:var(--mut);margin-left:2px}
 .f2r.nst.cut{border-bottom:1px dashed color-mix(in srgb,var(--brand) 70%,transparent)}
 .f2r .sk{font-style:normal;flex:none;min-width:28px;height:19px;padding:0 4px;border-radius:5px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;background:#2c2c2e;color:#fff}.f2r .sk.W{background:#2e7d5b}.f2r .sk.L{background:var(--brand);color:#000}
@@ -4845,10 +4844,6 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-brm]'); if (b) openBrPop(+b.dataset.brm);
 });
 window.addEventListener('hashchange', () => { const p = document.getElementById('brpop'); if (p) p.remove(); });
-/* NFL: ESPN's clinch letter (z division, * division + bye, y wild card, x playoff berth, e eliminated) as a symbol in the place of the rank */
-const CLN = (() => { const ic = (bg, fg, p) => `<svg class="cli" width="18" height="18" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="${bg}"/>${p.replace('FG', fg)}</svg>`, CK = '<path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="FG" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
-  return { '*': ic('#d4af37', '#000', '<path d="M10 4.2l1.7 3.6 3.9.5-2.9 2.7.8 3.9L10 13l-3.5 1.9.8-3.9-2.9-2.7 3.9-.5z" fill="FG"/>'), z: ic('#30d158', '#000', CK), y: ic('#4aa8ff', '#000', CK), x: ic('#4aa8ff', '#000', CK), e: ic('#3a3a3c', '#8e8e93', '<path d="M6.5 6.5l7 7M13.5 6.5l-7 7" fill="none" stroke="FG" stroke-width="2" stroke-linecap="round"/>') }; })();
-const clinchOf = (en, lg) => { if (lg !== 'nfl') return ''; const st = (en.stats || []).find(x => x && [x.name, x.type, x.abbreviation].some(y => /^clinch(er)?$/i.test(String(y || '')))); const t = String((st && (st.displayValue != null ? st.displayValue : st.value)) || '').replace(/[\s-]/g, '').toLowerCase(); return CLN[t] || ''; };
 function standingsHTML(v, c) {
   const cols = STD_COLS[v.league];
   const sv = (en, cands) => { const st = (en.stats || []).find(x => cands.some(k => [x.name, x.type, x.abbreviation, x.shortDisplayName, x.displayName].some(y => String(y || '').toLowerCase() === k))); return st ? (st.displayValue != null ? st.displayValue : st.summary != null ? st.summary : st.value) : null; };
@@ -4895,7 +4890,7 @@ function standingsHTML(v, c) {
     const w = l => l === 'OPP PPG' ? 64 : ['HOME', 'AWAY', 'DIV', 'CONF', 'L10'].includes(l) ? 54 : ['PCT', 'DIFF', 'STRK', 'PPG'].includes(l) ? 50 : 33;
     const tw = 160 + use.reduce((a, x) => a + w(x[0]), 0);
     const clv = (l, x) => l === 'L10' ? String(x).replace(/,\s*\d+\s*PTS?/i, '') : x;
-    const trs = ents.map((en, i) => { const tm = en.team || {}, lg = (tm.logos && tm.logos[0] && tm.logos[0].href) || teamLogoOf(v.league, { id: tm.id, abbr: tm.abbreviation }); return `<tr class="${cuts.some(k => i === k - 1 && ents.length > k) ? 'cut' : ''}" data-topen="${esc(tm.id)}" data-tl="${v.league}" data-tn="${esc(tm.displayName || '')}" data-tlogo="${esc(lg)}"><td class="n"><div class="tc"><span class="rk${clinchOf(en, v.league) ? ' clx' : ''}">${clinchOf(en, v.league) || i + 1}</span>${logoImg(lg)}<span class="pn">${esc(tm.shortDisplayName || tm.name || tm.abbreviation || '')}</span></div></td>${use.map(([l, cands]) => `<td>${nv(String(clv(l, cellV(en, l, cands) ?? '-')))}</td>`).join('')}</tr>`; }).join('');
+    const trs = ents.map((en, i) => { const tm = en.team || {}, lg = (tm.logos && tm.logos[0] && tm.logos[0].href) || teamLogoOf(v.league, { id: tm.id, abbr: tm.abbreviation }); return `<tr class="${cuts.some(k => i === k - 1 && ents.length > k) ? 'cut' : ''}" data-topen="${esc(tm.id)}" data-tl="${v.league}" data-tn="${esc(tm.displayName || '')}" data-tlogo="${esc(lg)}"><td class="n"><div class="tc"><span class="rk">${i + 1}</span>${logoImg(lg)}<span class="pn">${esc(tm.shortDisplayName || tm.name || tm.abbreviation || '')}</span></div></td>${use.map(([l, cands]) => `<td>${nv(String(clv(l, cellV(en, l, cands) ?? '-')))}</td>`).join('')}</tr>`; }).join('');
     return `<section class="blk"><div class="tw"><table class="nfx sep stn" style="width:max(100%, ${tcw(tw)}px)"><colgroup><col>${use.map(x => `<col style="width:${tcw(w(x[0]))}px">`).join('')}</colgroup><thead><tr><th class="n">${esc(g.name)}</th>${use.map(x => `<th data-ssort="${esc(x[0])}" data-ssg="${esc(gk)}" class="${so && so.l === x[0] ? 'on' + (so.asc ? ' asc' : '') : ''}">${esc(x[0])}</th>`).join('')}</tr></thead><tbody>${trs}</tbody></table></div></section>`;
   }).join('');
 }
@@ -4907,7 +4902,7 @@ function nStdHTML(v, g, ents, cuts, nv2, sv) { const lg = v.league;
     const pct = sv(en, ['winpercent', 'pct']), l10 = sv(en, ['lasttengames', 'l10', 'last ten games', 'last ten']), stk = sv(en, ['streak', 'strk']), sk = stk && /^([WLT])\s*(\d+)/i.exec(String(stk));
     const sub = [lg === 'nhl' ? rec : pct != null ? String(pct).replace(/^0(?=\.)/, '') + ' PCT' : '', l10 ? 'L10 ' + String(l10).replace(/,\s*\d+\s*PTS?/i, '') : ''].filter(Boolean).join(' · ');
     const cut = cuts.some(k => i === k - 1 && ents.length > k);
-    return `<div class="f2r nst${cut ? ' cut' : ''}" style="--tc:${c}" data-topen="${esc(tm.id)}" data-tl="${lg}" data-tn="${esc(tm.displayName || '')}" data-tlogo="${esc(logo)}"><em${clinchOf(en, lg) ? ' class="clx"' : ''}>${clinchOf(en, lg) || (g.norank ? '' : i + 1)}</em><i class="tb" style="background:${c}"></i>${logoImg(logo)}<div class="n"><b>${esc(tm.shortDisplayName || tm.name || tm.abbreviation || '')}</b><small>${esc(sub)}</small></div>${sk ? `<i class="sk ${sk[1].toUpperCase()}">${sk[1].toUpperCase()}${sk[2]}</i>` : ''}<span>${lg === 'nhl' && !isNaN(P) ? P + '<small>PTS</small>' : rec}</span></div>`; }).join('');
+    return `<div class="f2r nst${cut ? ' cut' : ''}" style="--tc:${c}" data-topen="${esc(tm.id)}" data-tl="${lg}" data-tn="${esc(tm.displayName || '')}" data-tlogo="${esc(logo)}"><em>${g.norank ? '' : i + 1}</em><i class="tb" style="background:${c}"></i>${logoImg(logo)}<div class="n"><b>${esc(tm.shortDisplayName || tm.name || tm.abbreviation || '')}</b><small>${esc(sub)}</small></div>${sk ? `<i class="sk ${sk[1].toUpperCase()}">${sk[1].toUpperCase()}${sk[2]}</i>` : ''}<span>${lg === 'nhl' && !isNaN(P) ? P + '<small>PTS</small>' : rec}</span></div>`; }).join('');
   return `<section class="f2l nstd${hN2() ? ' n2' : ''}"><div class="nlb">${esc(g.name)}</div>${rows}</section>`; }
 /* Project simple: a category ESPN's leaders list doesn't carry → its #1 from the stats table (qualified players only, like ESPN) */
 async function psFallback(v, key, ps) { const L = LEAGUES[v.league];
