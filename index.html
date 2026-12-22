@@ -84,7 +84,7 @@ header .back:active,header .home:active{opacity:.6}
 .gloss{margin:30px 0 10px;padding-top:14px;border-top:1px solid #1c1c1d}
 .gloss h4{margin:0 0 10px;font-size:13px;letter-spacing:.5px;text-transform:uppercase;font-weight:800}
 .gloss .gg{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-size:13px;color:var(--mut);line-height:1.3}
-.gloss b{color:#fff;font-weight:700}.gloss .gi{display:inline-flex;vertical-align:-3px;margin-right:2px}.gloss .gi svg{display:block}
+.gloss b{color:#fff;font-weight:700}.gloss .gk{display:inline-flex;align-items:center;gap:3px;min-width:38px;margin-right:6px;vertical-align:-3px}.gloss .gk svg{display:block}.gloss .gc{font-style:normal;min-width:17px;height:15px;padding:0 3px;border-radius:4px;font-size:10px;font-weight:700;line-height:15px;text-align:center;background:#3a3a3c;color:#c7c7cc;box-sizing:border-box}.gloss .gc.W{background:#2e7d5b;color:#fff}.gloss .gc.L{background:var(--brand);color:#000}
 main{padding:6px 16px 0}
 .strip{display:flex;gap:6px;overflow-x:auto;margin:10px 0 -3px;padding:0 0 3px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory}
 .strip .snap{scroll-snap-align:start;scroll-snap-stop:always}
@@ -2384,10 +2384,11 @@ function addGlossary(v, pane0) {
   if (v === 'lv' && state.lv && state.lv.kind === 'standings') Object.assign(D, { PF: 'Points For', PA: 'Points Against', PTS: 'Points', GP: 'Games Played' });
   if (v === 'lv' && state.lv && state.lv.kind === 'standings' && pane.querySelector('.f2r.nst')) {
     const nm = { '*': 'Division + bye', z: 'Clinched division', y: 'Clinched wild card', x: 'Clinched playoffs', e: 'Eliminated' }, seenK = new Set(), it = [];
-    pane.querySelectorAll('.f2r.nst .cki').forEach(el => { const k = (el.querySelector('svg') || {}).dataset ? el.querySelector('svg').dataset.k : ''; if (k && nm[k] && !seenK.has(nm[k])) { seenK.add(nm[k]); it.push([`<span class="gi">${el.innerHTML.replace(/width="18" height="18"/, 'width="14" height="14"')}</span>`, nm[k]]); } });
+    pane.querySelectorAll('.f2r.nst .cki').forEach(el => { const k = (el.querySelector('svg') || {}).dataset ? el.querySelector('svg').dataset.k : ''; if (k && nm[k] && !seenK.has(nm[k])) { seenK.add(nm[k]); it.push([el.innerHTML.replace(/width="18" height="18"/, 'width="15" height="15"'), nm[k]]); } });
+    if (lg === 'nfl') { it.length = 0; [['*', 'Division + bye'], ['z', 'Clinched division'], ['y', 'Clinched wild card'], ['e', 'Eliminated']].forEach(([k, d]) => it.push([CLN[k].replace(/width="18" height="18"/, 'width="15" height="15"'), d])); }
     const ord = ['Division + bye', 'Clinched division', 'Clinched wild card', 'Clinched playoffs', 'Eliminated']; it.sort((a, b) => ord.indexOf(a[1]) - ord.indexOf(b[1]));
-    it.push(['W / L / T', 'Current streak']); if (pane.querySelector('.f2r.nst .sk.N')) it.push(['–', 'No streak (e.g. last game tied)']); if (pane.querySelector('.f2r.nst .n small')) { it.push(['PCT', 'Win %']); if (/L10/.test(pane.textContent)) it.push(['L10', 'Last 10 games']); }
-    pane.insertAdjacentHTML('beforeend', `<section class="gloss"><h4>Glossary</h4><div class="gg">${it.map(([k, d]) => `<div><b>${k.startsWith('<span') ? k : esc(k) + ':'}</b> ${esc(d)}</div>`).join('')}</div></section>`); return; }
+    it.push(['<i class="gc W">W</i><i class="gc L">L</i>', 'Current streak']); if (pane.querySelector('.f2r.nst .sk.N')) it.push(['<i class="gc N">–</i>', 'No streak (tie)']); if (pane.querySelector('.f2r.nst .n small')) { it.push(['PCT', 'Win %']); if (/L10/.test(pane.textContent)) it.push(['L10', 'Last 10 games']); }
+    pane.insertAdjacentHTML('beforeend', `<section class="gloss"><h4>Glossary</h4><div class="gg">${it.map(([k, d]) => `<div>${k.startsWith('<') ? `<span class="gk">${k}</span>` : `<b>${esc(k)}:</b> `}${esc(d)}</div>`).join('')}</div></section>`); return; }
   const seen = new Set(), items = [];
   pane.querySelectorAll(v === 'cmp' ? '.cmpt td.cl' : 'table:not(.lsc) th:not(.n)').forEach(th => { const k0 = th.textContent.trim(), k = k0.toUpperCase(); if (!k || seen.has(k) || th.classList.contains('grp') || th.classList.contains('gtt')) return; seen.add(k); let d = D[k0] || D[k];
     if (k === 'PCT' && lg === 'nfl' && !(v === 'lv' && state.lv && state.lv.kind === 'standings')) { const tt = ((th.closest('table') || {}).querySelector ? (th.closest('table').querySelector('th.n') || {}).textContent : '') || ''; d = /kick/i.test(tt) ? 'Field Goal %' : /pass/i.test(tt) ? 'Completion %' : 'Percentage'; }
