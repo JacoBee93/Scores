@@ -84,7 +84,7 @@ header .back:active,header .home:active{opacity:.6}
 .gloss{margin:30px 0 10px;padding-top:14px;border-top:1px solid #1c1c1d}
 .gloss h4{margin:0 0 10px;font-size:13px;letter-spacing:.5px;text-transform:uppercase;font-weight:800}
 .gloss .gg{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-size:13px;color:var(--mut);line-height:1.3}
-.gloss b{color:#fff;font-weight:700}.gloss .gk{display:inline-flex;align-items:center;gap:3px;min-width:38px;margin-right:6px;vertical-align:-3px}.gloss .gk svg{display:block}.gloss .gc{font-style:normal;min-width:17px;height:15px;padding:0 3px;border-radius:4px;font-size:10px;font-weight:700;line-height:15px;text-align:center;background:#3a3a3c;color:#c7c7cc;box-sizing:border-box}.gloss .gc.W{background:#2e7d5b;color:#fff}.gloss .gc.L{background:var(--brand);color:#000}
+.gloss b{color:#fff;font-weight:700}.gloss .gr{display:flex;align-items:center;gap:8px}.gloss .gk{display:flex;align-items:center;justify-content:center;width:34px;flex:none}.gloss .gk svg{display:block}.gloss .gc{font-style:normal;box-sizing:border-box;width:34px;height:18px;border-radius:5px;display:flex;align-items:center;justify-content:center;background:#3a3a3c}.gloss .gc.wl{justify-content:space-between;padding:0 5px;background:linear-gradient(115deg,#2e7d5b 50%,var(--brand) 50%)}.gloss .gc.wl b{font-size:11px;font-weight:700;line-height:1;color:#fff}.gloss .gc.wl b + b{color:#000}
 main{padding:6px 16px 0}
 .strip{display:flex;gap:6px;overflow-x:auto;margin:10px 0 -3px;padding:0 0 3px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory}
 .strip .snap{scroll-snap-align:start;scroll-snap-stop:always}
@@ -1379,7 +1379,7 @@ header .hwk.hsc:has(.dy[data-date]){-webkit-mask-image:linear-gradient(90deg,tra
 
 /* New A / New C: standings + stats */
 .nstd{margin-bottom:14px}
-.cli{display:block;flex:none}.f2r.nst > .cki{flex:none;display:flex;align-items:center}.f2r .sk.T,.f2r .sk.N{background:#3a3a3c;color:#c7c7cc}.nstd .nlb{font-family:var(--num);font-size:13px;font-weight:700;letter-spacing:1.2px;color:var(--mut);text-transform:uppercase;padding:10px 0 2px}
+.cli{display:block;flex:none}.f2r.nst > .cki{flex:none;display:flex;align-items:center}.f2r .sk.T,.f2r .sk.N{background:#3a3a3c;color:#c7c7cc}.f2r .sk.N::before,.gloss .gc.N::before{content:'';width:8px;height:2px;border-radius:1px;background:#c7c7cc}.nstd .nlb{font-family:var(--num);font-size:13px;font-weight:700;letter-spacing:1.2px;color:var(--mut);text-transform:uppercase;padding:10px 0 2px}
 .f2r.nst img,.f2r.nst .ph{width:24px;height:24px;flex:none;object-fit:contain}.f2r.nst > span small{color:var(--mut);margin-left:2px}
 .f2r.nst.cut{border-bottom:1px dashed color-mix(in srgb,var(--brand) 70%,transparent)}
 .f2r .sk{font-style:normal;flex:none;min-width:28px;height:19px;padding:0 4px;border-radius:5px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;background:#2c2c2e;color:#fff}.f2r .sk.W{background:#2e7d5b}.f2r .sk.L{background:var(--brand);color:#000}
@@ -2383,12 +2383,10 @@ function addGlossary(v, pane0) {
   const D = Object.assign({}, GLOSS.all, GLOSS[lg] || {});
   if (v === 'lv' && state.lv && state.lv.kind === 'standings') Object.assign(D, { PF: 'Points For', PA: 'Points Against', PTS: 'Points', GP: 'Games Played' });
   if (v === 'lv' && state.lv && state.lv.kind === 'standings' && pane.querySelector('.f2r.nst')) {
-    const nm = { '*': 'Division + bye', z: 'Clinched division', y: 'Clinched wild card', x: 'Clinched playoffs', e: 'Eliminated' }, seenK = new Set(), it = [];
-    pane.querySelectorAll('.f2r.nst .cki').forEach(el => { const k = (el.querySelector('svg') || {}).dataset ? el.querySelector('svg').dataset.k : ''; if (k && nm[k] && !seenK.has(nm[k])) { seenK.add(nm[k]); it.push([el.innerHTML.replace(/width="18" height="18"/, 'width="15" height="15"'), nm[k]]); } });
-    if (lg === 'nfl') { it.length = 0; [['*', 'Division + bye'], ['z', 'Clinched division'], ['y', 'Clinched wild card'], ['e', 'Eliminated']].forEach(([k, d]) => it.push([CLN[k].replace(/width="18" height="18"/, 'width="15" height="15"'), d])); }
-    const ord = ['Division + bye', 'Clinched division', 'Clinched wild card', 'Clinched playoffs', 'Eliminated']; it.sort((a, b) => ord.indexOf(a[1]) - ord.indexOf(b[1]));
-    it.push(['<i class="gc W">W</i><i class="gc L">L</i>', 'Current streak']); if (pane.querySelector('.f2r.nst .sk.N')) it.push(['<i class="gc N">–</i>', 'No streak (tie)']); if (pane.querySelector('.f2r.nst .n small')) { it.push(['PCT', 'Win %']); if (/L10/.test(pane.textContent)) it.push(['L10', 'Last 10 games']); }
-    pane.insertAdjacentHTML('beforeend', `<section class="gloss"><h4>Glossary</h4><div class="gg">${it.map(([k, d]) => `<div>${k.startsWith('<') ? `<span class="gk">${k}</span>` : `<b>${esc(k)}:</b> `}${esc(d)}</div>`).join('')}</div></section>`); return; }
+    /* six bubbles, row by row: streak | no streak, division + bye | division, wild card | eliminated (NFL) */
+    const it = [['<i class="gc wl"><b>W</b><b>L</b></i>', 'Current streak'], ['<i class="gc N"></i>', 'No streak']];
+    if (lg === 'nfl') [['*', 'Division + bye'], ['z', 'Clinched division'], ['y', 'Clinched wild card'], ['e', 'Eliminated from PO']].forEach(([k, d]) => it.push([CLN[k].replace(/width="18" height="18"/, 'width="18" height="18"'), d]));
+    pane.insertAdjacentHTML('beforeend', `<section class="gloss"><h4>Glossary</h4><div class="gg">${it.map(([k, d]) => `<div class="gr"><span class="gk">${k}</span><span>${esc(d)}</span></div>`).join('')}</div></section>`); return; }
   const seen = new Set(), items = [];
   pane.querySelectorAll(v === 'cmp' ? '.cmpt td.cl' : 'table:not(.lsc) th:not(.n)').forEach(th => { const k0 = th.textContent.trim(), k = k0.toUpperCase(); if (!k || seen.has(k) || th.classList.contains('grp') || th.classList.contains('gtt')) return; seen.add(k); let d = D[k0] || D[k];
     if (k === 'PCT' && lg === 'nfl' && !(v === 'lv' && state.lv && state.lv.kind === 'standings')) { const tt = ((th.closest('table') || {}).querySelector ? (th.closest('table').querySelector('th.n') || {}).textContent : '') || ''; d = /kick/i.test(tt) ? 'Field Goal %' : /pass/i.test(tt) ? 'Completion %' : 'Percentage'; }
@@ -4915,7 +4913,7 @@ function nStdHTML(v, g, ents, cuts, nv2, sv) { const lg = v.league;
     const pct = sv(en, ['winpercent', 'pct']), l10 = sv(en, ['lasttengames', 'l10', 'last ten games', 'last ten']), stk = sv(en, ['streak', 'strk']), sk = (stk && /^([WLT])\s*(\d+)/i.exec(String(stk))) || (n0(W) + n0(L) + n0(T) + n0(O) > 0 ? ['', '–', ''] : null);
     const sub = [lg === 'nhl' ? rec : pct != null ? String(pct).replace(/^0(?=\.)/, '') + ' PCT' : '', l10 ? 'L10 ' + String(l10).replace(/,\s*\d+\s*PTS?/i, '') : ''].filter(Boolean).join(' · ');
     const cut = cuts.some(k => i === k - 1 && ents.length > k);
-    return `<div class="f2r nst${cut ? ' cut' : ''}" style="--tc:${c}" data-topen="${esc(tm.id)}" data-tl="${lg}" data-tn="${esc(tm.displayName || '')}" data-tlogo="${esc(logo)}"><em>${g.norank ? '' : i + 1}</em><i class="tb" style="background:${c}"></i>${logoImg(logo)}<div class="n"><b>${esc(tm.shortDisplayName || tm.name || tm.abbreviation || '')}</b><small>${esc(sub)}</small></div>${clinchOf(en, lg) ? `<i class="cki">${clinchOf(en, lg)}</i>` : ''}${sk ? `<i class="sk ${sk[1] === '–' ? 'N' : sk[1].toUpperCase()}">${sk[1].toUpperCase()}${sk[2]}</i>` : ''}<span>${lg === 'nhl' && !isNaN(P) ? P + '<small>PTS</small>' : rec}</span></div>`; }).join('');
+    return `<div class="f2r nst${cut ? ' cut' : ''}" style="--tc:${c}" data-topen="${esc(tm.id)}" data-tl="${lg}" data-tn="${esc(tm.displayName || '')}" data-tlogo="${esc(logo)}"><em>${g.norank ? '' : i + 1}</em><i class="tb" style="background:${c}"></i>${logoImg(logo)}<div class="n"><b>${esc(tm.shortDisplayName || tm.name || tm.abbreviation || '')}</b><small>${esc(sub)}</small></div>${clinchOf(en, lg) ? `<i class="cki">${clinchOf(en, lg)}</i>` : ''}${sk ? `<i class="sk ${sk[1] === '–' ? 'N' : sk[1].toUpperCase()}">${sk[1] === '–' ? '' : sk[1].toUpperCase() + sk[2]}</i>` : ''}<span>${lg === 'nhl' && !isNaN(P) ? P + '<small>PTS</small>' : rec}</span></div>`; }).join('');
   return `<section class="f2l nstd${hN2() ? ' n2' : ''}"><div class="nlb">${esc(g.name)}</div>${rows}</section>`; }
 /* Project simple: a category ESPN's leaders list doesn't carry → its #1 from the stats table (qualified players only, like ESPN) */
 async function psFallback(v, key, ps) { const L = LEAGUES[v.league];
