@@ -1588,7 +1588,7 @@ html.tbx header .hics{flex:none}
 #calpop .cph{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;min-height:36px}
 #calpop .cph b{font-size:24px;font-weight:800}
 #calpop .cpa{display:flex;gap:8px}
-#calpop .cpa button{width:36px;height:36px;border-radius:50%;background:#2c2c2e;border:0;color:#c7c7cc;font:700 19px/1 var(--num);padding:0}
+#calpop .cpa button{width:36px;height:36px;border-radius:50%;background:#2c2c2e;border:0;color:#c7c7cc;padding:0;display:flex;align-items:center;justify-content:center}#calpop .cpa button svg{display:block}
 #calpop .cpa button:disabled{opacity:.3}
 #calpop .cpw,#calpop .cpg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
 #calpop .cpg.cpn{grid-template-columns:repeat(6,1fr);row-gap:4px}
@@ -2163,7 +2163,10 @@ async function loadList(silent) {
       const t0 = todayLoc(), t = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate()).getTime(); let prev = null, next = null;
       cal.forEach(d => { const v = d.getTime(); if (v < t && (!prev || v > prev.getTime())) prev = d; if (v > t && (!next || v < next.getTime())) next = d; });
       const near = Math.min(prev ? (t - prev.getTime()) / 864e5 : 1e9, next ? (next.getTime() - t) / 864e5 : 1e9);
-      if (near > 10 && (next || prev)) { setDate(next || prev); return loadList(silent); } }
+      const dN = next ? (next.getTime() - t) / 864e5 : 1e9, dP = prev ? (t - prev.getTime()) / 864e5 : 1e9;
+      /* new games within 10 days → jump to the first of them; otherwise stay on the LAST game day (Finals) however long the break — even when the new schedule is already known */
+      if (next && dN <= 10) { setDate(next); return loadList(silent); }
+      if (prev && dP > 10) { setDate(prev); return loadList(silent); } }
     state.events = r.evs; state.dayC[dayKey(lg, state.date, state.nflw && state.nflw.sel)] = r.evs;
     state.error = null;
   } catch (e) {
@@ -3368,7 +3371,15 @@ const NFL_TEAM = {
 };
 /* athlete without a team: retired or released (free agent) – ESPN still lists his last team */
 const athNoTeam = a => !!a && (a.active === false || (st => /retired|free[ _-]?agent|\bfa\b|released|waived|unsigned/i.test(st))(a.status ? [a.status.type, a.status.name, a.status.abbreviation, a.status.id].filter(x => typeof x === 'string').join(' ') : ''));
-const seasonYear = (league, d) => { d = d ? new Date(d) : new Date(); const y = d.getFullYear(), m = d.getMonth(); return league === 'nfl' ? (m < 2 ? y - 1 : y) : (m >= 7 ? y + 1 : y); };
+/* The season switches on the calendar only as a fallback: inside the off-season window (NFL Mar–Aug, NBA/NHL Aug–Sep) the OLD season stays until ESPN really offers the new one (SR[league] = newest season whose schedule was seen, set in loadList and remembered) */
+const SR = (() => { try { return JSON.parse(localStorage.getItem('seasRdy') || '{}') || {}; } catch (e) { return {}; } })();
+const seasonReady = (lg, y) => { if (SR[lg] >= y) return; SR[lg] = y; try { localStorage.setItem('seasRdy', JSON.stringify(SR)); } catch (e) {} };
+const seasonYear = (league, d) => { const own = !d; d = d ? new Date(d) : new Date(); const y = d.getFullYear(), m = d.getMonth(); if (league === 'nfl') { const r = m < 2 ? y - 1 : y; return own && m >= 2 && m <= 8 && !(SR.nfl >= r) ? r - 1 : r; } const r = m >= 7 ? y + 1 : y; return own && m >= 7 && m <= 9 && !(SR[league] >= r) ? r - 1 : r; };
+/* ready = ESPN already has player stats of the new regular season (its first game was played); until then the last season stays the default of Statistics / Standings / teams / players */
+function seasonProbe() { const n = new Date(), y = n.getFullYear(), m = n.getMonth();
+  [['nfl', m >= 2 && m <= 8, m < 2 ? y - 1 : y], ['nba', m >= 7 && m <= 9, y + 1], ['nhl', m >= 7 && m <= 9, y + 1]].forEach(([lg, win, r]) => { if (!win || SR[lg] >= r) return;
+    getJson('https://site.web.api.espn.com/apis/common/v3/sports/' + LEAGUES[lg].path + '/statistics/byathlete?region=us&lang=en&contentorigin=espn&isqualified=false&page=1&limit=1&seasontype=2&season=' + r).then(j => { if (j && Array.isArray(j.athletes) && j.athletes.length) seasonReady(lg, r); }).catch(() => {}); }); }
+try { seasonProbe(); } catch (e) {}
 async function coreTeamStats(league, id, year) {
   const parts = LEAGUES[league].path.split('/');
   try { return await getJson('https://sports.core.api.espn.com/v2/sports/' + parts[0] + '/leagues/' + parts[1] + '/seasons/' + year + '/types/2/teams/' + id + '/statistics?lang=en&region=us'); } catch (e) { return null; }
@@ -6444,7 +6455,7 @@ document.addEventListener('error', e => { const im = e.target; if (im && im.tagN
       let c = ''; for (let k = 0; k < 42; k++) { const dd = new Date(y, mo, 1 - lead + k), i = ix.get(ymd(dd)), b = i != null ? items[i] : null, ot = dd.getMonth() !== mo ? ' ot' : '';
         c += b ? `<button data-ci="${i}" class="${b.classList.contains('on') ? 'on' : ''}${b.classList.contains('tdy') ? ' td' : ''}${b.classList.contains('hg') ? ' hg' : ''}${ot}"><b>${dd.getDate()}</b><i></i></button>` : `<span class="cx off${ot}"><b>${dd.getDate()}</b><i></i></span>`; }
       const mi = (V.y * 12 + V.m), lo = V.lo, hi = V.hi;
-      return `<div class="cph"><b>${MN[mo]} ${y}</b><div class="cpa"><button data-cm="-1"${mi <= lo ? ' disabled' : ''}>‹</button><button data-cm="1"${mi >= hi ? ' disabled' : ''}>›</button></div></div><div class="cpw">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span>${x}</span>`).join('')}</div><div class="cpg">${c}</div>`; }
+      return `<div class="cph"><b>${MN[mo]} ${y}</b><div class="cpa"><button data-cm="-1"${mi <= lo ? ' disabled' : ''} aria-label="Previous month"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button data-cm="1"${mi >= hi ? ' disabled' : ''} aria-label="Next month"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div></div><div class="cpw">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span>${x}</span>`).join('')}</div><div class="cpg">${c}</div>`; }
     const nfl = state.league === 'nfl', f1 = state.league === 'f1';
     const cells = items.map((b, i) => { let sm = '', big = '';
       if (nfl) { const hl = b.dataset.hl || '', wr = /^([^|]+)\|/.exec(b.dataset.wr || ''), wk = b.dataset.wk || ''; const n = /\d+/.exec(hl); big = n ? n[0] : (hl.match(/\b[A-Z]/g) || []).join('') || hl.slice(0, 3).toUpperCase(); sm = /^1-/.test(wk) ? 'PRE' : /^3-/.test(wk) ? 'POST' : n ? 'WEEK' : ''; if (/^3-/.test(wk) && n) big = ['WC', 'DIV', 'CONF', 'SB'][+n[0] - 1] || n[0]; }
