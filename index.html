@@ -5803,9 +5803,11 @@ async function loadF1List() {
   const Y = f1Year();
   /* the list on screen already shows exactly this → keep it as it is (no re-render, no jump) */
   const rr = () => { if (topView() !== 'list' || state.league !== 'f1') return; const m = $app.querySelector('main.f1list'); if (m && m.dataset.sig === f1LSig() && m.querySelector('.f1card[data-f1race]')) return; render(); };
-  try { const cur = await f1Season(Y); F1.err = null; rr();
+  try { const cur = await f1Season(Y); F1.err = null;
     const ex = []; if (!cur.length) ex.push(Y - 1); if (!cur.length || cur.every(f1RaceDone)) ex.push(Y + 1);
+    /* season over → next year's calendar is loaded BEFORE the first paint (else the last race of the old year flashes and then jumps to round 1) */
     if (ex.length) { await Promise.all(ex.map(y => f1Season(y).catch(() => null))); F1.scrolled = 0; }
+    rr();
     /* warm Statistics/Standings in the background so they open instantly */
     setTimeout(() => { f1ResolveY().then(y => Promise.all([f1Season(y), f1Stand(y)]).then(() => { f1Teams(F1.sb[y]).catch(() => {}); f1Agg(y); })).catch(() => {}); }, 1200);
   } catch (e) { F1.err = 'Failed to load F1 (' + (e.message || e) + ').'; }
