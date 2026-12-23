@@ -1596,7 +1596,7 @@ html.tbx header .hics{flex:none}
 #calpop .cpg > *{height:50px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;background:none;border:0;padding:0;color:#fff;font-family:var(--num)}
 #calpop .cpg.cpn > *{height:66px}
 #calpop .cpg small{font-size:11px;font-weight:700;letter-spacing:1px;color:#8e8e93;height:13px;line-height:13px;white-space:nowrap}
-#calpop .cpg b{width:38px;height:38px;line-height:38px;border-radius:50%;font-size:19px;font-weight:700;text-align:center}
+#calpop .cpg b{width:38px;height:38px;line-height:36px;border-radius:50%;font-size:19px;font-weight:700;text-align:center}
 #calpop .cpg .off b{color:#48484a}
 #calpop .cpg .td b{box-shadow:inset 0 0 0 2px var(--brand,#e5484d)}
 #calpop .cpg .on b{background:var(--brand,#e5484d);box-shadow:none}
@@ -6457,13 +6457,14 @@ document.addEventListener('error', e => { const im = e.target; if (im && im.tagN
       const mi = (V.y * 12 + V.m), lo = V.lo, hi = V.hi;
       return `<div class="cph"><b>${MN[mo]} ${y}</b><div class="cpa"><button data-cm="-1"${mi <= lo ? ' disabled' : ''} aria-label="Previous month"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button data-cm="1"${mi >= hi ? ' disabled' : ''} aria-label="Next month"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div></div><div class="cpw">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span>${x}</span>`).join('')}</div><div class="cpg">${c}</div>`; }
     const nfl = state.league === 'nfl', f1 = state.league === 'f1';
+    const f1Cur = !f1 || !F1.listY || F1.listY === (f1ShowY() || f1Year()); /* the 'current race' ring only in the current F1 season */
     const cells = items.map((b, i) => { let sm = '', big = '';
       if (nfl) { const hl = b.dataset.hl || '', wr = /^([^|]+)\|/.exec(b.dataset.wr || ''), wk = b.dataset.wk || ''; const n = /\d+/.exec(hl); big = n ? n[0] : (hl.match(/\b[A-Z]/g) || []).join('') || hl.slice(0, 3).toUpperCase(); sm = /^1-/.test(wk) ? 'PRE' : /^3-/.test(wk) ? 'POST' : n ? 'WEEK' : ''; if (/^3-/.test(wk) && n) big = ['WC', 'DIV', 'CONF', 'SB'][+n[0] - 1] || n[0]; }
       else { const s0 = b.querySelector('small'), b0 = b.querySelector('b'); sm = s0 ? s0.textContent : (b0 ? b0.textContent : ''); big = f1 ? String(i + 1) : (b0 && s0 ? b0.textContent : String(i + 1)); }
-      return `<button data-ci="${i}" class="${b.classList.contains('on') ? 'on' : ''}${b.classList.contains('tdy') ? ' td' : ''}${b.classList.contains('hg') ? ' hg' : ''}"><small>${esc(sm)}</small><b>${esc(big)}</b><i></i></button>`; }).join('');
+      return `<button data-ci="${i}" class="${b.classList.contains('on') ? 'on' : ''}${b.classList.contains('tdy') && f1Cur ? ' td' : ''}${b.classList.contains('hg') ? ' hg' : ''}"><small>${esc(sm)}</small><b>${esc(big)}</b><i></i></button>`; }).join('');
     const ttl = f1 ? ((F1.listY || f1ShowY() || f1Year()) + ' Season') : nfl ? 'Season' : '';
     return `<div class="cph"><b>${esc(ttl)}</b></div><div class="cpg cpn">${cells}</div>`; };
-  const draw = () => { const p = document.getElementById('calpop'); if (!p || !V) return; const td = V.items.find(b => b.classList.contains('tdy'));
+  const draw = () => { const p = document.getElementById('calpop'); if (!p || !V) return; const td = state.league === 'f1' && F1.listY && F1.listY !== (f1ShowY() || f1Year()) ? null : V.items.find(b => b.classList.contains('tdy'));
     if (V.dated && LEAGUES[state.league] && state.league !== 'nfl') { const k = V.y * 12 + V.m; if (V._dk !== k) { V._dk = k; const ds = V.items.map(dOf).filter(d => d && d.getFullYear() * 12 + d.getMonth() === k); /* dots for the whole month shown (and its grey edges) */ hDots(state.league, ds); const iv = setInterval(() => { if (!document.getElementById('calpop') || V._dk !== k) return clearInterval(iv); const P2 = document.getElementById('calpop'); P2.querySelectorAll('.cpg [data-ci]').forEach(c => { const b = V.items[+c.dataset.ci]; if (b) c.classList.toggle('hg', b.classList.contains('hg')); }); }, 400); setTimeout(() => clearInterval(iv), 8000); } }
     p.querySelector('.cpb').innerHTML = body() + (td ? `<button class="cpt" data-ci="${V.items.indexOf(td)}">${V.dated ? 'Today' : state.league === 'nfl' ? 'This week' : 'Next race'}</button>` : ''); };
   const open = () => { const st = document.getElementById('strip'); if (!st) return; const items = [...st.querySelectorAll('button.dy')]; if (!items.length) return;
