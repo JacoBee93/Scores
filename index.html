@@ -1162,8 +1162,6 @@ main[class^="hs"] img{object-fit:contain;flex:none}
 main[class^="hs"] .lose{color:var(--mut)}
 .hr{display:flex;align-items:center;gap:10px;height:30px;min-width:0}
 .hr img,.hr .ph{width:24px;height:24px}
-.hr .hs2{margin-left:auto;font-family:var(--num);font-weight:700;font-size:19px;font-variant-numeric:tabular-nums;padding-left:8px}
-.hr.lose .hs2{color:var(--mut)}
 
 
 
@@ -1237,7 +1235,7 @@ html .seg > button.on::after{content:'';position:absolute;left:0;right:0;bottom:
 .f1big .g b{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}.f1big .g span{color:#c7c7cc;font-weight:600;font-size:15px}.f1big .bxn{font-size:13px;color:var(--mut);padding:6px 0 2px}
 .f1big.fbD .nd i{box-shadow:0 0 0 3px #1a1416}.f1big.fbD .nd{border-left-color:rgba(255,255,255,.14)}.f1big.fbD .dc h4{color:rgba(255,255,255,.6)}.f1big.fbD .nd:not(.next):not(.live) span{color:rgba(255,255,255,.6)}.f1big .nd.live.yl i{background:#ffd60a;box-shadow:0 0 0 3px #1a1416,0 0 12px #ffd60a}.f1big .nd.live.yl b,.f1big .nd.live.yl span{color:#ffd60a}
 .f1big .tag.yl{background:rgba(255,214,10,.2);color:#ffd60a}.f1big .btl{margin-bottom:6px}
-@keyframes f1blink{50%{opacity:.25}}
+
 
 main .hsec.fvh{margin:8px 6px 14px !important;text-align:left}
 
@@ -1274,7 +1272,7 @@ main .hsec.fvh{margin:8px 6px 14px !important;text-align:left}
 .f1big .nd.done i{background:#fff !important;box-shadow:0 0 0 3px #1a1416 !important}.f1big .nd.done b,.f1big .nd.done span{opacity:.55}.f1big .nd.done::before{background:#8e8e93}
 .f1big .nd:not(.done):not(.live) i{background:transparent !important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4),0 0 0 3px #1a1416 !important}
 .f1big .nd.live i{opacity:1}
-@keyframes f1aura{0%,100%{box-shadow:0 0 0 3px #1a1416,0 0 0 4px rgba(229,72,77,.15),0 0 6px var(--brand)}50%{box-shadow:0 0 0 3px #1a1416,0 0 0 8px rgba(229,72,77,.4),0 0 16px var(--brand)}}
+
 .f1big .nd.live span,.f1big .nd.live.yl span{color:#ff9a9e !important;font-weight:700}.f1big .nd.next span{color:#fff !important;font-weight:700}
 
 /* balls centred on the session name; the line runs exactly through the balls' centres, from one ball to the next */
@@ -2420,7 +2418,7 @@ function render() {
   if (window._restoreKey && (window._restoreKey !== location.hash || window._restoreVK !== snapVK())) window._restoreKey = null;
   if (window._restoreKey != null && window._restoreKey === location.hash && window._restoreVK === snapVK()) { window._restoreKey = null; state.lastView = viewKey(); window.scrollTo(0, window._restoreY || 0); window._backPend = false; requestAnimationFrame(() => { try { detLock(); listLock(); } catch (e) {} }); return; }
   const key = viewKey(), same = key === state.lastView, back = window._backH === location.hash && Date.now() - (window._backT || 0) < 4000, y = same ? (back && window._backPend && window.scrollY < window._backY ? window._backY : window.scrollY) : (back ? (window._backPend = true, window._backY || 0) : (window._backPend = false, 0)), v = topView();
-  const twSig = x => { const ns = [...x.querySelectorAll('tbody tr')].map(r => (r.cells[0] ? r.cells[0].textContent : '').trim()).sort().join(','); return (x.querySelector('thead') || x).textContent.slice(0, 80) + '|' + ns.slice(0, 400); }, /* same table = same header + same rows in ANY order: a re-sort keeps its sideways scroll, another team's table doesn't */ tws = same && !window._twReset ? [...document.querySelectorAll('.tw')].map(x => [twSig(x), x.scrollLeft, x.scrollLeft >= x.scrollWidth - x.clientWidth - 2, twCol(x), twHdS(x)]) : null; window._twReset = 0; /* a table keeps its sideways position only if it is the SAME table (other team in the box score → from the start) */
+  const twSig = x => { const ns = [...x.querySelectorAll('tbody tr')].map(r => (r.cells[0] ? r.cells[0].textContent : '').trim()).sort().join(','); return (x.querySelector('thead') || x).textContent.slice(0, 80) + '|' + ns.slice(0, 400); }, /* same table = same header + same rows in ANY order: a re-sort keeps its sideways scroll, another team's table doesn't */ lvK = state.lv && state.lv.kind === 'leaders' ? state.lv.league + '/' + state.lv.cat + '/' + (state.lv.sy || '') + '/' + (state.lv.tm || '') : '', lvSame = (window._twLvK || '') === lvK, tws = same && !window._twReset && lvSame ? [...document.querySelectorAll('.tw')].map(x => [twSig(x), x.scrollLeft, x.scrollLeft >= x.scrollWidth - x.clientWidth - 2, twCol(x), twHdS(x)]) : null; window._twReset = 0; window._twLvK = lvK; /* another stat page (FG% → 3P%, Tackles → Sacks) starts at its first column; a table keeps its sideways position only if it is the SAME table (other team in the box score → from the start) */
   if (v === 'player') renderPlayer(); else if (v === 'game') renderGame(); else if (v === 'team') renderTeam();
   else if (v === 'lv') renderLV(); else if (v === 'cmp') renderCompare(); else if (v === 'search') renderSearch(); else renderList();
   state.lastView = key;
@@ -3497,9 +3495,20 @@ function pvStats(g) {
 }
 const ordinal = n => { const v = n % 100, s = ['th', 'st', 'nd', 'rd']; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 const injMap = {};
+const injSt = i => String(i.status || (i.type && i.type.description) || ''), injRk = st => /out|^ir|injured|suspen/i.test(st) ? 0 : /doubt/i.test(st) ? 1 : 2, injFx = u => getJson(String(u).replace(/^http:/, 'https:'));
+/* preview injuries: the team's list with statuses first (cheap), names/photos only for the rows that are shown */
+async function pvInjList(t) { t.injX = 1; const [sp, lg] = LEAGUES[t.league].path.split('/'), root = 'https://sports.core.api.espn.com/v2/sports/' + sp + '/leagues/' + lg + '/', out = [];
+  try { const j = await getJson(root + 'teams/' + t.id + '/injuries?lang=en&region=us&limit=50');
+    await Promise.all(((j && j.items) || []).map(async it => { try { const i = await injFx(it.$ref); if (!i || !(i.status || i.type) || /^active$/i.test(injSt(i))) return; const ar = i.athlete && i.athlete.$ref, id = (/athletes\/(\d+)/.exec(ar || it.$ref) || [])[1]; if (!id) return;
+      out.push({ id, injuries: [i], _d: new Date(i.date || 0).getTime() || 0, _u: ar || (root + 'athletes/' + id) }); } catch (e) {} })); } catch (e) {}
+  const by = {}; out.forEach(a => { if (!by[a.id] || a._d > by[a.id]._d) by[a.id] = a; });
+  t.injX = Object.values(by).sort((x, y) => injRk(injSt(x.injuries[0])) - injRk(injSt(y.injuries[0]))); }
+async function pvInjDetail(t, n) { const arr = Array.isArray(t.injX) ? t.injX.slice(0, n) : [];
+  await Promise.all(arr.filter(a => !a._ok).map(async a => { try { const x = await injFx(a._u); Object.assign(a, { displayName: x.displayName, shortName: x.shortName, fullName: x.fullName, lastName: x.lastName, jersey: x.jersey, position: x.position, headshot: x.headshot, displayHeight: x.displayHeight, displayWeight: x.displayWeight, age: x.age, experience: x.experience, dateOfBirth: x.dateOfBirth }); } catch (e) {} a._ok = 1; })); }
 async function loadPvInj(g) { g.injLoading = true; g.injT = [g.ev.away, g.ev.home].map(x => ({ league: g.league, id: x.id }));
-  try { await Promise.all(g.injT.map(t => loadTeamInjX(t))); } catch (e) {}
+  try { await Promise.all(g.injT.map(async t => { await pvInjList(t); await pvInjDetail(t, 5); })); } catch (e) {}
   g.injLoading = false; if (state.game === g && topView() === 'game') render(); }
+
 function pvInjuries(g) {
   const e = g.ev, inj = (g.sum.injuries || []).filter(x => x && x.injuries);
   inj.forEach(x => x.injuries.forEach(i => { const id = i && i.athlete && i.athlete.id; if (id) injMap[String(id)] = i; }));
@@ -3508,14 +3517,14 @@ function pvInjuries(g) {
   const mine = (inj.find(x => String(x.team && x.team.id) === String(t.id)) || {}).injuries || [];
   const city = teams[0].loc && teams[1].loc && teams[0].loc !== teams[1].loc, seg = `<div class="seg">${teams.map((x, i) => `<button data-pvt="${i}" class="${i === idx ? 'on' : ''}">${esc(city ? x.loc : x.name || x.abbr)}</button>`).join('')}</div>`;
   /* the same list as the team's Injuries tab: ESPN's team injury list first (all players, return dates), the game summary only adds who is missing there */
-  const cx = g.injT && g.injT[idx] && Array.isArray(g.injT[idx].injX) ? g.injT[idx].injX : [], rk = st => /out|^ir|injured|suspen/i.test(st) ? 0 : /doubt/i.test(st) ? 1 : 2, ids = new Set(cx.map(a => String(a.id)));
+  const cx = g.injT && g.injT[idx] && Array.isArray(g.injT[idx].injX) ? g.injT[idx].injX : [], rk = injRk, ids = new Set(cx.map(a => String(a.id)));
   const all = cx.map(a => Object.assign({}, a.injuries[0], { athlete: a })).concat(mine.filter(i => i && i.athlete && !ids.has(String(i.athlete.id))))
     .sort((x, y) => rk(String(x.status || (x.type && x.type.description) || '')) - rk(String(y.status || (y.type && y.type.description) || '')));
-  const lim = g.pvAll ? all.length : 5, rows = all.length ? all.slice(0, lim).map(i => {
+  const open = g.pvAllX && g.pvAllX[idx], lim = open ? all.length : 5, rows = all.length ? all.slice(0, lim).map(i => {
     const a = i.athlete || {}, st = String(i.status || (i.type && i.type.description) || ''), det = [(i.details && (i.details.type || i.details.detail)) || i.shortComment || '', i.details && i.details.returnDate ? 'Return ' + fmtShort(i.details.returnDate) : ''].filter(Boolean).join(' · ');
     const red = /out|^ir|injured reserve|suspen/i.test(st), pos = (a.position && a.position.abbreviation) || '';
  return `<div class="ir" data-player="${esc(a.id)}" data-pl="${g.league}" data-pn="${esc(a.displayName || '')}" data-pp="${esc(pos)}" data-pj="${esc(a.jersey || '')}" data-pt="${esc(t.name || '')}"><img class="hs" src="${esc(hsOf(a, g.league))}" alt="" onerror="this.onerror=null;this.src=SIL"><div class="grow"><div class="ln">${esc(a.displayName || a.shortName || '')}</div><div class="ls">${esc([pos, a.jersey ? '#' + a.jersey : ''].filter(Boolean).join(' · '))}</div></div><div class="is"><span class="chip ${red ? 'red' : ''}">${esc(st)}</span><div class="ls">${esc(det)}</div></div></div>`;
-  }).join('') + (all.length > 5 ? `<button class="pvall" data-pvt="all">${g.pvAll ? 'Show less' : 'Show all (' + all.length + ')'}</button>` : '') : msg('No reported injuries.');
+  }).join('') + (all.length > 5 ? `<button class="pvall" data-pvt="all">${g.pvAllBusy ? 'Loading…' : open ? 'Show less' : 'Show all (' + all.length + ')'}</button>` : '') : msg('No reported injuries.');
   return `<section class="pv"><div class="sec">Injury report</div>${seg}${rows}</section>`;
 }
 async function loadL5(g) {
@@ -5365,7 +5374,7 @@ function renderLeaders() {
   const title0 = (v.cat === 'fieldGoalsMade' ? 'Field Goals' : '') || (lc && (x => x && (x.ctitle || x.title))(lc.cats.find(c => c.name === v.cat))) || (/^Field Goals Made$/i.test(v.title || '') ? 'Field Goals' : v.title) || 'Leaders';
   const ylab = '', sc = v.manual && v.srt && D && D.cols && D.cols[v.sk], SN = { avgThreePointFieldGoalsMade: 'Average 3-Pointers Made', avgThreePointFieldGoalsAttempted: 'Average 3-Pointers Attempted', threePointFieldGoalPct: '3P Field Goal Percentage', avgFreeThrowsMade: 'Average FT Made', avgFreeThrowsAttempted: 'Average FT Attempted', avgFieldGoalsMade: 'Average FG Made', avgFieldGoalsAttempted: 'Average FG Attempted' }, title = sc ? SN[sc.name] || sc.dn || title0 : title0; /* shorter titles for the long ESPN names */
   let body;
-  if (!D) body = msg(v.err || 'Loading…');
+  if (!D || v.srtBusy) body = msg(v.err || 'Loading…');
   else {
     const num = x => { const n = parseFloat(String(x).replace(/,/g, '')); return isNaN(n) ? -1e12 : n; };
     const rows = [...D.rows].sort((a, b) => (v.asc ? 1 : -1) * (num(a.vals[v.sk]) - num(b.vals[v.sk])));
@@ -6227,8 +6236,8 @@ $app.addEventListener('click', ev => {
     const v = state.lv, k = +d.lsort; if (v.sk0 == null) v.sk0 = v.sk;
     if (!v.manual && v.sk === k) { v.manual = true; v.asc = !v.asc0; v.dfl = 1; } else if (v.manual && v.sk === k && (v.dfl || v.asc)) { v.sk = v.sk0; v.asc = !!v.asc0; v.manual = false; v.dfl = 0; } else if (v.sk === k && v.manual) v.asc = true; else { v.sk = k; v.asc = false; v.manual = true; v.dfl = 0; }
     /* NBA / NHL skaters: another column → ESPN's qualified list for that stat, so a 3P% sort isn't the top scorers re-sorted (a 0.3 3PA player on top) */
-    if (v.kind === 'leaders' && (v.league === 'nba' || v.league === 'nhl') && v.data && v.data.cols) { const c = v.data.cols[v.sk], key = c && c.ci && c.name && !/^(gamesPlayed|games)$/.test(c.name) && !/goaltend/i.test(c.ci) ? c.ci + '.' + c.name : '', want = v.manual ? key : '';
-      if ((want || '') !== (v.srt || '')) { const nm = c && c.name; v.srt = want; loadLeaders(true).then(() => { const i = v.data && v.data.cols ? v.data.cols.findIndex(x => x.name === nm) : -1; if (i >= 0) v.sk = i; if (state.lv === v) render(); }); } }
+    if (v.kind === 'leaders' && (v.league === 'nba' || v.league === 'nhl' || (v.league === 'nfl' && byAthQuery('nfl', v.cat)[0] === 'defense')) && v.data && v.data.cols) { const c = v.data.cols[v.sk], key = c && c.ci && c.name && !/^(gamesPlayed|games)$/.test(c.name) && !/goaltend/i.test(c.ci) ? c.ci + '.' + c.name : '', want = v.manual ? key : '';
+      if ((want || '') !== (v.srt || '')) { const nm = c && c.name; v.srt = want; v.srtBusy = want || v.srt0 ? 1 : 0; /* the old rows must not be re-sorted locally meanwhile (a 0.2-attempt 60% player on top): Loading until ESPN's qualified list for that stat arrives */ const fin = () => { v.srtBusy = 0; const i = v.data && v.data.cols ? v.data.cols.findIndex(x => x.name === nm) : -1; if (i >= 0) v.sk = i; if (state.lv === v) render(); }; loadLeaders(true).then(fin, fin); } }
     render();
   } else if (d.pst) {
     window._twReset = 1;
@@ -6312,7 +6321,11 @@ $app.addEventListener('click', ev => {
     const t = state.team; t.sort = t.sort || {}; const cur = t.sort[d.sg];
     const k = +d.sort; if (cur && cur.k === k && cur.asc) delete t.sort[d.sg]; else t.sort[d.sg] = { k, asc: !!(cur && cur.k === k) || (!cur && b.classList.contains('dflt')) }; render();
   } else if (d.pvt !== undefined) {
-    if (d.pvt === 'all') state.game.pvAll = !state.game.pvAll; else state.game.pvTeam = +d.pvt; render();
+    const g = state.game;
+    if (d.pvt === 'all') { const ix = Math.min(g.pvTeam || 0, 1); g.pvAllX = g.pvAllX || {};
+      if (g.pvAllX[ix] || g.pvAllBusy) { if (!g.pvAllBusy) { g.pvAllX[ix] = false; render(); } }
+      else { g.pvAllBusy = true; render(); pvInjDetail(g.injT[ix], 99).then(() => { g.pvAllBusy = false; g.pvAllX[ix] = true; if (state.game === g) render(); }); } }
+    else { g.pvTeam = +d.pvt; render(); }
   } else if (d.ttab) {
     window._twReset = 1;
     state.team.sort = {}; if (b.closest('.dtabs') && state.team.tab !== d.ttab) window.scrollTo(0, 0); else if (b.closest('.iseg') && state.team.tab !== d.ttab) window.scrollTo(0, 0); state.team.tab = d.ttab; if (d.ttab === 'news' || d.ttab === 'roster') state.team.infoSub = d.ttab; if (d.ttab === 'stats' && state.team.done) loadTeamPlayers(state.team); render();
