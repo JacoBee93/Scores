@@ -75,8 +75,8 @@ header.d{padding:calc(env(safe-area-inset-top) + 30px) 12px 7px}
 header .tys .ybtn{height:40px;border-radius:12px;background:var(--card);padding:0 12px;font-size:15px;white-space:nowrap;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 header .tys .ylist{left:auto;right:0;z-index:60;min-width:200px;max-height:60vh}
 header .tys{margin:0;position:relative;z-index:60}
-header .tpo{flex:none;height:40px;border:0;border-radius:12px;background:var(--card);color:var(--mut);padding:0 13px;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3);margin-left:8px;font-family:inherit}header .tpo.on{background:var(--brand);color:#fff}
-header .back,header .home[data-home]{height:40px;min-width:48px;padding:0 13px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+header .tpo{flex:none;height:40px;border:0;border-radius:12px;background:var(--card);color:var(--mut);padding:0 12px;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3);font-family:inherit;min-width:101px;text-align:center}header .tpo.on{background:var(--brand);color:#fff}header .tys .ybtn{min-width:101px;justify-content:center}
+header .back,header .home[data-home]{height:40px;min-width:42px;padding:0 9px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 header .home[data-home] svg{width:22px;height:22px}
 header.d .tabs{gap:8px;padding-bottom:4px}
 header .back:active,header .home:active{opacity:.6}
@@ -2338,6 +2338,7 @@ async function loadTeam() {
   if (t.req !== rq || state.team !== t) return;
   const val = r => r.status === 'fulfilled' ? r.value : null;
   const er = r => r.status === 'rejected' ? String((r.reason && r.reason.message) || r.reason) : null;
+  t.poHas = ((val(res[5]) || {}).events || []).some(ev => { const c = (ev.competitions || [])[0] || {}, st = (c.status && c.status.type) || (ev.status && ev.status.type) || {}; return st.completed === true || /^(post|final)/i.test(String(st.state || st.name || '')); });
   t.info = val(res[0]); t.roster = val(res[1]); t.rosterErr = er(res[1]);
   t.sched = val(res[2]); t.schedErr = er(res[2]); t.stats = val(res[3]); t.statsErr = er(res[3]);
   try {
@@ -4190,11 +4191,9 @@ function renderTeam() {
   const body = t.done && (t.tab === 'stats' || t.tab === 'tstats') ? sseg + body0 : body0;
   if (!t.done) { pgLoading(t.err ? `<div class="msg">${esc(t.err)}</div>` : ''); return; } /* one loading screen, no header that fills in later */
   $app.innerHTML = `
-    <header class="d"><div class="tabs">${HDR_BHR}${(() => { const Y = brYears(t.league), y = t.sy || Y[0], ty = t.stype || 2, pk = 'po/' + t.league + '/' + t.id, PM = YHAS[pk] || {};
-      return (t.tab === 'stats' || t.tab === 'tstats') && y !== Y[0] && (PM[y] !== 0 || ty === 3) ? `<button class="tpo${ty === 3 ? ' on' : ''}" data-tpo="1">Playoffs</button>` : ''; })()}<span class="grow"></span>${(() => { const Y = brYears(t.league), y = t.sy || Y[0], ty = t.stype || 2, yl = yy => t.league === 'nfl' ? yy + '-' + String(yy + 1).slice(2) : (yy - 1) + '-' + String(yy).slice(2), lab = (yy, tt) => yl(yy);
+    <header class="d"><div class="tabs">${HDR_BHR}<span class="grow"></span>${(t.tab === 'stats' || t.tab === 'tstats') && (t.poHas || t.stype === 3) ? `<button class="tpo${t.stype === 3 ? ' on' : ''}" data-tpo="1">Playoffs</button>` : ''}${(() => { const Y = brYears(t.league), y = t.sy || Y[0], ty = t.stype || 2, yl = yy => t.league === 'nfl' ? yy + '-' + String(yy + 1).slice(2) : (yy - 1) + '-' + String(yy).slice(2), lab = (yy, tt) => yl(yy);
       const pk = 'po/' + t.league + '/' + t.id, PM = YHAS[pk] || {}, opts = []; Y.forEach(x => { opts.push([x, 2]); });
-      yhProbe(pk, Y.slice(1), yy => API + LEAGUES[t.league].path + '/teams/' + t.id + '/schedule?season=' + yy + '&seasontype=3', j => ((j && j.events) || []).some(ev => { const st = ev.seasonType || (ev.season && { type: ev.season.type }) || {}; return st.id == null && st.type == null ? true : String(st.id != null ? st.id : st.type) === '3'; }), () => { if (state.team === t && topView() === 'team') ylKeep(render); });
-      return `<div class="ysel tys"><button class="ybtn${yhBusy(pk) ? ' ld' : ''}" data-tyo="1">${esc(lab(y, ty))}<i class="chev ${t.yOpen ? 'up' : ''}"></i></button>${t.yOpen ? `<div class="ylist">${opts.map(([x, tt]) => `<button data-ty="${x}|${tt}" class="${x === y ? 'on' : ''}">${esc(lab(x, tt))}</button>`).join('')}</div>` : ''}</div>`; })()}</div></header>
+      return `<div class="ysel tys"><button class="ybtn" data-tyo="1">${esc(lab(y, ty))}<i class="chev ${t.yOpen ? 'up' : ''}"></i></button>${t.yOpen ? `<div class="ylist">${opts.map(([x, tt]) => `<button data-ty="${x}|${tt}" class="${x === y ? 'on' : ''}">${esc(lab(x, tt))}</button>`).join('')}</div>` : ''}</div>`; })()}</div></header>
     <main><div class="phero${t.done || (THC[t.league + '/' + t.id] || {}).sub ? '' : ' ld'}">${h.logo ? d2Html(dk(h.logo)) : ''}
       <div class="grow"><div class="pname up">${esc(h.name)}</div><div class="psub">${esc(h.sub)}</div></div>
       <button class="fstar ${isFav(t.league, t.id) ? 'on' : ''}" data-fav="${esc(t.id)}" data-fl="${t.league}" data-fn="${esc(h.name)}" data-flogo="${esc(h.logo)}" aria-label="Favorite team">${STAR_SVG}</button></div>
