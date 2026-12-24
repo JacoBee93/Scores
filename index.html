@@ -73,9 +73,10 @@ header.d{padding:calc(env(safe-area-inset-top) + 30px) 12px 7px}
 .back{font-size:44px;line-height:1;height:50px;padding:0 18px 8px 8px}
 .home{height:50px;padding:0 10px;display:flex;align-items:center;color:#fff;background:none;border:0}
 header .tys .ybtn{height:40px;border-radius:12px;background:var(--card);padding:0 12px;font-size:15px;white-space:nowrap;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.3)}
-header .tys .ylist{left:auto;right:0;z-index:60;min-width:200px;max-height:60vh}
-header .tys{margin:0;position:relative;z-index:60}
-header .tpo{flex:none;height:40px;border:0;border-radius:12px;background:var(--card);color:var(--mut);padding:0 12px;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3);font-family:inherit;flex:0 1 92px;min-width:76px;padding:0;text-align:center}header .tpo.on{background:var(--brand);color:#fff}
+header .tys .ylist{left:auto;right:0;z-index:60;min-width:100%;width:100%;max-height:60vh}header .tys .ylist button{white-space:nowrap}
+header .tys{margin:0;position:relative;z-index:60}header .tys .ybtn{padding-bottom:2px}
+header.d .tabs:has(> .fwd):has(> .tpo) > .grow{display:none}header.d .tabs:has(> .fwd) > .tpo{flex:1 1 0;max-width:140px} /* with the forward arrow the chip fills the slot exactly; without it, it keeps its fixed size next to the year */
+header .tpo{flex:none;height:40px;border:0;border-radius:12px;background:var(--card);color:var(--mut);padding:0 12px;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3);font-family:inherit;flex:0 0 97px;min-width:76px;padding:0 0 2px;text-align:center}header .tpo.on{color:#fff;position:relative}header .tpo.on::after{content:'';position:absolute;left:50%;transform:translateX(-50%);bottom:7px;width:34px;height:3px;border-radius:2px;background:var(--brand)}
 header .back,header .home[data-home]{height:40px;min-width:48px;padding:0 13px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 header .home[data-home] svg{width:22px;height:22px}
 header.d .tabs{gap:8px;padding-bottom:4px}header.d .tabs > .grow{margin-right:-8px}
@@ -571,7 +572,7 @@ tr.zb > td{background:#17171a !important}
 
 .ysel{position:relative;margin:2px 0 6px}
 .ybtn{display:inline-flex;align-items:center;gap:8px;background:#1c1c1d;border-radius:12px;padding:0 14px;height:30.8px;font-weight:600;font-size:15px}
-.ylist{position:absolute;z-index:20;top:calc(100% + 6px);left:0;background:#1c1c1d;border-radius:12px;max-height:300px;overflow-y:auto;min-width:140px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.ylist{position:absolute;z-index:20;top:calc(100% + 6px);left:0;background:#1c1c1d;border-radius:12px;max-height:300px;overflow-y:auto;min-width:100%;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .ylist button{display:block;width:100%;text-align:left;padding:10px 16px;font-size:15px;border-bottom:1px solid #282829}
 .ylist button.on{color:#fff;font-weight:700;text-decoration:underline;text-decoration-color:var(--brand,#e5484d);text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-skip-ink:none}
 .phero{display:flex;align-items:center;gap:14px;margin:4px 4px 14px}
@@ -1182,7 +1183,7 @@ main[class^="hs"] .lose{color:var(--mut)}
 html.fbar .hwk b,html.fbar .f1wk .dy b{line-height:37px !important;padding-bottom:1px;box-sizing:border-box}
 
 .f1ys{position:relative}.f1yb{display:block;text-align:left;cursor:pointer}.f1yb small{white-space:nowrap}.f1yb .chev{width:12px;height:12px;border-width:0 3.5px 3.5px 0}.f1yb .chev.up{vertical-align:.12em}
-.f1ys .ylist{z-index:80;min-width:200px;max-height:55vh}
+.f1ys .ylist{z-index:80;min-width:100%;max-height:55vh}.f1ys .ylist button,.f2sys .ylist button,.cmpys .ylist button{white-space:nowrap}
 header .f1wk.strip{display:flex;gap:0;overflow-x:auto;margin:14px -16px 2px;padding:0 16px;scroll-snap-type:none}
 .f1wk .dy{flex:none;width:calc((100vw - 32px) / 7) !important;min-width:0 !important;background:none !important;border-radius:0;padding:0 !important;box-shadow:none !important;height:auto;display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;overflow:visible}
 .f1wk .dy small{font-family:var(--num);font-size:13px;font-weight:700;color:var(--mut)}
@@ -1446,7 +1447,7 @@ header.lyc.hdA.hf1{background:linear-gradient(160deg,rgba(14,14,16,0) 0%,rgba(14
 .ybtn .chev.up::before,.cmps .chev.up::before,.f1yb .chev.up::before,.f2syb .chev.up::before{content:'▲'}
 .f1yb .chev{font-size:.5em;margin-left:.4em;vertical-align:.34em !important;display:inline-block}
 /* F1 driver: the season line is a year picker */
-.f2sys .ysel{margin:0}.f2syb{display:inline-flex;align-items:center;background:none;padding:4px 2px;color:#fff;font:inherit}.f2sys .ylist{left:50%;transform:translateX(-50%);min-width:150px}.f2syb .chev{font-size:11px;margin-left:7px}
+.f2sys .ysel{margin:0}.f2syb{display:inline-flex;align-items:center;background:none;padding:4px 2px;color:#fff;font:inherit}.f2sys .ylist{left:50%;transform:translateX(-50%);min-width:100%}.f2syb .chev{font-size:11px;margin-left:7px}
 /* one switcher text size everywhere (= Switch 2.0); the red underline style stays */
 .dtabs button,.dtabs.sm button,.dtabs.five button{font-size:17px !important;letter-spacing:.3px !important}
 .dtabs.five{gap:12px !important}
