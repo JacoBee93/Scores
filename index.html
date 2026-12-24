@@ -75,10 +75,10 @@ header.d{padding:calc(env(safe-area-inset-top) + 30px) 12px 7px}
 header .tys .ybtn{height:40px;border-radius:12px;background:var(--card);padding:0 12px;font-size:15px;white-space:nowrap;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 header .tys .ylist{left:auto;right:0;z-index:60;min-width:200px;max-height:60vh}
 header .tys{margin:0;position:relative;z-index:60}
-header .tpo{flex:none;height:40px;border:0;border-radius:12px;background:var(--card);color:var(--mut);padding:0 12px;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3);font-family:inherit;min-width:100px;text-align:center}header .tpo.on{background:var(--brand);color:#fff}header .tys .ybtn{min-width:100px;justify-content:center}
-header .back,header .home[data-home]{height:40px;min-width:45px;padding:0 10px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+header .tpo{flex:none;height:40px;border:0;border-radius:12px;background:var(--card);color:var(--mut);padding:0 12px;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3);font-family:inherit;flex:0 1 92px;min-width:76px;padding:0;text-align:center}header .tpo.on{background:var(--brand);color:#fff}
+header .back,header .home[data-home]{height:40px;min-width:48px;padding:0 13px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 header .home[data-home] svg{width:22px;height:22px}
-header.d .tabs{gap:6px;padding-bottom:4px}header.d .tabs > .grow{margin-right:-6px} /* the spacer must not add a second gap */
+header.d .tabs{gap:8px;padding-bottom:4px}header.d .tabs > .grow{margin-right:-8px}
 header .back:active,header .home:active{opacity:.6}
 .home.spin svg{animation:spn .8s linear}
 @keyframes spn{to{transform:rotate(360deg)}}
@@ -4154,7 +4154,7 @@ function teamHead(t) {
   const stand = String(pick(o => o.standingSummary) || '').replace(t.league === 'nhl' || t.league === 'nba' ? / Division$/ : /$^/, '');
   const ck = t.league + '/' + t.id, cc = THC[ck] || {}, sub = [rec, stand].filter(Boolean).join(' • ');
   if (!t.sy && objs.length) thcPut(ck, { name, logo, sub, color: pick(o => o.color) || meta.color, alt: pick(o => o.alternateColor) || meta.alt, abbr: pick(o => o.abbreviation) || meta.abbr });
-  return { name: name || cc.name || '', logo: logo || cc.logo || '', sub: sub || cc.sub || '' };
+  return { name: name || cc.name || '', logo: logo || cc.logo || '', sub: (t.swap && t.swapSub) || sub || cc.sub || '' }; /* while the season is swapped the old record stays (half-loaded data would show the current season's) */
 }
 async function loadTeamInjX(t) { t.injX = 1; t.injT = Date.now(); const [sp, lg] = LEAGUES[t.league].path.split('/'), out = [], fx = u => getJson(String(u).replace(/^http:/, 'https:'));
   try { const j = await getJson('https://sports.core.api.espn.com/v2/sports/' + sp + '/leagues/' + lg + '/teams/' + t.id + '/injuries?lang=en&region=us&limit=50');
@@ -6271,12 +6271,12 @@ $app.addEventListener('click', ev => {
   } else if (d.brpg !== undefined) {
     const sw = document.getElementById('brsw'); if (sw) sw.scrollTo({ left: sw.clientWidth * +d.brpg, behavior: 'smooth' });
   } else if (d.tpo) {
-    const t = state.team; t.stype = (t.stype || 2) === 3 ? 2 : 3; t.yOpen = false; t.swap = true; t.done = false; t.ps = null; t.month = null; t.roster = null; t.events = []; render(); loadTeam();
+    const t = state.team; t.stype = (t.stype || 2) === 3 ? 2 : 3; t.yOpen = false; t.swapSub = teamHead(t).sub; t.swap = true; t.done = false; t.ps = null; t.month = null; t.roster = null; t.events = []; render(); loadTeam();
   } else if (d.tyo) {
     state.team.yOpen = !state.team.yOpen; render();
   } else if (d.ty) {
     const t = state.team, [ys, ts] = String(d.ty).split('|'), y = +ys, tt = +ts || 2, ny = y === seasonYear(t.league) ? null : y; t.yOpen = false;
-    if (ny !== (t.sy || null) || tt !== (t.stype || 2)) { t.sy = ny; t.stype = tt; t.swap = true; t.done = false; t.ps = null; t.month = null; t.roster = null; t.events = []; render(); loadTeam(); } else render();
+    if (ny !== (t.sy || null) || tt !== (t.stype || 2)) { t.swapSub = teamHead(t).sub; t.sy = ny; t.stype = tt; t.swap = true; t.done = false; t.ps = null; t.month = null; t.roster = null; t.events = []; render(); loadTeam(); } else render();
   } else if (d.lsyo) {
     state.lv.syOpen = !state.lv.syOpen; render();
   } else if (d.tlc) {
