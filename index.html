@@ -72,11 +72,11 @@ header.d{padding:calc(env(safe-area-inset-top) + 30px) 12px 7px}
 .card .top .lgt{font-family:var(--num);font-weight:700;letter-spacing:.5px;font-size:13px}
 .back{font-size:44px;line-height:1;height:50px;padding:0 18px 8px 8px}
 .home{height:50px;padding:0 10px;display:flex;align-items:center;color:#fff;background:none;border:0}
-header .tys .ybtn{height:40px;border-radius:12px;background:var(--card);padding:0 12px;font-size:15px;white-space:nowrap;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.3)}
-header .tys .ylist{left:auto;right:0;z-index:60;min-width:100%;width:100%;max-height:60vh}header .tys .ylist button{white-space:nowrap}
-header .tys{margin:0;position:relative;z-index:60}header .tys .ybtn{padding-bottom:2px}
+header .ysel:has(> .ybtn) .ybtn{height:40px;border-radius:12px;background:var(--card);padding:0 12px;font-size:15px;white-space:nowrap;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+header .ysel:has(> .ybtn) .ylist{left:auto;right:0;z-index:60;min-width:100%;width:100%;max-height:60vh}header .ysel:has(> .ybtn) .ylist button{white-space:nowrap}
+header .tys{margin:0;position:relative;z-index:60}header .ysel:has(> .ybtn) .ybtn{padding-bottom:2px}
 header.d .tabs:has(> .fwd):has(> .tpo) > .grow{display:none}header.d .tabs:has(> .fwd) > .tpo{flex:1 1 0;max-width:140px} /* with the forward arrow the chip fills the slot exactly; without it, it keeps its fixed size next to the year */
-header .tpo{flex:none;height:40px;border:0;border-radius:12px;background:var(--card);color:var(--mut);padding:0 12px;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3);font-family:inherit;flex:0 0 97px;min-width:76px;padding:0 0 2px;text-align:center}header .tpo.on{color:#fff;position:relative}header .tpo.on::after{content:'';position:absolute;left:50%;transform:translateX(-50%);bottom:7px;width:34px;height:3px;border-radius:2px;background:var(--brand)}
+header .tpo{flex:none;height:40px;border:0;border-radius:12px;background:var(--card);color:var(--mut);padding:0 12px;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3);font-family:inherit;flex:0 0 97px;min-width:76px;padding:0 0 2px;text-align:center}header .tpo.on{color:#fff}header .tpo .pl{position:relative;display:inline-block}header .tpo.on .pl::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:3px;border-radius:2px;background:var(--brand)}
 header .back,header .home[data-home]{height:40px;min-width:48px;padding:0 13px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 header .home[data-home] svg{width:22px;height:22px}
 header.d .tabs{gap:8px;padding-bottom:4px}header.d .tabs > .grow{margin-right:-8px}
@@ -1442,7 +1442,7 @@ header.lyc.hdA.hf1{background:linear-gradient(160deg,rgba(14,14,16,0) 0%,rgba(14
 .f2r.nst > span small{font-size:11px !important}
 /* dropdowns: a solid ▼ / ▲ like the F1 position changes instead of the chevron */
 .ybtn .chev,.cmps .chev,.f1yb .chev,.f2syb .chev{width:auto !important;height:auto !important;border:0 !important;transform:translateY(.5px) !important;transition:none;font-family:-apple-system,system-ui,sans-serif;font-style:normal;font-size:11px;line-height:1;display:inline-flex;align-items:center;margin-left:8px;color:#fff}
-.ybtn .chev{margin-left:6px !important}header .tys .ybtn .chev{margin-left:4px !important} /* gap 8 + this = the bubble's right padding */
+.ybtn .chev{margin-left:6px !important}header .ysel:has(> .ybtn) .ybtn .chev{margin-left:4px !important} /* gap 8 + this = the bubble's right padding */
 .ybtn .chev::before,.cmps .chev::before,.f1yb .chev::before,.f2syb .chev::before{content:'▼'}
 .ybtn .chev.up::before,.cmps .chev.up::before,.f1yb .chev.up::before,.f2syb .chev.up::before{content:'▲'}
 .f1yb .chev{font-size:.5em;margin-left:.4em;vertical-align:.34em !important;display:inline-block}
@@ -4192,7 +4192,7 @@ function renderTeam() {
   const body = (t.done || t.swap) && (t.tab === 'stats' || t.tab === 'tstats') ? sseg + body0 : body0;
   if (!t.done && !t.swap) { pgLoading(t.err ? `<div class="msg">${esc(t.err)}</div>` : ''); return; } /* one loading screen, no header that fills in later */
   $app.innerHTML = `
-    <header class="d"><div class="tabs">${HDR_BHR}<span class="grow"></span>${(t.tab === 'stats' || t.tab === 'tstats') && (t.poHas || t.stype === 3) ? `<button class="tpo${t.stype === 3 ? ' on' : ''}" data-tpo="1">Playoffs</button>` : ''}${(() => { const Y = brYears(t.league), y = t.sy || Y[0], ty = t.stype || 2, yl = yy => t.league === 'nfl' ? yy + '-' + String(yy + 1).slice(2) : (yy - 1) + '-' + String(yy).slice(2), lab = (yy, tt) => yl(yy);
+    <header class="d"><div class="tabs">${HDR_BHR}<span class="grow"></span>${(t.tab === 'stats' || t.tab === 'tstats') && (t.poHas || t.stype === 3) ? `<button class="tpo${t.stype === 3 ? ' on' : ''}" data-tpo="1"><span class="pl">Playoffs</span></button>` : ''}${(() => { const Y = brYears(t.league), y = t.sy || Y[0], ty = t.stype || 2, yl = yy => t.league === 'nfl' ? yy + '-' + String(yy + 1).slice(2) : (yy - 1) + '-' + String(yy).slice(2), lab = (yy, tt) => yl(yy);
       const pk = 'po/' + t.league + '/' + t.id, PM = YHAS[pk] || {}, opts = []; Y.forEach(x => { opts.push([x, 2]); });
       return `<div class="ysel tys"><button class="ybtn" data-tyo="1">${esc(lab(y, ty))}<i class="chev ${t.yOpen ? 'up' : ''}"></i></button>${t.yOpen ? `<div class="ylist">${opts.map(([x, tt]) => `<button data-ty="${x}|${tt}" class="${x === y ? 'on' : ''}">${esc(lab(x, tt))}</button>`).join('')}</div>` : ''}</div>`; })()}</div></header>
     <main><div class="phero${t.done || t.swap || (THC[t.league + '/' + t.id] || {}).sub ? '' : ' ld'}">${h.logo ? d2Html(dk(h.logo)) : ''}
