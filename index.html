@@ -2167,7 +2167,7 @@ async function loadList(silent) {
       const near = Math.min(prev ? (t - prev.getTime()) / 864e5 : 1e9, next ? (next.getTime() - t) / 864e5 : 1e9);
       const dN = next ? (next.getTime() - t) / 864e5 : 1e9, dP = prev ? (t - prev.getTime()) / 864e5 : 1e9;
       /* new games within 10 days → jump to the first of them; otherwise stay on the LAST game day (Finals) however long the break — even when the new schedule is already known */
-      if (next && dN <= 10) { setDate(next); return loadList(silent); }
+      if (next && dN <= 10 && dP > 10) { setDate(next); return loadList(silent); } /* only after a long break (offseason); short in-season gaps (Christmas, All-Star) stay on today */
       if (prev && dP > 10) { setDate(prev); return loadList(silent); } }
     state.events = r.evs; state.dayC[dayKey(lg, state.date, state.nflw && state.nflw.sel)] = r.evs;
     state.error = null;
