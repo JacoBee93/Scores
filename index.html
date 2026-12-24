@@ -75,10 +75,10 @@ header.d{padding:calc(env(safe-area-inset-top) + 30px) 12px 7px}
 header .tys .ybtn{height:40px;border-radius:12px;background:var(--card);padding:0 12px;font-size:15px;white-space:nowrap;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 header .tys .ylist{left:auto;right:0;z-index:60;min-width:200px;max-height:60vh}
 header .tys{margin:0;position:relative;z-index:60}
-header .tpo{flex:none;height:40px;border:0;border-radius:12px;background:var(--card);color:var(--mut);padding:0 12px;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3);font-family:inherit;min-width:101px;text-align:center}header .tpo.on{background:var(--brand);color:#fff}header .tys .ybtn{min-width:101px;justify-content:center}
-header .back,header .home[data-home]{height:40px;min-width:42px;padding:0 9px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+header .tpo{flex:none;height:40px;border:0;border-radius:12px;background:var(--card);color:var(--mut);padding:0 12px;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3);font-family:inherit;min-width:100px;text-align:center}header .tpo.on{background:var(--brand);color:#fff}header .tys .ybtn{min-width:100px;justify-content:center}
+header .back,header .home[data-home]{height:40px;min-width:45px;padding:0 10px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 header .home[data-home] svg{width:22px;height:22px}
-header.d .tabs{gap:8px;padding-bottom:4px}
+header.d .tabs{gap:6px;padding-bottom:4px}header.d .tabs > .grow{margin-right:-6px} /* the spacer must not add a second gap */
 header .back:active,header .home:active{opacity:.6}
 .home.spin svg{animation:spn .8s linear}
 @keyframes spn{to{transform:rotate(360deg)}}
@@ -2357,7 +2357,7 @@ async function loadTeam() {
     });
   });
   } catch (er) { console.log('loadTeam', er); } /* whatever failed above, the page must leave Loading… */
-  t.done = true;
+  t.done = true; t.swap = false;
   if (state.team === t && topView() === 'team') render();
   setTimeout(() => { if (state.team === t) loadTeamPlayers(t); }, t.tab === 'stats' ? 0 : 400);
 }
@@ -4188,13 +4188,13 @@ function renderTeam() {
   const tab = (k, l, x) => `<button data-ttab="${k}" class="${t.tab === k || x ? 'on' : ''}">${l}</button>`;
   const sseg = `<div class="seg pseg" style="max-width:240px"><button data-ttab="stats" class="${t.tab === 'stats' ? 'on' : ''}">Players</button><button data-ttab="tstats" class="${t.tab === 'tstats' ? 'on' : ''}">Team</button></div>`;
   const body0 = !t.done || (t.tab === 'tstats' && t.coreL) ? msg('Loading…') : (t.tab === 'roster' || t.tab === 'news') ? teamInfoHTML(t) : t.tab === 'sched' ? scheduleHTML(t) : t.tab === 'tstats' ? teamTabStatsHTML(t) : t.tab === 'inj' ? teamInjHTML(t) : teamStatsHTML(t);
-  const body = t.done && (t.tab === 'stats' || t.tab === 'tstats') ? sseg + body0 : body0;
-  if (!t.done) { pgLoading(t.err ? `<div class="msg">${esc(t.err)}</div>` : ''); return; } /* one loading screen, no header that fills in later */
+  const body = (t.done || t.swap) && (t.tab === 'stats' || t.tab === 'tstats') ? sseg + body0 : body0;
+  if (!t.done && !t.swap) { pgLoading(t.err ? `<div class="msg">${esc(t.err)}</div>` : ''); return; } /* one loading screen, no header that fills in later */
   $app.innerHTML = `
     <header class="d"><div class="tabs">${HDR_BHR}<span class="grow"></span>${(t.tab === 'stats' || t.tab === 'tstats') && (t.poHas || t.stype === 3) ? `<button class="tpo${t.stype === 3 ? ' on' : ''}" data-tpo="1">Playoffs</button>` : ''}${(() => { const Y = brYears(t.league), y = t.sy || Y[0], ty = t.stype || 2, yl = yy => t.league === 'nfl' ? yy + '-' + String(yy + 1).slice(2) : (yy - 1) + '-' + String(yy).slice(2), lab = (yy, tt) => yl(yy);
       const pk = 'po/' + t.league + '/' + t.id, PM = YHAS[pk] || {}, opts = []; Y.forEach(x => { opts.push([x, 2]); });
       return `<div class="ysel tys"><button class="ybtn" data-tyo="1">${esc(lab(y, ty))}<i class="chev ${t.yOpen ? 'up' : ''}"></i></button>${t.yOpen ? `<div class="ylist">${opts.map(([x, tt]) => `<button data-ty="${x}|${tt}" class="${x === y ? 'on' : ''}">${esc(lab(x, tt))}</button>`).join('')}</div>` : ''}</div>`; })()}</div></header>
-    <main><div class="phero${t.done || (THC[t.league + '/' + t.id] || {}).sub ? '' : ' ld'}">${h.logo ? d2Html(dk(h.logo)) : ''}
+    <main><div class="phero${t.done || t.swap || (THC[t.league + '/' + t.id] || {}).sub ? '' : ' ld'}">${h.logo ? d2Html(dk(h.logo)) : ''}
       <div class="grow"><div class="pname up">${esc(h.name)}</div><div class="psub">${esc(h.sub)}</div></div>
       <button class="fstar ${isFav(t.league, t.id) ? 'on' : ''}" data-fav="${esc(t.id)}" data-fl="${t.league}" data-fn="${esc(h.name)}" data-flogo="${esc(h.logo)}" aria-label="Favorite team">${STAR_SVG}</button></div>
       <div class="dtabs sm even">${tab(t.infoSub || 'news', 'Info', t.tab === 'roster' || t.tab === 'news')}${tab('sched', 'Schedule')}${tab('stats', 'Stats', t.tab === 'tstats')}${tab('inj', 'Injuries')}</div>
@@ -6271,12 +6271,12 @@ $app.addEventListener('click', ev => {
   } else if (d.brpg !== undefined) {
     const sw = document.getElementById('brsw'); if (sw) sw.scrollTo({ left: sw.clientWidth * +d.brpg, behavior: 'smooth' });
   } else if (d.tpo) {
-    const t = state.team; t.stype = (t.stype || 2) === 3 ? 2 : 3; t.yOpen = false; t.done = false; t.ps = null; t.month = null; t.roster = null; t.events = []; render(); loadTeam();
+    const t = state.team; t.stype = (t.stype || 2) === 3 ? 2 : 3; t.yOpen = false; t.swap = true; t.done = false; t.ps = null; t.month = null; t.roster = null; t.events = []; render(); loadTeam();
   } else if (d.tyo) {
     state.team.yOpen = !state.team.yOpen; render();
   } else if (d.ty) {
     const t = state.team, [ys, ts] = String(d.ty).split('|'), y = +ys, tt = +ts || 2, ny = y === seasonYear(t.league) ? null : y; t.yOpen = false;
-    if (ny !== (t.sy || null) || tt !== (t.stype || 2)) { t.sy = ny; t.stype = tt; t.done = false; t.ps = null; t.month = null; t.roster = null; t.events = []; render(); loadTeam(); } else render();
+    if (ny !== (t.sy || null) || tt !== (t.stype || 2)) { t.sy = ny; t.stype = tt; t.swap = true; t.done = false; t.ps = null; t.month = null; t.roster = null; t.events = []; render(); loadTeam(); } else render();
   } else if (d.lsyo) {
     state.lv.syOpen = !state.lv.syOpen; render();
   } else if (d.tlc) {
