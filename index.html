@@ -75,6 +75,7 @@ header.d{padding:calc(env(safe-area-inset-top) + 30px) 12px 7px}
 header .tys .ybtn{height:40px;border-radius:12px;background:var(--card);padding:0 12px;font-size:15px;white-space:nowrap;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 header .tys .ylist{left:auto;right:0;z-index:60;min-width:200px;max-height:60vh}
 header .tys{margin:0;position:relative;z-index:60}
+header .tpo{flex:none;height:40px;border:0;border-radius:12px;background:var(--card);color:var(--mut);padding:0 13px;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3);margin-left:8px;font-family:inherit}header .tpo.on{background:var(--brand);color:#fff}
 header .back,header .home[data-home]{height:40px;min-width:48px;padding:0 13px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 header .home[data-home] svg{width:22px;height:22px}
 header.d .tabs{gap:8px;padding-bottom:4px}
@@ -162,7 +163,7 @@ main{padding:6px 16px 0}
 .blk{margin-top:24px}
 .seg + .blk{margin-top:8px}
 .pv{margin-bottom:6px}
-.pv .sec{margin:22px 0 8px;font-size:15px}
+.pv .sec{margin:22px 0 8px;font-size:15px}.sec .pvs{font-size:13px;font-weight:700;color:var(--mut);letter-spacing:.5px}
 .pvall{display:block;width:100%;margin:2px 0 0;padding:12px 0;background:none;border:0;border-top:1px solid var(--line,#1c1c1d);color:var(--mut);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .pane > .pv:first-child .sec{margin-top:6px}
 
@@ -3192,7 +3193,11 @@ async function loadPreviewStats(g) {
   const e = g.ev, base = API + LEAGUES[g.league].path + '/teams/';
   const res = await Promise.allSettled([e.away.id, e.home.id].map(id => getJson(base + id + '/statistics')));
   g.ts = res.map(r => r.status === 'fulfilled' ? r.value : null);
-  if (g.league === 'nhl') {
+  /* a game from an earlier season: ESPN's /statistics is the CURRENT season → take that season's own numbers (and ranks) from the core API */
+  const hs0 = g.sum && g.sum.header && g.sum.header.season, py = hs0 && +hs0.year;
+  g.pvOld = !!(py && g.league !== 'f1' && py !== seasonYear(g.league));
+  if (g.pvOld && g.league !== 'nhl') { const cr = await Promise.all([e.away.id, e.home.id].map(id => coreTeamStats(g.league, id, py))); g.ts = cr.map(c => c && c.splits ? { _core: c } : c && c.categories ? { _core: c } : {}); }
+  else if (g.league === 'nhl') {
     const hs = g.sum && g.sum.header && g.sum.header.season, y = (hs && hs.year) || seasonYear('nhl', e.date);
     const cr = await Promise.all([e.away.id, e.home.id].map(id => coreTeamStats('nhl', id, y)));
     g.ts = g.ts.map((j, i) => { const o = j || {}; o._core = cr[i]; return o; });
@@ -3327,13 +3332,16 @@ function boxLeaders(g) {
   if (g.league === 'nba') { add('steals', 'Steals', () => true, 'STL', () => ''); add('blocks', 'Blocks', () => true, 'BLK', () => ''); }
   return out;
 }
+/* game of an earlier season: its numbers are that season's totals, not the state before the game → grey small tag after the heading */
+function pvSeasonTag(g) { const hs = g.sum && g.sum.header && g.sum.header.season, y = hs && +hs.year; if (!y || g.league === 'f1' || y === seasonYear(g.league)) return '';
+  return ` <small class="pvs">(${g.league === 'nfl' ? y + '-' + String(y + 1).slice(2) : (y - 1) + '-' + String(y).slice(2)} season totals)</small>`; }
 function pvLeaders(g, gm) {
   const sum = g.sum, e = g.ev, comps = (sum.header && sum.header.competitions && sum.header.competitions[0] && sum.header.competitions[0].competitors) || [];
   let arr = (sum.leaders || []).filter(x => x && x.leaders && x.leaders.length);
   if (!arr.length) arr = comps.map(c => ({ team: c.team, leaders: c.leaders || [] })).filter(x => x.leaders.length);
   const of = id => ((arr.find(x => String(x.team && x.team.id) === String(id)) || {}).leaders) || [];
   let la = of(e.away.id), lh = of(e.home.id);
-  if (!gm && g.slLoading) return `<section class="pv"><div class="sec">Season leaders</div>${msg('Loading…')}</section>`;
+  if (!gm && g.slLoading) return `<section class="pv"><div class="sec">Season leaders${pvSeasonTag(g)}</div>${msg('Loading…')}</section>`;
   let useSl = false;
   if (gm) {} else if (g.sl && g.sl[0] && g.sl[1] && (g.sl[0].length || g.sl[1].length)) { la = g.sl[0]; lh = g.sl[1]; useSl = true; }
   else if (e.state !== 'pre') { la = []; lh = []; }
@@ -3355,7 +3363,7 @@ function pvLeaders(g, gm) {
     return `<div class="lc"><div class="lh">${esc(((t && t.displayName) || n).replace(/ Leader$/i, ''))}</div><div class="lg">${side(ca && ca.leaders && ca.leaders[0], false, e.away)}${side(ch && ch.leaders && ch.leaders[0], true, e.home)}</div></div>`;
   }).join('');
   if (!rows) return '';
-  return `<section class="pv"><div class="sec">${gm ? 'Game leaders' : 'Season leaders'}</div>${rows}</section>`;
+  return `<section class="pv"><div class="sec">${gm ? 'Game leaders' : 'Season leaders' + pvSeasonTag(g)}</div>${rows}</section>`;
 }
 const PV_STATS = {
   nfl: [['Pts Scored per Game', /^(avg)?(total)?points ?per ?game|^points ?per ?game|avgpoints$/i], ['Pts Allowed per Game', /(opp|against|allowed).*points ?per ?game|pointsAgainstPerGame|pointsAllowed/i, true], ['Yds per Game', /total ?yards ?per ?game|^yards ?per ?game|avg.*total ?yards/i], ['Pass Yds per Game', /passing ?yards ?per ?game|net passing yards per game/i], ['Rush Yds per Game', /rushing ?yards ?per ?game/i], ['3rd Down Efficiency Percentage', /third ?down.*(pct|percent|conv)|3rd down/i], ['Sacks', /^sacks$/i, false, /defens/i], ['Interceptions', /^interceptions$/i, false, /defens|intercept/i]],
@@ -3482,9 +3490,9 @@ function pvStats(g) {
   if (!A.length && !H.length) return '';
   const comps = (g.sum.header && g.sum.header.competitions && g.sum.header.competitions[0] && g.sum.header.competitions[0].competitors) || [];
   const [cA, cH] = gameCols(g);
-  const lg = state.lgs[g.league];
-  if (!lg || !lg.data) ensureLeagueStats(g.league, () => { if (state.game === g && topView() === 'game' && g.tab === 'preview') render(); });
-  const data = lg && lg.data;
+  const lg = g.pvOld ? null : state.lgs[g.league];
+  if (!g.pvOld && (!lg || !lg.data)) ensureLeagueStats(g.league, () => { if (state.game === g && topView() === 'game' && g.tab === 'preview') render(); });
+  const data = lg && lg.data; /* old season: only ESPN's own rank of that season, never the current table */
   let picks;
   if (g.league === 'nhl') { const ra = new Map(nhlRows(A)), rh = new Map(nhlRows(H)), mk = (v, t) => v == null ? null : { displayValue: String(v) + (/Percentage/.test(t) && !/%/.test(String(v)) ? '%' : ''), value: parseFloat(v) };
     picks = NHL_RANK.map(([t, low]) => [t, mk(ra.get(t), t), mk(rh.get(t), t), low]).filter(p => p[1] && p[2]); }
@@ -3502,7 +3510,7 @@ function pvStats(g) {
     const rk = rankOf(title, st, low), w = rk ? Math.max(5, Math.round((rk.n - rk.r + 1) / rk.n * 100)) : 0;
     return `<div class="cr">${logoImg(logo)}<span class="cv">${esc(st.displayValue != null ? st.displayValue : st.value)}</span><span class="bar"><i style="width:${w}%;background:${col}"></i></span><span class="cx">${rk ? ordinal(rk.r) : ''}</span></div>`;
   };
-  return `<section class="pv"><div class="sec">League rankings</div>${picks.map(p => `<div class="cc"><div class="ct">${esc(p[0])}</div>${row(e.away.logo, p[0], p[1], cA, p[3])}${row(e.home.logo, p[0], p[2], cH, p[3])}</div>`).join('')}</section>`;
+  return `<section class="pv"><div class="sec">League rankings${pvSeasonTag(g)}</div>${picks.map(p => `<div class="cc"><div class="ct">${esc(p[0])}</div>${row(e.away.logo, p[0], p[1], cA, p[3])}${row(e.home.logo, p[0], p[2], cH, p[3])}</div>`).join('')}</section>`;
 }
 const ordinal = n => { const v = n % 100, s = ['th', 'st', 'nd', 'rd']; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 const injMap = {};
@@ -4182,10 +4190,11 @@ function renderTeam() {
   const body = t.done && (t.tab === 'stats' || t.tab === 'tstats') ? sseg + body0 : body0;
   if (!t.done) { pgLoading(t.err ? `<div class="msg">${esc(t.err)}</div>` : ''); return; } /* one loading screen, no header that fills in later */
   $app.innerHTML = `
-    <header class="d"><div class="tabs">${HDR_BHR}<span class="grow"></span>${(() => { const Y = brYears(t.league), y = t.sy || Y[0], ty = t.stype || 2, yl = yy => t.league === 'nfl' ? yy + '-' + String(yy + 1).slice(2) : (yy - 1) + '-' + String(yy).slice(2), lab = (yy, tt) => yl(yy) + (tt === 3 ? ' Postseason' : ' Reg. Season');
-      const pk = 'po/' + t.league + '/' + t.id, PM = YHAS[pk] || {}, opts = []; Y.forEach((x, i) => { if (i > 0 && (PM[x] !== 0 || (x === y && ty === 3))) opts.push([x, 3]); opts.push([x, 2]); });
+    <header class="d"><div class="tabs">${HDR_BHR}${(() => { const Y = brYears(t.league), y = t.sy || Y[0], ty = t.stype || 2, pk = 'po/' + t.league + '/' + t.id, PM = YHAS[pk] || {};
+      return (t.tab === 'stats' || t.tab === 'tstats') && y !== Y[0] && (PM[y] !== 0 || ty === 3) ? `<button class="tpo${ty === 3 ? ' on' : ''}" data-tpo="1">Playoffs</button>` : ''; })()}<span class="grow"></span>${(() => { const Y = brYears(t.league), y = t.sy || Y[0], ty = t.stype || 2, yl = yy => t.league === 'nfl' ? yy + '-' + String(yy + 1).slice(2) : (yy - 1) + '-' + String(yy).slice(2), lab = (yy, tt) => yl(yy);
+      const pk = 'po/' + t.league + '/' + t.id, PM = YHAS[pk] || {}, opts = []; Y.forEach(x => { opts.push([x, 2]); });
       yhProbe(pk, Y.slice(1), yy => API + LEAGUES[t.league].path + '/teams/' + t.id + '/schedule?season=' + yy + '&seasontype=3', j => ((j && j.events) || []).some(ev => { const st = ev.seasonType || (ev.season && { type: ev.season.type }) || {}; return st.id == null && st.type == null ? true : String(st.id != null ? st.id : st.type) === '3'; }), () => { if (state.team === t && topView() === 'team') ylKeep(render); });
-      return `<div class="ysel tys"><button class="ybtn${yhBusy(pk) ? ' ld' : ''}" data-tyo="1">${esc(lab(y, ty))}<i class="chev ${t.yOpen ? 'up' : ''}"></i></button>${t.yOpen ? `<div class="ylist">${opts.map(([x, tt]) => `<button data-ty="${x}|${tt}" class="${x === y && tt === ty ? 'on' : ''}">${esc(lab(x, tt))}</button>`).join('')}</div>` : ''}</div>`; })()}</div></header>
+      return `<div class="ysel tys"><button class="ybtn${yhBusy(pk) ? ' ld' : ''}" data-tyo="1">${esc(lab(y, ty))}<i class="chev ${t.yOpen ? 'up' : ''}"></i></button>${t.yOpen ? `<div class="ylist">${opts.map(([x, tt]) => `<button data-ty="${x}|${tt}" class="${x === y ? 'on' : ''}">${esc(lab(x, tt))}</button>`).join('')}</div>` : ''}</div>`; })()}</div></header>
     <main><div class="phero${t.done || (THC[t.league + '/' + t.id] || {}).sub ? '' : ' ld'}">${h.logo ? d2Html(dk(h.logo)) : ''}
       <div class="grow"><div class="pname up">${esc(h.name)}</div><div class="psub">${esc(h.sub)}</div></div>
       <button class="fstar ${isFav(t.league, t.id) ? 'on' : ''}" data-fav="${esc(t.id)}" data-fl="${t.league}" data-fn="${esc(h.name)}" data-flogo="${esc(h.logo)}" aria-label="Favorite team">${STAR_SVG}</button></div>
@@ -6208,7 +6217,7 @@ $app.addEventListener('click', ev => {
 }, true);
 $app.addEventListener('click', ev => {
   if (window._lpAt && Date.now() - window._lpAt < 900) { const lb = ev.target.closest('[data-league]'); if (lb) { ev.preventDefault(); return; } }
-  const b = ev.target.closest('[data-ssort],[data-rclear],[data-go2],[data-home],[data-csort],[data-glm],[data-glyo],[data-cexp],[data-glsort],[data-cmpcar],[data-brpg],[data-cmpclr],[data-spm],[data-l5m],[data-cmpyo],[data-cmpy],[data-scf],[data-bryo],[data-lsyo],[data-lsy],[data-draft],[data-drr],[data-drp],[data-f1],[data-sqx],[data-lvtm],[data-ltx],[data-lyo],[data-ly],[data-tlc],[data-tgrp],[data-tlsort],[data-tyo],[data-ty],[data-bry],[data-cmpgo],[data-cmpl],[data-cmpp],[data-cmpx],[data-gsort],[data-glsrc],[data-ncy],[data-sstat],[data-gly],[data-league],[data-game],[data-date],[data-wk],[data-pst],[data-smode],[data-cl],[data-lsort],[data-drv],[data-pm],[data-tab],[data-ptab],[data-pbio],[data-awy],[data-xp],[data-ttab],[data-pvt],[data-sort],[data-fav],[data-team],[data-player],[data-topen],[data-search],[data-month],[data-refresh],[data-back]');
+  const b = ev.target.closest('[data-ssort],[data-tpo],[data-rclear],[data-go2],[data-home],[data-csort],[data-glm],[data-glyo],[data-cexp],[data-glsort],[data-cmpcar],[data-brpg],[data-cmpclr],[data-spm],[data-l5m],[data-cmpyo],[data-cmpy],[data-scf],[data-bryo],[data-lsyo],[data-lsy],[data-draft],[data-drr],[data-drp],[data-f1],[data-sqx],[data-lvtm],[data-ltx],[data-lyo],[data-ly],[data-tlc],[data-tgrp],[data-tlsort],[data-tyo],[data-ty],[data-bry],[data-cmpgo],[data-cmpl],[data-cmpp],[data-cmpx],[data-gsort],[data-glsrc],[data-ncy],[data-sstat],[data-gly],[data-league],[data-game],[data-date],[data-wk],[data-pst],[data-smode],[data-cl],[data-lsort],[data-drv],[data-pm],[data-tab],[data-ptab],[data-pbio],[data-awy],[data-xp],[data-ttab],[data-pvt],[data-sort],[data-fav],[data-team],[data-player],[data-topen],[data-search],[data-month],[data-refresh],[data-back]');
   if (!b) return;
   const d = b.dataset;
   if (topView() === 'search' && !ev.target.closest('.fstar')) { if (d.topen) addRecent({ k: 't', l: d.tl, id: d.topen, name: d.tn || '', logo: d.tlogo || '' }); else if (d.player) addRecent({ k: 'p', l: d.pl, id: d.player, name: d.pn || '', sub: d.pt || '' }); }
@@ -6262,6 +6271,8 @@ $app.addEventListener('click', ev => {
     const ch = state.lv.mode !== d.smode; state.lv.mode = d.smode; render(); if (ch) window.scrollTo(0, 0); /* another standings view opens at its top */ loadLV();
   } else if (d.brpg !== undefined) {
     const sw = document.getElementById('brsw'); if (sw) sw.scrollTo({ left: sw.clientWidth * +d.brpg, behavior: 'smooth' });
+  } else if (d.tpo) {
+    const t = state.team; t.stype = (t.stype || 2) === 3 ? 2 : 3; t.yOpen = false; t.done = false; t.ps = null; t.month = null; t.roster = null; t.events = []; render(); loadTeam();
   } else if (d.tyo) {
     state.team.yOpen = !state.team.yOpen; render();
   } else if (d.ty) {
