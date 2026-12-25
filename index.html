@@ -1610,7 +1610,7 @@ html.tbx header .hics{flex:none}
 #calpop .cpg .ot b{color:#636366}
 #calpop .cpg .off.ot b{color:#3a3a3c}
 #calpop .cpg .ot.on b{color:#fff}
-#calpop .cpg{will-change:transform;touch-action:pan-y}
+#calpop .cpg{will-change:transform}html.ovl body{touch-action:none}html.ovl .ylist,html.ovl .artbox,html.ovl .nwcard.nwsc .nwcb{touch-action:pan-y}
 /* Top bar 2.0, Colorful header card: as tall as an upcoming game card, the text in the middle */
 html.tbx header.hdA{height:var(--hcH,82px);box-sizing:border-box;padding-top:0 !important;padding-bottom:0 !important;display:flex;flex-direction:column;justify-content:center}
 html.tbx header.hdA .hBt{align-items:flex-start}
@@ -6497,18 +6497,18 @@ document.addEventListener('error', e => { const im = e.target; if (im && im.tagN
     p.querySelector('.cpb').innerHTML = body() + (td ? `<button class="cpt" data-ci="${V.items.indexOf(td)}">${V.dated ? 'Today' : state.league === 'nfl' ? 'This week' : 'Next race'}</button>` : ''); };
   const open = () => { const st = document.getElementById('strip'); if (!st) return; const items = [...st.querySelectorAll('button.dy')]; if (!items.length) return;
     const dated = items.some(b => dOf(b)), on = items.find(b => b.classList.contains('on')) || items[0];
-    V = { items, dated }; if (state.league === 'nfl' && state.nflw) { V.nY = state.nflw.year; V.nCal = null; V.nOpen = false; } if (dated) { const ds = items.map(dOf).filter(Boolean), d0 = dOf(on) || ds[0]; V.y = d0.getFullYear(); V.m = d0.getMonth(); V.lo = ds[0].getFullYear() * 12 + ds[0].getMonth(); const dl = ds[ds.length - 1]; V.hi = dl.getFullYear() * 12 + dl.getMonth(); }
+    V = { items, dated }; if (state.league === 'nfl' && state.nflw) { V.nY = state.nflw.year; V.nCal = state.nflw.cal; V.nOpen = false; } if (dated) { const ds = items.map(dOf).filter(Boolean), d0 = dOf(on) || ds[0]; V.y = d0.getFullYear(); V.m = d0.getMonth(); V.lo = ds[0].getFullYear() * 12 + ds[0].getMonth(); const dl = ds[ds.length - 1]; V.hi = dl.getFullYear() * 12 + dl.getMonth(); }
     const p = document.createElement('div'); p.id = 'calpop'; p.innerHTML = '<div class="cpd"></div><div class="cps"><div class="cpk"></div><div class="cpb"></div></div>'; document.body.appendChild(p); draw();
     requestAnimationFrame(() => p.classList.add('in'));
     p.addEventListener('click', e => { if (e.target.classList.contains('cpd')) return close(); const m = e.target.closest('[data-cm]'); if (m) { const n = V.y * 12 + V.m + +m.dataset.cm; V.y = Math.floor(n / 12); V.m = n % 12; return draw(); }
       if (V.nY != null) { const yb = e.target.closest('[data-cny]'); if (yb) { V.nOpen = !V.nOpen; return draw(); }
-        const yv = e.target.closest('[data-cnyv]'); if (yv) { const y = +yv.dataset.cnyv, home = state.nflHome || state.nflw; V.nOpen = false; V.nY = y; V.nCal = y === home.year ? home.cal : null; draw(); if (!V.nCal) nflCal(y).then(cal => { if (V && V.nY === y) { V.nCal = cal; draw(); } }).catch(() => { if (V && V.nY === y) { V.nCal = []; draw(); } }); return; }
-        if (V.nOpen && !e.target.closest('.ylist')) { V.nOpen = false; draw(); }
+        const yv = e.target.closest('[data-cnyv]'); if (yv) { const y = +yv.dataset.cnyv, home = state.nflHome || state.nflw; V.nOpen = false; V.nY = y; V.nCal = y === home.year ? home.cal : y === state.nflw.year ? state.nflw.cal : (state.nflCals || {})[y] || null; draw(); if (!V.nCal) nflCal(y).then(cal => { (state.nflCals = state.nflCals || {})[y] = cal; if (V && V.nY === y) { V.nCal = cal; draw(); } }).catch(() => { if (V && V.nY === y) { V.nCal = []; draw(); } }); return; }
+        if (V.nOpen && !e.target.closest('.ylist')) { V.nOpen = false; draw(); return; } /* with the list open a tap outside only closes it */
         const nw = e.target.closest('[data-nw]'); if (nw) { const [t, w] = nw.dataset.nw.split('-').map(Number), y = V.nY, cal = V.nCal; close(); nflGo(y, cal, t, w); return; }
         if (e.target.closest('[data-nwh]')) { const h = state.nflHome || state.nflw; close(); nflGo(h.year, h.cal, h.cur.t, h.cur.w); return; } }
       const c = e.target.closest('[data-ci]'); if (c) { const b = V.items[+c.dataset.ci]; close(); if (b && !b.classList.contains('on')) b.click(); } });
     /* swipe down on the sheet closes it */
-    let y0 = null, x0s = 0, dir = ''; const sh = p.querySelector('.cps'); sh.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; x0s = e.touches[0].clientX; dir = ''; }, { passive: true });
+    let y0 = null, x0s = 0, dir = ''; const sh = p.querySelector('.cps'); sh.addEventListener('touchstart', e => { if (e.target.closest('.ylist')) { y0 = null; return; } y0 = e.touches[0].clientY; x0s = e.touches[0].clientX; dir = ''; }, { passive: true });
     sh.addEventListener('touchmove', e => { if (y0 == null) return; const t = e.touches[0], ddy = t.clientY - y0, ddx = t.clientX - x0s; if (!dir) { if (Math.abs(ddx) < 8 && Math.abs(ddy) < 8) return; dir = Math.abs(ddx) > Math.abs(ddy) ? 'x' : 'y'; }
       if (dir === 'x') { y0 = null; return; } /* sideways: only the month slides */ sh.style.transform = `translateY(${Math.max(0, ddy)}px)`; sh.style.transition = 'none'; }, { passive: true });
     sh.addEventListener('touchend', e => { if (y0 == null) return; const dy = (e.changedTouches[0].clientY - y0); y0 = null; sh.style.transition = ''; sh.style.transform = ''; if (dy > 80) close(); }, { passive: true });
@@ -6521,7 +6521,8 @@ document.addEventListener('error', e => { const im = e.target; if (im && im.tagN
   document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('[data-cal]'); if (!c) return; e.preventDefault(); e.stopPropagation(); if (Date.now() - (window._lpAt || 0) < 1500) return; /* the long press opened the hidden menu */ open(); }, true);
 })();
 /* while News / the calendar / an article is open nothing behind them scrolls: touches outside the overlay's own scroller are cancelled */
-(() => { let y0 = 0, x0 = 0; const OV = '#calpop, #nwcard, #artpop', SC = '.ylist, .artbox, .nwcard.nwsc .nwcb';
+(() => { let y0 = 0, x0 = 0; const OV = '#calpop, #nwcard, #artpop'; { const h = document.documentElement, f = () => h.classList.toggle('ovl', !!document.querySelector(OV)); try { new MutationObserver(f).observe(document.body, { childList: true }); } catch (e) {} }
+  const _o = 0, SC = '.ylist, .artbox, .nwcard.nwsc .nwcb';
   document.addEventListener('touchstart', e => { if (e.touches.length === 1) { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; } }, { passive: true, capture: true });
   document.addEventListener('touchmove', e => { if (e.touches.length !== 1 || !document.querySelector(OV)) return; const t = e.target, el = t && t.closest ? t : null, dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
     if (!el) return; const inOv = !!el.closest(OV); if (inOv && Math.abs(dx) > Math.abs(dy)) return; /* sideways inside the overlay: its own swipes */
