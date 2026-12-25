@@ -1605,7 +1605,7 @@ html.tbx header .hics{flex:none}
 #calpop .cpg i{width:5px;height:5px;border-radius:50%;background:transparent}
 #calpop .cpg .hg i{background:#8e8e93}
 #calpop .cpg .hg.on i{background:var(--brand,#e5484d)}
-#calpop .cph{position:relative}#calpop .cpy{position:relative}#calpop .cpy .ybtn{height:36px;border-radius:18px;background:#2c2c2e;padding:0 14px;font-size:15px;font-weight:700;display:inline-flex;align-items:center}#calpop .cpy .ylist{right:0;left:auto;z-index:5;max-height:40vh;background:#2c2c2e;border-radius:14px}#calpop .cpy .ylist button{border-bottom-color:#3a3a3c}#calpop .cpl{grid-column:1/-1;text-align:center;color:#8e8e93;padding:30px 0;font:700 15px var(--num)}
+#calpop .cph{position:relative}.ysel.glys{width:max-content;margin:0 0 8px auto;position:relative}.glys .ylist{left:auto;right:0}#calpop .cpy{position:relative}#calpop .cpy .ybtn{height:36px;border-radius:18px;background:#2c2c2e;padding:0 14px;font-size:15px;font-weight:700;display:inline-flex;align-items:center}#calpop .cpy .ylist{right:0;left:auto;z-index:5;max-height:40vh;background:#2c2c2e;border-radius:14px}#calpop .cpy .ylist button{border-bottom-color:#3a3a3c}#calpop .cpl{grid-column:1/-1;text-align:center;color:#8e8e93;padding:30px 0;font:700 15px var(--num)}
 #calpop .cpt{display:block;width:100%;margin-top:12px;padding:12px 0;border-radius:999px;border:0;background:var(--brand,#e5484d);color:#fff;font:700 17px/1.2 var(--num)}
 #calpop .cpg .ot b{color:#636366}
 #calpop .cpg .off.ot b{color:#3a3a3c}
@@ -2067,13 +2067,13 @@ const AFC = new Set(['BUF','MIA','NE','NYJ','BAL','CIN','CLE','PIT','HOU','IND',
 function roman(n) { const m = [[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; let r = ''; m.forEach(([v, c]) => { while (n >= v) { r += c; n -= v; } }); return r; }
 function poLabel(league, wk, year, e) {
   if (league !== 'nfl') return 'Playoffs';
-  const a = AFC.has(String(e.away.abbr || '').toUpperCase()), h = AFC.has(String(e.home.abbr || '').toUpperCase());
-  const conf = a && h ? 'AFC' : !a && !h ? 'NFC' : '';
+  const kn = [e.away, e.home].filter(x => x && x.abbr && !/^TBD$/i.test(x.abbr)), ac = kn.map(x => AFC.has(String(x.abbr).toUpperCase()));
+  const conf = kn.length && ac.every(x => x) ? 'AFC' : kn.length && ac.every(x => !x) ? 'NFC' : ''; /* teams not known yet: no conference to name */
   if ([e.away.abbr, e.home.abbr].some(x => /^(AFC|NFC)$/i.test(String(x || '')))) return 'Pro Bowl';
-  if (wk >= 4 && conf === '') { const n = year - 1965; return 'Super Bowl ' + (n === 50 ? '50' : roman(n)); }
-  if (wk === 1) return (conf ? conf + ' ' : '') + 'Wild Card Playoffs';
-  if (wk === 2) return (conf ? conf + ' ' : '') + 'Divisional Playoffs';
-  if (wk === 3) return (conf ? conf + ' ' : '') + 'Championship';
+  if (wk >= 4 && (conf === '' || kn.length < 2)) { const n = year - 1965; return 'Super Bowl ' + (n === 50 ? '50' : roman(n)); }
+  if (wk === 1) return conf ? conf + ' Wild Card Playoffs' : 'Wild Card Round';
+  if (wk === 2) return conf ? conf + ' Divisional Playoffs' : 'Divisional Round';
+  if (wk === 3) return conf ? conf + ' Championship' : 'Conference Championship';
   return 'Playoffs';
 }
 function normEvent(ev) {
@@ -2123,7 +2123,7 @@ function statusText(e) { return e.state === 'pre' ? (e.tbd ? 'TBD' : fmtTime(e.d
 let _prefetched = {};
 function prefetchLeague(l) { if (_prefetched[l] || (l !== 'nfl' && l !== 'nba')) return; _prefetched[l] = 1; setTimeout(() => ensureLeagueStats(l), 1500); }
 state.dayC = {};
-const dayKey = (lg, d, w) => lg === 'nfl' ? 'nfl|' + (w ? w.t + '-' + w.w : '') : lg + '|' + ymd(d);
+const dayKey = (lg, d, w) => lg === 'nfl' ? 'nfl|' + (state.nflw && state.nflw.year) + '|' + (w ? w.t + '-' + w.w : '') : lg + '|' + ymd(d);
 const sortEv = a => a.sort((x, y) => ((y.state === 'in') - (x.state === 'in')) || ((x.state === 'post') - (y.state === 'post')) || (new Date(x.date) - new Date(y.date)));
 async function fetchDay(lg, d, w, yr) {
   const L = LEAGUES[lg];
@@ -2742,7 +2742,7 @@ function renderGame() {
               : esc(e.short).replace(' - ', '<br>');
     const hd = (g.sum && g.sum.header) || {}, hc = (hd.competitions && hd.competitions[0]) || {};
     const wk = e.week || hd.week, st = e.stype || (hd.season && hd.season.type), note0 = e.note || (hc.notes && hc.notes[0] && hc.notes[0].headline) || '', note = g.league === 'nfl' && !g.ncaa && /^TBD$/i.test((e.home && e.home.abbr) || 'TBD') && /^TBD$/i.test((e.away && e.away.abbr) || 'TBD') && /^(AFC|NFC)\s/.test(note0) ? (/wild card/i.test(note0) ? 'Wild Card Round' : /divisional/i.test(note0) ? 'Divisional Round' : /championship/i.test(note0) ? 'Conference Championship' : note0) : note0; /* teams not known yet: AFC or NFC is not either — name just the round */
-    const sn = +st, wlab = g.ncaa ? (note || (sn === 3 ? 'Postseason' : wk ? 'Week ' + wk : '')) : sn === 1 ? (g.league === 'nfl' && wk ? 'Preseason • Week ' + wk : 'Preseason') : sn === 5 ? 'Play-In Tournament' : (g.league !== 'nfl' && sn !== 3) ? '' : note || (sn === 3 && (g.rnd || (hc.series && hc.series.title))) || (sn === 3 ? poLabel(g.league, wk, (hd.season && hd.season.year) || new Date(e.date).getFullYear() - (new Date(e.date).getMonth() < 6 ? 1 : 0), e) : g.league === 'nfl' && wk ? (st === 1 ? 'Preseason · Week ' + wk : 'Week ' + wk) : '');
+    const sn = +st, wlab = g.ncaa ? (note || (sn === 3 ? 'Postseason' : wk ? 'Week ' + wk : '')) : sn === 1 ? (g.league === 'nfl' && wk ? 'Preseason • Week ' + wk : 'Preseason') : sn === 5 ? 'Play-In Tournament' : (g.league !== 'nfl' && sn !== 3) ? '' : note || (sn === 3 && (g.rnd || (hc.series && hc.series.title))) || (sn === 3 ? poLabel(g.league, wk, (hd.season && hd.season.year) || (dd0 => dd0.getMonth() < 7 ? dd0.getFullYear() - 1 : dd0.getFullYear())(new Date(e.date)) - (new Date(e.date).getMonth() < 6 ? 1 : 0), e) : g.league === 'nfl' && wk ? (st === 1 ? 'Preseason · Week ' + wk : 'Week ' + wk) : '');
     const srs = (() => { if (sn !== 3 || g.league === 'nfl') return ''; const L = [].concat(hc.series || []).concat(e.series || []).filter(x => x && typeof x === 'object'), x = L.find(q => q.type === 'playoff') || L.find(q => q.type !== 'season'); if (!x) return '';
       const wOf = t => { const c = (x.competitors || []).find(q => String(q.id) === String(t.id)); return c && c.wins != null ? +c.wins : null; }, wa = wOf(e.away), wh = wOf(e.home);
       if (wa == null || wh == null) return String(x.summary || '').replace(/\s*series\s*/i, ' ').trim();
@@ -3900,7 +3900,7 @@ function ncaaGamelog(p, seg) {
   if (d.err || !d.j) return seg + msg('NCAA gamelog not available.');
   const { L, cur } = glSeasons(p, d.j), sel = p.ncY || cur;
   const lbl = (L.find(x => x.y === sel) || {}).t || sel || '';
-  const head = seg + (L.length ? `<div class="ysel"><button class="ybtn" data-glyo="1">${esc(lbl)}<i class="chev ${p.glYOpen ? 'up' : ''}"></i></button>${p.glYOpen ? `<div class="ylist">${L.map(x => `<button data-ncy="${x.y}" class="${x.y === sel ? 'on' : ''}">${esc(x.t)}</button>`).join('')}</div>` : ''}</div>` : '');
+  const head = seg + (L.length ? `<div class="ysel glys"><button class="ybtn" data-glyo="1">${esc(lbl)}<i class="chev ${p.glYOpen ? 'up' : ''}"></i></button>${p.glYOpen ? `<div class="ylist">${L.map(x => `<button data-ncy="${x.y}" class="${x.y === sel ? 'on' : ''}">${esc(x.t)}</button>`).join('')}</div>` : ''}</div>` : '');
   if (!sel || sel === cur) return gamelogHTML(p, { gl: 'ncaaf', head, j: d.j });
   const g = p.ncBy[sel];
   if (!g) { loadNcGl(p, sel); return head + msg('Loading…'); }
@@ -3914,7 +3914,7 @@ function gamelogFull(p) {
   const { L, cur, real } = glSeasons(p), sel = p.glY || cur;
   const lbl = (L.find(x => x.y === sel) || {}).t || (sel ? seasonLbl(p, sel) : '');
   { const cy = String(seasonYear(p.league)); yhProbe('gl/' + p.league + '/' + p.id, L.map(x => x.y).filter(y => y < cy), y => WEB + LEAGUES[p.league].path + '/athletes/' + p.id + '/gamelog?season=' + y, j => j && Object.keys(j.events || {}).length > 0, () => { if (state.player === p && topView() === 'player') ylKeep(render); }); }
-  const head = seg + (L.length ? `<div class="ysel"><button class="ybtn${yhBusy('gl/' + p.league + '/' + p.id) ? ' ld' : ''}" data-glyo="1">${esc(lbl)}<i class="chev ${p.glYOpen ? 'up' : ''}"></i></button>${p.glYOpen ? `<div class="ylist">${L.map(x => `<button data-gly="${x.y}" class="${x.y === sel ? 'on' : ''}">${esc(x.t)}</button>`).join('')}</div>` : ''}</div>` : '');
+  const head = seg + (L.length ? `<div class="ysel glys"><button class="ybtn${yhBusy('gl/' + p.league + '/' + p.id) ? ' ld' : ''}" data-glyo="1">${esc(lbl)}<i class="chev ${p.glYOpen ? 'up' : ''}"></i></button>${p.glYOpen ? `<div class="ylist">${L.map(x => `<button data-gly="${x.y}" class="${x.y === sel ? 'on' : ''}">${esc(x.t)}</button>`).join('')}</div>` : ''}</div>` : '');
   if (!sel || sel === real) return gamelogHTML(p, { head });
   const g = (p.glBy || {})[sel];
   if (!g) { loadGlSeason(p, sel); return head + msg('Loading…'); }
@@ -4082,7 +4082,11 @@ function careerHTML(p, cats) {
     const tw = 112 + cols.reduce((a, x) => a + x[2], 0);
     let rows, tot = null;
     if (mode !== 'post') {
-      rows = [...c.rows].reverse().map(r => ({ n: r.n, sub: r.sub, tid: r.tid, v: cols.map(x => r.vals[x[0]]) }));
+      let src = c.rows;
+      if (mode === 'ncaa') { /* an all-star game (all dashes) is no season; a lone team's "Totals" row repeats that team's row */
+        const live = src.filter(r => (r.vals || []).some(v => v != null && v !== '' && v !== '-')), by = {}; live.forEach(r => (by[r.year] = by[r.year] || []).push(r));
+        src = live.filter(r => !(!r.tid && by[r.year].length === 2 && by[r.year].some(x => x !== r && x.tid))); }
+      rows = [...src].reverse().map(r => ({ n: r.n, sub: r.sub, tid: r.tid, v: cols.map(x => r.vals[x[0]]) }));
       if (c.totals) tot = cols.map((x, i) => {
         const v = c.totals[x[0]];
         if (v != null && v !== '' && v !== '-') return v;
