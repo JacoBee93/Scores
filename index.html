@@ -2226,6 +2226,8 @@ async function loadGame() {
     const comp = sum.header && sum.header.competitions && sum.header.competitions[0];
     g.sum = sum;
     drivePopRefresh(g);
+    if (g.league === 'nfl' && ((((sum.header && sum.header.competitions && sum.header.competitions[0] && sum.header.competitions[0].status && sum.header.competitions[0].status.type) || {}).state) === 'in') && !g.ncaa && !g.sitBusy) { g.sitBusy = 1; const pr = gPath(g).split('/');
+      getJson('https://sports.core.api.espn.com/v2/sports/' + pr[0] + '/leagues/' + pr[1] + '/events/' + g.id + '/competitions/' + g.id + '/situation?lang=en&region=us', true).then(j => { const h = j && j.homeTimeouts, a = j && j.awayTimeouts; if (h == null && a == null) return; const o = g.sitT || {}; g.sitT = { h: h != null ? +h : null, a: a != null ? +a : null }; if (o.h !== g.sitT.h || o.a !== g.sitT.a) { if (state.game === g && topView() === 'game') render(); } }).catch(() => {}).then(() => { g.sitBusy = 0; }); }
     if (comp) g.ev = normEvent({ id: sum.header.id, date: comp.date, status: comp.status, competitions: [comp] });
     g.err = null;
     if (!g.h2h && g.ev && !g.ncaa) loadH2H(g); /* loaded with the page, so switching to it doesn't jump */
@@ -2749,6 +2751,8 @@ function renderGame() {
     body = g.tab === 'preview' ? gOvSeg(g, 'preview') + previewHTML(g) : g.tab === 'summary' ? gOvSeg(g, 'summary') + summaryGameHTML(g) : g.tab === 'tstats' ? teamStatsGameHTML(g) : g.tab === 'stats' ? statsHTML(g) : playsHTML(g); }
   const SIT = (() => { if (g.league !== 'nfl' || !e || e.state !== 'in') return null; const hc0 = (g.sum && g.sum.header && g.sum.header.competitions && g.sum.header.competitions[0]) || {}; let sit = (g.sum && g.sum.situation) || hc0.situation || e.sit || null;
     if (!sit) for (const P of [state.events || []].concat(Object.values(state.dayC || {}).filter(Array.isArray))) { const x = P.find(z => String(z.id) === String(e.id) && z.sit); if (x) { sit = x.sit; break; } }
+    if (g.sitT && (g.sitT.h != null || g.sitT.a != null)) sit = Object.assign({}, sit || {}, { homeTimeouts: g.sitT.h, awayTimeouts: g.sitT.a });
+    { state.sitC = state.sitC || {}; const c0 = state.sitC[e.id]; if (sit) { if (c0 && sit.homeTimeouts == null && sit.awayTimeouts == null) sit = Object.assign({}, sit, { homeTimeouts: c0.homeTimeouts, awayTimeouts: c0.awayTimeouts }); state.sitC[e.id] = Object.assign({}, c0 || {}, sit.homeTimeouts != null || sit.awayTimeouts != null ? sit : { possession: sit.possession }); } else if (c0) sit = c0; } /* remembered per game, so coming back to a game (back / forward) keeps the timeouts */
     const pos = String((sit && (sit.possession || (sit.lastPlay && sit.lastPlay.team && sit.lastPlay.team.id))) || (g.sum && g.sum.drives && g.sum.drives.current && g.sum.drives.current.team && g.sum.drives.current.team.id) || '');
     const to = side => { const v = sit && sit[side + 'Timeouts']; return v != null && !isNaN(+v) ? Math.max(0, Math.min(3, +v)) : null; };
     return { pos, h: to('home'), a: to('away') }; })();
