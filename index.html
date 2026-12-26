@@ -2998,12 +2998,14 @@ function openDrivePop(g) {
   if (!g || document.getElementById('artpop')) return;
   const ov = document.createElement('div'); ov.id = 'artpop'; ov.dataset.dp = '1'; document.body.appendChild(ov);
   ov.innerHTML = `<div class="artbox"><div class="artbar"><button class="artx" data-artclose="1" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="dpb">${drivePopInner(g)}</div></div>`;
-  const bx = ov.querySelector('.artbox'); bx.scrollTop = bx.scrollHeight;
+  const bx = ov.querySelector('.artbox'), sg = document.querySelector('.pseg'), pn = document.querySelector('main > .pane') || document.querySelector('.pane'), pr = pn ? pn.getBoundingClientRect() : { left: 10, width: window.innerWidth - 20 };
+  const top = Math.max(sg ? sg.getBoundingClientRect().top : (pn ? pn.getBoundingClientRect().top : 140), 70);
+  Object.assign(bx.style, { position: 'fixed', top: top + 'px', left: pr.left + 'px', width: pr.width + 'px', height: (window.innerHeight - top - 10) + 'px', maxHeight: 'none', maxWidth: 'none', borderRadius: '22px', margin: '0' }); bx.scrollTop = 0;
   const f = () => ov.querySelector('.artbar').classList.toggle('sc', bx.scrollTop > 6); bx.addEventListener('scroll', f, { passive: true }); f();
 }
 function drivePopRefresh(g) {
   const ov = document.getElementById('artpop'); if (!ov || !ov.dataset.dp) return; const bx = ov.querySelector('.artbox'), b = ov.querySelector('.dpb'); if (!bx || !b) return;
-  const atEnd = bx.scrollHeight - bx.scrollTop - bx.clientHeight < 40, keep = bx.scrollTop; b.innerHTML = drivePopInner(g); bx.scrollTop = atEnd ? bx.scrollHeight : keep;
+  const keep = bx.scrollTop; b.innerHTML = drivePopInner(g); bx.scrollTop = keep;
 }
 function lastPlayHTML(g) {
   const e = g.ev, sum = g.sum; if (g.league !== 'nfl' || !e || e.state !== 'in' || !sum || !sum.drives) return '';
