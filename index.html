@@ -2994,7 +2994,8 @@ function drivePopInner(g) {
   const pl = (cur.plays || []).filter(nflRealPlay), GC = gameCols(g), t = cur.team || {}, col = String(t.id) === String(e.home.id) ? GC[1] : String(t.id) === String(e.away.id) ? GC[0] : '#3e3e3e';
   const ab = String(t.id) === String(e.home.id) ? e.home.abbr : String(t.id) === String(e.away.id) ? e.away.abbr : (t.abbreviation || '');
   const card = p => `<div class="pc tb" style="--tc:${esc(col)}"><div class="pt">${esc(nflPlayTitle(p))}</div><div class="pk">${esc(((p.clock && p.clock.displayValue) || '') + (p.period && p.period.number ? ' - ' + perShort(p.period.number) : ''))}</div><div class="px">${esc(fgText(p))}</div>${p.start && p.start.downDistanceText ? `<div class="pd">${esc(p.start.downDistanceText)}</div>` : ''}</div>`;
-  return `<h2>${esc(ab ? ab + ' drive' : 'Drive')}</h2><div class="artby">${esc(cur.description || '')}</div>${pl.map(card).join('')}`;
+  const cc = ((g.sum.header && g.sum.header.competitions && g.sum.header.competitions[0] && g.sum.header.competitions[0].competitors) || []).find(c => c.team && String(c.team.id) === String(t.id)), fn = (cc && cc.team && (cc.team.displayName || cc.team.name)) || t.displayName || ab;
+  return `<h2>${esc(fn ? fn + ' drive' : 'Drive')}</h2><div class="artby">${esc(cur.description || '')}</div>${pl.map(card).join('')}`;
 }
 function openDrivePop(g) {
   if (!g || document.getElementById('artpop')) return;
