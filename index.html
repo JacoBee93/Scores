@@ -707,7 +707,8 @@ td.n .slg{width:20px;height:20px;object-fit:contain;margin-left:6px}
 .lpdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin-right:5px;vertical-align:1px}
 .lpc{flex:none;justify-content:center;background:rgba(0,0,0,.34);color:#fff;border:0;border-radius:22px;padding:9px 11px;font:600 13px var(--f,inherit);display:flex;align-items:center;gap:4px}
 .lprf{position:absolute;top:9px;right:10px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.34);color:#fff;display:flex;align-items:center;justify-content:center}
-.lprf.spin svg{animation:lpspin .8s linear infinite}@keyframes lpspin{to{transform:rotate(360deg)}}
+.lprf.spin svg{animation:lpspin .8s linear infinite}
+.lprf.spin{pointer-events:none}@keyframes lpspin{to{transform:rotate(360deg)}}
 .drv.tb{background:linear-gradient(90deg,color-mix(in srgb,var(--tc,#3e3e3e) 62%,transparent),color-mix(in srgb,var(--tc,#3e3e3e) 16%,transparent) 80%);border:0;border-radius:22px;padding:11px 16px;margin:7px 0}
 .drv.tb .dd,.pc.tb .pk,.pc.tb .pd,.dpl.tb .pk,.dpl.tb .pd{color:rgba(255,255,255,.72)}
 .pc.tb{border-radius:22px;padding:12px 16px;background:linear-gradient(90deg,color-mix(in srgb,var(--tc,#3e3e3e) 62%,transparent),color-mix(in srgb,var(--tc,#3e3e3e) 16%,transparent) 80%);border:0}
@@ -2987,7 +2988,7 @@ function lastPlayHTML(g) {
   const p = cur.plays[cur.plays.length - 1], tm = (p.team && p.team.id) || (cur.team && cur.team.id), isH = String(tm) === String(e.home.id), isA = String(tm) === String(e.away.id);
   const GC = gameCols(g), col = isH ? GC[1] : isA ? GC[0] : '#3e3e3e', ab = isH ? e.home.abbr : isA ? e.away.abbr : '';
   const sit = (sum.situation || (sum.header && sum.header.competitions && sum.header.competitions[0] && sum.header.competitions[0].situation) || {}), dd = sit.downDistanceText || (p.end && p.end.downDistanceText) || '';
-  return `<section class="pv lpw"><div class="sec">Last play</div><div class="lpb" style="--tc:${esc(col)}"><button class="lprf" data-lref="1" aria-label="Refresh"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><div class="lpt">${esc(nflPlayTitle(p))}</div><div class="lpx">${esc(fgText(p))}</div><div class="lpf"><span class="lpd">${ab ? '<i class="lpdot"></i>' + esc(ab) + '' : ''}${ab && dd ? ' · ' : ''}${esc(dd)}</span><button class="lpc" data-ldrv="${esc(String(cur.id || (sum.drives.current ? (sum.drives.previous || []).length : (sum.drives.previous || []).length - 1)))}">Complete drive ›</button></div></div></section>`;
+  return `<section class="pv lpw"><div class="sec">Last play</div><div class="lpb" style="--tc:${esc(col)}"><button class="lprf${g.lrT ? ' spin' : ''}" data-lref="1" aria-label="Refresh"><svg ${g.lrT ? `style="animation-delay:-${(Date.now() - g.lrT) % 800}ms"` : ''} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button><div class="lpt">${esc(nflPlayTitle(p))}</div><div class="lpx">${esc(fgText(p))}</div><div class="lpf"><span class="lpd">${esc(dd)}</span><button class="lpc" data-ldrv="${esc(String(cur.id || (sum.drives.current ? (sum.drives.previous || []).length : (sum.drives.previous || []).length - 1)))}">Complete drive ›</button></div></div></section>`;
 }
 function summaryGameHTML(g) {
   let out = lastPlayHTML(g) + linescoreHTML(g) + recapCard(g);
@@ -6344,9 +6345,10 @@ $app.addEventListener('click', ev => {
   } else if (d.bry) {
     state.lv.brY = +d.bry; state.lv.brOpen = false; state.lv.brPg = 0; render(); loadLV();
   } else if (d.lref !== undefined) {
-    b.classList.add('spin'); Promise.resolve(loadGame()).then(() => { if (state.game && topView() === 'game') render(); });
+    const gm = state.game; if (gm.lrT) return; gm.lrT = Date.now(); render();
+    Promise.resolve(loadGame()).catch(() => {}).then(() => { const el = Date.now() - gm.lrT, rem = Math.max(800, Math.ceil(el / 800) * 800) - el; setTimeout(() => { gm.lrT = 0; if (state.game === gm && topView() === 'game') render(); }, rem); });
   } else if (d.ldrv !== undefined) {
-    const gm = state.game, dr = gm.sum && gm.sum.drives, cd = dr && (dr.current || (dr.previous || [])[dr.previous.length - 1]), did = String(d.ldrv || (cd && cd.id) || ''); gm.dOpen = gm.dOpen || new Set(); if (did) gm.dOpen.add(did); gm.pmode = 'all'; gm.tab = 'plays'; gm.tabSet = true; render(); window.scrollTo(0, 0);
+    const gm = state.game, dr = gm.sum && gm.sum.drives, cd = dr && (dr.current || (dr.previous || [])[dr.previous.length - 1]), did = String(d.ldrv || (cd && cd.id) || ''); gm.dOpen = gm.dOpen || new Set(); if (did) gm.dOpen.add(did); gm.pmode = 'all'; gm.tab = 'plays'; gm.tabSet = true; render(); window.scrollTo(0, 0); setTimeout(() => { const dv = [...document.querySelectorAll('.drv[data-drv]')].find(x => x.dataset.drv === did), pl = dv && dv.nextElementSibling && dv.nextElementSibling.classList.contains('dpl') ? dv.nextElementSibling.lastElementChild : null; if (pl) pl.scrollIntoView({ block: 'center' }); }, 60);
   } else if (d.drv !== undefined) {
     const s2 = state.game.dOpen = state.game.dOpen || new Set(); if (s2.has(d.drv)) s2.delete(d.drv); else s2.add(d.drv); render();
   } else if (d.pm) {
