@@ -699,7 +699,7 @@ td.n .slg{width:20px;height:20px;object-fit:contain;margin-left:6px}
 .pc .px{font-size:13px;line-height:1.35;margin-top:6px}
 .pc .pd{color:var(--mut);font-size:13px;margin-top:6px}
 .pc.scr{border-color:#434346}
-.lpb{position:relative;box-sizing:border-box;height:196px;border-radius:14px;padding:13px 14px;display:flex;flex-direction:column;background:linear-gradient(135deg,color-mix(in srgb,var(--tc,#3e3e3e) 58%,#0e0e0f),color-mix(in srgb,var(--tc,#3e3e3e) 22%,#0e0e0f));border:1px solid color-mix(in srgb,var(--tc,#3e3e3e) 55%,#222)}
+.lpb{position:relative;box-sizing:border-box;height:196px;border-radius:14px;padding:13px 14px;display:flex;flex-direction:column;background:linear-gradient(90deg,color-mix(in srgb,var(--tc,#3e3e3e) 62%,transparent),color-mix(in srgb,var(--tc,#3e3e3e) 16%,transparent) 80%)}
 .lpt{font-weight:700;font-size:17px;padding-right:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lpx{font-size:13px;line-height:1.35;margin-top:6px;color:rgba(255,255,255,.86);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;height:53px;flex:none}
 .lpf{margin-top:auto!important;display:flex;flex-direction:column;align-items:stretch;gap:9px}
@@ -708,10 +708,11 @@ td.n .slg{width:20px;height:20px;object-fit:contain;margin-left:6px}
 .lpc{flex:none;justify-content:center;background:rgba(0,0,0,.34);color:#fff;border:0;border-radius:999px;padding:7px 11px;font:600 12.5px var(--f,inherit);display:flex;align-items:center;gap:4px}
 .lprf{position:absolute;top:9px;right:10px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.34);color:#fff;display:flex;align-items:center;justify-content:center}
 .lprf.spin svg{animation:lpspin .8s linear infinite}@keyframes lpspin{to{transform:rotate(360deg)}}
-.drv.tb{background:linear-gradient(90deg,color-mix(in srgb,var(--tc,#3e3e3e) 50%,#101011),color-mix(in srgb,var(--tc,#3e3e3e) 16%,#101011) 85%);border:1px solid color-mix(in srgb,var(--tc,#3e3e3e) 45%,#222);border-bottom:1px solid color-mix(in srgb,var(--tc,#3e3e3e) 45%,#222);border-radius:14px;padding:11px 12px;margin:7px 0}
+.drv.tb{background:linear-gradient(90deg,color-mix(in srgb,var(--tc,#3e3e3e) 62%,transparent),color-mix(in srgb,var(--tc,#3e3e3e) 16%,transparent) 80%);border:0;border-radius:12px;padding:11px 12px;margin:7px 0}
+.drv.tb .dd,.pc.tb .pk,.pc.tb .pd,.dpl.tb .pk,.dpl.tb .pd{color:rgba(255,255,255,.72)}
+.pc.tb{background:linear-gradient(90deg,color-mix(in srgb,var(--tc,#3e3e3e) 62%,transparent),color-mix(in srgb,var(--tc,#3e3e3e) 16%,transparent) 80%);border:0}
 .dpl.tb{border-bottom:0;padding:0 0 4px 10px}
-.dpl.tb .pc{background:linear-gradient(90deg,color-mix(in srgb,var(--tc,#3e3e3e) 34%,#101011),color-mix(in srgb,var(--tc,#3e3e3e) 10%,#101011) 85%);border-color:color-mix(in srgb,var(--tc,#3e3e3e) 40%,#222)}
-.dpl.tb .pc.scr{border-color:color-mix(in srgb,var(--tc,#3e3e3e) 80%,#fff)}
+.dpl.tb .pc{background:linear-gradient(90deg,color-mix(in srgb,var(--tc,#3e3e3e) 62%,transparent),color-mix(in srgb,var(--tc,#3e3e3e) 16%,transparent) 80%);border:0}
 .lpo{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35)}
 .lpm{position:fixed;z-index:61;background:#1c1c1d;border-radius:12px;min-width:200px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .lpm button{display:block;width:100%;text-align:left;padding:14px 16px;font-size:17px;font-weight:600;color:#fff;background:none;border:0;border-bottom:1px solid #282829;font-family:inherit}
@@ -3722,7 +3723,7 @@ function drivesHTML(g) {
   g.dOpen = g.dOpen || new Set();
   if (mode === 'scoring') {
     drives.forEach(d => d.plays.filter(p => p.scoringPlay).forEach(p => {
-      add((p.period && p.period.number) || 1, `<div class="pc"><div class="ph">${lg(p.team || d.team)}<div class="dt"><div class="pt">${esc(nflPlayTitle(p))}</div><div class="pk">${esc(((p.clock && p.clock.displayValue) || '') + ' - ' + perShort((p.period && p.period.number) || 1))}</div></div>${dsc([p.awayScore, p.homeScore])}</div><div class="px">${esc(p.text || '')}</div>${d.description ? `<div class="pd">${esc(d.description)}</div>` : ''}</div>`);
+      add((p.period && p.period.number) || 1, `<div class="pc tb" style="--tc:${esc(tcOf(p.team || d.team))}"><div class="ph">${lg(p.team || d.team)}<div class="dt"><div class="pt">${esc(nflPlayTitle(p))}</div><div class="pk">${esc(((p.clock && p.clock.displayValue) || '') + ' - ' + perShort((p.period && p.period.number) || 1))}</div></div>${dsc([p.awayScore, p.homeScore])}</div><div class="px">${esc(p.text || '')}</div>${d.description ? `<div class="pd">${esc(d.description)}</div>` : ''}</div>`);
     }));
     if (!groups.size) return seg + msg('No scoring yet.');
   } else {
