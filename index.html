@@ -1605,7 +1605,7 @@ html.tbx header .hics{flex:none}
 #calpop .cpg i{width:5px;height:5px;border-radius:50%;background:transparent}
 #calpop .cpg .hg i{background:#8e8e93}
 #calpop .cpg .hg.on i{background:var(--brand,#e5484d)}
-#calpop .cph{position:relative}.ysel.glys{width:max-content;margin:0 0 8px auto;position:relative}.glys .ylist{left:auto;right:0}#calpop .cpy{position:relative}#calpop .cpy .ybtn{height:36px;border-radius:18px;background:#2c2c2e;padding:0 14px;font-size:15px;font-weight:700;display:inline-flex;align-items:center}#calpop .cpy .ylist{right:0;left:auto;z-index:5;max-height:40vh;background:#2c2c2e;border-radius:14px}#calpop .cpy .ylist button{border-bottom-color:#3a3a3c}#calpop .cpl{grid-column:1/-1;text-align:center;color:#8e8e93;padding:30px 0;font:700 15px var(--num)}
+#calpop .cph{position:relative}.glrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}.glrow .seg{flex:0 1 auto;width:auto;max-width:none;margin:0}.glrow .seg button{flex:0 0 auto;padding-left:16px;padding-right:16px}.glrow .ysel.glys{margin:0;flex:none}.ysel.glys{width:max-content;margin:0 0 8px auto;position:relative}.glys .ylist{left:auto;right:0}#calpop .cpy{position:relative}#calpop .cpy .ybtn{height:36px;border-radius:18px;background:#2c2c2e;padding:0 14px;font-size:15px;font-weight:700;display:inline-flex;align-items:center}#calpop .cpy .ylist{right:0;left:auto;z-index:5;max-height:40vh;background:#2c2c2e;border-radius:14px}#calpop .cpy .ylist button{border-bottom-color:#3a3a3c}#calpop .cpl{grid-column:1/-1;text-align:center;color:#8e8e93;padding:30px 0;font:700 15px var(--num)}
 #calpop .cpt{display:block;width:100%;margin-top:12px;padding:12px 0;border-radius:999px;border:0;background:var(--brand,#e5484d);color:#fff;font:700 17px/1.2 var(--num)}
 #calpop .cpg .ot b{color:#636366}
 #calpop .cpg .off.ot b{color:#3a3a3c}
@@ -3893,6 +3893,7 @@ async function loadNcGl(p, y) {
   } catch (e) { p.ncBy[k] = { err: 1 }; }
   if (state.player === p && topView() === 'player') render();
 }
+const glRow = (seg, ys) => seg ? `<div class="glrow">${seg}${ys}</div>` : ys; /* NFL | NCAA on the left, the season picker on the same row at the right */
 function ncaaGamelog(p, seg) {
   const d = (p.ncBy || {}).def;
   if (!d) { loadNcGl(p); return seg + msg('Loading…'); }
@@ -3900,7 +3901,7 @@ function ncaaGamelog(p, seg) {
   if (d.err || !d.j) return seg + msg('NCAA gamelog not available.');
   const { L, cur } = glSeasons(p, d.j), sel = p.ncY || cur;
   const lbl = (L.find(x => x.y === sel) || {}).t || sel || '';
-  const head = seg + (L.length ? `<div class="ysel glys"><button class="ybtn" data-glyo="1">${esc(lbl)}<i class="chev ${p.glYOpen ? 'up' : ''}"></i></button>${p.glYOpen ? `<div class="ylist">${L.map(x => `<button data-ncy="${x.y}" class="${x.y === sel ? 'on' : ''}">${esc(x.t)}</button>`).join('')}</div>` : ''}</div>` : '');
+  const head = glRow(seg, L.length ? `<div class="ysel glys"><button class="ybtn" data-glyo="1">${esc(lbl)}<i class="chev ${p.glYOpen ? 'up' : ''}"></i></button>${p.glYOpen ? `<div class="ylist">${L.map(x => `<button data-ncy="${x.y}" class="${x.y === sel ? 'on' : ''}">${esc(x.t)}</button>`).join('')}</div>` : ''}</div>` : '');
   if (!sel || sel === cur) return gamelogHTML(p, { gl: 'ncaaf', head, j: d.j });
   const g = p.ncBy[sel];
   if (!g) { loadNcGl(p, sel); return head + msg('Loading…'); }
@@ -3914,7 +3915,7 @@ function gamelogFull(p) {
   const { L, cur, real } = glSeasons(p), sel = p.glY || cur;
   const lbl = (L.find(x => x.y === sel) || {}).t || (sel ? seasonLbl(p, sel) : '');
   { const cy = String(seasonYear(p.league)); yhProbe('gl/' + p.league + '/' + p.id, L.map(x => x.y).filter(y => y < cy), y => WEB + LEAGUES[p.league].path + '/athletes/' + p.id + '/gamelog?season=' + y, j => j && Object.keys(j.events || {}).length > 0, () => { if (state.player === p && topView() === 'player') ylKeep(render); }); }
-  const head = seg + (L.length ? `<div class="ysel glys"><button class="ybtn${yhBusy('gl/' + p.league + '/' + p.id) ? ' ld' : ''}" data-glyo="1">${esc(lbl)}<i class="chev ${p.glYOpen ? 'up' : ''}"></i></button>${p.glYOpen ? `<div class="ylist">${L.map(x => `<button data-gly="${x.y}" class="${x.y === sel ? 'on' : ''}">${esc(x.t)}</button>`).join('')}</div>` : ''}</div>` : '');
+  const head = glRow(seg, L.length ? `<div class="ysel glys"><button class="ybtn${yhBusy('gl/' + p.league + '/' + p.id) ? ' ld' : ''}" data-glyo="1">${esc(lbl)}<i class="chev ${p.glYOpen ? 'up' : ''}"></i></button>${p.glYOpen ? `<div class="ylist">${L.map(x => `<button data-gly="${x.y}" class="${x.y === sel ? 'on' : ''}">${esc(x.t)}</button>`).join('')}</div>` : ''}</div>` : '');
   if (!sel || sel === real) return gamelogHTML(p, { head });
   const g = (p.glBy || {})[sel];
   if (!g) { loadGlSeason(p, sel); return head + msg('Loading…'); }
