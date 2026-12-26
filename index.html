@@ -451,6 +451,8 @@ body{min-height:100vh}
 .ld.sil .nd{margin:0}
 .nmw{position:sticky;left:0;width:calc(100vw - 44px);max-width:576px;text-align:center}
 .gl2 tr.nomore td{text-align:center !important;color:var(--mut);font-size:13px;padding:14px 0 4px !important;background:none !important}
+#artpop[data-dp]{width:100%!important;height:100%!important}
+#artpop[data-dp] .artbox{margin-bottom:10px;border-radius:22px;max-height:78vh}
 #artpop{position:fixed;top:0;left:0;width:0;height:0;overflow:visible;z-index:160;background:transparent;pointer-events:none;display:flex;align-items:flex-end;justify-content:center}
 .artbox{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:18px 18px calc(28px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#0e0e10;overflow-y:auto;max-height:88vh;max-width:620px;width:calc(100% - 20px);position:relative;box-shadow:0 18px 26px -10px rgba(0,0,0,.6),0 4px 6px -2px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07);pointer-events:auto;overscroll-behavior:contain;touch-action:pan-y;font-family:var(--num)}
 .artbox h2{font-family:var(--wide);font-stretch:105%;font-weight:800;font-size:19px;line-height:1.25;margin:-4px 40px 6px 0}
@@ -712,7 +714,7 @@ td.n .slg{width:20px;height:20px;object-fit:contain;margin-left:6px}
 .lprf.spin{pointer-events:none}@keyframes lpspin{to{transform:rotate(360deg)}}
 .drv.tb{background:linear-gradient(90deg,color-mix(in srgb,var(--tc,#3e3e3e) 62%,transparent),color-mix(in srgb,var(--tc,#3e3e3e) 16%,transparent) 80%);border:0;border-radius:22px;padding:11px 16px;margin:7px 0}
 .drv.tb .dd,.pc.tb .pk,.pc.tb .pd,.dpl.tb .pk,.dpl.tb .pd{color:rgba(255,255,255,.72)}
-.pc.tb{border-radius:22px;padding:12px 16px;background:linear-gradient(90deg,color-mix(in srgb,var(--tc,#3e3e3e) 62%,transparent),color-mix(in srgb,var(--tc,#3e3e3e) 16%,transparent) 80%);border:0}
+.artbox .dpb .pc{margin:10px 0}.pc.tb{border-radius:22px;padding:12px 16px;background:linear-gradient(90deg,color-mix(in srgb,var(--tc,#3e3e3e) 62%,transparent),color-mix(in srgb,var(--tc,#3e3e3e) 16%,transparent) 80%);border:0}
 .dpl.tb{border-bottom:0;padding:0 0 4px 10px}
 .dpl.tb .pc{border-radius:22px;padding:12px 16px;background:linear-gradient(90deg,color-mix(in srgb,var(--tc,#3e3e3e) 62%,transparent),color-mix(in srgb,var(--tc,#3e3e3e) 16%,transparent) 80%);border:0}
 .lpo{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35)}
@@ -2221,6 +2223,7 @@ async function loadGame() {
     const sum = await getJson(API + gPath(g) + '/summary?event=' + g.id, true);
     const comp = sum.header && sum.header.competitions && sum.header.competitions[0];
     g.sum = sum;
+    drivePopRefresh(g);
     if (comp) g.ev = normEvent({ id: sum.header.id, date: comp.date, status: comp.status, competitions: [comp] });
     g.err = null;
     if (!g.h2h && g.ev && !g.ncaa) loadH2H(g); /* loaded with the page, so switching to it doesn't jump */
@@ -2983,6 +2986,25 @@ document.addEventListener('click', ev => {
   const p = document.getElementById('artpop'); if (p && (ev.target.closest('[data-artclose]') || !ev.target.closest('.artbox'))) { p.remove(); document.body.style.overflow = ''; }
 });
 window.addEventListener('hashchange', () => { const p = document.getElementById('artpop'); if (p) { p.remove(); document.body.style.overflow = ''; } });
+function drivePopInner(g) {
+  const e = g.ev, dr = g.sum && g.sum.drives; if (!e || !dr) return '';
+  const cur = dr.current || (dr.previous || [])[(dr.previous || []).length - 1]; if (!cur) return '';
+  const pl = (cur.plays || []).filter(nflRealPlay), GC = gameCols(g), t = cur.team || {}, col = String(t.id) === String(e.home.id) ? GC[1] : String(t.id) === String(e.away.id) ? GC[0] : '#3e3e3e';
+  const ab = String(t.id) === String(e.home.id) ? e.home.abbr : String(t.id) === String(e.away.id) ? e.away.abbr : (t.abbreviation || '');
+  const card = p => `<div class="pc tb" style="--tc:${esc(col)}"><div class="pt">${esc(nflPlayTitle(p))}</div><div class="pk">${esc(((p.clock && p.clock.displayValue) || '') + (p.period && p.period.number ? ' - ' + perShort(p.period.number) : ''))}</div><div class="px">${esc(fgText(p))}</div>${p.start && p.start.downDistanceText ? `<div class="pd">${esc(p.start.downDistanceText)}</div>` : ''}</div>`;
+  return `<h2>${esc(ab ? ab + ' drive' : 'Drive')}</h2><div class="artby">${esc(cur.description || '')}</div>${pl.map(card).join('')}`;
+}
+function openDrivePop(g) {
+  if (!g || document.getElementById('artpop')) return;
+  const ov = document.createElement('div'); ov.id = 'artpop'; ov.dataset.dp = '1'; document.body.appendChild(ov);
+  ov.innerHTML = `<div class="artbox"><div class="artbar"><button class="artx" data-artclose="1" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="dpb">${drivePopInner(g)}</div></div>`;
+  const bx = ov.querySelector('.artbox'); bx.scrollTop = bx.scrollHeight;
+  const f = () => ov.querySelector('.artbar').classList.toggle('sc', bx.scrollTop > 6); bx.addEventListener('scroll', f, { passive: true }); f();
+}
+function drivePopRefresh(g) {
+  const ov = document.getElementById('artpop'); if (!ov || !ov.dataset.dp) return; const bx = ov.querySelector('.artbox'), b = ov.querySelector('.dpb'); if (!bx || !b) return;
+  const atEnd = bx.scrollHeight - bx.scrollTop - bx.clientHeight < 40, keep = bx.scrollTop; b.innerHTML = drivePopInner(g); bx.scrollTop = atEnd ? bx.scrollHeight : keep;
+}
 function lastPlayHTML(g) {
   const e = g.ev, sum = g.sum; if (g.league !== 'nfl' || !e || e.state !== 'in' || !sum || !sum.drives) return '';
   const cur = sum.drives.current || (sum.drives.previous || [])[(sum.drives.previous || []).length - 1]; if (!cur || !cur.plays || !cur.plays.length) return '';
@@ -6350,7 +6372,7 @@ $app.addEventListener('click', ev => {
     const gm = state.game; if (gm.lrT) return; gm.lrT = Date.now(); render();
     Promise.resolve(loadGame()).catch(() => {}).then(() => { const el = Date.now() - gm.lrT, rem = Math.max(800, Math.ceil(el / 800) * 800) - el; setTimeout(() => { gm.lrT = 0; if (state.game === gm && topView() === 'game') render(); }, rem); });
   } else if (d.ldrv !== undefined) {
-    const gm = state.game, dr = gm.sum && gm.sum.drives, cd = dr && (dr.current || (dr.previous || [])[dr.previous.length - 1]), did = String(d.ldrv || (cd && cd.id) || ''); gm.dOpen = gm.dOpen || new Set(); if (did) gm.dOpen.add(did); gm.pmode = 'all'; gm.tab = 'plays'; gm.tabSet = true; render(); let tries = 0; const goLast = () => { const dv = [...document.querySelectorAll('.drv[data-drv]')].find(x => x.dataset.drv === did), pl = dv && dv.nextElementSibling && dv.nextElementSibling.classList.contains('dpl') ? dv.nextElementSibling.lastElementChild : null; if (pl) { pl.scrollIntoView({ block: 'center' }); return true; } return false; }; if (!goLast()) { window.scrollTo(0, 0); const iv = setInterval(() => { if (goLast() || ++tries > 30) clearInterval(iv); }, 50); }
+    { const gm = state.game; setTimeout(() => openDrivePop(gm), 0); } /* after this click has finished, or the outside-tap closer would remove it at once */
   } else if (d.drv !== undefined) {
     const s2 = state.game.dOpen = state.game.dOpen || new Set(); if (s2.has(d.drv)) s2.delete(d.drv); else s2.add(d.drv); render();
   } else if (d.pm) {
