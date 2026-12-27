@@ -2776,7 +2776,7 @@ function renderGame() {
               : esc(e.short).replace(' - ', '<br>');
     const hd = (g.sum && g.sum.header) || {}, hc = (hd.competitions && hd.competitions[0]) || {};
     const wk = e.week || hd.week, st = e.stype || (hd.season && hd.season.type), note0 = e.note || (hc.notes && hc.notes[0] && hc.notes[0].headline) || '', note = g.league === 'nfl' && !g.ncaa && /^TBD$/i.test((e.home && e.home.abbr) || 'TBD') && /^TBD$/i.test((e.away && e.away.abbr) || 'TBD') && /^(AFC|NFC)\s/.test(note0) ? (/wild card/i.test(note0) ? 'Wild Card Round' : /divisional/i.test(note0) ? 'Divisional Round' : /championship/i.test(note0) ? 'Conference Championship' : note0) : note0; /* teams not known yet: AFC or NFC is not either — name just the round */
-    const sn = +st, wlab = g.ncaa ? (note || (sn === 3 ? 'Postseason' : wk ? 'Week ' + wk : '')) : sn === 1 ? (g.league === 'nfl' && wk ? 'Preseason • Week ' + wk : 'Preseason') : sn === 5 ? 'Play-In Tournament' : (g.league !== 'nfl' && sn !== 3) ? '' : note || (sn === 3 && (g.rnd || (hc.series && hc.series.title))) || (sn === 3 ? poLabel(g.league, wk, (hd.season && hd.season.year) || (dd0 => dd0.getMonth() < 7 ? dd0.getFullYear() - 1 : dd0.getFullYear())(new Date(e.date)) - (new Date(e.date).getMonth() < 6 ? 1 : 0), e) : g.league === 'nfl' && wk ? (st === 1 ? 'Preseason · Week ' + wk : 'Week ' + wk) : '');
+    const sn = +st, wlab = g.ncaa ? (note || (sn === 3 ? 'Postseason' : wk ? 'Week ' + wk : '')) : sn === 1 ? (g.league === 'nfl' && wk ? 'Preseason · Week ' + wk : 'Preseason') : sn === 5 ? 'Play-In Tournament' : (g.league !== 'nfl' && sn !== 3) ? '' : note || (sn === 3 && (g.rnd || (hc.series && hc.series.title))) || (sn === 3 ? poLabel(g.league, wk, (hd.season && hd.season.year) || (dd0 => dd0.getMonth() < 7 ? dd0.getFullYear() - 1 : dd0.getFullYear())(new Date(e.date)) - (new Date(e.date).getMonth() < 6 ? 1 : 0), e) : g.league === 'nfl' && wk ? (st === 1 ? 'Preseason · Week ' + wk : 'Week ' + wk) : '');
     const srs = (() => { if (sn !== 3 || g.league === 'nfl') return ''; const L = [].concat(hc.series || []).concat(e.series || []).filter(x => x && typeof x === 'object'), x = L.find(q => q.type === 'playoff') || L.find(q => q.type !== 'season'); if (!x) return '';
       const wOf = t => { const c = (x.competitors || []).find(q => String(q.id) === String(t.id)); return c && c.wins != null ? +c.wins : null; }, wa = wOf(e.away), wh = wOf(e.home);
       if (wa == null || wh == null) return String(x.summary || '').replace(/\s*series\s*/i, ' ').trim();
@@ -3006,7 +3006,7 @@ function drivePopInner(g) {
   const cur = dr.current || (dr.previous || [])[(dr.previous || []).length - 1]; if (!cur) return '';
   const pl = (cur.plays || []).filter(nflRealPlay), GC = gameCols(g), t = cur.team || {}, col = String(t.id) === String(e.home.id) ? GC[1] : String(t.id) === String(e.away.id) ? GC[0] : '#3e3e3e';
   const ab = String(t.id) === String(e.home.id) ? e.home.abbr : String(t.id) === String(e.away.id) ? e.away.abbr : (t.abbreviation || '');
-  const card = p => `<div class="pc tb" style="--tc:${esc(col)}"><div class="pt">${esc(nflPlayTitle(p))}</div><div class="pk">${esc(((p.clock && p.clock.displayValue) || '') + (p.period && p.period.number ? ' - ' + perShort(p.period.number) : ''))}</div><div class="px">${esc(fgText(p))}</div>${p.start && p.start.downDistanceText ? `<div class="pd">${esc(p.start.downDistanceText)}</div>` : ''}</div>`;
+  const card = p => `<div class="pc tb" style="--tc:${esc(col)}"><div class="pt">${esc(nflPlayTitle(p))}</div><div class="pk">${esc(((p.clock && p.clock.displayValue) || '') + (p.period && p.period.number ? ' · ' + perShort(p.period.number) : ''))}</div><div class="px">${esc(fgText(p))}</div>${p.start && p.start.downDistanceText ? `<div class="pd">${esc(p.start.downDistanceText)}</div>` : ''}</div>`;
   const cc = ((g.sum.header && g.sum.header.competitions && g.sum.header.competitions[0] && g.sum.header.competitions[0].competitors) || []).find(c => c.team && String(c.team.id) === String(t.id)), fn = (cc && cc.team && (cc.team.displayName || cc.team.name)) || t.displayName || ab;
   return `<h2>${esc(fn ? fn + ' drive' : 'Drive')}</h2><div class="artby">${esc(cur.description || '')}</div>${pl.map(card).join('')}`;
 }
@@ -3758,7 +3758,7 @@ function drivesHTML(g) {
   const lg = t => { const u = (t && (logos[t.id] || t.logo || (t.logos && t.logos[0] && t.logos[0].href))) || ''; return u ? `<img src="${esc(u)}" alt="" onerror="this.style.visibility='hidden'">` : '<span style="width:34px"></span>'; };
   const scoreOf = (pl, d) => { const x = [...pl].reverse().find(p => p.awayScore != null) || {}; return [x.awayScore != null ? x.awayScore : '', x.homeScore != null ? x.homeScore : '']; };
   const dsc = sc => `<div class="dsc"><b>${esc(sc[0])}</b><b>${esc(sc[1])}</b><small>${esc(A)}</small><small>${esc(H)}</small></div>`;
-  const card = p => `<div class="pc ${p.scoringPlay ? 'scr' : ''}"><div class="pt">${esc(nflPlayTitle(p))}</div><div class="pk">${esc(((p.clock && p.clock.displayValue) || '') + (p.period && p.period.number ? ' - ' + perShort(p.period.number) : ''))}</div><div class="px">${esc(fgText(p))}</div>${p.start && p.start.downDistanceText ? `<div class="pd">${esc(p.start.downDistanceText)}</div>` : ''}</div>`;
+  const card = p => `<div class="pc ${p.scoringPlay ? 'scr' : ''}"><div class="pt">${esc(nflPlayTitle(p))}</div><div class="pk">${esc(((p.clock && p.clock.displayValue) || '') + (p.period && p.period.number ? ' · ' + perShort(p.period.number) : ''))}</div><div class="px">${esc(fgText(p))}</div>${p.start && p.start.downDistanceText ? `<div class="pd">${esc(p.start.downDistanceText)}</div>` : ''}</div>`;
   const GCd = gameCols(g), tcOf = t => String(t && t.id) === String(e.home.id) ? GCd[1] : String(t && t.id) === String(e.away.id) ? GCd[0] : '#3e3e3e';
   const mode = g.pmode || 'all';
   const seg = `<div class="seg pseg"><button data-pm="all" class="${mode === 'all' ? 'on' : ''}">All Plays</button><button data-pm="scoring" class="${mode === 'scoring' ? 'on' : ''}">Scoring Plays</button></div>`;
@@ -3766,7 +3766,7 @@ function drivesHTML(g) {
   g.dOpen = g.dOpen || new Set();
   if (mode === 'scoring') {
     drives.forEach(d => d.plays.filter(p => p.scoringPlay).forEach(p => {
-      add((p.period && p.period.number) || 1, `<div class="pc tb" style="--tc:${esc(tcOf(p.team || d.team))}"><div class="ph">${lg(p.team || d.team)}<div class="dt"><div class="pt">${esc(nflPlayTitle(p))}</div><div class="pk">${esc(((p.clock && p.clock.displayValue) || '') + ' - ' + perShort((p.period && p.period.number) || 1))}</div></div>${dsc([p.awayScore, p.homeScore])}</div><div class="px">${esc(p.text || '')}</div>${d.description ? `<div class="pd">${esc(d.description)}</div>` : ''}</div>`);
+      add((p.period && p.period.number) || 1, `<div class="pc tb" style="--tc:${esc(tcOf(p.team || d.team))}"><div class="ph">${lg(p.team || d.team)}<div class="dt"><div class="pt">${esc(nflPlayTitle(p))}</div><div class="pk">${esc(((p.clock && p.clock.displayValue) || '') + ' · ' + perShort((p.period && p.period.number) || 1))}</div></div>${dsc([p.awayScore, p.homeScore])}</div><div class="px">${esc(p.text || '')}</div>${d.description ? `<div class="pd">${esc(d.description)}</div>` : ''}</div>`);
     }));
     if (!groups.size) return seg + msg('No scoring yet.');
   } else {
@@ -4226,7 +4226,7 @@ function teamHead(t) {
   const logo = pick(o => o.logo || (o.logos && o.logos[0] && o.logos[0].href)) || meta.logo || pre.logo || '';
   const rec = pick(o => o.recordSummary || (o.record && o.record.items && o.record.items[0] && o.record.items[0].summary) || (typeof o.record === 'string' ? o.record : ''));
   const stand = String(pick(o => o.standingSummary) || '').replace(t.league === 'nhl' || t.league === 'nba' ? / Division$/ : /$^/, '');
-  const ck = t.league + '/' + t.id, cc = THC[ck] || {}, sub = [rec, stand].filter(Boolean).join(' • ');
+  const ck = t.league + '/' + t.id, cc = THC[ck] || {}, sub = [rec, stand].filter(Boolean).join(' · ');
   if (!t.sy && objs.length) thcPut(ck, { name, logo, sub, color: pick(o => o.color) || meta.color, alt: pick(o => o.alternateColor) || meta.alt, abbr: pick(o => o.abbreviation) || meta.abbr });
   return { name: name || cc.name || '', logo: logo || cc.logo || '', sub: (t.swap && t.swapSub) || sub || cc.sub || '' }; /* while the season is swapped the old record stays (half-loaded data would show the current season's) */
 }
