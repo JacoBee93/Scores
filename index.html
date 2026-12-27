@@ -857,7 +857,8 @@ html.fbar .dy{padding:3.9px 0 6.1px}
 .sch .rg.lvr .sc2 i{color:var(--live)}
 .sch .rg.lvr .ldot{width:7px;height:7px;border-radius:50%;background:var(--live);justify-self:center;animation:blink 1.4s infinite;transform:translateY(.3px)}
 .sch .rg.lvr .sf{transform:translateY(-.7px)}
-.sch .rg.lvr .sc2 i{font-size:0;width:6px;height:2px;border-radius:1px;background:var(--live);justify-self:center;align-self:center;top:auto;transform:translateY(.9px)} /* drawn dash: exactly in the middle between the digits, on the digits' centre line */
+.sch .sc2:not(.tmc) i{font-size:0;width:4.5px;height:1.6px;border-radius:.8px;background:var(--mut);justify-self:center;align-self:center;top:auto;transform:translate(-.12px,.9px)}
+.sch .rg.lvr .sc2 i{background:var(--live)} /* drawn dash: exactly in the middle between the digits, on the digits' centre line */
 @keyframes blink{50%{opacity:.25}}
 .rkbig{position:relative}
 .sgpop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:86%;display:flex;gap:10px;align-items:center;background:rgba(28,28,30,.96);color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:13px;line-height:1.3;animation:ldin .15s}
@@ -4344,7 +4345,7 @@ function scheduleHTML(t) {
       res = !hs && /\d/.test(clk) ? `<span class="rg rgw lvr${lgc}"><small class="sf">${esc(per)}</small>${tsc(clk)}<span class="ldot"></span></span>` : hs ? `<span class="rg rgw lvr${lgc}"><small class="sf">${esc(per)}</small><span class="sc2"><b>${esc(mine.score)}</b><i></i><b>${esc(opp.score)}</b></span><span class="ldot"></span></span>` : `<span class="live">${esc(e.short)}</span>`; }
     else {
       const tie = String(mine.score) !== '' && String(mine.score) === String(opp.score), w = mine.winner, sfx = e.short.replace(/^Final\/?/, '');
-      res = `<span class="rg rgw${t.league === 'nba' ? ' w3' : t.league === 'nhl' ? ' w1' : ''}"><small class="sf">${esc(sfx)}</small><span class="sc2"><b class="${w ? '' : 'mu'}">${esc(mine.score)}</b><i>-</i><b class="${w ? 'mu' : ''}">${esc(opp.score)}</b></span><span class="${tie ? 'T' : w ? 'W' : 'L'}">${tie ? 'T' : w ? 'W' : 'L'}</span></span>`;
+      res = `<span class="rg rgw${t.league === 'nba' ? ' w3' : t.league === 'nhl' ? ' w1' : ''}"><small class="sf">${esc(sfx)}</small><span class="sc2"><b class="${w ? '' : 'mu'}">${esc(mine.score)}</b><i></i><b class="${w ? 'mu' : ''}">${esc(opp.score)}</b></span><span class="${tie ? 'T' : w ? 'W' : 'L'}">${tie ? 'T' : w ? 'W' : 'L'}</span></span>`;
     }
     return `<tr data-game="${esc(e.id)}" data-gl="${t.league}"><td class="n"><span class="pn sdt">${when}</span></td>
       <td class="opp"><small>${mine === e.home ? 'vs' : '@'}</small>${logoImg(opp.logo || teamLogoOf(t.league, opp))}<b class="${teamShortOf(t.league, opp).length > 11 ? 'lng' : ''}">${esc(teamShortOf(t.league, opp))}</b></td><td class="rs">${res}</td></tr>`;
