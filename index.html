@@ -118,6 +118,9 @@ main{padding:6px 16px 0}
 .hero .s{position:relative}
 .hero .s.ab{font-size:44px;cursor:pointer}
 .hero .s.ab4{font-size:32px}
+.ccl{font-style:normal;font-weight:inherit;opacity:1;position:relative;top:-.107em}
+.sch .sc2.tmc i{font-size:15px;position:relative;top:-.107em;transform:none;line-height:1}
+.sch .rg.lvr .sc2.tmc i{top:calc(-.107em + 1px)}
 .hero .m .pd{text-transform:uppercase;font-family:var(--num);font-weight:700;font-size:19px;line-height:1.15;display:inline-block}
 .hero .m .fin{font-family:var(--num);font-weight:700;font-size:19px;text-transform:uppercase;color:#fff}
 .hero.hpre .t .rc{margin-top:2px}
@@ -1066,7 +1069,6 @@ td.n .slg{vertical-align:calc(var(--capc) - 10px);position:relative;top:1.5px}
 .sch td.n .pn .sdw{color:var(--mut);font-size:11px;align-self:center}
 .sch .opp b,.sch .opp b.lng{font-size:13px !important;font-weight:500;letter-spacing:0 !important}
 .sch .sc2 b,.sch .rs b,.sch .rg .tm{font-size:15px}
-.sch .sc2.tmc i{position:relative;top:0;transform:translate(-.25px,-2px)} /* the time colon sits on the digits' centre line */
 .sch .sc2 i{font-size:15px}
 .sch .rs .W,.sch .rs .L,.sch .rs .T{font-size:15px}
 /* W/L/T and OT/SO one pixel closer to the score */
@@ -2143,6 +2145,7 @@ function normEvent(ev) {
     e.home.ldr = pick(e.home.id, arr(homeC && homeC.leaders).concat(top)); e.away.ldr = pick(e.away.id, arr(awayC && awayC.leaders).concat(top)); } catch (er) { e.home.ldr = e.away.ldr = null; }
   return e;
 }
+const bigT = t => esc(t).replace(':', '<em class="ccl">:</em>'); /* the colon of a big time is lifted onto the centre line of the digits */
 function statusText(e) { return e.state === 'pre' ? (e.tbd ? 'TBD' : fmtTime(e.date)) : e.short; }
 
 /* ---------- načítání ---------- */
@@ -2618,7 +2621,7 @@ const HCARD = {
     const dd = new Date(e.date), preDay = ymd(dd) === ymd(new Date()) ? 'Today' : DAYS[dd.getDay()];
     const nflDay = DAYS[dd.getDay()] + ' ' + dd.getDate() + '.' + (dd.getMonth() + 1) + '.'; /* NFL lists a whole week: every game says its day (upcoming and final) */
     const st = e.state === 'in' ? `<span class="st lv">● ${esc(hLiveT(e))}</span>` : lg === 'nfl' ? `<span class="st">${esc(nflDay)}</span>` : '<span class="st">&nbsp;</span>';
-    const sc = pre ? `<span class="tm">${e.tbd ? 'TBD' : fmtTime(e.date)}</span>` : `<span class="${hLose(e, a) ? 'lose' : ''}">${esc(a.score)}</span><i>–</i><span class="${hLose(e, h) ? 'lose' : ''}">${esc(h.score)}</span>`;
+    const sc = pre ? `<span class="tm">${e.tbd ? 'TBD' : bigT(fmtTime(e.date))}</span>` : `<span class="${hLose(e, a) ? 'lose' : ''}">${esc(a.score)}</span><i>–</i><span class="${hLose(e, h) ? 'lose' : ''}">${esc(h.score)}</span>`;
     const tm = (t, r) => { const n = `<div><b class="${hLose(e, t) ? 'lose' : ''}">${esc(t.abbr || t.name)}</b><span class="rc">${hRec(t)}</span></div>`; return `<div class="t${r ? ' h' : ''}">${r ? n + logoImg(t.logo) : logoImg(t.logo) + n}</div>`; };
     return `<div class="nA" ${hAttr(e)} style="--ca:${GC[0]};--ch:${GC[1]}"><div class="wm">${pre ? 'UPCOMING' : e.state === 'in' ? 'LIVE' : 'FINAL'}</div>
       <div class="mt">${tm(a)}<div class="c">${st}<div class="sc">${sc}</div><span class="st">&nbsp;</span></div>${tm(h, 1)}</div></div>`; },
@@ -2769,7 +2772,7 @@ function renderGame() {
   if (e) {
     const dd = new Date(e.date), preDay = ymd(dd) === ymd(new Date()) ? 'Today' : DAYS[dd.getDay()];
     const mid = e.state === 'post' ? `<span class="fin">${esc(e.short || 'Final')}</span>`
-              : e.state === 'pre' ? `<span class="pd">${esc(preDay)}<br>${e.tbd ? 'TBD' : fmtTime(e.date)}</span>`
+              : e.state === 'pre' ? `<span class="pd">${esc(preDay)}<br>${e.tbd ? 'TBD' : bigT(fmtTime(e.date))}</span>`
               : esc(e.short).replace(' - ', '<br>');
     const hd = (g.sum && g.sum.header) || {}, hc = (hd.competitions && hd.competitions[0]) || {};
     const wk = e.week || hd.week, st = e.stype || (hd.season && hd.season.type), note0 = e.note || (hc.notes && hc.notes[0] && hc.notes[0].headline) || '', note = g.league === 'nfl' && !g.ncaa && /^TBD$/i.test((e.home && e.home.abbr) || 'TBD') && /^TBD$/i.test((e.away && e.away.abbr) || 'TBD') && /^(AFC|NFC)\s/.test(note0) ? (/wild card/i.test(note0) ? 'Wild Card Round' : /divisional/i.test(note0) ? 'Divisional Round' : /championship/i.test(note0) ? 'Conference Championship' : note0) : note0; /* teams not known yet: AFC or NFC is not either — name just the round */
