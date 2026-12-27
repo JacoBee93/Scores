@@ -888,6 +888,7 @@ input[type=search]::-webkit-search-cancel-button{display:none;-webkit-appearance
 .dlk{color:#8ab4ff;cursor:pointer;text-decoration:none}
 .drw{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #1c1c1d;cursor:pointer}
 .drw:first-child{border-top:0}
+.drw.hl{background:rgba(255,255,255,.08);border-radius:12px;margin:0 -8px;padding:9px 8px}
 .drw .dpk{width:30px;text-align:right;color:var(--mut);font-family:var(--num);font-weight:700;font-size:17px;flex:none}
 .drw img{width:28px;height:28px;object-fit:contain;flex:none}
 .drw .dnm{flex:1;min-width:0;font-weight:600}
@@ -4094,7 +4095,7 @@ function bioHTML(p) {
   const hist = teams.length ? `<section class="blk"><div class="sec" style="margin-left:0">Career history</div>${teams.map(t => `<div class="bh">${logoImg(teamLogoOf(p.league, { id: t.tid, abbr: t.ab }))}<div><div class="bt">${esc(tname(t))}</div><div class="bs">${esc(p.league === 'nfl' ? (t.y0 === t.y1 ? String(t.y0) : t.y0 + ' – ' + t.y1) : (t.trd ? t.y0 : t.y0 - 1) + ' – ' + t.y1)}</div></div></div>`).join('')}</section>` : '';
   if (!rows.length && !hist) return msg('Bio not available.');
   const dy = (a.draft && a.draft.year) || ((String(draft).match(/(19|20)\d{2}/) || [])[0]);
-  return `<section class="blk"><table class="bio">${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${r[0] === 'Status' ? r[1] : r[0] === 'Draft Info' && dy && p.league !== 'nhl' ? `<a class="dlk" data-draft="${esc(dy)}">${esc(r[1])} ›</a>` : esc(r[1])}</td></tr>`).join('')}</table></section>${hist}`;
+  return `<section class="blk"><table class="bio">${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${r[0] === 'Status' ? r[1] : r[0] === 'Draft Info' && dy && p.league !== 'nhl' ? `<a class="dlk" data-draft="${esc(dy)}" data-drrd="${esc(((String(r[1]).match(/Rd\s*(\d+)/) || [])[1]) || '')}" data-drpk="${esc(((String(r[1]).match(/Pk\s*(\d+)/) || [])[1]) || '')}">${esc(r[1])} ›</a>` : esc(r[1])}</td></tr>`).join('')}</table></section>${hist}`;
 }
 /* Bio: Details | Awards (ESPN's individual awards of the player, newest first) */
 function bioTabHTML(p) { const k = p.bioSub || 'det'; return infoSeg('pbio', ['det', 'Details'], ['aw', 'Awards'], k) + (k === 'aw' ? awardsHTML(p) : bioHTML(p)); }
@@ -5283,18 +5284,22 @@ async function loadDraftRound(v) {
     const rid = ((a.athlete && a.athlete.$ref) || '').match(/leagues\/[a-z-]+\/(?:seasons\/\d+\/)?athletes\/(\d+)/); /* the college ref carries the same ESPN athlete id as the pro one (a draft id is something else) */ p.a = { real: !!rid, col: !!rid && !new RegExp('leagues/' + LEAGUES[v.league].path.split('/')[1] + '/').test(a.athlete.$ref), id: rid ? rid[1] : String(a.id || ''), name: a.displayName || a.fullName || '', pos: (a.position && (a.position.abbreviation || a.position.name)) || '', col: (a.team && a.team.$ref) ? '' : '' }; } catch (e) {} } };
   await Promise.all(Array.from({ length: 8 }, w)); r.loading = false; r.done = true; if (state.lv === v && topView() === 'lv') render();
 }
-(() => { let x0 = null, y0 = 0; document.addEventListener('touchstart', e => { x0 = null; if (topView() !== 'lv' || !state.lv || state.lv.kind !== 'draft' || e.touches.length !== 1) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+(() => { let x0 = null, y0 = 0; document.addEventListener('touchstart', e => { x0 = null; if (topView() !== 'lv' || !state.lv || state.lv.kind !== 'draft' || e.touches.length !== 1 || (e.target.closest && e.target.closest('.mstrip'))) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
   document.addEventListener('touchend', e => { if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; const v = state.lv; if (!v || !v.dd || Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * .6) return;
-    const i = v.dd.findIndex(r => r.n === v.rd), j = i + (dx < 0 ? 1 : -1); if (j < 0 || j >= v.dd.length) return; v.rd = v.dd[j].n; render(); loadDraftRound(v); }, { passive: true }); })();
+    const i = v.dd.findIndex(r => r.n === v.rd), j = i + (dx < 0 ? 1 : -1); if (j < 0 || j >= v.dd.length) return; v.rd = v.dd[j].n; v.hl = null; v.goHl = false; v.cenRd = 1; render(); loadDraftRound(v); }, { passive: true }); })();
 function renderDraft() {
-  const v = state.lv; let body;
+  const v = state.lv; let body; const oldStrip = document.querySelector('.mstrip.tgs'), keepSL = oldStrip ? oldStrip.scrollLeft : 0;
   if (!v.dd) body = msg(v.err || 'Loading draft…');
   else { const rd = v.dd.find(x => x.n === v.rd) || v.dd[0]; v.rd = rd.n;
     body = `<div class="mstrip tgs">${v.dd.map(r => `<button class="mo ${r.n === v.rd ? 'on' : ''}" data-drr="${r.n}"><span>Rd ${r.n}</span></button>`).join('')}</div>` + (!rd.done ? msg('Loading picks…') : '') + (!rd.done ? [] : rd.picks).map(p => { const tm = (state.teamList[v.league] || []).find(x => p.tid && x.id === p.tid[1]) || {}, a = p.a || {};
-      return `<div class="drw" ${a.name ? `data-drp="${esc(a.id)}" data-drr2="${a.real ? 1 : 0}" data-drc="${a.col ? 1 : 0}" data-pn="${esc(a.name)}" data-pp="${esc(a.pos)}"` : ''}><span class="dpk">${esc(p.overall || p.pick)}</span>${tm.logo ? logoImg(tm.logo) : '<span style="width:28px"></span>'}<div class="dnm">${esc(a.name || (rd.loading || !rd.done ? '…' : '–'))}<small>${esc([a.pos, tm.name, 'Pick ' + p.pick].filter(Boolean).join(' · '))}</small></div></div>`; }).join(''); }
+      return `<div class="drw${v.hl != null && +p.overall === v.hl ? ' hl' : ''}" data-ov="${esc(p.overall || '')}" ${a.name ? `data-drp="${esc(a.id)}" data-drr2="${a.real ? 1 : 0}" data-drc="${a.col ? 1 : 0}" data-pn="${esc(a.name)}" data-pp="${esc(a.pos)}"` : ''}><span class="dpk">${esc(p.overall || p.pick)}</span>${tm.logo ? logoImg(tm.logo) : '<span style="width:28px"></span>'}<div class="dnm">${esc(a.name || (rd.loading || !rd.done ? '…' : '–'))}<small>${esc([a.pos, tm.name, 'Pick ' + p.pick].filter(Boolean).join(' · '))}</small></div></div>`; }).join(''); }
   $app.innerHTML = `
     <header class="d"><div class="tabs">${HDR_BH}</div></header>
     <main><div class="lvt">${esc(LEAGUES[v.league].name + ' Draft ' + v.y)}</div><div class="pane t">${body}</div></main>`;
+  const st = document.querySelector('.mstrip.tgs');
+  if (st) { const on = st.querySelector('.mo.on'); if (v.cenRd && on) { st.scrollLeft = Math.max(0, on.offsetLeft - (st.clientWidth - on.offsetWidth) / 2); v.cenRd = 0; } else st.scrollLeft = keepSL; }
+  const rdn = v.dd && v.dd.find(x => x.n === v.rd);
+  if (v.goHl && rdn && rdn.done) { v.goHl = false; const el = document.querySelector('.drw.hl'); if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'center' })); } /* once, after the round's picks are drawn */
 }
 function renderTLeaders() {
   const v = state.lv, sy = v.sy || seasonYear(v.league), c = state.lvC['lteams' + v.league + sy], G = TSPEC[v.league] || [];
@@ -6203,8 +6208,10 @@ function route() {
   m = h.match(/^#\/team\/(\w+)\/(\d+)/);
   if (m && LEAGUES[m[1]]) { openTeam(m[1], m[2]); return; }
   state.team = null;
-  m = h.match(/^#\/draft\/(\w+)\/(\d{4})/);
-  if (m && LEAGUES[m[1]]) { if (!state.lv || state.lv.kind !== 'draft' || state.lv.league !== m[1] || state.lv.y !== +m[2]) state.lv = { kind: 'draft', league: m[1], y: +m[2], rd: 1 }; render(); loadDraft(state.lv); return; }
+  m = h.match(/^#\/draft\/(\w+)\/(\d{4})(?:\/(\d+)(?:\/(\d+))?)?/);
+  if (m && LEAGUES[m[1]]) { if (!state.lv || state.lv.kind !== 'draft' || state.lv.league !== m[1] || state.lv.y !== +m[2]) state.lv = { kind: 'draft', league: m[1], y: +m[2], rd: 1 };
+    if (m[3]) { state.lv.rd = +m[3]; state.lv.hl = m[4] ? +m[4] : null; state.lv.goHl = !!m[4]; state.lv.cenRd = 1; } /* from a player's bio: open that round, centre the tab, scroll to the pick */
+    render(); loadDraft(state.lv); if (state.lv.dd) loadDraftRound(state.lv); return; }
   m = h.match(/^#\/tleaders\/(\w+)/);
   if (m && LEAGUES[m[1]]) { const sy = window._ldY || null, tk = window._tlk || null; window._ldY = null; window._tlk = null; if (!state.lv || state.lv.kind !== 'tleaders' || state.lv.league !== m[1] || (tk && state.lv.tk !== tk)) { const pv = state.lvC['lteams' + m[1] + (sy || seasonYear(m[1]))], col = pv && pv.cols && pv.cols.find(x => x.key === tk); const pp = String(tk || '').split('|'); state.lv = { kind: 'tleaders', league: m[1], sy, tk: pp[1] || null, grp: pp[1] ? pp[0] : null }; } render(); return; }
   m = h.match(/^#\/leaders\/(\w+)\/(\w+)/);
@@ -6361,7 +6368,7 @@ $app.addEventListener('click', ev => {
   } else if (d.tlsort) {
     const v = state.lv; if (v.tk === d.tlsort && (v.tclk === 1 || !v.tclk)) { v.tasc = !v._low; v.tclk = 2; } else if (v.tk === d.tlsort && v.tclk === 2) { v.tk = null; v.tasc = null; v.tclk = 0; v.sl = null; } else { v.tk = d.tlsort; v.tasc = null; v.tclk = 1; } v._slk = v.tk; render();
   } else if (d.draft) {
-    location.hash = '#/draft/' + state.player.league + '/' + d.draft;
+    location.hash = '#/draft/' + state.player.league + '/' + d.draft + (d.drrd ? '/' + d.drrd + (d.drpk ? '/' + d.drpk : '') : '');
   } else if (d.drp !== undefined) {
     const lg = state.lv.league, go = id => playerNav({ player: id, pl: lg, pn: d.pn, pp: d.pp, pj: '', pt: '' });
     const srch = () => { b.style.opacity = '.5'; searchPlayers(d.pn, lg).then(r => { const nz = x => String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\b(jr|sr|ii|iii|iv)\b/g, '').replace(/[^a-z]/g, ''), n = nz(d.pn), m = r.find(x => nz(x.name) === n) || r[0]; b.style.opacity = ''; go(m ? m.id : d.drp); }).catch(() => { b.style.opacity = ''; go(d.drp); }); };
@@ -6370,7 +6377,7 @@ $app.addEventListener('click', ev => {
     else if (d.drr2 === '1') { const pp = LEAGUES[lg].path.split('/'); b.style.opacity = '.5'; getJson('https://sports.core.api.espn.com/v2/sports/' + pp[0] + '/leagues/' + pp[1] + '/athletes/' + d.drp + '?lang=en&region=us').then(a => { const nz = x => String(x || '').toLowerCase().replace(/[^a-z]/g, ''); if (a && nz(a.lastName) && nz(d.pn).includes(nz(a.lastName))) { b.style.opacity = ''; go(d.drp); } else srch(); }).catch(srch); }
     else srch();
   } else if (d.drr) {
-    state.lv.rd = +d.drr; render(); loadDraftRound(state.lv);
+    state.lv.rd = +d.drr; state.lv.hl = null; state.lv.goHl = false; state.lv.cenRd = 1; render(); loadDraftRound(state.lv);
   } else if (d.lyo) {
     state.lv.yOpen = !state.lv.yOpen; render();
   } else if (d.ly) {
