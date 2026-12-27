@@ -1707,6 +1707,12 @@ html body header .nwseg.seg.pseg{justify-content:space-around !important}
 html body header .nwseg.seg.pseg > button,header.hdA .nwseg.seg.pseg > button{flex:0 0 auto !important;background:none !important;border-radius:0 !important;color:#8e8e93 !important;padding:5px 0 10px !important;font-size:17px !important;font-weight:700 !important;position:relative}
 html body header .nwseg.seg.pseg > button.on{background:none !important;color:#fff !important}
 html body header .nwseg.seg.pseg > button.on::after{display:block !important;content:'';position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px;background:var(--brand)}
+
+.drs{overflow:hidden;justify-content:space-between;margin:0 !important;padding:0 6px 12px}
+.drs .mo{margin:0;flex:none}
+#mstrip .mo{font-size:13px;margin:0 8px}
+#wpov .scf{gap:0}
+#wpov .scf button{min-width:0;margin:0 12px;padding:5px 0 10px;font-size:17px}
 </style>
 </head>
 <body>
@@ -3125,7 +3131,7 @@ function shotBigInner(g) {
   const btn = (k, v, l) => `<button data-scf="${k}" data-scv="${v}" class="${f[k] === v ? 'on' : ''}">${esc(l)}</button>`, Lb = SC_LBL(g);
   return `<div class="wptop"><div class="scfw"><div class="scr"><div class="scf">${btn('tm', 'all', 'Both')}${btn('tm', String(e.away.id), e.away.abbr)}${btn('tm', String(e.home.id), e.home.abbr)}</div>
     <div class="scf">${btn('ty', 'all', 'All')}${btn('ty', 's', Lb.s)}${btn('ty', 'g', Lb.G)}</div></div>
-    <div class="scr"><div class="scf">${btn('per', 'all', 'All')}${pers.map(n => btn('per', String(n), perHead(g.league, n - 1))).join('')}</div></div></div><button class="wpclose" data-wpclose="1" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="scr"><div class="scf">${btn('per', 'all', g.league === 'nhl' ? 'All periods' : 'All quarters')}${pers.map(n => { const h = perHead(g.league, n - 1); return btn('per', String(n), /^\d$/.test(h) ? ({ 1: '1st', 2: '2nd', 3: '3rd', 4: '4th' })[h] : h); }).join('')}</div></div></div><button class="wpclose" data-wpclose="1" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="sch2"><span>${esc(e.away.abbr)} · ${cnt(String(e.away.id), true)} ${g.league === 'nba' ? 'made' : 'G'} / ${cnt(String(e.away.id))} att.</span><span>${esc(e.home.abbr)} · ${cnt(String(e.home.id), true)} ${g.league === 'nba' ? 'made' : 'G'} / ${cnt(String(e.home.id))} att.</span></div>
     <div class="rkbig">${chartSVG(g, plays, Object.assign({ big: 1 }, f))}</div><div class="scl">${Lb.leg}</div>`;
 }
@@ -5304,7 +5310,7 @@ function renderDraft() {
   const v = state.lv; let body; const oldStrip = document.querySelector('.mstrip.tgs'), keepSL = oldStrip ? oldStrip.scrollLeft : 0;
   if (!v.dd) body = msg(v.err || 'Loading draft…');
   else { const rd = v.dd.find(x => x.n === v.rd) || v.dd[0]; v.rd = rd.n;
-    body = `<div class="mstrip tgs">${v.dd.map(r => `<button class="mo ${r.n === v.rd ? 'on' : ''}" data-drr="${r.n}"><span>Rd ${r.n}</span></button>`).join('')}</div>` + (!rd.done ? msg('Loading picks…') : '') + (!rd.done ? [] : rd.picks).map(p => { const tm = (state.teamList[v.league] || []).find(x => p.tid && x.id === p.tid[1]) || {}, a = p.a || {};
+    body = `<div class="mstrip tgs drs">${v.dd.map(r => `<button class="mo ${r.n === v.rd ? 'on' : ''}" data-drr="${r.n}"><span>Rd ${r.n}</span></button>`).join('')}</div>` + (!rd.done ? msg('Loading picks…') : '') + (!rd.done ? [] : rd.picks).map(p => { const tm = (state.teamList[v.league] || []).find(x => p.tid && x.id === p.tid[1]) || {}, a = p.a || {};
       return `<div class="drw${v.hl != null && +p.overall === v.hl ? ' hl' : ''}" data-ov="${esc(p.overall || '')}" ${a.name ? `data-drp="${esc(a.id)}" data-drr2="${a.real ? 1 : 0}" data-drc="${a.col ? 1 : 0}" data-pn="${esc(a.name)}" data-pp="${esc(a.pos)}"` : ''}><span class="dpk">${esc(p.overall || p.pick)}</span>${tm.logo ? logoImg(tm.logo) : '<span style="width:28px"></span>'}<div class="dnm">${esc(a.name || (rd.loading || !rd.done ? '…' : '–'))}<small>${esc([a.pos, tm.name, 'Pick ' + p.pick].filter(Boolean).join(' · '))}</small></div></div>`; }).join(''); }
   $app.innerHTML = `
     <header class="d"><div class="tabs">${HDR_BH}</div></header>
