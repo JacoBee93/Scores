@@ -3953,8 +3953,8 @@ async function loadNcGl(p, y) {
 const glRow = (seg, ys) => seg ? `<div class="glrow">${seg}${ys}</div>` : ys; /* NFL | NCAA on the left, the season picker on the same row at the right */
 function ncaaGamelog(p, seg) {
   const d = (p.ncBy || {}).def;
-  if (!d) { loadNcGl(p); return seg + msg('Loading…'); }
-  if (d.loading) return seg + msg('Loading…');
+  if (!d) { loadNcGl(p); return msg('Loading…'); }
+  if (d.loading) return msg('Loading…'); /* only the spinner while it loads, no buttons in the old place */
   if (d.err || !d.j) return seg + msg('NCAA gamelog not available.');
   const { L, cur } = glSeasons(p, d.j), sel = p.ncY || cur;
   const lbl = (L.find(x => x.y === sel) || {}).t || sel || '';
