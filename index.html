@@ -1694,6 +1694,19 @@ em.fl.pen + em.fl{margin-left:6px}
 .nfx tr.ctot.open .tot2{color:var(--brand) !important;text-decoration:underline}
 .nfx tr.csub td{color:var(--mut)}
 .hsec.fvh{font-family:var(--wide);font-stretch:112%;font-weight:800;font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);margin:8px 6px 14px;text-align:left;line-height:1.2}
+
+/* one switcher style everywhere: grey text, the chosen one white with the red underline (like Reg. season / Playoffs) */
+.mstrip{gap:0;border-bottom:0}
+.mo{min-width:0;margin:0 10px;padding:5px 0 10px;border-radius:0;background:none;color:#8e8e93;font-size:17px;font-weight:700;line-height:1.02;position:relative}
+.mo.on{background:none;color:#fff}
+.mo.on::after,.scf button.on::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px;background:var(--brand)}
+.scf{justify-content:center;gap:0}
+.scf button{flex:0 0 auto;margin:0 10px;padding:5px 0 10px;border-radius:0;background:none;font-size:17px;font-weight:700;line-height:1.02;position:relative}
+.scf button.on{background:none;color:#fff}
+html body header .nwseg.seg.pseg{justify-content:space-around !important}
+html body header .nwseg.seg.pseg > button,header.hdA .nwseg.seg.pseg > button{flex:0 0 auto !important;background:none !important;border-radius:0 !important;color:#8e8e93 !important;padding:5px 0 10px !important;font-size:17px !important;font-weight:700 !important;position:relative}
+html body header .nwseg.seg.pseg > button.on{background:none !important;color:#fff !important}
+html body header .nwseg.seg.pseg > button.on::after{display:block !important;content:'';position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px;background:var(--brand)}
 </style>
 </head>
 <body>
