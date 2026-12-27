@@ -858,7 +858,7 @@ html.fbar .dy{padding:3.9px 0 6.1px}
 .sch .rg.lvr .ldot{width:7px;height:7px;border-radius:50%;background:var(--live);justify-self:center;animation:blink 1.4s infinite;transform:translateY(.3px)}
 .sch .rg.lvr .sf{transform:translateY(-.7px)}
 .sch .sc2:not(.tmc) i{font-size:0;width:4.5px;height:1.6px;border-radius:.8px;background:var(--mut);justify-self:center;align-self:center;top:auto;transform:translate(-.12px,.9px)}
-.sch .rg.lvr .sc2 i{background:var(--live)} /* drawn dash: exactly in the middle between the digits, on the digits' centre line */
+.sch .rg.lvr .sc2:not(.tmc) i{background:var(--live)} /* drawn dash: exactly in the middle between the digits, on the digits' centre line */
 @keyframes blink{50%{opacity:.25}}
 .rkbig{position:relative}
 .sgpop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:86%;display:flex;gap:10px;align-items:center;background:rgba(28,28,30,.96);color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-size:13px;line-height:1.3;animation:ldin .15s}
@@ -1073,6 +1073,7 @@ td.n .slg{vertical-align:calc(var(--capc) - 10px);position:relative;top:1.5px}
 .gl2 .glr > span:last-child{position:relative;left:-1px}
 .gl2 .glr small{left:1px}
 .sch .rg > .W,.sch .rg > .L,.sch .rg > .T,.sch .rg > .ldot{position:relative;left:-1px}
+.sch .rg.lvr:has(.sc2.tmc) .ldot{transform:translateY(1.3px)}
 .sch .rg .sf{position:relative;left:1px}
 /* scores (inline grids) sat ~1.5px below the names in the same row */
 .gl2 .glr,.sch .rs .rg{position:relative;top:-1.5px}
