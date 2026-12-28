@@ -2023,7 +2023,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V1.0';
+const APP_V = 'V1.1';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -3851,7 +3851,7 @@ function renderPlayer() {
   $app.innerHTML = `
     <header class="d"><div class="tabs">${HDR_BHR}</div></header>
     <main><div class="phero pp${p.bio || p.done ? '' : ' ld'}">${plogo ? d2Html(plogo, ` data-topen="${esc(ptm.id)}" data-tl="${p.league}" data-tn="${esc(ptm.displayName || '')}" data-tlogo="${esc(plogo)}"`) : p.bio ? d2Html(dk('https://a.espncdn.com/i/teamlogos/leagues/500/' + p.league + '.png'), ' data-lglogo="1"') : ''}<span class="phw"><img class="hs" src="https://a.espncdn.com/i/headshots/${p.league}/players/full/${esc(p.id)}.png" alt="" onload="this.parentNode.classList.add('ld')" onerror="this.onerror=null;this.src=SIL"></span>
-      <div><div class="pname">${esc(p.name || 'Player').split(' ').map(w => /-/.test(w) ? `<span style="white-space:nowrap">${w}</span>` : w).join(' ')}</div><div class="psub">${esc(sub)}${pInj ? ` · <span class="pinj"><i class="rinj"></i>${esc(pInj)}</span>` : ''}</div></div></div>
+      <div><div class="pname">${esc(p.name || 'Player').replace(/ (Jr\.?|Sr\.?|II|III|IV|V)$/, '\u00a0$1').split(' ').map(w => /-|\u00a0/.test(w) ? `<span style="white-space:nowrap">${w}</span>` : w).join(' ')}</div><div class="psub">${esc(sub)}${pInj ? ` · <span class="pinj"><i class="rinj"></i>${esc(pInj)}</span>` : ''}</div></div></div>
       <div class="dtabs sm even"><button data-ptab="${p.infoSub || 'ov'}" class="${p.tab === 'ov' || p.tab === 'news' ? 'on' : ''}">Info</button>${tab('stats', 'Career')}${tab('gl', 'Gamelog')}${tab('bio', 'Bio')}</div>
       <div class="pane t">${body}</div></main>`;
   if (!p._shown && imgGate(p, $app.innerHTML, () => state.player === p && topView() === 'player')) { pgLoading(); return; } p._shown = 1; /* (not painted yet) the photo, team logo and gamelog logos first */
