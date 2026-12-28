@@ -712,8 +712,6 @@ td.n .slg{width:20px;height:20px;object-fit:contain;margin-left:6px}
 .lpf{margin-top:auto!important;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .lph{flex:none;font-size:12px;color:rgba(255,255,255,.6);white-space:nowrap}
 .lpd{font-size:12.5px;color:rgba(255,255,255,.78);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.lpdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin-right:5px;vertical-align:1px}
-.lpc{flex:none;justify-content:center;background:rgba(0,0,0,.34);color:#fff;border:0;border-radius:22px;padding:9px 11px;font:600 13px var(--f,inherit);display:flex;align-items:center;gap:4px}
 .lprf{position:absolute;top:9px;right:10px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.34);color:#fff;display:flex;align-items:center;justify-content:center}
 .lprf.spin svg{animation:lpspin .8s linear infinite}
 .lprf.spin{pointer-events:none}@keyframes lpspin{to{transform:rotate(360deg)}}
@@ -1880,7 +1878,9 @@ function twEdge(root) { (root || $app).querySelectorAll('.pane .tw > table').for
   const lw = parseFloat(cs[cs.length - 1].style.width); if (lw) { cs[cs.length - 1].style.width = (lw + 12) + 'px'; add += 12; }
   const fw = cs.length > 1 && parseFloat(cs[0].style.width); if (fw) { cs[0].style.width = (fw + 6) + 'px'; add += 6; }
   const m = /max\(100%,\s*([\d.]+)px\)/.exec(tb.style.width || ''); if (m && add) tb.style.width = `max(100%, ${+m[1] + add}px)`; else if (add && /px$/.test(tb.style.width || '')) tb.style.width = (parseFloat(tb.style.width) + add) + 'px'; }); }
-try { new MutationObserver(() => { try { if ($app.querySelector('.pane .tw > table:not([data-edg])')) { twEdge(); tb2Fix(); twSnap(); } } catch (e) {} }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true }); } catch (e) {} /* tables painted outside render() */
+/* ONE observer of the app container for everything that has to react to a changed page (it used to be five separate ones) */
+const APPMO = (() => { const L = []; let started = false; const start = () => { started = true; try { new MutationObserver(ms => { let ch = false; for (let i = 0; i < ms.length; i++) if (ms[i].type === 'childList') { ch = true; break; } for (let i = 0; i < L.length; i++) if (ch || L[i][1]) { try { L[i][0](); } catch (e) {} } }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true, characterData: true }); } catch (e) {} }; return { on(fn, withText) { L.push([fn, !!withText]); if (!started) start(); } }; })();
+APPMO.on(() => { try { if ($app.querySelector('.pane .tw > table:not([data-edg])')) { twEdge(); tb2Fix(); twSnap(); } } catch (e) {} }); /* tables painted outside render() */
 function tb2Fix() {} /* old Tables 2.0 (two-line names) removed */
 /* a table measured while it was not laid out yet (other team / tab, fonts still loading) has no snapping → measure again on the first touch */
 document.addEventListener('touchstart', e => { const tw = e.target && e.target.closest && e.target.closest('.tw'); if (!tw || tw._snpOk) return; tw._snpOk = 1; try { if (!tw.classList.contains('snp') || tw.scrollWidth > tw.clientWidth + 2) twSnap(tw.parentNode); } catch (er) {} }, { passive: true, capture: true });
@@ -2015,7 +2015,8 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
     caches.open(N).then(c => { const go = () => { const u = Q.values().next().value; if (!u) { busy = false; return; } Q.delete(u);
       fetch(u, { mode: 'cors', priority: 'low', cache: 'force-cache' }) /* straight from the browser cache the logo was just shown from – no second download */.then(r => { if (!r.ok || !/image/.test(r.headers.get('content-type') || '')) return; return c.put(u, r.clone()).then(() => r.blob()).then(b => { if (b && b.size && !M.has(u)) M.set(u, URL.createObjectURL(b)); }); }).catch(() => {}).finally(() => setTimeout(go, 30)); }; go(); go(); }).catch(() => { busy = false; }); };
   const fix = v => v.indexOf('/i/teamlogos/') < 0 ? v : v.replace(RX, (m, u) => { const b = M.get(u); if (b) return 'src="' + b + '"'; if (ok && !Q.has(u) && Q.size < 400) { Q.add(u); setTimeout(pump, 0); } return m; });
-  return { fix }; })();
+  const add = us => { if (!ok) return; us.forEach(u => { if (u && /^https:\/\/a\.espncdn\.com\/i\/teamlogos\//.test(u) && !M.has(u) && !Q.has(u) && Q.size < 900) Q.add(u); }); setTimeout(pump, 0); };
+  return { fix, add }; })();
 (() => { const D = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML'); if (!D || !D.set) return;
   const fx = v => { if (typeof v !== 'string') return v; if (v.indexOf('/i/headshots/') >= 0) v = hsSmall(v); return LGC.fix(v); };
   Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, enumerable: D.enumerable, get() { return D.get.call(this); }, set(v) { D.set.call(this, fx(v)); } });
@@ -2023,7 +2024,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V1.1';
+const APP_V = 'V2.0';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2312,7 +2313,7 @@ function ensureTeams(league) {
             list.sort((a, b) => a.name.localeCompare(b.name));
             const m = {};
             list.forEach(x => { if (x.abbr) { m['id' + x.id] = x.abbr; if (x.slug) m[x.slug] = x.abbr; } });
-            state.teamList[league] = list; state.teams[league] = m; state.teamErrs[league] = false;
+            state.teamList[league] = list; state.teams[league] = m; state.teamErrs[league] = false; try { LGC.add(list.flatMap(x => x.logo ? [x.logo, dk(x.logo)] : [])); } catch (e) {} /* every team's logo is stored in advance, so a team seen for the first time doesn't pop in */
             return list;
           }
           lastErr = new Error('empty response');
@@ -2417,7 +2418,7 @@ async function loadTeam() {
       t.events.push(e);
     });
   });
-  } catch (er) { console.log('loadTeam', er); } /* whatever failed above, the page must leave Loading… */
+  } catch (er) {} /* whatever failed above, the page must leave Loading… */
   t.done = true; t.swap = false;
   if (state.team === t && topView() === 'team') render();
   setTimeout(() => { if (state.team === t) loadTeamPlayers(t); }, t.tab === 'stats' ? 0 : 400);
@@ -2592,7 +2593,6 @@ function stripWire() { const s = document.getElementById('strip'); if (!s || !s.
     const H1 = W / 2 - pos(f), H2 = pos(l) - (s.scrollWidth - W / 2), r = maxS - sl, G1 = Math.min(H1, maxS / 2, s._iw || H1), G2 = Math.min(H2, maxS / 2, s._iw || H2);
     if (H1 > 0 && G1 > 0 && sl < G1) c -= H1 * (1 - sl / G1); if (H2 > 0 && G2 > 0 && r < G2) c += H2 * (1 - r / G2); return c; };
   const vc = () => vcAt(s.scrollLeft);
-  const slFor = p => { const maxS = Math.max(0, s.scrollWidth - s.clientWidth); let lo = 0, hi = maxS; if (vcAt(0) >= p) return 0; if (vcAt(maxS) <= p) return maxS; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (vcAt(m) < p) lo = m; else hi = m; } return (lo + hi) / 2; };
   /* snap points: invisible markers at each item's resting place (the items themselves no longer snap) */
   /* resting place of an item: near either end the strip sits fully at the end (no half item peeking in); the chosen one stays marked */
   const restOf = b => { pos(b); const L = bs(), i = L.indexOf(b), n = L.length, maxS = Math.max(0, s.scrollWidth - s.clientWidth), k = Math.floor(Math.floor((s.clientWidth + 1) / (s._iw || 1)) / 2); if (n > 2 * k + 1 && i >= 0) { if (i <= k) return 0; if (i >= n - 1 - k) return maxS; }
@@ -4235,7 +4235,6 @@ function statsTabHTML(p) {
 
 /* ---------- tým ---------- */
 const MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function liveOf(t, e) {
   const pools = [state.events || []].concat(Object.values(state.dayC || {}).filter(Array.isArray)), f = x => x && String(x.id) === String(e.id) && x.state === 'in' ? x : null;
   const stale = !t.live || (!t.live.p && Date.now() - t.live.ts > 25e3);
@@ -5864,7 +5863,7 @@ function f1BigTimes(e, c) { const k = c.id, h = F1.bt[k]; if (h && h !== 1 && Ob
     else if (F1.rdv) { delete F1.rdv[c.id]; if (F1.rdp) F1.rdp[c.id] = 0; } /* the times are in: the race page reads them again too */
     Object.defineProperty(out, '_t', { value: Date.now(), enumerable: false }); F1.bt[k] = out; if (topView() === 'list' && state.league === 'f1' && F1.selId === e.id) f1ShowBig(e.id); })().catch(() => { F1.bt[k] = {}; }); return null; }
 /* the GP name stays on one line (it may run over the round number); only if it is wider than the card does it get smaller */
-{ let q = 0; new MutationObserver(() => { if (q || state.league !== 'f1') return; q = requestAnimationFrame(() => { q = 0; f12Fit(); }); }).observe(document.getElementById('app'), { childList: true, subtree: true }); } /* F1 2.0: re-place the flags / Last year block after any change of the big card */
+{ let q = 0; APPMO.on(() => { if (q || state.league !== 'f1') return; q = requestAnimationFrame(() => { q = 0; f12Fit(); }); }); } /* F1 2.0: re-place the flags / Last year block after any change of the big card */
 function f12Fit() { [].forEach(f => { const c = f.closest('.f1big'), cr = c.getBoundingClientRect(), bx = c.querySelector('.bx'); if (!bx) return; const b = bx.getBoundingClientRect().bottom - cr.top, h = f.getBoundingClientRect().height; f.style.bottom = 'auto'; f.style.top = Math.round(b + (cr.height - b - h) / 2) + 'px'; }); /* crossed flags midway between the results and the card's bottom */
   $app.querySelectorAll('.f1big .kv.k2:not(.kld)').forEach(kv => { const c = kv.closest('.f1big'), cr = c.getBoundingClientRect(), bt = c.querySelector('.btl'); if (!bt) return; const last = Math.max(...[...bt.querySelectorAll('.nd span, .nd b')].map(x => x.getBoundingClientRect().bottom)) - cr.top, T = [...kv.querySelectorAll('small, b, span, .h')].map(x => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect(); }).filter(r => r.height), kr = kv.getBoundingClientRect(), t0 = Math.min(...T.map(r => r.top)) - kr.top, t1 = kr.bottom - Math.max(...T.map(r => r.bottom)), h = kv.offsetHeight - t0 - t1; kv.style.top = Math.round(last + (cr.height - last - h) / 2 - t0) + 'px'; kv.style.visibility = 'visible'; return; kv.style.top = Math.round(last + (cr.height - last - h) / 2) + 'px'; }); } /* F1 2.0: Last year block midway between the schedule and the card's bottom */
 function f1BigFit() { requestAnimationFrame(() => $app.querySelectorAll('.f2po small,.f1big .cn').forEach(b => { b.style.fontSize = ''; b.style.letterSpacing = ''; let f = parseFloat(getComputedStyle(b).fontSize) || 14, l = 1; while (b.scrollWidth > b.clientWidth + 1 && f > 10.5) { if (l > .2) l -= .2; else f -= .5; b.style.letterSpacing = l.toFixed(1) + 'px'; b.style.fontSize = f + 'px'; } }));
@@ -6657,7 +6656,7 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
     const w = Math.max(...labs.map((t, i) => cv.measureText(t).width + (lg === 'f1' && i === labs.length - 1 ? 30 : 0))), fs = (w > room ? Math.max(30, Math.floor(fs0 * room / w)) : fs0) + 'px';
     if (lg === 'f1' && was) { html.classList.add('tbxf'); const cur = parseFloat(was); if (parseFloat(fs) >= cur) return; } /* F1 never makes the shared size bigger */
     html.style.setProperty('--tbxFs', fs); html.classList.add('tbxf'); try { localStorage.setItem('tbxFs_' + hStyleRaw(), fs); } catch (e) {} };
-  let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; fit(); }); }).observe(document.getElementById('app'), { childList: true, subtree: true, characterData: true }); try { document.fonts.addEventListener('loadingdone', () => { lastK = ''; requestAnimationFrame(fit); }); } catch (e) {} }
+  let q = 0; APPMO.on(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; fit(); }); }, true); try { document.fonts.addEventListener('loadingdone', () => { lastK = ''; requestAnimationFrame(fit); }); } catch (e) {} }
 
 /* ===== Top bar 2.0: news card (header News button) + calendar button bottom right ===== */
 (() => {
@@ -6689,7 +6688,7 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
     if (LG && e.target.closest('nav.lybar, [data-go2], [data-f1v], [data-search]')) close(); }, true);
   /* calendar button bottom right (sports with a day / week / race strip); the news card stays only on the home of the sport it was opened on */
   const fab = () => { if (LG && (state.league === 'news' || topView() !== 'list' || lgNow() !== LG)) close(); const c = document.getElementById('nwcard'); if (c) place(c); }; /* the calendar is the Date button in the menu */
-  let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; fab(); }); }).observe(document.getElementById('app'), { childList: true, subtree: true });
+  let q = 0; APPMO.on(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; fab(); }); });
   addEventListener('resize', fab);
 })();
 /* open dropdown list (year / season / date…): the chosen item is always visible – centred, or as far as the list goes; a re-render of an already open list keeps its scroll */
@@ -6715,7 +6714,7 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
     a.style.setProperty('--nth', (100 - dh) + 'px'); over = de.scrollHeight - window.innerHeight;
     if (over > 0) a.style.setProperty('--hpb', Math.max(2, 22 - over) + 'px'); };
   const ask = () => { if (!q) q = requestAnimationFrame(fit); };
-  try { new MutationObserver(ask).observe(document.getElementById('app'), { childList: true, subtree: true }); } catch (e) {}
+  APPMO.on(ask);
   addEventListener('resize', ask); addEventListener('orientationchange', ask);
   try { document.fonts && document.fonts.ready.then(ask); } catch (e) {}
   ask();
