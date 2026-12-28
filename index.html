@@ -2024,7 +2024,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V2.0';
+const APP_V = 'V2.1';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -5502,7 +5502,8 @@ function renderLeaders() {
   if (!D || v.srtBusy) body = msg(v.err || 'Loading…');
   else {
     const num = x => { const n = parseFloat(String(x).replace(/,/g, '')); return isNaN(n) ? -1e12 : n; };
-    const rows = [...D.rows].sort((a, b) => (v.asc ? 1 : -1) * (num(a.vals[v.sk]) - num(b.vals[v.sk])));
+    const noG = v.league === 'nhl' && /time\s*on\s*ice|toi/i.test(String(v.cat) + ' ' + (v.title || '')); /* time on ice: skaters only (a goalie plays the whole game) */
+    const rows = [...D.rows].filter(r => !noG || !(r.a && r.a.position && r.a.position.abbreviation === 'G')).sort((a, b) => (v.asc ? 1 : -1) * (num(a.vals[v.sk]) - num(b.vals[v.sk])));
     const w = l => String(l).length > 4 ? 56 : 46;
     const tw = 170 + D.cols.reduce((a, c) => a + w(c.label), 0);
     const trs = rows.map((r, i) => {
