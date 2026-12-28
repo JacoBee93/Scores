@@ -1717,6 +1717,8 @@ html body header .nwseg.seg.pseg > button.on::after{display:block !important;con
 #mstrip{padding-bottom:6px}
 #mstrip .mo{font-size:17px}
 #mstrip + .blk{margin-top:5px}
+
+.tw{-webkit-transform:translateZ(0);transform:translateZ(0)}
 </style>
 </head>
 <body>
@@ -4289,6 +4291,7 @@ function renderTeam() {
   const body0 = !t.done || (t.tab === 'tstats' && t.coreL) ? msg('Loading…') : (t.tab === 'roster' || t.tab === 'news') ? teamInfoHTML(t) : t.tab === 'sched' ? scheduleHTML(t) : t.tab === 'tstats' ? teamTabStatsHTML(t) : t.tab === 'inj' ? teamInjHTML(t) : teamStatsHTML(t);
   const body = (t.done || t.swap) && (t.tab === 'stats' || t.tab === 'tstats') ? sseg + body0 : body0;
   if (!t.done && !t.swap) { pgLoading(t.err ? `<div class="msg">${esc(t.err)}</div>` : ''); return; } /* one loading screen, no header that fills in later */
+  const oldMs = document.getElementById('mstrip'), msKeep = oldMs ? oldMs.scrollLeft : 0;
   $app.innerHTML = `
     <header class="d"><div class="tabs">${HDR_BHR}<span class="grow"></span>${(t.tab === 'stats' || t.tab === 'tstats') && (t.poHas || t.stype === 3) ? `<button class="tpo${t.stype === 3 ? ' on' : ''}" data-tpo="1"><span class="pl">Playoffs</span></button>` : ''}${(() => { const Y = brYears(t.league), y = t.sy || Y[0], ty = t.stype || 2, yl = yy => t.league === 'nfl' ? yy + '-' + String(yy + 1).slice(2) : (yy - 1) + '-' + String(yy).slice(2), lab = (yy, tt) => yl(yy);
       const pk = 'po/' + t.league + '/' + t.id, PM = YHAS[pk] || {}, opts = []; Y.forEach(x => { opts.push([x, 2]); });
@@ -4300,7 +4303,7 @@ function renderTeam() {
       <div class="pane t">${body}</div></main>`;
   if (!t._shown && imgGate(t, $app.innerHTML, () => state.team === t && topView() === 'team')) { pgLoading(); return; } t._shown = 1; /* (not painted yet) the header logo and the schedule / roster logos first */
   const ms = document.getElementById('mstrip'), on = ms && ms.querySelector('.on');
-  if (on) ms.scrollLeft = on.offsetLeft - (ms.clientWidth - on.offsetWidth) / 2;
+  if (on) { const key = t.id + '|' + on.dataset.month; if (t._msK !== key) { ms.scrollLeft = on.offsetLeft - (ms.clientWidth - on.offsetWidth) / 2; t._msK = key; } else ms.scrollLeft = msKeep; } /* centred once per chosen month; a later re-render keeps wherever the finger left the strip */
 }
 const ROS_ORD = { nfl: ['QB','RB','FB','WR','TE','OT','T','OL','G','OG','C','DE','DT','NT','DL','EDGE','LB','OLB','ILB','MLB','CB','S','FS','SS','DB','PK','K','P','LS'], nba: ['PG','SG','G','SF','F','PF','C'], nhl: ['C','LW','RW','F','W','D','G'] };
 const ROS_GRP = { nfl: [['Offense', /^(QB|RB|FB|WR|TE|OT|T|OL|G|OG|C)$/], ['Defense', /^(DE|DT|NT|DL|EDGE|LB|OLB|ILB|MLB|CB|S|FS|SS|DB)$/], ['Special Teams', /^(PK|K|P|LS)$/]], nhl: [['Forwards', /^(C|LW|RW|F|W)$/], ['Defense', /^D$/], ['Goalies', /^G$/]] };
