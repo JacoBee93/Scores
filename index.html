@@ -50,8 +50,8 @@ html,body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-w
 input,textarea{-webkit-user-select:text;user-select:text;font-size:17px !important}
 html,body{margin:0;background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:17px}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
-header{padding:calc(env(safe-area-inset-top) + 38px) 16px 6px}
-header.d{padding:calc(env(safe-area-inset-top) + 30px) 12px 7px}
+header{padding:calc(env(safe-area-inset-top) + 22px) 16px 6px}
+header.d{padding:calc(env(safe-area-inset-top) + 14px) 12px 7px}
 .tabs{display:flex;gap:8px;align-items:center}
 
 
@@ -928,14 +928,14 @@ body{background:#000 !important}
 .ybtn.ld{opacity:.45;pointer-events:none}
 .phero.ld > *{visibility:hidden}
 .stkw .phero{position:static}
-.stkw .d2bg{display:block;position:absolute;z-index:0;right:101px;top:calc(env(safe-area-inset-top) + 4px);width:176px;height:176px;opacity:.2;pointer-events:none;filter:saturate(1.2)}
+.stkw .d2bg{display:block;position:absolute;z-index:0;right:101px;top:calc(env(safe-area-inset-top) - 12px);width:176px;height:176px;opacity:.2;pointer-events:none;filter:saturate(1.2)}
 .stkw .phero > :not(.d2bg){position:relative;z-index:1}
 .stkw .d2bg img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%}
 .stkw .phero.pp .hs{width:200px;height:146px;border-radius:0;background:none;object-fit:cover;object-position:top;-webkit-mask-image:linear-gradient(180deg,#000 86%,transparent);mask-image:linear-gradient(180deg,#000 86%,transparent);margin:-30px -18px -16px 0}
 .stkw.det .phero.pp .hs{width:140px;height:118px;margin:-20px -30px 0 0}
 .stkw.v-team .phero > .grow{padding-left:20px}
 .stkw.v-player .d2bg{pointer-events:auto;cursor:pointer}
-.stkw.v-player .d2bg[data-lglogo]{pointer-events:none;cursor:default;width:130px;height:130px;top:calc(env(safe-area-inset-top) + 27px);right:124px}
+.stkw.v-player .d2bg[data-lglogo]{pointer-events:none;cursor:default;width:130px;height:130px;top:calc(env(safe-area-inset-top) + 11px);right:124px}
 .stkw.v-player .phw{pointer-events:none;filter:drop-shadow(0 0 14px rgba(0,0,0,.75)) drop-shadow(0 0 4px rgba(0,0,0,.5))}
 .stkw.det.v-team,.stkw.det.v-player{background-size:100% calc(100% - 10px);background-repeat:no-repeat}
 .stkw.fx0{position:fixed;left:0;right:0;top:-2px;border-top:2px solid var(--pbg,#000);box-shadow:0 -40px 0 var(--pbg,#000)}
@@ -1121,7 +1121,7 @@ td.n .slg{vertical-align:calc(var(--capc) - 10px);position:relative;top:1.5px}
 
 /* ===== alternative home layouts ===== */
 .lpm button.lyf{border-top:6px solid #0e0e10}
-header.lyc{padding-top:calc(env(safe-area-inset-top) + 30px)}
+header.lyc{padding-top:calc(env(safe-area-inset-top) + 14px)}
 .lybar{height:56px;border-radius:18px;background:var(--card);display:flex}
 .lybar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mut);font-family:var(--num)}
 
@@ -1426,7 +1426,7 @@ header .hwk.hsc:has(.dy[data-date]){-webkit-mask-image:linear-gradient(90deg,tra
 /* New A: the game page header gets the same away → home colouring as the home card */
 .hero.hnA{background:linear-gradient(115deg,color-mix(in srgb,var(--ca) 72%,#000) 0%,var(--card) 47%,var(--card) 53%,color-mix(in srgb,var(--ch) 72%,#000) 100%) !important}
 /* ===== New A: header as a tinted card (H1) ===== */
-header.lyc.hdA{position:relative;margin:calc(env(safe-area-inset-top) + 22px) 16px 12px !important;width:calc(100% - 32px) !important;max-width:none !important;box-sizing:border-box;padding:14px 10px 8px !important;border-radius:22px;overflow:clip;background:linear-gradient(160deg,color-mix(in srgb,var(--lc) 72%,#000),var(--card) 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+header.lyc.hdA{position:relative;margin:calc(env(safe-area-inset-top) + 6px) 16px 12px !important;width:calc(100% - 32px) !important;max-width:none !important;box-sizing:border-box;padding:14px 10px 8px !important;border-radius:22px;overflow:clip;background:linear-gradient(160deg,color-mix(in srgb,var(--lc) 72%,#000),var(--card) 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 header.lyc.hdA:has(.ylist){overflow:visible}
 header.hdA .hwm{position:absolute;right:-6px;top:-6px;white-space:nowrap;font-family:var(--num);font-style:normal;font-size:64px;font-weight:800;line-height:1;color:rgba(255,255,255,.04);pointer-events:none}
 header.hdA .hBt{position:relative;padding:0 6px}
@@ -2024,7 +2024,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V3.1';
+const APP_V = 'V3.3';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;

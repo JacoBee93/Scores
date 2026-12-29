@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#000000">
 <title>Test návratu</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;background:#000;color:#fff;font:15px -apple-system,system-ui,sans-serif}
+*{box-sizing:border-box;overflow-anchor:none}html,body{margin:0;background:#000;color:#fff;font:15px -apple-system,system-ui,sans-serif}
 body{padding:env(safe-area-inset-top) 12px 90px}
 h1{font-size:20px;margin:14px 0 6px}
 .modes{display:flex;gap:6px;margin:8px 0}
@@ -31,8 +31,8 @@ const host=document.getElementById('host');
 let mode=sessionStorage.getItem('tbm')||'A';
 const NAMES=['L. Doncic','V. Wembanyama','S. Gilgeous-Alexander','S. Barnes','J. Tatum','C. Flagg','G. Antetokounmpo','D. Booker','J. Murray','J. Brunson','A. Reaves','D. Mitchell','B. Podziemski','F. Wagner','T. Maxey','A. Davis','N. Jokic','A. Sengun','Z. Williamson','D. Avdija'];
 function listHTML(){
- let h='<h1>Seznam</h1><div class="modes">'+['A','B','C','D'].map(m=>`<button data-m="${m}" class="${m===mode?'on':''}">${m}</button>`).join('')+'</div>'+
- '<div class="note"><b>A</b> = stránka se při návratu vrací do dokumentu (jako teď)<br><b>B</b> = stránka zůstává v dokumentu, skrytá display:none<br><b>C</b> = stránka zůstává vykreslená, jen odsunutá mimo obrazovku<br><b>D</b> = seznam se vůbec nehýbe ani neposouvá, detail je přes něj jako vrstva (vlastní scroll)<br>Ťukni na řádek → detail → swipe zpět.</div>'+
+ let h='<h1>Seznam</h1><div class="modes">'+['A','B','C','D','G'].map(m=>`<button data-m="${m}" class="${m===mode?'on':''}">${m}</button>`).join('')+'</div>'+
+ '<div class="note"><b>A</b> = stránka se při návratu vrací do dokumentu (jako teď)<br><b>B</b> = stránka zůstává v dokumentu, skrytá display:none<br><b>C</b> = stránka zůstává vykreslená, jen odsunutá mimo obrazovku<br><b>D</b> = seznam se vůbec nehýbe ani neposouvá, detail je přes něj jako vrstva (vlastní scroll)<br><b>G</b> = jako A, ale stránka se nejdřív odroluje na původní místo a až potom se vrátí obsah (okno se při výměně už nehýbe)<br>Ťukni na řádek → detail → swipe zpět.</div>'+
  '<div class="card"><div class="tw"><table><thead><tr><th class="n">NAME</th>'+[...Array(14)].map((_,k)=>`<th>C${k}</th>`).join('')+'</tr></thead><tbody>';
  for(let i=0;i<70;i++){h+=`<tr data-i="${i}"><td class="n">${i+1} ${NAMES[i%NAMES.length]}</td>`+[...Array(14)].map((_,k)=>`<td>${((i*13+k*7)%50)}.${k}</td>`).join('')+'</tr>';}
  return h+'</tbody></table></div></div>';
@@ -46,8 +46,9 @@ function show(el){el.classList.remove('hid','off');}
 function init(){host.innerHTML='';P.list=mk('L',listHTML());host.appendChild(P.list);P.det=null;snap=null;curKey='list';
  const tw=P.list.querySelector('.tw');tw.scrollLeft=120;}
 function go(i){
- const s=saveState(P.list);snap=s;
- if(mode==='A'){const f=document.createDocumentFragment();while(P.list.firstChild)f.appendChild(P.list.firstChild);P._frag=f;}
+ document.body.style.minHeight='';
+ const s=saveState(P.list);s.hh=document.documentElement.scrollHeight;snap=s;
+ if(mode==='A'||mode==='G'){const f=document.createDocumentFragment();while(P.list.firstChild)f.appendChild(P.list.firstChild);P._frag=f;}
  else if(mode==='B'){P.list.classList.add('hid');}
  else if(mode==='C'){P.list.classList.add('off');}
  P.det=mk(mode==='D'?'D ovl':'D',detHTML(i));host.appendChild(P.det);if(mode!=='D')scrollTo(0,0);curKey='det';
@@ -55,8 +56,9 @@ function go(i){
 function back(){
  if(P.det){P.det.remove();P.det=null;}
  if(mode==='A'){P.list.innerHTML='';P.list.appendChild(P._frag);}
+ else if(mode==='G'){document.body.style.minHeight=snap.hh+'px';scrollTo(0,snap.y);P.list.innerHTML='';P.list.appendChild(P._frag);}
  else if(mode!=='D'){show(P.list);}
- if(mode!=='D')restoreState(P.list,snap);curKey='list';
+ if(mode!=='D'&&mode!=='G')restoreState(P.list,snap);else if(mode==='G'){const tw=P.list.querySelector('.tw');if(tw)tw.scrollLeft=snap.l;}curKey='list';
 }
 host.addEventListener('click',e=>{
  const m=e.target.closest('[data-m]');if(m){mode=m.dataset.m;sessionStorage.setItem('tbm',mode);init();return;}
