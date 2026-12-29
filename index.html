@@ -139,11 +139,11 @@ main{padding:6px 16px 0}
 .hero{background:var(--card);position:relative}
 .hero > .srs{position:absolute;left:0;right:0;top:0;text-align:center;white-space:nowrap;font-size:11px;font-weight:500;color:var(--mut);pointer-events:none;visibility:hidden}
 .hero > .srs.ok{visibility:visible}
-.appc .hero.hu.hw{grid-template-rows:42px;padding:16px 0 34px !important}
-.appc .hero.hu.hw > .t{top:0}
-.appc .hero.hu.hw > .wk,.appc .hero.hu.hw > .srs{font-size:11px !important;line-height:13px !important;min-height:0 !important}
-.appc .hero.hu.hw > .s{position:relative;top:9px}
-.appc .hero.hu.hw > .m{top:10.5px}
+#app .hero.hu.hw{grid-template-rows:42px;padding:16px 0 34px !important}
+#app .hero.hu.hw > .t{top:0}
+#app .hero.hu.hw > .wk,#app .hero.hu.hw > .srs{font-size:11px !important;line-height:13px !important;min-height:0 !important}
+#app .hero.hu.hw > .s{position:relative;top:9px}
+#app .hero.hu.hw > .m{top:10.5px}
 .hero.hu.hw > .wk{position:absolute !important;left:0;right:0;top:0 !important;margin:0 !important;padding:0 !important;visibility:hidden}
 .hero.hu.hw > .wk.ok{visibility:visible}
 .hero .m span{color:#fff}
@@ -237,10 +237,10 @@ main{padding:6px 16px 0}
 .h2r .h2s{display:grid !important;grid-template-columns:1fr auto 1fr;align-items:baseline}.h2r .h2s > :first-child{text-align:right}.h2r .h2s > :last-child{text-align:left}
 .l5r .rs2 b{font-weight:700}.l5r .rs2 i{font-style:normal;color:var(--mut)}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:none;touch-action:pan-x pan-y}
-.appc{overflow-x:hidden;overflow-x:clip}
-.appc.lst{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
-.appc.lst > main{flex:none}
-.appc.lst > .hpw{margin-top:auto;padding-top:0}
+#app{overflow-x:hidden;overflow-x:clip}
+#app.lst{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+#app.lst > main{flex:none}
+#app.lst > .hpw{margin-top:auto;padding-top:0}
 table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap}
 th{color:#fff;font-weight:700;font-size:11px;text-align:center;padding:10px 5px 12px;border-bottom:1px solid #282829}
 th.n{text-align:left;font-family:var(--wide);font-stretch:112%;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding-left:0;position:sticky;left:0;background:var(--card)}
@@ -397,19 +397,14 @@ details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 header [data-refresh]{display:none !important}
 #fhome{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:120;width:96px;height:36px;border-radius:18px;background:rgba(58,58,60,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.45)}
 #fhome[hidden]{display:none}
-/* 4.0: every page has its own scroller and stays where it is under the next one — a page you go back to is never moved or repainted */
-html,body{overflow:hidden !important;height:100%}
-#pages{position:fixed;inset:0}
-.pg{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;background:var(--bg);z-index:1;scrollbar-width:none}
-.pg::-webkit-scrollbar{display:none;width:0;height:0}
 #lcnav{display:none}
-html.lowc #lcnav:not(.hid){display:flex;position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom), 12px) + 4px);height:58px;border-radius:999px;padding:0 8px;background:rgba(36,36,40,.2);backdrop-filter:blur(10px) saturate(170%);-webkit-backdrop-filter:blur(10px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 .5px rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.6)}
+html.lowc:not(:has(nav.lybar)) #lcnav{display:flex;position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom), 12px) + 4px);height:58px;border-radius:999px;padding:0 8px;background:rgba(36,36,40,.2);backdrop-filter:blur(10px) saturate(170%);-webkit-backdrop-filter:blur(10px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 .5px rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.6)}
 #lcnav button{flex:none;width:58px;display:flex;align-items:center;justify-content:center;color:#fff}
 #lcnav button:active{opacity:.6}
 #lcnav.nofwd button[data-lcf]{color:var(--mut);opacity:.45;pointer-events:none}
 html.lowc header .tabs > .back,html.lowc header .tabs > .home[data-home],html.lowc header .tabs > .fwd{display:none !important}
-html.lowc .appc > .hpw,html.lowc #fhome{display:none !important}
-html.lowc .appc:not(:has(nav.lybar)){padding-bottom:calc(max(env(safe-area-inset-bottom), 12px) + 4px + 58px + 16px)}
+html.lowc #app > .hpw,html.lowc #fhome{display:none !important}
+html.lowc:not(:has(nav.lybar)) #app{padding-bottom:calc(max(env(safe-area-inset-bottom), 12px) + 4px + 58px + 16px)}
 .hpw{display:flex;justify-content:center;margin-top:-6px;padding:0 0 calc(env(safe-area-inset-bottom) + 22px)}
 .hpill{min-width:130px;height:40px;border-radius:12px;background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07);color:#fff;font-weight:700;font-size:15px;letter-spacing:.3px;padding:0 22px}
 .hpill:active{opacity:.6}
@@ -964,7 +959,7 @@ header.d + main{padding-top:0}
 html.one,html.one body{overflow:hidden;height:100%}
 html.lock1 body{touch-action:none}
 html.lock1 .tw,html.lock1 .strip,html.lock1 .mstrip{touch-action:pan-x}
-html.one .appc.lst,html.one body{min-height:0}
+html.one #app.lst,html.one body{min-height:0}
 html,body{-webkit-tap-highlight-color:transparent;overflow-anchor:none}
 .stkw .hero{padding:16px 0}
 .stkw .hero .s{font-size:44px !important}
@@ -1013,7 +1008,7 @@ html,body{-webkit-tap-highlight-color:transparent;overflow-anchor:none}
 .gl2 .glr small{position:relative;top:1px}
 
 .f1list{padding-bottom:0}
-.appc:has(> main.f1list) > .hpw{margin-top:0}
+#app:has(> main.f1list) > .hpw{margin-top:0}
 .f1card{display:flex;align-items:stretch;gap:10px;height:112px;box-sizing:border-box;padding:12px 16px;overflow:hidden}
 .f1fl{display:inline-block;width:38px;height:38px;border-radius:50%;overflow:hidden;background:#282829;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);position:relative;flex:none;vertical-align:middle}
 .f1fl img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
@@ -1144,12 +1139,12 @@ header.lyc{padding-top:calc(env(safe-area-inset-top) + 14px)}
 
 
 /* the list ends above the bar with the same gap as between cards (the last card's 10px margin) */
-.appc:has(nav.lybar){padding-bottom:calc(max(env(safe-area-inset-bottom), 12px) + 20px + 56px)}
+html:has(.lybar) #app{padding-bottom:calc(max(env(safe-area-inset-bottom), 12px) + 20px + 56px)}
 
-.appc:has(nav.lybar.bm2){padding-bottom:calc(max(env(safe-area-inset-bottom), 12px) + 4px + 58px)}
-.appc:has(nav.lybar) > .hpw{padding:0;margin:0}
+html:has(.lybar.bm2) #app{padding-bottom:calc(max(env(safe-area-inset-bottom), 12px) + 4px + 58px)}
+html:has(.lybar) #app > .hpw{padding:0;margin:0}
 /* C2: the bottom bar already takes you 'home' (tap the league) → no Home pill on the list */
-.appc:has(nav.lybar) > .hpw .hpill{display:none} /* red dot centred on the capitals */
+html:has(.lybar) #app > .hpw .hpill{display:none} /* red dot centred on the capitals */
 header.lyc .strip{margin-top:12px}
 
 /* glossy top edge (as on the bottom bar) on cards, panes and buttons – both layouts, classic design */
@@ -1177,7 +1172,7 @@ header.lyc .strip{margin-top:12px}
 /* Menu 3 – docked full-width tab bar */
 .lybar.bm3{left:0;right:0;bottom:0;height:auto;border-radius:0;padding:7px 6px calc(max(env(safe-area-inset-bottom), 10px) + 4px);background:rgba(16,16,18,.3);-webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);box-shadow:none;border-top:.5px solid rgba(255,255,255,.14)}
 .lybar.bm3 button{padding:3px 0}
-.appc:has(nav.lybar.bm3){padding-bottom:calc(max(env(safe-area-inset-bottom), 10px) + 57px)}
+html:has(.lybar.bm3) #app{padding-bottom:calc(max(env(safe-area-inset-bottom), 10px) + 57px)}
 
 /* game cards: status (Final / time / live clock) in its own column on the right, behind a thin divider */
 .card[data-game]{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:0;padding:9px 0 9px 16px}
@@ -1549,7 +1544,7 @@ html.f12x .f1big .kv.k2 small{width:76px}html.f12x .f1big .kv.k2 span{margin-lef
 html.f12x .f1big .kv.k2 small{line-height:1.05}html.f12x .f1big .kv.k2 small em{display:block;font-style:normal;font-size:11px;font-weight:600;letter-spacing:.5px;color:rgba(255,255,255,.4)}html.f12x .f1big .kv.k2 .r{height:34px !important}
 /* race page: a bigger FL tag, tappable; its bubble */
 .f2r .n b .fl{font-size:13px !important;line-height:19px !important;padding:0 7px !important;border-radius:6px !important;cursor:pointer;vertical-align:.1em !important}
-#flpop{position:fixed;z-index:60;background:#2a2a2d;border-radius:12px;padding:8px 12px;font-family:var(--num);box-shadow:0 8px 20px rgba(0,0,0,.5);pointer-events:none;white-space:nowrap}
+#flpop{position:absolute;z-index:60;background:#2a2a2d;border-radius:12px;padding:8px 12px;font-family:var(--num);box-shadow:0 8px 20px rgba(0,0,0,.5);pointer-events:none;white-space:nowrap}
 #flpop small{display:block;font-size:11px;font-weight:700;letter-spacing:1px;color:#c084fc}#flpop b{display:block;font-size:17px;font-weight:700;color:#fff}
 #flpop i{position:absolute;bottom:-6px;width:12px;height:12px;background:#2a2a2d;transform:rotate(45deg)}
 /* Bio → Awards: rows like the career history, a trophy instead of the team logo */
@@ -1669,7 +1664,7 @@ html.tbx header .hBt b:empty::before{content:'\00a0'} /* loading (NFL before its
 html.tbx.tbxf header .hBt b{font-size:var(--tbxFs) !important}
 html.tbx header .f1yb{padding:0 !important;margin:0 !important;border:0;background:none} /* F1 title starts where the other sports titles start */
 html.tbx header .hBt > .f1ys{margin-left:0 !important}
-.appc:has(> main.pgld) > .hpw{display:none} /* game page still loading: no Home pill yet (it comes with the rest) */
+#app:has(> main.pgld) > .hpw{display:none} /* game page still loading: no Home pill yet (it comes with the rest) */
 /* loading: the spinner appears at once, without a fade, so a re-draw while loading doesn't blink */
 .msg.ld{animation:none !important}
 em.fl.pen{background:#e5484d}
@@ -1697,7 +1692,7 @@ em.fl.pen + em.fl{margin-left:6px}
 .nti .nm.pn2 .nn{font-style:normal;min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nti .nm.pn2 > span{flex:0 0 auto;white-space:pre;margin-left:4px}
 .nti{height:var(--nth,100px)}
-.appc[style*="--hpb"] > .hpw{padding-bottom:calc(env(safe-area-inset-bottom) + var(--hpb))}
+#app[style*="--hpb"] > .hpw{padding-bottom:calc(env(safe-area-inset-bottom) + var(--hpb))}
 
 .nfx .tot2l{width:30px;height:20px;margin-left:-1px;gap:0;display:inline-block;overflow:hidden;line-height:20px;text-align:center;vertical-align:calc(var(--capc) - 10px);position:relative;top:.5px}
 .nfx .tot2l .tot2{display:inline;line-height:20px;letter-spacing:0}
@@ -1730,25 +1725,13 @@ html body header .nwseg.seg.pseg > button.on::after{display:block !important;con
 #mstrip + .blk{margin-top:5px}
 
 
-.tw.nostk td.n,.tw.nostk th.n{position:static !important;box-shadow:none !important}#bkcov{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .16s}#bkcov .msg{margin:0}#lpmenu .appv,.appv{text-align:center;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--mut,#8e8e93);padding:2px 0 6px}html .seg.sseg4{display:flex !important;justify-content:space-evenly !important}html .seg.sseg4 > button{margin:0 !important;max-width:none}.appc.twwait .tw{visibility:hidden}</style>
+.tw.nostk td.n,.tw.nostk th.n{position:static !important;box-shadow:none !important}#bkcov{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .16s}#bkcov .msg{margin:0}#lpmenu .appv,.appv{text-align:center;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--mut,#8e8e93);padding:2px 0 6px}html .seg.sseg4{display:flex !important;justify-content:space-evenly !important}html .seg.sseg4 > button{margin:0 !important;max-width:none}#app.twwait .tw{visibility:hidden}</style>
 </head>
 <body>
-<div id="pages"><div class="pg"><div id="app" class="appc"></div></div></div>
+<div id="app"></div>
 
-<script>/* 4.0 pages: the window never scrolls; every page is its own scroller (.pg) — window.scrollTo / scrollY / scrollHeight and page queries act on the page on top */
-const PGS = { cur: document.querySelector('#pages > .pg') };
-{ const _st = window.scrollTo.bind(window); window.scrollTo = function (a, b) { const p = PGS.cur; if (!p) return _st(a, b); if (a && typeof a === 'object') p.scrollTo(a); else p.scrollTop = +b || 0; };
-  try { Object.defineProperty(window, 'scrollY', { configurable: true, get() { return PGS.cur ? PGS.cur.scrollTop : 0; } }); } catch (e) {}
-  try { const g = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollHeight').get, de = document.documentElement; Object.defineProperty(de, 'scrollHeight', { configurable: true, get() { return PGS.cur ? PGS.cur.scrollHeight : g.call(de); } }); } catch (e) {}
-  const low = e => { const p = e && e.closest && e.closest('.pg'); return !!p && p !== PGS.cur; };
-  const _gi = Document.prototype.getElementById, _q = Document.prototype.querySelector, _qa = Document.prototype.querySelectorAll;
-  document.getElementById = function (id) { const p = PGS.cur; if (p) { try { const e = p.querySelector('#' + CSS.escape(id)); if (e) return e; } catch (er) {} } const e = _gi.call(document, id); if (!e || !low(e)) return e; const all = _qa.call(document, '[id="' + String(id).replace(/"/g, '\\"') + '"]'); for (const x of all) if (!low(x)) return x; return null; };
-  document.querySelector = function (sel) { const p = PGS.cur; if (p) { const e = p.querySelector(sel); if (e) return e; } const e = _q.call(document, sel); if (!e || !low(e)) return e; for (const x of _qa.call(document, sel)) if (!low(x)) return x; return null; };
-  document.querySelectorAll = function (sel) { const r = _qa.call(document, sel); if (!_q.call(document, '#pages > .pg + .pg')) return r; return [...r].filter(x => !low(x)); }; }
-function pgHook(pg) { pg.addEventListener('scroll', () => { if (pg === PGS.cur) window.dispatchEvent(new Event('scroll')); }, { passive: true }); }
-pgHook(PGS.cur);
-/* touch started inside something that scrolls on its own (vertical) → not a pull-to-refresh */
-function ptrInScroll(t) { for (let el = t; el && el !== document.body && el.nodeType === 1 && !el.classList.contains('pg'); el = el.parentElement) { if (el.scrollHeight > el.clientHeight + 2) { const o = getComputedStyle(el).overflowY; if (o === 'auto' || o === 'scroll') return true; } } return false; }
+<script>/* touch started inside something that scrolls on its own (vertical) → not a pull-to-refresh */
+function ptrInScroll(t) { for (let el = t; el && el !== document.body && el.nodeType === 1; el = el.parentElement) { if (el.scrollHeight > el.clientHeight + 2) { const o = getComputedStyle(el).overflowY; if (o === 'auto' || o === 'scroll') return true; } } return false; }
 
 /* Design 2.0: trim the transparent margin around a team logo so it can sit right under the status bar */
 /* logo geometry (bounding box of the opaque part) is remembered across launches, so the logo is placed right on the first paint */
@@ -1804,8 +1787,7 @@ document.getElementById('fhome').addEventListener('click', () => {
 /* Low control: back / home / forward only in a pill at the bottom (no buttons in the top bar, no Home pill under the pages) */
 try { if (localStorage.getItem('lowc') === '1') document.documentElement.classList.add('lowc'); } catch (e) {}
 document.body.insertAdjacentHTML('beforeend', '<nav id="lcnav"><button data-lcb aria-label="Back"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button data-lch aria-label="Home"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg></button><button data-lcf aria-label="Forward"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></nav>');
-function lcUpd() { const n = document.getElementById('lcnav'); if (!n) return; n.classList.toggle('nofwd', !(window._fwd || []).length); try { n.classList.toggle('hid', !!$app.querySelector('nav.lybar')); } catch (e) {} }
-try { APPMO.on(lcUpd); } catch (e) {}
+function lcUpd() { const n = document.getElementById('lcnav'); if (n) n.classList.toggle('nofwd', !(window._fwd || []).length); }
 document.getElementById('lcnav').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.preventDefault();
   if (b.hasAttribute('data-lcf')) { if ((window._fwd || []).length) history.forward(); return; }
   document.getElementById('wpov') && closeWp(); const bp = document.getElementById('brpop'); if (bp) bp.remove();
@@ -1915,7 +1897,7 @@ function twEdge(root) { (root || $app).querySelectorAll('.pane .tw > table').for
   const fw = cs.length > 1 && parseFloat(cs[0].style.width); if (fw) { cs[0].style.width = (fw + 6) + 'px'; add += 6; }
   const m = /max\(100%,\s*([\d.]+)px\)/.exec(tb.style.width || ''); if (m && add) tb.style.width = `max(100%, ${+m[1] + add}px)`; else if (add && /px$/.test(tb.style.width || '')) tb.style.width = (parseFloat(tb.style.width) + add) + 'px'; }); }
 /* ONE observer of the app container for everything that has to react to a changed page (it used to be five separate ones) */
-const APPMO = (() => { const L = []; let started = false; const start = () => { started = true; try { new MutationObserver(ms => { let ch = false; for (let i = 0; i < ms.length; i++) if (ms[i].type === 'childList') { ch = true; break; } for (let i = 0; i < L.length; i++) if (ch || L[i][1]) { try { L[i][0](); } catch (e) {} } }).observe(document.getElementById('pages') || document.body, { childList: true, subtree: true, characterData: true }); } catch (e) {} }; return { on(fn, withText) { L.push([fn, !!withText]); if (!started) start(); } }; })();
+const APPMO = (() => { const L = []; let started = false; const start = () => { started = true; try { new MutationObserver(ms => { let ch = false; for (let i = 0; i < ms.length; i++) if (ms[i].type === 'childList') { ch = true; break; } for (let i = 0; i < L.length; i++) if (ch || L[i][1]) { try { L[i][0](); } catch (e) {} } }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true, characterData: true }); } catch (e) {} }; return { on(fn, withText) { L.push([fn, !!withText]); if (!started) start(); } }; })();
 APPMO.on(() => { try { if ($app.querySelector('.pane .tw > table:not([data-edg])')) { twEdge(); tb2Fix(); twSnap(); } } catch (e) {} }); /* tables painted outside render() */
 function tb2Fix() {} /* old Tables 2.0 (two-line names) removed */
 /* a table measured while it was not laid out yet (other team / tab, fonts still loading) has no snapping → measure again on the first touch */
@@ -2060,7 +2042,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0';
+const APP_V = 'V3.7.1';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2503,8 +2485,8 @@ let _stA = 0;
 window.isSAm = () => navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
 /* (edge swipe-back gesture removed – iOS has its own) */
 function smoothTop(ms) { ms = ms || 380; const y0 = window.scrollY; cancelAnimationFrame(_stA); if (y0 < 2) { window.scrollTo(0, 0); return; }
-  $app.style.minHeight = (y0 + window.innerHeight) + 'px'; window._stAnim = 1; const t0 = performance.now();
-  const f = now => { const u = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - u, 3); window.scrollTo(0, Math.round(y0 * (1 - e))); if (u < 1) _stA = requestAnimationFrame(f); else { $app.style.minHeight = ''; window._stAnim = 0; window._scrollMem[location.hash] = window.scrollY; try { listLock(); detLock(); } catch (er) {} } }; _stA = requestAnimationFrame(f); }
+  document.body.style.minHeight = (y0 + window.innerHeight) + 'px'; window._stAnim = 1; const t0 = performance.now();
+  const f = now => { const u = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - u, 3); window.scrollTo(0, Math.round(y0 * (1 - e))); if (u < 1) _stA = requestAnimationFrame(f); else { document.body.style.minHeight = ''; window._stAnim = 0; window._scrollMem[location.hash] = window.scrollY; try { listLock(); detLock(); } catch (er) {} } }; _stA = requestAnimationFrame(f); }
 function detLock() { const v = topView(); if (window._stAnim) return; const lk = (v === 'player' && state.player && /^(ov|bio|news)$/.test(state.player.tab)) || (v === 'team' && state.team && state.team.tab === 'news') || (v === 'lv' && state.lv && state.lv.kind === 'f1drv' && !state.lv.yOpen); /* F1 driver card: fits the screen with Home → no page scroll */
   const ov = document.documentElement.scrollHeight - window.innerHeight; if ((lk && ov < (state.player && state.player.tab === 'bio' ? 40 : 120)) || (v !== 'list' && ov > 0 && ov < 24)) { window.scrollTo(0, 0); document.documentElement.classList.add('lock1'); } } /* any page that overflows by a few px only: locked, no wobble */
 function listLock() { if (topView() !== 'list' || window._stAnim) return; const m = $app.querySelector(':scope > main'), n = m ? m.querySelectorAll('[data-game]').length : 99; const ov = document.documentElement.scrollHeight - window.innerHeight; if ((n <= 4 && ov < 220) || ov < 40) { /* a list that (almost) fits: no 2-px page wobble */ window.scrollTo(0, 0); document.documentElement.classList.add('lock1'); } }
@@ -2542,7 +2524,7 @@ function render() {
     const brightOk = /^#?[0-9a-f]{6}$/i.test(String(c || '')) && hx(c)[1] > .18;
     if (ok) { const n = parseInt(String(c).replace('#', ''), 16), r = n >> 16, gg = (n >> 8) & 255, b = n & 255, L = (0.299 * r + 0.587 * gg + 0.114 * b) / 255, k = brightOk || rawAlt ? 1 : L < 0.08 ? 1.6 : Math.min(1, 0.32 / Math.max(L, .01)), f = x => Math.max(0, Math.min(255, Math.round(x * k)));
       bg = '#' + [f(r), f(gg), f(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
-    document.body.style.background = bg === '#000000' ? '' : bg; document.documentElement.style.background = bg; if (PGS.cur) PGS.cur.style.background = bg; document.documentElement.style.setProperty('--pbg', bg);
+    document.body.style.background = bg === '#000000' ? '' : bg; document.documentElement.style.background = bg; document.documentElement.style.setProperty('--pbg', bg);
     const tm = document.querySelector('meta[name="theme-color"]'); if (tm) tm.setAttribute('content', bg); })();
   if (v === 'game' && state.game && state.game.ncaa) $app.querySelectorAll('[data-player],[data-topen]').forEach(x => { x.removeAttribute('data-player'); x.removeAttribute('data-topen'); x.style.cursor = 'default'; });
   $app.classList.toggle('lst', v === 'list');
@@ -3055,7 +3037,7 @@ function showArt(a, names0, web) {
 const flPopX = () => { const p = document.getElementById('flpop'); if (p) p.remove(); };
 document.addEventListener('click', ev => { const f = ev.target.closest('[data-flt]'); if (!f) { flPopX(); return; } ev.preventDefault(); ev.stopPropagation(); if (document.getElementById('flpop')) { flPopX(); return; }
   const r = (f.querySelector('.bt') || f).getBoundingClientRect(), p = document.createElement('div'); p.id = 'flpop'; p.innerHTML = `<small>${esc(f.dataset.flh || 'FASTEST LAP')}</small><b>${esc(f.dataset.flt)}</b><i></i>`; if (f.dataset.flh) p.classList.add('aw'); document.body.appendChild(p);
-  const w = p.offsetWidth, x = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)); p.style.left = x + 'px'; p.style.top = (r.top - p.offsetHeight - 10) + 'px'; p.querySelector('i').style.left = (r.left + r.width / 2 - x - 6) + 'px'; }, true);
+  const w = p.offsetWidth, x = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)); p.style.left = x + 'px'; p.style.top = (r.top + window.scrollY - p.offsetHeight - 10) + 'px'; p.querySelector('i').style.left = (r.left + r.width / 2 - x - 6) + 'px'; }, true);
 ['touchmove', 'scroll'].forEach(t => window.addEventListener(t, flPopX, { passive: true, capture: true })); window.addEventListener('hashchange', flPopX);
 document.addEventListener('click', ev => {
   { const nl = ev.target.closest('[data-nwl]'); if (nl) { if (nl.dataset.nwl !== state.newsLg) { state.newsLg = nl.dataset.nwl; render(); window.scrollTo(0, 0); } return; } }
@@ -5495,7 +5477,7 @@ async function loadLeaders(force) {
       if (v._qbr) { for (let i = rows.length - 1; i >= 0; i--) if (rows[i].vals[qi] === '' || rows[i].vals[qi] == null) rows.splice(i, 1); v.data = { cols, rows }; v.sk = qi; v.loading = false; if (state.lv === v) render(); return; } }
     
     /* older NFL seasons: ESPN ignores the sort key for some stats (INT 2006 = sack leaders re-sorted, TFL before 2016 = random order) → the FULL list, sorted here */
-    if (v.league === 'nfl' && v.sy && String(v.sy) !== String(seasonYear('nfl')) && cg && cg !== 'goaltending' && !kq && !v.srt && !v._qbr && !/pct|percent|avg|perGame|average|rating|qbr|yardsPer/i.test(String(v.cat))) try {
+    if (v.league === 'nfl' && v.sy && String(v.sy) !== String(seasonYear('nfl')) && cg && cg !== 'goaltending' && !kq && !v._qbr && !/pct|percent|avg|perGame|average|rating|qbr|yardsPer/i.test(String(v.srt || v.cat))) try { /* also when sorted by another column (INT / TFL header tap) */
       const uf = (pg) => u.replace('isqualified=true', 'isqualified=false').replace('limit=100', 'limit=1000').replace('page=1', 'page=' + pg).replace(/&sort=[^&]*/, '');
       const j1 = await getJson(uf(1)), A = [...((j1 && j1.athletes) || [])], pc = Math.min(+((j1.pagination || {}).pages) || 1, 4);
       for (let p = 2; p <= pc; p++) { try { const jp = await getJson(uf(p)); A.push(...((jp && jp.athletes) || [])); } catch (e) {} }
@@ -5516,8 +5498,9 @@ async function loadLeaders(force) {
     v.data = { cols, rows };
     const keys = catKeys(v.cat);
     const li = leaderCol(cols, v, keys);
-    if (rows._full && li >= 0) { const nv2 = x => { const n = parseFloat(String(x == null ? '' : x).replace(/,/g, '')); return isNaN(n) ? -1e9 : n; }; rows.sort((a, b) => nv2(b.vals[li]) - nv2(a.vals[li])); rows.splice(100); } /* full list: the best 100 for this stat */
-    if (v.league === 'nfl' && v.sy && li >= 0 && rows.length && !rows.some(r => parseFloat(String(r.vals[li] == null ? '' : r.vals[li]).replace(/,/g, '')) > 0)) { v.data = null; v.err = 'ESPN has no data for this stat in this season.'; v.loading = false; if (state.lv === v && topView() === 'lv') render(); return; } /* e.g. TFL before 2016: all zeros */
+    const si = v.srt ? cols.findIndex(c => (c.ci + '.' + c.name).toLowerCase() === String(v.srt).toLowerCase()) : li; /* sorted by another column: the best 100 by THAT column */
+    if (rows._full && li >= 0) { const nv2 = x => { const n = parseFloat(String(x == null ? '' : x).replace(/,/g, '')); return isNaN(n) ? -1e9 : n; }; const k0 = si >= 0 && rows.some(r => nv2(r.vals[si]) > 0) ? si : li; rows.sort((a, b) => nv2(b.vals[k0]) - nv2(a.vals[k0]) || nv2(b.vals[li]) - nv2(a.vals[li])); rows.splice(100); } /* full list: the best 100 for this stat */
+    if (v.league === 'nfl' && v.sy && !v.srt && li >= 0 && rows.length && !rows.some(r => parseFloat(String(r.vals[li] == null ? '' : r.vals[li]).replace(/,/g, '')) > 0)) { v.data = null; v.err = 'ESPN has no data for this stat in this season.'; v.loading = false; if (state.lv === v && topView() === 'lv') render(); return; } /* e.g. TFL before 2016: all zeros */
     /* the list must be ESPN's list FOR this stat (else e.g. Penalty minutes = the top 100 scorers re-sorted, the real leader missing): wrong key → load again with the column's own key */
     if (unsorted && !v.srt && !v.srt0 && li >= 0 && cg !== 'goaltending' && !kq && !v._qbr) { const c = cols[li], key = c.ci && c.name ? c.ci + '.' + c.name : ''; if (key && key.toLowerCase() !== String(sort).toLowerCase() && !/^(gamesPlayed|games)$/.test(c.name)) { v.srt0 = key; v.data = null; v.loading = false; return loadLeaders(true); } }
     if (v.sk == null) { v.sk = li >= 0 ? li : 0; const sc = cols[v.sk] || {}; v.asc = v.asc0 = /^(avgGoalsAgainst|goalsAgainstAverage)$/i.test(sc.name || ''); }
@@ -6304,14 +6287,14 @@ function route() {
 }
 try { history.scrollRestoration = 'manual'; } catch (e) {}
 window._touchT = 0; document.addEventListener('touchstart', () => { window._touchT = Date.now(); }, { passive: true, capture: true });
-window._forceY = y => { const t0 = Date.now(), de = PGS.cur || document.documentElement, go = () => { if (window._touchT > t0) return; if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y); };
+window._forceY = y => { const t0 = Date.now(), de = document.documentElement, go = () => { if (window._touchT > t0) return; if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y); };
   de.style.overflow = 'hidden'; window.scrollTo(0, y); requestAnimationFrame(() => { de.style.overflow = ''; go(); }); setTimeout(go, 60); setTimeout(go, 200); setTimeout(go, 450); };
 window._scrollMem = {}; window._hstack = [location.hash];
 window.addEventListener('scroll', () => { if (!window._stAnim) window._scrollMem[location.hash] = window.scrollY; }, { passive: true });
 window._snap = {}; window._curH = location.hash;
 try { document.fonts.ready.then(() => { try { glDash(); } catch (e) {} try { stnFit(); } catch (e) {} }); } catch (e) {}
 window.goHome = () => { const st = window._hstack || [], d = st.length - 1;
-  const rt = d > 0 && (st[0] === '' || st[0] === '#'), sn0 = rt && window._snap[st[0]], keep = state.league === 'f1' && typeof F1 !== 'undefined' && !F1.listY && sn0 && Date.now() - sn0.t < 30 * 60e3 && sn0.pg && sn0.pg.querySelector('.f1list');
+  const rt = d > 0 && (st[0] === '' || st[0] === '#'), sn0 = rt && window._snap[st[0]], keep = state.league === 'f1' && typeof F1 !== 'undefined' && !F1.listY && sn0 && Date.now() - sn0.t < 30 * 60e3 && sn0.f && sn0.f.querySelector && sn0.f.querySelector('.f1list');
   if (keep) { F1.hOpen = false; window._f1Home = 1; setTimeout(() => { window._f1Home = 0; }, 1500); history.go(-d); return; }
   if (state.league === 'f1' && typeof F1 !== 'undefined') { F1.listY = null; F1.hOpen = false; F1.selId = null; F1.scrolled = 0; state.stripKey = null; }
   if (rt) { window._noRestore = 1; history.go(-d); return; }
@@ -6319,31 +6302,22 @@ window.goHome = () => { const st = window._hstack || [], d = st.length - 1;
   if (location.hash && location.hash !== '#') { window._noRestore = 1; window._repl = 1; location.replace(location.href.split('#')[0] + '#'); } render(); window.scrollTo(0, 0); };
 const snapVK = () => { try { return viewKey() + '|' + (state.lv ? lvKey(state.lv) + (state.lv.tm || '') : '') + '|' + (state.team ? (state.team.sy || '') + (state.team.stype || '') + state.team.tab : '') + '|' + (state.player ? state.player.tab : '') + '|' + (state.game ? state.game.tab : '') + '|' + (state.league || ''); } catch (e) { return ''; } };
 const snapBg = () => ({ h: document.documentElement.style.background, b: document.body.style.background, p: document.documentElement.style.getPropertyValue('--pbg'), t: (document.querySelector('meta[name="theme-color"]') || {}).content });
-const dropSnap = x => { const o = window._snap[x]; if (o) { if (o.pg && o.pg !== PGS.cur) o.pg.remove(); delete window._snap[x]; } };
 window.addEventListener('hashchange', () => { const h = location.hash, st = window._hstack, prev = window._curH; window._curH = h; window._restoreKey = null;
   const ap = document.getElementById('artpop'); if (ap) ap.remove();
-  if (window._repl) { window._repl = 0; window._noRestore = 0; dropSnap(prev); st[st.length - 1] = h; window._backH = null; window._backY = 0; return; }
+  if (window._repl) { window._repl = 0; window._noRestore = 0; delete window._snap[prev]; st[st.length - 1] = h; window._backH = null; window._backY = 0; return; }
   const bi = st.length > 1 ? st.lastIndexOf(h, st.length - 2) : -1; const noR = window._noRestore; window._noRestore = 0;
   window._fwd = window._fwd || []; if (bi >= 0) { if (bi === st.length - 2) window._fwd.unshift(prev); else window._fwd = []; } else if (window._fwd[0] === h) window._fwd.shift(); else window._fwd = []; /* pages you went back from: the forward arrow */ setTimeout(() => { try { fwdBtn(); } catch (er) {} }, 0);
-  if (bi >= 0) { const sn0 = window._snap[h]; delete window._snap[h]; st.splice(bi + 1).forEach(x => { if (x !== h) dropSnap(x); }); window._backY = window._scrollMem[h] || 0; window._backT = Date.now(); window._backH = h;
-    const sn = !noR && sn0 && sn0.pg && sn0.pg.isConnected && Date.now() - sn0.t < 30 * 60e3 ? sn0 : null;
-    if (!sn) { if (sn0 && sn0.pg && sn0.pg !== PGS.cur) sn0.pg.remove(); if (noR) window._backY = 0; return; } /* no kept page: the page on top shows it again (route → render) */
-    /* the kept page is still there, untouched, under the one on top: the top one just goes away — nothing is moved, scrolled or repainted */
-    const old = PGS.cur; pgAct(sn.pg); if (old && old !== sn.pg) old.remove(); [...document.querySelectorAll('#pages > .pg')].forEach(p => { if (p !== sn.pg && !Object.values(window._snap).some(o => o.pg === p)) p.remove(); });
-    $app.style.transition = ''; $app.style.transform = '';
-    if (window._f1Home) { window._f1Home = 0; try { if (state.league === 'f1' && F1.curId) { F1.selId = F1.curId; $app.querySelectorAll('.strip .dy').forEach(x => x.classList.toggle('on', x.dataset.f1go === F1.curId)); f1CenterStrip(false); const c = document.getElementById('f1c' + F1.curId), f = $app.querySelector('.f1list > .f1card'); if (c && f) { sn.pg.scrollTop = 0; window._scrollMem[h] = 0; } } } catch (e) {} }
-    const bg = sn.bg; document.documentElement.style.background = bg.h; document.body.style.background = bg.b; document.documentElement.style.setProperty('--pbg', bg.p); const tm = document.querySelector('meta[name="theme-color"]'); if (tm && bg.t) tm.setAttribute('content', bg.t); document.documentElement.classList.remove('lock1');
-    window._restoreKey = h; window._restoreY = sn.pg.scrollTop; window._restoreVK = sn.vk; window._scrollMem[h] = sn.pg.scrollTop;
-    setTimeout(() => { if (location.hash === h && PGS.cur === sn.pg && (!$app.firstElementChild || !$app.querySelector('main'))) { window._restoreKey = null; state.lastView = null; render(); } }, 80);
+  if (bi >= 0) { st.splice(bi + 1).forEach(x => { if (x !== h) delete window._snap[x]; }); delete window._snap[prev]; window._backY = window._scrollMem[h] || 0; window._backT = Date.now(); window._backH = h;
+    const sn = noR ? null : window._snap[h]; delete window._snap[h]; if (noR) window._backY = 0;
+    { const u = document.getElementById('under'); if (u) { if (sn && sn.f) [...u.childNodes].forEach(n => { if (!(n.classList && n.classList.contains('undim'))) sn.f.appendChild(n); }); u.remove(); } }
+    if (sn && Date.now() - sn.t < 30 * 60e3) { $app.style.transition = ''; $app.style.transform = ''; $app.innerHTML = ''; $app.appendChild(sn.f); (sn.sl || []).forEach(([x, l, tp]) => { if (x.classList && x.classList.contains('tw')) { const ss0 = x.style.scrollSnapType; x.style.scrollSnapType = 'none'; x.scrollLeft = l; requestAnimationFrame(() => { if (x.isConnected) { x.scrollLeft = l; requestAnimationFrame(() => { if (x.isConnected) x.scrollLeft = l; }); } }); x.addEventListener('touchstart', () => { x.style.scrollSnapType = ss0; }, { once: true, passive: true }); } else { x.scrollLeft = l; } x.scrollTop = tp; }); $app.className = sn.cls; try { if ($app.querySelector('.tw') && Date.now() - (window._tapBack || 0) < 1500 && !document.getElementById('bkcov')) { const cv = document.createElement('div'); cv.id = 'bkcov'; cv.innerHTML = msg('Loading…'); document.body.appendChild(cv); setTimeout(() => { cv.style.opacity = '0'; setTimeout(() => cv.remove(), 160); }, Date.now() - (window._tapBack || 0) < 1500 ? 320 : 800); /* a swipe: the system animation still runs when the page is swapped, so the cover must outlast it */ } } catch (e) {} /* a short Loading cover hides the one-frame repaint glitch of the tables after a swipe back */ try { if ($app.querySelector('.tw')) { $app.classList.add('twwait'); const tws2 = [...$app.querySelectorAll('.tw')]; const poke = () => tws2.forEach(x => { if (!x.isConnected) return; const d = x.style.display; x.style.display = 'none'; void x.offsetHeight; x.style.display = d; const l = x.scrollLeft; if (l > 0) { x.scrollLeft = l - 1; x.scrollLeft = l; } }); let done = 0; const go = () => { if (done) return; done = 1; poke(); $app.classList.remove('twwait'); }; poke(); requestAnimationFrame(() => { poke(); requestAnimationFrame(() => setTimeout(go, 110)); }); setTimeout(go, 450); } } catch (e) {} /* tables fade in after the page is put back: iOS paints the sticky columns wrong in the first frames */ try { [...$app.querySelectorAll('.tw')].forEach(x => { if (x.scrollLeft > 0) return; x.classList.add('nostk'); const off = () => { x.classList.remove('nostk'); x.removeEventListener('touchstart', off); x.removeEventListener('scroll', off); }; x.addEventListener('touchstart', off, { passive: true }); x.addEventListener('scroll', off, { passive: true }); }); } catch (e) {} /* sticky name cells repaint after the page is put back */ if (window._f1Home) { window._f1Home = 0; try { if (state.league === 'f1' && F1.curId) { F1.selId = F1.curId; $app.querySelectorAll('.strip .dy').forEach(x => x.classList.toggle('on', x.dataset.f1go === F1.curId)); f1CenterStrip(false); const c = document.getElementById('f1c' + F1.curId), f = $app.querySelector('.f1list > .f1card'); if (c && f) { sn.y = 0; window._scrollMem[h] = 0; } } } catch (e) {} } const bg = sn.bg; document.documentElement.style.background = bg.h; document.body.style.background = bg.b; document.documentElement.style.setProperty('--pbg', bg.p); const tm = document.querySelector('meta[name="theme-color"]'); if (tm && bg.t) tm.setAttribute('content', bg.t); document.documentElement.classList.remove('lock1'); window.scrollTo(0, sn.y); window._restoreKey = h; window._restoreY = sn.y; window._restoreVK = sn.vk;
+      const chk = () => { if (location.hash !== h) return; const mx = document.documentElement.scrollHeight - window.innerHeight; if (!$app.firstElementChild || !$app.querySelector('main')) { window._restoreKey = null; state.lastView = null; render(); return; } if (window.scrollY > mx + 1) window.scrollTo(0, Math.max(0, mx)); else if (Math.abs(window.scrollY - sn.y) > 2 && window._touchT < sn.t0) window.scrollTo(0, Math.min(sn.y, Math.max(0, mx))); }; sn.t0 = Date.now(); requestAnimationFrame(chk); setTimeout(chk, 80); setTimeout(chk, 250); setTimeout(chk, 500); }
   } else { st.push(h); window._backY = 0; window._backH = null;
-    if (window._noSnap) window._noSnap = 0; else if (prev != null && $app.firstChild) { dropSnap(prev); window._snap[prev] = { pg: PGS.cur, vk: snapVK(), bg: snapBg(), t: Date.now() };
-      const ks = Object.keys(window._snap).filter(k => k !== st[0]); if (ks.length > 6) dropSnap(ks[0]); /* the home page is always kept */
-      const pg = pgNew(); pg.style.background = document.documentElement.style.background || ''; pgAct(pg); } } });
+    if (window._noSnap) window._noSnap = 0; else if (prev != null && $app.firstChild) { const sl = [...$app.querySelectorAll('.strip, .mstrip, .tw, .dtabs, .brsw, .tgs, .ysel .ylist')].filter(x => x.scrollLeft > 0 || x.scrollTop > 0).map(x => [x, x.scrollLeft, x.scrollTop]); const hh = document.documentElement.scrollHeight; const f = document.createDocumentFragment(); while ($app.firstChild) f.appendChild($app.firstChild); window._snap[prev] = { hh, sl, vk: snapVK(), f, y: window._scrollMem[prev] || 0, cls: $app.className, bg: snapBg(), t: Date.now() };
+      const ks = Object.keys(window._snap); if (ks.length > 6) delete window._snap[ks[0]]; } } });
 window.addEventListener('hashchange', route);
 
-let $app = document.getElementById('app');
-function pgNew() { const pg = document.createElement('div'); pg.className = 'pg'; const c = document.createElement('div'); c.className = 'appc'; pg.appendChild(c); document.getElementById('pages').appendChild(pg); pgHook(pg); return pg; }
-function pgAct(pg) { PGS.cur = pg; $app = pg.querySelector(':scope > .appc'); }
+const $app = document.getElementById('app');
 
 $app.addEventListener('click', ev => {
   const b = ev.target.closest('[data-hms],[data-f1nolink],[data-f1ly],[data-f1hist],[data-f1go],[data-f1race],[data-f1v],[data-f1m],[data-f1yo],[data-f1y],[data-f1drv],[data-f1con],[data-f1exp],[data-f1so],[data-f1s],[data-f1sub],[data-f1q],[data-f1ry2]'); if (!b) return;
@@ -6616,7 +6590,7 @@ if (/^#\/(game|team|search|player|compare|standings|lstats|leaders|tleaders|draf
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
-document.addEventListener('scroll', e => { const t = e.target; if (t && t.nodeType === 1 && (t.id === 'app' || t.classList.contains('pg') || t.classList.contains('appc') || t.classList.contains('pane') || t.tagName === 'MAIN') && t.scrollLeft) t.scrollLeft = 0; }, { capture: true, passive: true });
+document.addEventListener('scroll', e => { const t = e.target; if (t && t.nodeType === 1 && (t.id === 'app' || t.classList.contains('pane') || t.tagName === 'MAIN') && t.scrollLeft) t.scrollLeft = 0; }, { capture: true, passive: true });
 
 document.addEventListener('error', e => { const im = e.target; if (im && im.tagName === 'IMG' && /\/combiner\/i\?img=\/i\/headshots\//.test(im.src) && !im.dataset.hfb) { im.dataset.hfb = 1; e.stopImmediatePropagation(); const m = im.src.match(/img=([^&]+)/); im.src = 'https://a.espncdn.com' + decodeURIComponent(m[1]); return; } /* resized photo failed → the original */
   if (im && im.tagName === 'IMG' && /\/500-dark\//.test(im.src) && !im.dataset.fb) { im.dataset.fb = 1; e.stopImmediatePropagation(); im.src = im.src.replace('/500-dark/', '/500/'); } }, true);
@@ -6760,7 +6734,7 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
 /* stats home (player / team tiles): where it only just overflows, it shrinks a little so the page + Home pill fit on one screen (no scrolling) */
 (() => {
   let q = 0;
-  const fit = () => { q = 0; const a = $app; if (!a) return;
+  const fit = () => { q = 0; const a = document.getElementById('app'); if (!a) return;
     a.style.removeProperty('--nth'); a.style.removeProperty('--hpb');
     const g = a.querySelectorAll('.ntl'); if (!g.length || !a.querySelector(':scope > .hpw')) return;
     const de = document.documentElement; let over = de.scrollHeight - window.innerHeight; if (over <= 0) return;
