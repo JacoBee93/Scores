@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#000000">
+<title>Test návratu</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#000;color:#fff;font:15px -apple-system,system-ui,sans-serif}
+body{padding:env(safe-area-inset-top) 12px 90px}
+h1{font-size:20px;margin:14px 0 6px}
+.modes{display:flex;gap:6px;margin:8px 0}
+.modes button{flex:1;padding:10px 4px;border-radius:10px;border:1px solid #333;background:#1c1c1e;color:#fff;font-size:13px}
+.modes button.on{background:#d9534f;border-color:#d9534f}
+.note{color:#9a9aa0;font-size:12px;margin:4px 0 10px;line-height:1.35}
+.card{background:#111113;border-radius:18px;overflow:hidden}
+.tw{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:max(100%,900px)}
+th,td{padding:0 10px;height:34px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+th{font-size:11px;color:#bbb}
+th.n,td.n{text-align:left;position:sticky;left:0;background:#111113;box-shadow:-12px 0 0 #111113;width:150px;min-width:150px;max-width:150px;overflow:hidden;text-overflow:ellipsis;font-weight:700;z-index:3}
+tr:nth-child(even) td{background:#161618}tr:nth-child(even) td.n{background:#161618}
+tbody tr{cursor:pointer}
+.pg{min-height:100vh}
+.det{padding-top:20px}.det .blk{height:60px;background:#1c1c1e;border-radius:14px;margin:10px 0}
+button.back{padding:10px 14px;border-radius:10px;border:0;background:#1c1c1e;color:#fff;font-size:15px}
+.hid{display:none !important}
+.off{position:absolute !important;left:-300vw;top:0;width:100%;visibility:hidden;pointer-events:none}
+</style></head><body>
+<div id="host"></div>
+<script>
+(function(){
+const host=document.getElementById('host');
+let mode=sessionStorage.getItem('tbm')||'A';
+const NAMES=['L. Doncic','V. Wembanyama','S. Gilgeous-Alexander','S. Barnes','J. Tatum','C. Flagg','G. Antetokounmpo','D. Booker','J. Murray','J. Brunson','A. Reaves','D. Mitchell','B. Podziemski','F. Wagner','T. Maxey','A. Davis','N. Jokic','A. Sengun','Z. Williamson','D. Avdija'];
+function listHTML(){
+ let h='<h1>Seznam</h1><div class="modes">'+['A','B','C'].map(m=>`<button data-m="${m}" class="${m===mode?'on':''}">${m}</button>`).join('')+'</div>'+
+ '<div class="note"><b>A</b> = stránka se při návratu vrací do dokumentu (jako teď)<br><b>B</b> = stránka zůstává v dokumentu, skrytá display:none<br><b>C</b> = stránka zůstává vykreslená, jen odsunutá mimo obrazovku<br>Ťukni na řádek → detail → swipe zpět.</div>'+
+ '<div class="card"><div class="tw"><table><thead><tr><th class="n">NAME</th>'+[...Array(14)].map((_,k)=>`<th>C${k}</th>`).join('')+'</tr></thead><tbody>';
+ for(let i=0;i<70;i++){h+=`<tr data-i="${i}"><td class="n">${i+1} ${NAMES[i%NAMES.length]}</td>`+[...Array(14)].map((_,k)=>`<td>${((i*13+k*7)%50)}.${k}</td>`).join('')+'</tr>';}
+ return h+'</tbody></table></div></div>';
+}
+function detHTML(i){let h=`<div class="det"><button class="back" data-back>‹ Zpět</button><h1>Detail ${i}</h1>`;for(let k=0;k<30;k++)h+='<div class="blk"></div>';return h+'</div>';}
+const P={list:null,det:null}; let snap=null, curKey='list';
+function mk(cls,html){const d=document.createElement('div');d.className='pg '+cls;d.innerHTML=html;return d;}
+function saveState(el){const tw=el.querySelector('.tw');return {y:scrollY,l:tw?tw.scrollLeft:0};}
+function restoreState(el,s){const tw=el.querySelector('.tw');if(tw)tw.scrollLeft=s.l;scrollTo(0,s.y);}
+function show(el){el.classList.remove('hid','off');}
+function init(){host.innerHTML='';P.list=mk('L',listHTML());host.appendChild(P.list);P.det=null;snap=null;curKey='list';
+ const tw=P.list.querySelector('.tw');tw.scrollLeft=120;}
+function go(i){
+ const s=saveState(P.list);snap=s;
+ if(mode==='A'){const f=document.createDocumentFragment();while(P.list.firstChild)f.appendChild(P.list.firstChild);P._frag=f;}
+ else if(mode==='B'){P.list.classList.add('hid');}
+ else {P.list.classList.add('off');}
+ P.det=mk('D',detHTML(i));host.appendChild(P.det);scrollTo(0,0);curKey='det';
+}
+function back(){
+ if(P.det){P.det.remove();P.det=null;}
+ if(mode==='A'){P.list.innerHTML='';P.list.appendChild(P._frag);}
+ else show(P.list);
+ restoreState(P.list,snap);curKey='list';
+}
+host.addEventListener('click',e=>{
+ const m=e.target.closest('[data-m]');if(m){mode=m.dataset.m;sessionStorage.setItem('tbm',mode);init();return;}
+ const r=e.target.closest('tbody tr');if(r&&curKey==='list'){location.hash='#/det/'+r.dataset.i;return;}
+ if(e.target.closest('[data-back]'))history.back();
+});
+window.addEventListener('hashchange',()=>{
+ const h=location.hash;
+ if(h.startsWith('#/det/')){ if(curKey==='list')go(h.split('/')[2]); }
+ else if(curKey==='det')back();
+});
+init();
+})();
+</script></body></html>
