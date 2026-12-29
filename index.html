@@ -1691,6 +1691,7 @@ em.fl.pen + em.fl{margin-left:6px}
 .nti .nm.pn2 > span{flex:0 0 auto;white-space:pre;margin-left:4px}
 .nti{height:var(--nth,100px)}
 .appc[style*="--hpb"] > .hpw{padding-bottom:calc(env(safe-area-inset-bottom) + var(--hpb))}
+.stkw.v-player .phero,.stkw.v-team .phero{margin-top:11px} /* name + photo where they were before the 16 px lift of the top bar: same distance to the team logo behind them */
 .appc.hpc > .hpw{margin-top:0 !important;padding-top:var(--hpt) !important;padding-bottom:var(--hpu) !important} /* a short page: the Home pill sits halfway between the last card and the bottom of the screen */
 
 .nfx .tot2l{width:30px;height:20px;margin-left:-1px;gap:0;display:inline-block;overflow:hidden;line-height:20px;text-align:center;vertical-align:calc(var(--capc) - 10px);position:relative;top:.5px}
@@ -2045,7 +2046,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.19';
+const APP_V = 'V4.0.20';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
