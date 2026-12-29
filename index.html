@@ -402,14 +402,6 @@ html,body{overflow:hidden !important;height:100%}
 #pages{position:fixed;inset:0}
 .pg{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;background:var(--bg);z-index:1;scrollbar-width:none}
 .pg::-webkit-scrollbar{display:none;width:0;height:0}
-#lcnav{display:none}
-html.lowc #lcnav:not(.hid){display:flex;position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom), 12px) + 4px);height:58px;border-radius:999px;padding:0 8px;background:rgba(36,36,40,.2);backdrop-filter:blur(10px) saturate(170%);-webkit-backdrop-filter:blur(10px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 .5px rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.6)}
-#lcnav button{flex:none;width:58px;display:flex;align-items:center;justify-content:center;color:#fff}
-#lcnav button:active{opacity:.6}
-#lcnav.nofwd button[data-lcf]{color:var(--mut);opacity:.45;pointer-events:none}
-html.lowc header .tabs > .back,html.lowc header .tabs > .home[data-home],html.lowc header .tabs > .fwd{display:none !important}
-html.lowc .appc > .hpw,html.lowc #fhome{display:none !important}
-html.lowc .appc:not(:has(nav.lybar)){padding-bottom:calc(max(env(safe-area-inset-bottom), 12px) + 4px + 58px + 16px)}
 .hpw{display:flex;justify-content:center;margin-top:-6px;padding:0 0 calc(env(safe-area-inset-bottom) + 22px)}
 .hpill{min-width:130px;height:40px;border-radius:12px;background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07);color:#fff;font-weight:700;font-size:15px;letter-spacing:.3px;padding:0 22px}
 .hpill:active{opacity:.6}
@@ -934,7 +926,7 @@ td{font-variant-numeric:tabular-nums}
 .stkw{position:sticky;top:0;z-index:40;background:var(--pbg,#000)}
 /* Design 2.0 (hidden menu): team / player header – team colour fading to black, big team logo in the back, player photo in front */
 body{background:#000 !important}
-html.tgB .stkw.v-team,html.tgB .stkw.v-player{background:linear-gradient(180deg,#000 0,#000 26px,rgba(0,0,0,.8) 52px,rgba(0,0,0,.5) 80px,rgba(0,0,0,.2) 108px,rgba(0,0,0,0) 134px),linear-gradient(180deg,var(--pbg) 0%,var(--pbg) 40%,color-mix(in srgb,var(--pbg) 80%,#000) 56%,color-mix(in srgb,var(--pbg) 50%,#000) 72%,color-mix(in srgb,var(--pbg) 20%,#000) 88%,#000 100%) !important} /* the top fade has a fixed length in px: it doesn't stretch when the header grows (Loading → loaded) */
+.stkw.v-team,.stkw.v-player{background:linear-gradient(180deg,#000 0,#000 26px,rgba(0,0,0,.8) 52px,rgba(0,0,0,.5) 80px,rgba(0,0,0,.2) 108px,rgba(0,0,0,0) 134px),linear-gradient(180deg,var(--pbg) 0%,var(--pbg) 40%,color-mix(in srgb,var(--pbg) 80%,#000) 56%,color-mix(in srgb,var(--pbg) 50%,#000) 72%,color-mix(in srgb,var(--pbg) 20%,#000) 88%,#000 100%) !important} /* black at the top fading into the team colour (fixed length in px: it doesn't stretch when the header grows (Loading → loaded) */
 .stkw.v-team,.stkw.v-player{background:linear-gradient(180deg,var(--pbg) 0%,var(--pbg) 40%,color-mix(in srgb,var(--pbg) 80%,#000) 56%,color-mix(in srgb,var(--pbg) 50%,#000) 72%,color-mix(in srgb,var(--pbg) 20%,#000) 88%,#000 100%)}
 .stkw.v-team > *,.stkw.v-player > *{position:relative;z-index:1}
 .stkw.v-team > header,.stkw.v-player > header{z-index:5}
@@ -1739,7 +1731,7 @@ html body header .nwseg.seg.pseg > button.on::after{display:block !important;con
 <script>/* 4.0 pages: the window never scrolls; every page is its own scroller (.pg) — window.scrollTo / scrollY / scrollHeight and page queries act on the page on top */
 const PGS = { cur: document.querySelector('#pages > .pg') };
 /* defaults for a new install (nothing chosen yet in the hidden menu): Top bar Thin + Black, design Colorful 2.0 */
-try { const L = localStorage; if (L.getItem('hstyle') === null) L.setItem('hstyle', 'N2'); if (L.getItem('tbx') === null) L.setItem('tbx', '1'); if (L.getItem('hbc') === null) L.setItem('hbc', 'b'); } catch (e) {}
+try { const L = localStorage; if (L.getItem('hstyle') === null) L.setItem('hstyle', 'N2'); if (L.getItem('tbx') === null) L.setItem('tbx', '1'); if (L.getItem('hbc') === null) L.setItem('hbc', 'b'); L.removeItem('lowc'); L.removeItem('tgfade'); L.removeItem('topfix'); } /* switches that no longer exist */ catch (e) {}
 { const _st = window.scrollTo.bind(window); PGS.wsTo = _st; window.scrollTo = function (a, b) { const p = PGS.cur; if (!p) return _st(a, b); if (a && typeof a === 'object') p.scrollTo(a); else p.scrollTop = +b || 0; };
   try { Object.defineProperty(window, 'scrollY', { configurable: true, get() { return PGS.cur ? PGS.cur.scrollTop : 0; } }); } catch (e) {}
   try { const g = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollHeight').get, de = document.documentElement; Object.defineProperty(de, 'scrollHeight', { configurable: true, get() { return PGS.cur ? PGS.cur.scrollHeight : g.call(de); } }); } catch (e) {}
@@ -1748,10 +1740,6 @@ try { const L = localStorage; if (L.getItem('hstyle') === null) L.setItem('hstyl
   document.getElementById = function (id) { const p = PGS.cur; if (p) { try { const e = p.querySelector('#' + CSS.escape(id)); if (e) return e; } catch (er) {} } const e = _gi.call(document, id); if (!e || !low(e)) return e; const all = _qa.call(document, '[id="' + String(id).replace(/"/g, '\\"') + '"]'); for (const x of all) if (!low(x)) return x; return null; };
   document.querySelector = function (sel) { const p = PGS.cur; if (p) { const e = p.querySelector(sel); if (e) return e; } const e = _q.call(document, sel); if (!e || !low(e)) return e; for (const x of _qa.call(document, sel)) if (!low(x)) return x; return null; };
   document.querySelectorAll = function (sel) { const r = _qa.call(document, sel); if (!_q.call(document, '#pages > .pg + .pg')) return r; return [...r].filter(x => !low(x)); }; }
-/* TEST: top of the team / player header from black into the team colour (A = as long as the bottom fade, B = short) */
-function tgMode() { try { const v = localStorage.getItem('tgfade') || ''; return v === 'b' ? v : ''; } catch (e) { return ''; } }
-function tgApply() { const h = document.documentElement, m = tgMode(); h.classList.toggle('tgB', m === 'b'); }
-tgApply();
 function pgHook(pg) { pg.addEventListener('scroll', () => { if (pg === PGS.cur) window.dispatchEvent(new Event('scroll')); }, { passive: true }); }
 pgHook(PGS.cur);
 /* touch started inside something that scrolls on its own (vertical) → not a pull-to-refresh */
@@ -1808,17 +1796,6 @@ document.getElementById('fhome').addEventListener('click', () => {
   document.getElementById('wpov') && closeWp(); const bp = document.getElementById('brpop'); if (bp) bp.remove();
   goHome();
 });
-/* Low control: back / home / forward only in a pill at the bottom (no buttons in the top bar, no Home pill under the pages) */
-try { if (localStorage.getItem('lowc') === '1') document.documentElement.classList.add('lowc'); } catch (e) {}
-document.body.insertAdjacentHTML('beforeend', '<nav id="lcnav"><button data-lcb aria-label="Back"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button data-lch aria-label="Home"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg></button><button data-lcf aria-label="Forward"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></nav>');
-function lcUpd() { const n = document.getElementById('lcnav'); if (!n) return; n.classList.toggle('nofwd', !(window._fwd || []).length); try { n.classList.toggle('hid', !!$app.querySelector('nav.lybar')); } catch (e) {} }
-try { APPMO.on(lcUpd); } catch (e) {}
-document.getElementById('lcnav').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.preventDefault();
-  if (b.hasAttribute('data-lcf')) { if ((window._fwd || []).length) history.forward(); return; }
-  document.getElementById('wpov') && closeWp(); const bp = document.getElementById('brpop'); if (bp) bp.remove();
-  if (b.hasAttribute('data-lch')) { goHome(); return; }
-  if ((window._hstack || []).length > 1) history.back(); else goHome(); });
-lcUpd();
 (() => {
   const ind = document.createElement('div'); ind.id = 'ptr'; ind.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>'; document.body.appendChild(ind);
   let y0 = null, x0 = 0, dy = 0, act = false;
@@ -1895,7 +1872,7 @@ function twCol(x) { const C = twHd(x), n = C.find(c => c.classList.contains('n')
 function twColAt(x, i, px) { const C = twHd(x), n = C.find(c => c.classList.contains('n')); if (i < 0 || !n || !C[i]) return px; return C[i].offsetLeft - n.offsetWidth; }
 /* forward arrow next to Back: only after going back (game → player → back shows it; it leads to that player again) */
 const FWD_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
-function fwdBtn() { try { lcUpd(); } catch (e) {} const b = $app.querySelector('header .tabs > .back'); if (!b) return; const has = (window._fwd || []).length > 0, f = b.parentNode.querySelector(':scope > .fwd');
+function fwdBtn() { const b = $app.querySelector('header .tabs > .back'); if (!b) return; const has = (window._fwd || []).length > 0, f = b.parentNode.querySelector(':scope > .fwd');
   const hm = b.parentNode.querySelector(':scope > .home[data-home]') || b; if (has && !f) hm.insertAdjacentHTML('afterend', `<button class="back fwd" data-fwd aria-label="Forward">${FWD_SVG}</button>`); else if (!has && f) f.remove(); }
 document.addEventListener('click', e => { const f = e.target.closest && e.target.closest('[data-fwd]'); if (!f) return; e.preventDefault(); e.stopPropagation(); history.forward(); }, true);
 /* twSnap re-measures the table (width reset, then the end room back): a table scrolled to the end lost that room for a moment and ended up one column to the left – on every first touch of a table, i.e. the tap on a sort header (the 'jump'). The sideways position is now kept across the re-measure */
@@ -1985,11 +1962,11 @@ function tabHTML(k) {
   document.addEventListener('touchstart', e => { if (S && S.hz) { try { cleanup(S); } catch (er) {} } S = null; $app.querySelectorAll('.ghost').forEach(g => g.remove()); if (e.touches.length !== 1 || pop()) return; const t = e.target; if (!t.closest) return;
     if (window.isSAm && isSAm() && e.touches[0].clientX <= 24 && topView() !== 'list') return;
     const v = topView(), x = e.touches[0].clientX, y = e.touches[0].clientY, base = { x0: x, y0: y, t0: Date.now(), x: 0, hz: false, gh: [], sy0: window.scrollY };
-    if (v === 'list' && state.league === 'news') { if (t.closest('header, #fhome, #ptr, #lcnav')) return; const items = [...$app.querySelectorAll('.nwseg button')], cur = items.findIndex(b => b.classList.contains('on')), el = $app.querySelector(':scope > main'); if (cur < 0 || !el) return;
+    if (v === 'list' && state.league === 'news') { if (t.closest('header, #fhome, #ptr')) return; const items = [...$app.querySelectorAll('.nwseg button')], cur = items.findIndex(b => b.classList.contains('on')), el = $app.querySelector(':scope > main'); if (cur < 0 || !el) return;
       S = Object.assign(base, { mode: 'day', el, cls: el.className, items, cur }); return; } /* News: swipe to the next / previous sport */
-    if (v === 'list') { if (t.closest('header, #fhome, #ptr, #lcnav')) return; const items = [...$app.querySelectorAll('.dy')], cur = items.findIndex(b => b.classList.contains('on')); if (cur < 0) return;
+    if (v === 'list') { if (t.closest('header, #fhome, #ptr')) return; const items = [...$app.querySelectorAll('.dy')], cur = items.findIndex(b => b.classList.contains('on')); if (cur < 0) return;
       S = Object.assign(base, { mode: 'day', el: $app.querySelector('main'), cls: ($app.querySelector('main') || {}).className || '', items, cur }); return; }
-    const pe = t.closest('.pane') || (!t.closest('.stkw, header, .hpill, input, #lcnav') ? $app.querySelector(':scope > main > .pane') : null);
+    const pe = t.closest('.pane') || (!t.closest('.stkw, header, .hpill, input') ? $app.querySelector(':scope > main > .pane') : null);
     if (!pe || t.closest('.brsw, .mstrip, .wpw, .rkw, .ysel, .ylist, .scf, .cmpr, input, .ghost, .hmx, .f2ch')) return;
     let bs = [...$app.querySelectorAll('.dtabs button')], seg = false;
     /* no tab bar: a two-way switcher above the pane swipes too (Players | Teams, Drivers | Constructors) */
@@ -2067,7 +2044,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.13';
+const APP_V = 'V4.0.14';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -5583,7 +5560,7 @@ function renderLeaders() {
     const o = document.createElement('div'); o.className = 'lpo';
     const m = document.createElement('div'); m.className = 'lpm';
     m.style.top = (r.bottom + 8) + 'px'; m.style.left = Math.min(r.left, window.innerWidth - 216) + 'px';
-    const fill = () => { m.innerHTML = `<div class="appv">${APP_V}</div><button data-cc>Clear cache</button><button data-tbxsw class="lyf on">${tbxOn() ? 'Top bar: Thin' : 'Top bar: Classic'}<span class="lpsw">⇄</span></button><button data-hbcsw class="on">${hColorOn() ? 'Top bar: Colorful' : 'Top bar: Black'}<span class="lpsw">⇄</span></button><button data-bmsw="${lyMenu() === '3' ? '2' : '3'}" class="on">${lyMenu() === '3' ? 'Menu: Bar' : 'Menu: Pill'}<span class="lpsw">⇄</span></button><button data-tgsw class="on">${tgMode() === 'b' ? 'Top fade: On' : 'Top fade: Off'}<span class="lpsw">⇄</span></button><button data-lcsw class="on">${document.documentElement.classList.contains('lowc') ? 'Low control: On' : 'Low control: Off'}<span class="lpsw">⇄</span></button>${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`; }; fill();
+    const fill = () => { m.innerHTML = `<div class="appv">${APP_V}</div><button data-cc>Clear cache</button><button data-tbxsw class="lyf on">${tbxOn() ? 'Top bar: Thin' : 'Top bar: Classic'}<span class="lpsw">⇄</span></button><button data-hbcsw class="on">${hColorOn() ? 'Top bar: Colorful' : 'Top bar: Black'}<span class="lpsw">⇄</span></button><button data-bmsw="${lyMenu() === '3' ? '2' : '3'}" class="on">${lyMenu() === '3' ? 'Menu: Bar' : 'Menu: Pill'}<span class="lpsw">⇄</span></button>${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`; }; fill();
     /* show how much the cache takes (IndexedDB + localStorage) */
     const sz = async () => { let b = 0; try { const e = navigator.storage && navigator.storage.estimate && await navigator.storage.estimate(); b = (e && e.usage) || 0; } catch (er) {} try { Object.keys(localStorage).forEach(k => { b += (k.length + String(localStorage.getItem(k) || '').length) * 2; }); } catch (er) {} const cb = m.querySelector('[data-cc]'); if (cb && b) cb.textContent = 'Clear cache · ' + (b > 1e6 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB'); }; sz();
     o.addEventListener('click', close);
@@ -5591,8 +5568,6 @@ function renderLeaders() {
       if (ev.target.closest('[data-hbcsw]')) { const c = !hColorOn(); try { localStorage.setItem('hbc', c ? 'c' : 'b'); } catch (er) {} state.stripKey = null; render(); fill(); sz(); return; } /* the menu stays open: several switches in one go; a tap outside closes it */
       if (ev.target.closest('[data-tbxsw]')) { const on = !document.documentElement.classList.contains('tbx'); document.documentElement.classList.toggle('tbx', on); try { localStorage.setItem('tbx', on ? '1' : ''); } catch (er) {} state.stripKey = null; render(); fill(); sz(); return; } /* the menu stays open: several switches in one go; a tap outside closes it */
       { const hb = ev.target.closest('[data-hsw]'); if (hb) { try { localStorage.setItem('hstyle', hb.dataset.hsw); } catch (er) {} render(); fill(); sz(); return; } }
-      if (ev.target.closest('[data-tgsw]')) { const n = tgMode() === 'b' ? '' : 'b'; try { localStorage.setItem('tgfade', n); } catch (er) {} tgApply(); fill(); sz(); return; }
-      if (ev.target.closest('[data-lcsw]')) { const on = !document.documentElement.classList.contains('lowc'); document.documentElement.classList.toggle('lowc', on); try { localStorage.setItem('lowc', on ? '1' : ''); } catch (er) {} lcUpd(); fill(); sz(); return; }
       { const bmb = ev.target.closest('[data-bmsw]'); if (bmb) { const k = bmb.dataset.bmsw; try { localStorage.setItem('bmenu', k); } catch (er) {} render(); fill(); sz(); return; } }
       
       if (!ev.target.closest('[data-cc]')) return;
