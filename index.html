@@ -926,7 +926,7 @@ td{font-variant-numeric:tabular-nums}
 .stkw{position:sticky;top:0;z-index:40;background:var(--pbg,#000)}
 /* Design 2.0 (hidden menu): team / player header – team colour fading to black, big team logo in the back, player photo in front */
 body{background:#000 !important}
-.stkw.v-team,.stkw.v-player{background:linear-gradient(180deg,#000 0,#000 50px,rgba(0,0,0,.8) 76px,rgba(0,0,0,.5) 104px,rgba(0,0,0,.2) 132px,rgba(0,0,0,0) 158px),linear-gradient(180deg,var(--pbg) 0%,var(--pbg) 40%,color-mix(in srgb,var(--pbg) 80%,#000) 56%,color-mix(in srgb,var(--pbg) 50%,#000) 72%,color-mix(in srgb,var(--pbg) 20%,#000) 88%,#000 100%) !important} /* black at the top fading into the team colour (fixed length in px: it doesn't stretch when the header grows (Loading → loaded) */
+.stkw.v-team,.stkw.v-player{background:linear-gradient(180deg,#000 0,#000 38px,rgba(0,0,0,.8) 64px,rgba(0,0,0,.5) 92px,rgba(0,0,0,.2) 120px,rgba(0,0,0,0) 146px),linear-gradient(180deg,var(--pbg) 0%,var(--pbg) 40%,color-mix(in srgb,var(--pbg) 80%,#000) 56%,color-mix(in srgb,var(--pbg) 50%,#000) 72%,color-mix(in srgb,var(--pbg) 20%,#000) 88%,#000 100%) !important} /* black at the top fading into the team colour (fixed length in px: it doesn't stretch when the header grows (Loading → loaded) */
 .stkw.v-team,.stkw.v-player{background:linear-gradient(180deg,var(--pbg) 0%,var(--pbg) 40%,color-mix(in srgb,var(--pbg) 80%,#000) 56%,color-mix(in srgb,var(--pbg) 50%,#000) 72%,color-mix(in srgb,var(--pbg) 20%,#000) 88%,#000 100%)}
 .stkw.v-team > *,.stkw.v-player > *{position:relative;z-index:1}
 .stkw.v-team > header,.stkw.v-player > header{z-index:5}
@@ -1691,6 +1691,7 @@ em.fl.pen + em.fl{margin-left:6px}
 .nti .nm.pn2 > span{flex:0 0 auto;white-space:pre;margin-left:4px}
 .nti{height:var(--nth,100px)}
 .appc[style*="--hpb"] > .hpw{padding-bottom:calc(env(safe-area-inset-bottom) + var(--hpb))}
+.appc.hpc > .hpw{margin-top:0 !important;padding-top:var(--hpt) !important;padding-bottom:var(--hpu) !important} /* a short page: the Home pill sits halfway between the last card and the bottom of the screen */
 
 .nfx .tot2l{width:30px;height:20px;margin-left:-1px;gap:0;display:inline-block;overflow:hidden;line-height:20px;text-align:center;vertical-align:calc(var(--capc) - 10px);position:relative;top:.5px}
 .nfx .tot2l .tot2{display:inline;line-height:20px;letter-spacing:0}
@@ -2044,7 +2045,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.15';
+const APP_V = 'V4.0.16';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -6741,6 +6742,21 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
   }).observe(document.body, { childList: true, subtree: true });
 })();
 
+/* short pages: Home pill halfway between the bottom of the last card and the bottom of the screen */
+(() => {
+  let q = 0;
+  const fit = () => { q = 0; const a = $app; if (!a) return; const hp = a.querySelector(':scope > .hpw'), pv = hp && hp.previousElementSibling, b = hp && hp.querySelector('.hpill');
+    if (!hp || !pv || !b || a.classList.contains('lst') || a.querySelector('.ntl') || !hp.offsetHeight) { if (a.classList.contains('hpc')) { a.classList.remove('hpc'); a.style.removeProperty('--hpt'); a.style.removeProperty('--hpu'); } return; }
+    const on = a.classList.contains('hpc'), sy = PGS.cur ? PGS.cur.scrollTop : 0, last = (pv.tagName === 'MAIN' && pv.lastElementChild) || pv, bot = last.getBoundingClientRect().bottom + sy, ph = b.offsetHeight, free = window.innerHeight - bot;
+    const top0 = hp.getBoundingClientRect().top + sy + (on ? 0 : 6), off = Math.max(0, top0 - bot); /* the card's own bottom margin already sits between it and the pill */
+    if (free >= ph + 40) { const g = Math.floor((free - ph) / 2), t = Math.max(0, g - off) + 'px', u = (free - ph - g) + 'px'; if (!on || a.style.getPropertyValue('--hpt') !== t || a.style.getPropertyValue('--hpu') !== u) { a.style.setProperty('--hpt', t); a.style.setProperty('--hpu', u); a.classList.add('hpc'); } }
+    else if (on) { a.classList.remove('hpc'); a.style.removeProperty('--hpt'); a.style.removeProperty('--hpu'); } };
+  const ask = () => { if (!q) q = requestAnimationFrame(fit); };
+  APPMO.on(ask);
+  addEventListener('resize', ask); addEventListener('orientationchange', ask);
+  try { document.fonts && document.fonts.ready.then(ask); } catch (e) {}
+  ask();
+})();
 /* stats home (player / team tiles): where it only just overflows, it shrinks a little so the page + Home pill fit on one screen (no scrolling) */
 (() => {
   let q = 0;
