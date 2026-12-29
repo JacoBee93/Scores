@@ -571,10 +571,11 @@ tr.zb > td{background:#17171a !important}
 .tsb i{display:block;height:100%;border-radius:3px}
 .ssum{background:#1c1c1d;border-radius:22px;overflow:hidden;margin:6px 0 18px}
 .ssh{background:#282829;padding:7px 10px;text-align:center;font-family:var(--wide);font-stretch:112%;font-weight:800;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:#fff}
-.ssg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:10px 4px 9.5px;text-align:center}
+.ssg{display:grid;grid-auto-flow:column;grid-auto-columns:auto;justify-content:space-evenly;padding:10px 4px 9.5px;text-align:center} /* equal gaps between the numbers (and to the edges), whatever their widths */
 .ssl{font-size:13px;color:var(--mut);font-weight:500}
 .ssv{font-family:var(--num);font-weight:700;font-size:32px;line-height:1.15;font-kerning:none}
-.ssr{font-size:13px;color:var(--mut);margin-top:2.5px} /* the rank sits halfway between the number and the bottom of the card */
+.ssr{font-size:13px;color:var(--mut);margin-top:2.5px}
+.ssg > div > .ssl,.ssg > div > .ssr{margin-left:-40px;margin-right:-40px;white-space:nowrap} /* only the numbers set the column widths: equal gaps between the numbers */ /* the rank sits halfway between the number and the bottom of the card */
 .ssg > div[data-sstat]{cursor:pointer}
 .ssg > div[data-sstat]:active{opacity:.6}
 
@@ -2053,7 +2054,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.27';
+const APP_V = 'V4.0.28';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -4054,7 +4055,7 @@ function summaryHTML(p) {
   const a = p.bio || {}, ss = a.statsSummary, st = ((ss && ss.statistics) || []).filter(x => x && x.displayValue != null).slice(0, 4);
   if (!st.length) return '';
   const col = a.team && a.team.color ? '#' + String(a.team.color).replace('#', '') : 'var(--acc)';
-  return `<section class="ssum"><div class="ssh">${esc(String(ss.displayName || 'Season stats').replace(/^(\d{4})(?=\s)/, y => p.league === 'nfl' ? y + '-' + String(+y + 1).slice(2) : y))}</div><div class="ssg">${st.map(x => `<div ${a.active === false ? 'data-x' : 'data-sstat'}="${esc(ssCat(p, x))}" data-sstl="${esc(x.displayName || x.abbreviation || '')}" data-sslab="${esc(x.abbreviation || x.shortDisplayName || '')}"><div class="ssl">${esc(x.abbreviation || x.shortDisplayName || x.displayName || '')}</div><div class="ssv${(a.active === false ? st.some(y => String(y.displayValue).length > 5) : String(x.displayValue).length > 5) || (p.league === 'nhl' && /^G$/i.test(p.pos || '')) ? ' lng' : ''}">${esc(x.displayValue)}</div><div class="ssr">${esc(x.rankDisplayValue || '')}</div></div>`).join('')}</div></section>`;
+  return `<section class="ssum"><div class="ssh">${esc(String(ss.displayName || 'Season stats').replace(/^(\d{4})(?=\s)/, y => p.league === 'nfl' ? y + '-' + String(+y + 1).slice(2) : y))}</div><div class="ssg">${st.map(x => `<div ${a.active === false ? 'data-x' : 'data-sstat'}="${esc(ssCat(p, x))}" data-sstl="${esc(x.displayName || x.abbreviation || '')}" data-sslab="${esc(x.abbreviation || x.shortDisplayName || '')}"><div class="ssl">${esc(x.abbreviation || x.shortDisplayName || x.displayName || '')}</div><div class="ssv${(a.active === false ? st.some(y => String(y.displayValue).length > 5) : String(x.displayValue).length > 5) || (p.league === 'nhl' && /^G$/i.test(p.pos || '')) ? ' lng' : ''}">${esc(x.displayValue)}</div><div class="ssr">${esc(String(x.rankDisplayValue || '').replace(/^Tied-(\d+)(st|nd|rd|th)$/i, 'T-$1'))}</div></div>`).join('')}</div></section>`;
 }
 function overviewHTML(p) {
   const sum = summaryHTML(p);
