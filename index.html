@@ -934,6 +934,7 @@ td{font-variant-numeric:tabular-nums}
 .stkw{position:sticky;top:0;z-index:40;background:var(--pbg,#000)}
 /* Design 2.0 (hidden menu): team / player header – team colour fading to black, big team logo in the back, player photo in front */
 body{background:#000 !important}
+.stkw.v-team::before,.stkw.v-player::before{content:'';position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top, 0px) - 2px);z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.42) 25%,rgba(0,0,0,.32) 58%,rgba(0,0,0,.16) 75%,rgba(0,0,0,0) 100%)} /* the top shade under the status bar is always there (as iOS draws it), so it never appears out of nowhere */
 .stkw.v-team,.stkw.v-player{background:linear-gradient(180deg,var(--pbg) 0%,var(--pbg) 40%,color-mix(in srgb,var(--pbg) 80%,#000) 56%,color-mix(in srgb,var(--pbg) 50%,#000) 72%,color-mix(in srgb,var(--pbg) 20%,#000) 88%,#000 100%)}
 .stkw.v-team > *,.stkw.v-player > *{position:relative;z-index:1}
 .stkw.v-team > header,.stkw.v-player > header{z-index:5}
@@ -1967,7 +1968,7 @@ function tabHTML(k) {
     st.el.style.transform = `translate3d(${to}px,0,0)`; st.gh.forEach(g => g.style.transform = `translate3d(${to + g._off * st.P}px,0,0)`);
     stripTo(st, to, ms);
     setTimeout(() => { done && done(); }, ms + 10); };
-  const cleanup = st => { st.gh.forEach(g => g.remove()); if (st.strip && st.strip.isConnected) { st.strip.style.scrollSnapType = ''; } st.strip = null; if (st.el) { st.el.style.transition = ''; st.el.style.transform = ''; st.el.style.willChange = ''; } if (st.hp) { st.hp.style.transition = ''; st.hp.style.transform = ''; } if (st.ap) { st.ap.style.transition = ''; st.ap.style.transform = ''; } };
+  const cleanup = st => { st.gh.forEach(g => g.remove()); if (st.strip && st.strip.isConnected) { st.strip.style.scrollSnapType = ''; } st.strip = null; if (st.el) { st.el.style.transition = ''; st.el.style.transform = ''; st.el.style.willChange = ''; } if (st._pp) { st._pp.style.position = st._ppv || ''; st._pp = null; } /* nothing of the swipe stays on the page */ if (st.hp) { st.hp.style.transition = ''; st.hp.style.transform = ''; } if (st.ap) { st.ap.style.transition = ''; st.ap.style.transform = ''; } };
   const ghost = (st, html, off) => { const g = document.createElement('div'); g.className = st.cls + ' ghost'; g._off = off;
     g.style.cssText = `position:absolute;top:${(st.el.getBoundingClientRect().top - st.el.parentNode.getBoundingClientRect().top) + window.scrollY}px;left:${st.el.offsetLeft}px;width:${st.W}px;min-height:${st.mode === 'day' ? Math.max(st.el.offsetHeight, window.innerHeight) : 0}px;margin:0;pointer-events:none;will-change:transform;transform:translate3d(${off * st.P}px,0,0)`;
     g.style.setProperty('margin', '0', 'important'); if (st.mode === 'day') { const cs = getComputedStyle(st.el); g.style.padding = cs.padding; g.style.boxSizing = 'border-box'; }
@@ -1997,7 +1998,7 @@ function tabHTML(k) {
       if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 2) return;
       if (S.tw && S.tw.scrollWidth > S.tw.clientWidth + 2) { const atL = S.st0 <= 1, atR = S.st0 >= S.tw.scrollWidth - S.tw.clientWidth - 1; if (!((dx > 0 && atL) || (dx < 0 && atR))) { S = null; return; } }
       { const ap = document.querySelector('#artpop .artbox'); if (ap && S.mode === 'tab') S.ap = ap; }
-      S.hz = true; S.W = S.el.offsetWidth; S.P = S.W + (S.mode === 'tab' ? 18 : 0); S.el.parentNode.style.position = 'relative';
+      S.hz = true; S.W = S.el.offsetWidth; S.P = S.W + (S.mode === 'tab' ? 18 : 0); if (S.el.parentNode.style.position !== 'relative') { S._pp = S.el.parentNode; S._ppv = S.el.parentNode.style.position; S.el.parentNode.style.position = 'relative'; }
       { const hp = $app.querySelector(':scope > .hpw'); if (hp) { S.hp = hp; S.hpGap = S.mode === 'tab' ? hp.getBoundingClientRect().top - S.el.getBoundingClientRect().bottom : null; S.hpTop = hp.offsetTop; } } S.el.style.willChange = 'transform'; S.x0 = t.clientX;
       [[S.cur - 1, -1], [S.cur + 1, 1]].forEach(([k, off]) => { if (k < 0 || k >= S.items.length) return;
         let html = '';
@@ -2060,7 +2061,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.5';
+const APP_V = 'V4.0.7';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -6330,14 +6331,14 @@ window.addEventListener('hashchange', () => { const h = location.hash, st = wind
     const sn = !noR && sn0 && sn0.pg && sn0.pg.isConnected && Date.now() - sn0.t < 30 * 60e3 ? sn0 : null;
     if (!sn) { if (sn0 && sn0.pg && sn0.pg !== PGS.cur) sn0.pg.remove(); if (noR) window._backY = 0; return; } /* no kept page: the page on top shows it again (route → render) */
     /* the kept page is still there, untouched, under the one on top: the top one just goes away — nothing is moved, scrolled or repainted */
-    const old = PGS.cur; pgAct(sn.pg); if (old && old !== sn.pg) old.remove(); [...document.querySelectorAll('#pages > .pg')].forEach(p => { if (p !== sn.pg && !Object.values(window._snap).some(o => o.pg === p)) p.remove(); });
+    if (sn.st) Object.assign(state, sn.st); const old = PGS.cur; pgAct(sn.pg); if (old && old !== sn.pg) old.remove(); [...document.querySelectorAll('#pages > .pg')].forEach(p => { if (p !== sn.pg && !Object.values(window._snap).some(o => o.pg === p)) p.remove(); });
     $app.style.transition = ''; $app.style.transform = '';
     if (window._f1Home) { window._f1Home = 0; try { if (state.league === 'f1' && F1.curId) { F1.selId = F1.curId; $app.querySelectorAll('.strip .dy').forEach(x => x.classList.toggle('on', x.dataset.f1go === F1.curId)); f1CenterStrip(false); const c = document.getElementById('f1c' + F1.curId), f = $app.querySelector('.f1list > .f1card'); if (c && f) { sn.pg.scrollTop = 0; window._scrollMem[h] = 0; } } } catch (e) {} }
     const bg = sn.bg; document.documentElement.style.background = bg.h; document.body.style.background = bg.b; document.documentElement.style.setProperty('--pbg', bg.p); const tm = document.querySelector('meta[name="theme-color"]'); if (tm && bg.t) tm.setAttribute('content', bg.t); document.documentElement.classList.remove('lock1');
     window._restoreKey = h; window._restoreY = sn.pg.scrollTop; window._restoreVK = sn.vk; window._scrollMem[h] = sn.pg.scrollTop;
     setTimeout(() => { if (location.hash === h && PGS.cur === sn.pg && (!$app.firstElementChild || !$app.querySelector('main'))) { window._restoreKey = null; state.lastView = null; render(); } }, 80);
   } else { st.push(h); window._backY = 0; window._backH = null;
-    if (window._noSnap) window._noSnap = 0; else if (prev != null && $app.firstChild) { dropSnap(prev); window._snap[prev] = { pg: PGS.cur, vk: snapVK(), bg: snapBg(), t: Date.now() };
+    if (window._noSnap) window._noSnap = 0; else if (prev != null && $app.firstChild) { dropSnap(prev); window._snap[prev] = { pg: PGS.cur, vk: snapVK(), bg: snapBg(), t: Date.now(), st: { player: state.player, game: state.game, team: state.team, lv: state.lv, search: state.search, cmpOn: state.cmpOn } }; /* the page's own state goes with it: coming back it is the same page (same tab), not a fresh one */
       const ks = Object.keys(window._snap).filter(k => k !== st[0]); if (ks.length > 6) dropSnap(ks[0]); /* the home page is always kept */
       const pg = pgNew(); pgAct(pg); } } });
 window.addEventListener('hashchange', route);
