@@ -934,7 +934,7 @@ body{background:#000 !important}
 .ybtn.ld{opacity:.45;pointer-events:none}
 .phero.ld > *{visibility:hidden}
 .stkw .phero{position:static}
-.stkw .d2bg{display:block;position:absolute;z-index:0;right:101px;top:calc(env(safe-area-inset-top) + 4px);width:176px;height:176px;opacity:.2;pointer-events:none;filter:saturate(1.2)}
+.stkw .d2bg{display:block;position:absolute;z-index:0;right:101px;top:calc(env(safe-area-inset-top) + 4px);width:176px;height:176px;opacity:.25;pointer-events:none;filter:saturate(1.2)}
 .stkw .phero > :not(.d2bg){position:relative;z-index:1}
 .stkw .d2bg img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%}
 .stkw .phero.pp .hs{width:200px;height:146px;border-radius:0;background:none;object-fit:cover;object-position:top;-webkit-mask-image:linear-gradient(180deg,#000 86%,transparent);mask-image:linear-gradient(180deg,#000 86%,transparent);margin:-30px -18px -16px 0}
@@ -2046,7 +2046,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.20';
+const APP_V = 'V4.0.21';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
