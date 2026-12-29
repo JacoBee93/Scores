@@ -474,6 +474,8 @@ body{min-height:100vh}
 .hl{color:#fff;font-weight:700}
 .glsec{margin:10px 0 18px}
 .glsec + .glsec{margin-top:22px}
+.pnws{margin:4px 0 0}.pane > .pnws:first-child{margin-top:0} /* player Info: Recent news under Recent games, as far from it as two tables are */
+.pnwh{font-family:var(--wide);font-stretch:105%;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:#fff;padding:4px 0;margin:0 0 10px;border-bottom:1px solid #282829}
 .gl2{border-collapse:collapse;table-layout:fixed}
 .gl2 th,.gl2 td{white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:center;padding:0 3px}
 .gl2 .gh1 th{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;padding:4px 3px 4px;border-bottom:1px solid #282829;color:#fff;height:auto}
@@ -1652,7 +1654,7 @@ html.tbx header .hics{margin-top:4px} /* the buttons start where the date line's
 /* Top bar 2.0: news card over the games (from where the first card starts to above the menu) */
 .nwcard{position:fixed;z-index:70;background:var(--card);border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.6),inset 0 0 0 .5px rgba(255,255,255,.05);opacity:0;transform:translateY(8px);transition:opacity .16s ease,transform .2s cubic-bezier(.2,.8,.2,1);overflow:hidden}
 .nwcard.in{opacity:1;transform:none}
-.nwcard .nwcb{position:absolute;inset:0;overflow:hidden;overscroll-behavior:contain;padding:16px 12px 12px;scrollbar-width:none}
+.nwcard .nwcb{position:absolute;inset:0;overflow:hidden;overscroll-behavior:contain;padding:16px 12px calc(64px + env(safe-area-inset-bottom));scrollbar-width:none}
 .nwcard.nwsc .nwcb{overflow-y:auto;-webkit-overflow-scrolling:touch} /* scrolls only after More */
 .nwcard .nwcb::-webkit-scrollbar{display:none}
 .nwcard .nwch{font-family:var(--num);font-weight:800;font-size:24px;line-height:36px;margin:0 44px 10px 6px}
@@ -1738,7 +1740,7 @@ html body header .nwseg.seg.pseg > button.on::after{display:block !important;con
 <script>/* 4.0 pages: the window never scrolls; every page is its own scroller (.pg) — window.scrollTo / scrollY / scrollHeight and page queries act on the page on top */
 const PGS = { cur: document.querySelector('#pages > .pg') };
 /* defaults for a new install (nothing chosen yet in the hidden menu): Top bar Thin + Black, design Colorful 2.0 */
-function blkApply() { let v = ''; try { v = localStorage.getItem('blko') || ''; } catch (e) {} const h = document.documentElement, on = v === '1' || v === 'card'; h.classList.toggle('blko', on); h.classList.toggle('blkc', on); }
+function blkApply() { const h = document.documentElement; h.classList.add('blko', 'blkc'); try { localStorage.removeItem('blko'); } catch (e) {} } /* Blacked out is the only design of the player / team header now */
 blkApply();
 try { const L = localStorage; if (L.getItem('hstyle') === null) L.setItem('hstyle', 'N2'); if (L.getItem('tbx') === null) L.setItem('tbx', '1'); if (L.getItem('hbc') === null) L.setItem('hbc', 'b'); L.removeItem('lowc'); L.removeItem('tgfade'); L.removeItem('topfix'); } /* switches that no longer exist */ catch (e) {}
 { const _st = window.scrollTo.bind(window); PGS.wsTo = _st; window.scrollTo = function (a, b) { const p = PGS.cur; if (!p) return _st(a, b); if (a && typeof a === 'object') p.scrollTo(a); else p.scrollTop = +b || 0; };
@@ -2053,7 +2055,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.29';
+const APP_V = 'V4.0.30';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2375,6 +2377,8 @@ async function loadPlayer() {
   p.gl = res[0].status === 'fulfilled' ? res[0].value : null; p.glErr = err(res[0]);
   if (p.league === 'nfl' && p.gl) try { await nflFixGl(p.gl); } catch (e) {}
   p.st = res[1].status === 'fulfilled' ? res[1].value : null; p.stErr = err(res[1]);
+  /* no career rows (a failed or empty answer – ESPN has them, e.g. retired NFL players): ask once more, fresh, the way ESPN's own site asks */
+  if (!statCats(p.st, p.league).length) { try { const j2 = await getJson(base + '/stats?region=us&lang=en&contentorigin=espn', true); if (statCats(j2, p.league).length) { p.st = j2; p.stErr = null; } } catch (e) { p.stErr = p.stErr || String((e && e.message) || e); } }
   if (p.league === 'nhl' && p.gl && p.st) try { const N = p.gl.names || [], k = N.findIndex(n => /^shotsTotal$|^shots$/i.test(n)); if (k >= 0) { let sum = 0, any = false, last = 0;
     (p.gl.seasonTypes || []).filter(st => /regular/i.test(st.displayName || '')).forEach(st => (st.categories || []).forEach(c => (c.events || []).forEach(ev => { const v = parseFloat((ev.stats || [])[k]); if (!isNaN(v)) { sum += v; any = true; } const d = p.gl.events && p.gl.events[ev.eventId] && new Date(p.gl.events[ev.eventId].gameDate); if (d && d > last) last = d; })));
     if (any && last) { const y = last.getMonth() >= 6 ? last.getFullYear() + 1 : last.getFullYear(); p.st._glShots = { [y]: String(sum) }; } } } catch (e) {}
@@ -2498,7 +2502,7 @@ window.isSAm = () => navigator.standalone === true || (window.matchMedia && matc
 function smoothTop(ms) { ms = ms || 380; const y0 = window.scrollY; cancelAnimationFrame(_stA); if (y0 < 2) { window.scrollTo(0, 0); return; }
   $app.style.minHeight = (y0 + window.innerHeight) + 'px'; window._stAnim = 1; const t0 = performance.now();
   const f = now => { const u = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - u, 3); window.scrollTo(0, Math.round(y0 * (1 - e))); if (u < 1) _stA = requestAnimationFrame(f); else { $app.style.minHeight = ''; window._stAnim = 0; window._scrollMem[location.hash] = window.scrollY; try { listLock(); detLock(); } catch (er) {} } }; _stA = requestAnimationFrame(f); }
-function detLock() { const v = topView(); if (window._stAnim) return; const lk = (v === 'player' && state.player && /^(ov|bio|news)$/.test(state.player.tab)) || (v === 'team' && state.team && state.team.tab === 'news') || (v === 'lv' && state.lv && state.lv.kind === 'f1drv' && !state.lv.yOpen); /* F1 driver card: fits the screen with Home → no page scroll */
+function detLock() { const v = topView(); if (window._stAnim) return; const lk = (v === 'player' && state.player && state.player.tab === 'bio') || (v === 'team' && state.team && state.team.tab === 'news') || (v === 'lv' && state.lv && state.lv.kind === 'f1drv' && !state.lv.yOpen); /* F1 driver card: fits the screen with Home → no page scroll */
   const ov = document.documentElement.scrollHeight - window.innerHeight; if ((lk && ov < (state.player && state.player.tab === 'bio' ? 40 : 120)) || (v !== 'list' && ov > 0 && ov < 24)) { window.scrollTo(0, 0); document.documentElement.classList.add('lock1'); } } /* any page that overflows by a few px only: locked, no wobble */
 function listLock() { if (topView() !== 'list' || window._stAnim) return; const m = $app.querySelector(':scope > main'), n = m ? m.querySelectorAll('[data-game]').length : 99; const ov = document.documentElement.scrollHeight - window.innerHeight; if ((n <= 4 && ov < 220) || ov < 40) { /* a list that (almost) fits: no 2-px page wobble */ window.scrollTo(0, 0); document.documentElement.classList.add('lock1'); } }
 /* an open year / session dropdown closes on a tap anywhere outside it (that tap does nothing else) */
@@ -2555,7 +2559,7 @@ function render() {
   try { fwdBtn(); } catch (e) {}
   try { stickTop(v); } catch (e) {}
   try { const pn = $app.querySelector('.pane'); if (pn && v === 'player' && state.player && state.player.tab === 'ov' && state.player.done && pn.querySelector('.ssum') && pn.querySelector('.glsec') && !pn.querySelector('tr.nomore')) { const h = pn.offsetHeight; if (h > 200) { window._ovH = h; try { localStorage.setItem('ovH', String(h)); } catch (e) {} } }
-    const nwOn = (v === 'player' && state.player && (state.player.tab === 'news' || (state.player.tab === 'ov' && state.player.done && !(pn && pn.querySelector('.ssum') && pn.querySelector('.glsec') && !pn.querySelector('tr.nomore'))))) || (v === 'team' && state.team && state.team.tab === 'news'); if (pn && nwOn) { const h = window._ovH || +(localStorage.getItem('ovH') || 0) || 415; if (h > 200) pn.style.minHeight = h + 'px'; if (pn.querySelector('.nws')) pn.classList.add('nwp'); } } catch (e) {}
+    const nwOn = (v === 'team' && state.team && state.team.tab === 'news'); if (pn && nwOn) { const h = window._ovH || +(localStorage.getItem('ovH') || 0) || 415; if (h > 200) pn.style.minHeight = h + 'px'; if (pn.querySelector('.nws')) pn.classList.add('nwp'); } } catch (e) {}
   { const ov = v === 'player' && state.player && state.player.tab === 'ov'; document.documentElement.classList.remove('lock1'); requestAnimationFrame(detLock); if (v === 'list') requestAnimationFrame(listLock);  }
   if (window._noSlide) window._noSlide = 0;
   if (window._slide) { const p = window._slideSel ? $app.querySelector('main') : $app.querySelector('.pane'), d = window._slide; window._slide = 0; window._slideSel = null; if (p && p.animate) p.animate([{ transform: `translateX(${d * 70}px)`, opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 230, easing: 'cubic-bezier(.2,.7,.3,1)' }); }
@@ -2980,7 +2984,7 @@ function newsHTML(o, lg, kind) {
     return `<div class="nwi" data-news="${i}" data-nk="${kind}">${src ? `<img class="nwim" src="${esc(src)}" alt="" decoding="sync" onerror="this.style.visibility='hidden'">` : '<span class="nwim"></span>'}<div class="nwt"><div class="nwh">${esc(a.headline)}</div><div class="nwd">${esc(agoTxt(a.published || a.lastModified))}</div></div></div>`; }).join('')}${o.news.items.length < 4 ? `<div class="nwi nmn" style="flex-grow:${4 - o.news.items.length}">No more news</div>` : ''}</div>`;
 }
 const infoSeg = (attr, a, b, cur) => `<div class="seg pseg iseg" style="max-width:240px"><button data-${attr}="${a[0]}" class="${cur === a[0] ? 'on' : ''}">${a[1]}</button><button data-${attr}="${b[0]}" class="${cur === b[0] ? 'on' : ''}">${b[1]}</button></div>`;
-function playerInfoHTML(p, k) { k = k || p.tab; return infoSeg('ptab', ['ov', 'Overview'], ['news', 'News'], k) + (k === 'news' ? newsHTML(p, p.league, 'player') : overviewHTML(p)); }
+function playerInfoHTML(p) { return overviewHTML(p) + `<section class="pnws"><div class="pnwh">Recent news</div>${newsHTML(p, p.league, 'player')}</section>`; } /* Info: season stats, Recent games, then Recent news — no Overview / News switch */
 function teamInfoHTML(t, k) { k = k || t.tab; return infoSeg('ttab', ['news', 'News'], ['roster', 'Roster'], k) + (k === 'news' ? newsHTML(t, t.league, 'team') : rosterHTML(t)); }
 async function openNews(kind, i) {
   const o = kind === 'lg' ? { news: state.newsC[state.newsLg] } : /^lg:/.test(kind) ? { news: state.newsC[kind.slice(3)] } : kind === 'player' ? state.player : state.team, a0 = o && o.news && o.news.items && o.news.items[i]; if (!a0) return;
@@ -2997,10 +3001,26 @@ const NEWS_LG = [['nfl', 'NFL'], ['nba', 'NBA'], ['nhl', 'NHL'], ['f1', 'F1']];
 async function loadLgNews(lg) {
   const C = state.newsC, o = C[lg]; if (o && (o.loading || (o.items && Date.now() - o.t < 5 * 60e3))) return;
   const nw = C[lg] = { loading: true, items: o && o.items, t: 0 }, path = lg === 'f1' ? 'racing/f1' : LEAGUES[lg].path;
-  let arr = []; try { const j = await getJson('https://site.api.espn.com/apis/site/v2/sports/' + path + '/news?limit=50'); arr = (j && (j.articles || j.news)) || []; } catch (e) {}
-  const seen = new Set(); nw.items = arr.filter(a => { if (!a || !a.headline || isVideoArt(a) || NEWS_SKIP.test(a.headline + ' ' + (a.description || ''))) return false; const k = String(a.id || a.headline); if (seen.has(k)) return false; seen.add(k); return true; })
-    .sort((a, b) => new Date(b.published || b.lastModified || 0) - new Date(a.published || a.lastModified || 0)).slice(0, 50); /* the News tab shows 10; the Top bar 2.0 news card pages through 5 at a time */
+  let arr = []; const [, th] = await Promise.all([(async () => { try { const j = await getJson('https://site.api.espn.com/apis/site/v2/sports/' + path + '/news?limit=50'); arr = (j && (j.articles || j.news)) || []; } catch (e) {} })(), Promise.race([topHeads(lg).catch(() => null), new Promise(z => setTimeout(() => z(null), 4000))])]);
+  const seen = new Set(); const feed = arr.filter(a => { if (!a || !a.headline || isVideoArt(a) || NEWS_SKIP.test(a.headline + ' ' + (a.description || ''))) return false; const k = String(a.id || a.headline); if (seen.has(k)) return false; seen.add(k); return true; })
+    .sort((a, b) => new Date(b.published || b.lastModified || 0) - new Date(a.published || a.lastModified || 0));
+  /* ESPN's "Top Headlines" first, in ESPN's order (the feed's copy of a story gives its picture and text), then the rest of the latest news */
+  const nh = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), byId = new Map(feed.map(a => [String(a.id), a])), byH = new Map(feed.map(a => [nh(a.headline), a])), used = new Set();
+  const top = (th || []).map(t => { const f = byId.get(String(t.id)) || byH.get(nh(t.headline)); if (f) { used.add(f); return f; } return t; });
+  nw.items = top.concat(feed.filter(a => !used.has(a))).slice(0, 50); /* the News tab shows 10; the Top bar 2.0 news card pages through 5 at a time */
   nw.loading = false; nw.t = Date.now(); if (state.league === 'news' && topView() === 'list') render(); if (window.nwcDraw) nwcDraw(lg);
+}
+/* ESPN's curated "Top Headlines" of a league: ESPN's own league page as JSON; any list called headlines whose items carry a headline */
+async function topHeads(lg) {
+  let j = null; try { j = await getJson('https://cdn.espn.com/core/' + (lg === 'f1' ? 'f1' : lg) + '?xhr=1&render=false'); } catch (e) { return null; }
+  let best = null, n = 0; const walk = (o, d) => { if (best || !o || typeof o !== 'object' || d > 9 || ++n > 40000) return;
+    if (Array.isArray(o)) { o.forEach(x => walk(x, d + 1)); return; }
+    for (const k of Object.keys(o)) { const v = o[k]; if (/headlines/i.test(k) && Array.isArray(v) && v.filter(x => x && typeof (x.headline || x.title) === 'string').length >= 3) { best = v; return; } walk(v, d + 1); } };
+  walk(j, 0); if (!best) return null;
+  return best.filter(x => x && (x.headline || x.title) && !isVideoArt(x)).slice(0, 12).map(x => { const h = x.headline || x.title, id = x.id || x.dataSourceIdentifier || '', href = (x.links && x.links.web && x.links.web.href) || x.href || x.link || '';
+    const web = href ? (/^https?:/.test(href) ? href : 'https://www.espn.com' + (href[0] === '/' ? '' : '/') + href) : '';
+    const api = (x.links && x.links.api && x.links.api.news && x.links.api.news.href) || (/^\d+$/.test(String(id)) ? 'https://content.core.api.espn.com/v1/sports/news/' + id : '');
+    return Object.assign({}, x, { headline: h, id, links: { web: { href: web }, api: api ? { news: { href: api } } : undefined }, published: x.published || x.lastModified || x.date || '' }); });
 }
 function newsListHTML(lg) {
   const o = state.newsC[lg], sk = '<div class="nwi nsk"><span class="nwim"></span><div class="nwt"><div class="skl"></div><div class="skl s"></div></div></div>';
@@ -3881,7 +3901,7 @@ function renderPlayer() {
     <header class="d"><div class="tabs">${HDR_BHR}</div></header>
     <main><div class="phero pp${p.bio || p.done ? '' : ' ld'}">${plogo ? d2Html(plogo, ` data-topen="${esc(ptm.id)}" data-tl="${p.league}" data-tn="${esc(ptm.displayName || '')}" data-tlogo="${esc(plogo)}"`) : p.bio ? d2Html(dk('https://a.espncdn.com/i/teamlogos/leagues/500/' + p.league + '.png'), ' data-lglogo="1"') : ''}<span class="phw"><img class="hs" src="https://a.espncdn.com/i/headshots/${p.league}/players/full/${esc(p.id)}.png" alt="" onload="this.parentNode.classList.add('ld')" onerror="this.onerror=null;this.src=SIL"></span>
       <div><div class="pname">${esc(p.name || 'Player').replace(/ (Jr\.?|Sr\.?|II|III|IV|V)$/, '\u00a0$1').split(' ').map(w => /-|\u00a0/.test(w) ? `<span style="white-space:nowrap">${w}</span>` : w).join(' ')}</div><div class="psub">${esc(sub)}${pInj ? ` · <span class="pinj"><i class="rinj"></i>${esc(pInj)}</span>` : ''}</div></div></div>
-      <div class="dtabs sm even"><button data-ptab="${p.infoSub || 'ov'}" class="${p.tab === 'ov' || p.tab === 'news' ? 'on' : ''}">Info</button>${tab('stats', 'Career')}${tab('gl', 'Gamelog')}${tab('bio', 'Bio')}</div>
+      <div class="dtabs sm even"><button data-ptab="ov" class="${p.tab === 'ov' || p.tab === 'news' ? 'on' : ''}">Info</button>${tab('stats', 'Career')}${tab('gl', 'Gamelog')}${tab('bio', 'Bio')}</div>
       <div class="pane t">${body}</div></main>`;
   if (!p._shown && imgGate(p, $app.innerHTML, () => state.player === p && topView() === 'player')) { pgLoading(); return; } p._shown = 1; /* (not painted yet) the photo, team logo and gamelog logos first */
   const gs = document.getElementById('glstrip'), go = gs && gs.querySelector('.on');
@@ -4059,7 +4079,7 @@ function summaryHTML(p) {
 function overviewHTML(p) {
   const sum = summaryHTML(p);
   const gl = p.gl ? gamelogHTML(p, { limit: 5, title: 'Recent games', big: 1 }) : '';
-  return (sum + gl) || msg('Overview not available.');
+  return sum + gl;
 }
 function nhlAddShots(c, gs) {
   const L = c.labels, N = c.names || [], gi = L.indexOf('G'), pi = L.indexOf('SPCT');
@@ -4255,7 +4275,7 @@ function careerHTML(p, cats) {
 function crtYr(n, lg, mode) { n = String(n == null ? '' : n).trim(); let m = n.match(/^(\d{4})-(\d{2})$/); if (m) return m[1].slice(2) + '-' + m[2]; m = n.match(/^(\d{4})$/); if (m && (lg === 'nfl' || mode === 'ncaa')) return m[1].slice(2) + '-' + String(+m[1] + 1).slice(2); return n; }
 function statsTabHTML(p) {
   const cats = p.stErr && !p.st ? [] : statCats(p.st, p.league);
-  if (p.league === 'nfl' && !cats.length) return careerHTML(p, []);
+  if (p.league === 'nfl' && !cats.length && !p.stErr) return careerHTML(p, []);
   if (p.stErr && !p.st) return msg('Failed to load stats (' + p.stErr + ').');
   if (!cats.length) return msg('Stats not available.');
   return careerHTML(p, cats);
@@ -5569,7 +5589,7 @@ function renderLeaders() {
     const o = document.createElement('div'); o.className = 'lpo';
     const m = document.createElement('div'); m.className = 'lpm';
     m.style.top = (r.bottom + 8) + 'px'; m.style.left = Math.min(r.left, window.innerWidth - 216) + 'px';
-    const fill = () => { m.innerHTML = `<div class="appv">${APP_V}</div><button data-cc>Clear cache</button><button data-tbxsw class="lyf on">${tbxOn() ? 'Top bar: Thin' : 'Top bar: Classic'}<span class="lpsw">⇄</span></button><button data-hbcsw class="on">${hColorOn() ? 'Top bar: Colorful' : 'Top bar: Black'}<span class="lpsw">⇄</span></button><button data-bmsw="${lyMenu() === '3' ? '2' : '3'}" class="on">${lyMenu() === '3' ? 'Menu: Bar' : 'Menu: Pill'}<span class="lpsw">⇄</span></button><button data-blksw class="on">${document.documentElement.classList.contains('blkc') ? 'Blacked out: On' : 'Blacked out: Off'}<span class="lpsw">⇄</span></button>${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`; }; fill();
+    const fill = () => { m.innerHTML = `<div class="appv">${APP_V}</div><button data-cc>Clear cache</button><button data-tbxsw class="lyf on">${tbxOn() ? 'Top bar: Thin' : 'Top bar: Classic'}<span class="lpsw">⇄</span></button><button data-hbcsw class="on">${hColorOn() ? 'Top bar: Colorful' : 'Top bar: Black'}<span class="lpsw">⇄</span></button><button data-bmsw="${lyMenu() === '3' ? '2' : '3'}" class="on">${lyMenu() === '3' ? 'Menu: Bar' : 'Menu: Pill'}<span class="lpsw">⇄</span></button>${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`; }; fill();
     /* show how much the cache takes (IndexedDB + localStorage) */
     const sz = async () => { let b = 0; try { const e = navigator.storage && navigator.storage.estimate && await navigator.storage.estimate(); b = (e && e.usage) || 0; } catch (er) {} try { Object.keys(localStorage).forEach(k => { b += (k.length + String(localStorage.getItem(k) || '').length) * 2; }); } catch (er) {} const cb = m.querySelector('[data-cc]'); if (cb && b) cb.textContent = 'Clear cache · ' + (b > 1e6 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB'); }; sz();
     o.addEventListener('click', close);
@@ -5577,7 +5597,6 @@ function renderLeaders() {
       if (ev.target.closest('[data-hbcsw]')) { const c = !hColorOn(); try { localStorage.setItem('hbc', c ? 'c' : 'b'); } catch (er) {} state.stripKey = null; render(); fill(); sz(); return; } /* the menu stays open: several switches in one go; a tap outside closes it */
       if (ev.target.closest('[data-tbxsw]')) { const on = !document.documentElement.classList.contains('tbx'); document.documentElement.classList.toggle('tbx', on); try { localStorage.setItem('tbx', on ? '1' : ''); } catch (er) {} state.stripKey = null; render(); fill(); sz(); return; } /* the menu stays open: several switches in one go; a tap outside closes it */
       { const hb = ev.target.closest('[data-hsw]'); if (hb) { try { localStorage.setItem('hstyle', hb.dataset.hsw); } catch (er) {} render(); fill(); sz(); return; } }
-      if (ev.target.closest('[data-blksw]')) { try { localStorage.setItem('blko', document.documentElement.classList.contains('blkc') ? '' : 'card'); } catch (er) {} blkApply(); fill(); sz(); return; }
       { const bmb = ev.target.closest('[data-bmsw]'); if (bmb) { const k = bmb.dataset.bmsw; try { localStorage.setItem('bmenu', k); } catch (er) {} render(); fill(); sz(); return; } }
       
       if (!ev.target.closest('[data-cc]')) return;
@@ -6714,9 +6733,7 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
   const close = () => { const c = document.getElementById('nwcard'); if (c) { c.id = ''; c.classList.add('out'); c.classList.remove('in'); setTimeout(() => c.remove(), 160); } LG = ''; };
   const place = c => { const m = $app.querySelector(':scope > main'), f = m && [...m.children].find(x => x.offsetHeight > 30 && !x.classList.contains('ghost')), nav = document.querySelector('nav.lybar'), hd = $app.querySelector('header');
     const r = f ? f.getBoundingClientRect() : m ? m.getBoundingClientRect() : { top: 120, left: 10, width: innerWidth - 20 }, top = Math.max(r.top, hd ? hd.getBoundingClientRect().bottom + 8 : 0), bot = nav ? nav.getBoundingClientRect().top - 10 : innerHeight - 20;
-    const avail = Math.max(200, bot - top), b = c.querySelector('.nwcb'), open = N > 5; Object.assign(c.style, { top: top + 'px', left: r.left + 'px', width: r.width + 'px' });
-    /* 5 stories: the card is as tall as its content and does not scroll; after More it takes the space down to the menu and scrolls */
-    if (open || !b) { c.style.height = avail + 'px'; c.classList.add('nwsc'); } else { c.classList.remove('nwsc'); c.style.height = 'auto'; b.style.position = 'relative'; const h = b.scrollHeight; b.style.position = ''; c.style.height = Math.min(avail, h) + 'px'; } };
+    Object.assign(c.style, { top: top + 'px', left: r.left + 'px', width: r.width + 'px', height: (innerHeight - top + 40) + 'px' }); c.classList.add('nwsc'); }; /* the card always reaches the bottom of the screen (its bottom corners below it); 5 stories, More adds 5, the list scrolls */
   const draw = lg => { const c = document.getElementById('nwcard'); if (!c || lg !== LG) return; const o = state.newsC[lg], nm = (NEWS_LG.find(x => x[0] === lg) || [0, lg.toUpperCase()])[1];
     const sk = '<div class="nwi nsk"><span class="nwim"></span><div class="nwt"><div class="skl"></div><div class="skl s"></div></div></div>';
     const list = !o || !o.items ? sk.repeat(5) : !o.items.length ? '<div class="nwi nmn">No news available</div>' : o.items.slice(0, N).map((a, i) => { const im = a.images && a.images.find(x => x && (x.url || x.href)), src = im ? (im.url || im.href) : '';
