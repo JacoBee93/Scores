@@ -399,8 +399,8 @@ header [data-refresh]{display:none !important}
 #fhome[hidden]{display:none}
 /* 4.0: every page has its own scroller and stays where it is under the next one — a page you go back to is never moved or repainted */
 html,body{overflow:hidden !important;height:100%}
-#pages{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden}
-.pg{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;background:var(--bg);z-index:1;scrollbar-width:none}
+#pages{position:fixed;inset:0}
+.pg{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;background:var(--bg);z-index:1;scrollbar-width:none}
 .pg::-webkit-scrollbar{display:none;width:0;height:0}
 #lcnav{display:none}
 html.lowc #lcnav:not(.hid){display:flex;position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom), 12px) + 4px);height:58px;border-radius:999px;padding:0 8px;background:rgba(36,36,40,.2);backdrop-filter:blur(10px) saturate(170%);-webkit-backdrop-filter:blur(10px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 .5px rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.6)}
@@ -934,8 +934,7 @@ td{font-variant-numeric:tabular-nums}
 .stkw{position:sticky;top:0;z-index:40;background:var(--pbg,#000)}
 /* Design 2.0 (hidden menu): team / player header – team colour fading to black, big team logo in the back, player photo in front */
 body{background:#000 !important}
-html.tgA .stkw.v-team,html.tgA .stkw.v-player{background:linear-gradient(180deg,#000 0%,color-mix(in srgb,var(--pbg) 20%,#000) 11%,color-mix(in srgb,var(--pbg) 50%,#000) 22%,color-mix(in srgb,var(--pbg) 80%,#000) 34%,var(--pbg) 45%,color-mix(in srgb,var(--pbg) 80%,#000) 58%,color-mix(in srgb,var(--pbg) 50%,#000) 72%,color-mix(in srgb,var(--pbg) 20%,#000) 88%,#000 100%) !important}
-html.tgB .stkw.v-team,html.tgB .stkw.v-player{background:linear-gradient(180deg,#000 0%,color-mix(in srgb,var(--pbg) 35%,#000) 10%,color-mix(in srgb,var(--pbg) 75%,#000) 22%,var(--pbg) 34%,var(--pbg) 44%,color-mix(in srgb,var(--pbg) 80%,#000) 58%,color-mix(in srgb,var(--pbg) 50%,#000) 73%,color-mix(in srgb,var(--pbg) 20%,#000) 88%,#000 100%) !important}
+html.tgB .stkw.v-team,html.tgB .stkw.v-player{background:linear-gradient(180deg,#000 0%,#000 14%,color-mix(in srgb,var(--pbg) 25%,#000) 22%,color-mix(in srgb,var(--pbg) 60%,#000) 32%,var(--pbg) 42%,var(--pbg) 50%,color-mix(in srgb,var(--pbg) 80%,#000) 62%,color-mix(in srgb,var(--pbg) 50%,#000) 75%,color-mix(in srgb,var(--pbg) 20%,#000) 88%,#000 100%) !important}
 .stkw.v-team,.stkw.v-player{background:linear-gradient(180deg,var(--pbg) 0%,var(--pbg) 40%,color-mix(in srgb,var(--pbg) 80%,#000) 56%,color-mix(in srgb,var(--pbg) 50%,#000) 72%,color-mix(in srgb,var(--pbg) 20%,#000) 88%,#000 100%)}
 .stkw.v-team > *,.stkw.v-player > *{position:relative;z-index:1}
 .stkw.v-team > header,.stkw.v-player > header{z-index:5}
@@ -1748,8 +1747,8 @@ const PGS = { cur: document.querySelector('#pages > .pg') };
   document.querySelector = function (sel) { const p = PGS.cur; if (p) { const e = p.querySelector(sel); if (e) return e; } const e = _q.call(document, sel); if (!e || !low(e)) return e; for (const x of _qa.call(document, sel)) if (!low(x)) return x; return null; };
   document.querySelectorAll = function (sel) { const r = _qa.call(document, sel); if (!_q.call(document, '#pages > .pg + .pg')) return r; return [...r].filter(x => !low(x)); }; }
 /* TEST: top of the team / player header from black into the team colour (A = as long as the bottom fade, B = short) */
-function tgMode() { try { const v = localStorage.getItem('tgfade') || ''; return v === 'a' || v === 'b' ? v : ''; } catch (e) { return ''; } }
-function tgApply() { const h = document.documentElement, m = tgMode(); h.classList.toggle('tgA', m === 'a'); h.classList.toggle('tgB', m === 'b'); }
+function tgMode() { try { const v = localStorage.getItem('tgfade') || ''; return v === 'b' ? v : ''; } catch (e) { return ''; } }
+function tgApply() { const h = document.documentElement, m = tgMode(); h.classList.toggle('tgB', m === 'b'); }
 tgApply();
 function pgHook(pg) { pg.addEventListener('scroll', () => { if (pg === PGS.cur) window.dispatchEvent(new Event('scroll')); }, { passive: true }); }
 pgHook(PGS.cur);
@@ -2066,7 +2065,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.9';
+const APP_V = 'V4.0.10';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -5582,7 +5581,7 @@ function renderLeaders() {
     const o = document.createElement('div'); o.className = 'lpo';
     const m = document.createElement('div'); m.className = 'lpm';
     m.style.top = (r.bottom + 8) + 'px'; m.style.left = Math.min(r.left, window.innerWidth - 216) + 'px';
-    const fill = () => { m.innerHTML = `<div class="appv">${APP_V}</div><button data-cc>Clear cache</button><button data-tbxsw class="lyf on">${tbxOn() ? 'Top bar: Thin' : 'Top bar: Classic'}<span class="lpsw">⇄</span></button><button data-hbcsw class="on">${hColorOn() ? 'Top bar: Colorful' : 'Top bar: Black'}<span class="lpsw">⇄</span></button><button data-bmsw="${lyMenu() === '3' ? '2' : '3'}" class="on">${lyMenu() === '3' ? 'Menu: Bar' : 'Menu: Pill'}<span class="lpsw">⇄</span></button><button data-tgsw class="on">${({ a: 'Top fade: A', b: 'Top fade: B' })[tgMode()] || 'Top fade: Off'}<span class="lpsw">⇄</span></button><button data-lcsw class="on">${document.documentElement.classList.contains('lowc') ? 'Low control: On' : 'Low control: Off'}<span class="lpsw">⇄</span></button>${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`; }; fill();
+    const fill = () => { m.innerHTML = `<div class="appv">${APP_V}</div><button data-cc>Clear cache</button><button data-tbxsw class="lyf on">${tbxOn() ? 'Top bar: Thin' : 'Top bar: Classic'}<span class="lpsw">⇄</span></button><button data-hbcsw class="on">${hColorOn() ? 'Top bar: Colorful' : 'Top bar: Black'}<span class="lpsw">⇄</span></button><button data-bmsw="${lyMenu() === '3' ? '2' : '3'}" class="on">${lyMenu() === '3' ? 'Menu: Bar' : 'Menu: Pill'}<span class="lpsw">⇄</span></button><button data-tgsw class="on">${tgMode() === 'b' ? 'Top fade: On' : 'Top fade: Off'}<span class="lpsw">⇄</span></button><button data-lcsw class="on">${document.documentElement.classList.contains('lowc') ? 'Low control: On' : 'Low control: Off'}<span class="lpsw">⇄</span></button>${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`; }; fill();
     /* show how much the cache takes (IndexedDB + localStorage) */
     const sz = async () => { let b = 0; try { const e = navigator.storage && navigator.storage.estimate && await navigator.storage.estimate(); b = (e && e.usage) || 0; } catch (er) {} try { Object.keys(localStorage).forEach(k => { b += (k.length + String(localStorage.getItem(k) || '').length) * 2; }); } catch (er) {} const cb = m.querySelector('[data-cc]'); if (cb && b) cb.textContent = 'Clear cache · ' + (b > 1e6 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB'); }; sz();
     o.addEventListener('click', close);
@@ -5590,7 +5589,7 @@ function renderLeaders() {
       if (ev.target.closest('[data-hbcsw]')) { const c = !hColorOn(); try { localStorage.setItem('hbc', c ? 'c' : 'b'); } catch (er) {} state.stripKey = null; render(); fill(); sz(); return; } /* the menu stays open: several switches in one go; a tap outside closes it */
       if (ev.target.closest('[data-tbxsw]')) { const on = !document.documentElement.classList.contains('tbx'); document.documentElement.classList.toggle('tbx', on); try { localStorage.setItem('tbx', on ? '1' : ''); } catch (er) {} state.stripKey = null; render(); fill(); sz(); return; } /* the menu stays open: several switches in one go; a tap outside closes it */
       { const hb = ev.target.closest('[data-hsw]'); if (hb) { try { localStorage.setItem('hstyle', hb.dataset.hsw); } catch (er) {} render(); fill(); sz(); return; } }
-      if (ev.target.closest('[data-tgsw]')) { const n = ({ '': 'a', a: 'b', b: '' })[tgMode()]; try { localStorage.setItem('tgfade', n); } catch (er) {} tgApply(); fill(); sz(); return; }
+      if (ev.target.closest('[data-tgsw]')) { const n = tgMode() === 'b' ? '' : 'b'; try { localStorage.setItem('tgfade', n); } catch (er) {} tgApply(); fill(); sz(); return; }
       if (ev.target.closest('[data-lcsw]')) { const on = !document.documentElement.classList.contains('lowc'); document.documentElement.classList.toggle('lowc', on); try { localStorage.setItem('lowc', on ? '1' : ''); } catch (er) {} lcUpd(); fill(); sz(); return; }
       { const bmb = ev.target.closest('[data-bmsw]'); if (bmb) { const k = bmb.dataset.bmsw; try { localStorage.setItem('bmenu', k); } catch (er) {} render(); fill(); sz(); return; } }
       
