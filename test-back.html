@@ -21,7 +21,7 @@ tbody tr{cursor:pointer}
 .pg{min-height:100vh}
 .det{padding-top:20px}.det .blk{height:60px;background:#1c1c1e;border-radius:14px;margin:10px 0}
 button.back{padding:10px 14px;border-radius:10px;border:0;background:#1c1c1e;color:#fff;font-size:15px}
-.hid{display:none !important}
+.hid{display:none !important}.ovl{position:fixed;left:0;top:0;right:0;bottom:0;overflow-y:auto;overscroll-behavior:contain;background:#000;z-index:10;padding:env(safe-area-inset-top) 12px 90px}
 .off{position:absolute !important;left:-300vw;top:0;width:100%;visibility:hidden;pointer-events:none}
 </style></head><body>
 <div id="host"></div>
@@ -31,8 +31,8 @@ const host=document.getElementById('host');
 let mode=sessionStorage.getItem('tbm')||'A';
 const NAMES=['L. Doncic','V. Wembanyama','S. Gilgeous-Alexander','S. Barnes','J. Tatum','C. Flagg','G. Antetokounmpo','D. Booker','J. Murray','J. Brunson','A. Reaves','D. Mitchell','B. Podziemski','F. Wagner','T. Maxey','A. Davis','N. Jokic','A. Sengun','Z. Williamson','D. Avdija'];
 function listHTML(){
- let h='<h1>Seznam</h1><div class="modes">'+['A','B','C'].map(m=>`<button data-m="${m}" class="${m===mode?'on':''}">${m}</button>`).join('')+'</div>'+
- '<div class="note"><b>A</b> = stránka se při návratu vrací do dokumentu (jako teď)<br><b>B</b> = stránka zůstává v dokumentu, skrytá display:none<br><b>C</b> = stránka zůstává vykreslená, jen odsunutá mimo obrazovku<br>Ťukni na řádek → detail → swipe zpět.</div>'+
+ let h='<h1>Seznam</h1><div class="modes">'+['A','B','C','D'].map(m=>`<button data-m="${m}" class="${m===mode?'on':''}">${m}</button>`).join('')+'</div>'+
+ '<div class="note"><b>A</b> = stránka se při návratu vrací do dokumentu (jako teď)<br><b>B</b> = stránka zůstává v dokumentu, skrytá display:none<br><b>C</b> = stránka zůstává vykreslená, jen odsunutá mimo obrazovku<br><b>D</b> = seznam se vůbec nehýbe ani neposouvá, detail je přes něj jako vrstva (vlastní scroll)<br>Ťukni na řádek → detail → swipe zpět.</div>'+
  '<div class="card"><div class="tw"><table><thead><tr><th class="n">NAME</th>'+[...Array(14)].map((_,k)=>`<th>C${k}</th>`).join('')+'</tr></thead><tbody>';
  for(let i=0;i<70;i++){h+=`<tr data-i="${i}"><td class="n">${i+1} ${NAMES[i%NAMES.length]}</td>`+[...Array(14)].map((_,k)=>`<td>${((i*13+k*7)%50)}.${k}</td>`).join('')+'</tr>';}
  return h+'</tbody></table></div></div>';
@@ -49,14 +49,14 @@ function go(i){
  const s=saveState(P.list);snap=s;
  if(mode==='A'){const f=document.createDocumentFragment();while(P.list.firstChild)f.appendChild(P.list.firstChild);P._frag=f;}
  else if(mode==='B'){P.list.classList.add('hid');}
- else {P.list.classList.add('off');}
- P.det=mk('D',detHTML(i));host.appendChild(P.det);scrollTo(0,0);curKey='det';
+ else if(mode==='C'){P.list.classList.add('off');}
+ P.det=mk(mode==='D'?'D ovl':'D',detHTML(i));host.appendChild(P.det);if(mode!=='D')scrollTo(0,0);curKey='det';
 }
 function back(){
  if(P.det){P.det.remove();P.det=null;}
  if(mode==='A'){P.list.innerHTML='';P.list.appendChild(P._frag);}
- else show(P.list);
- restoreState(P.list,snap);curKey='list';
+ else if(mode!=='D'){show(P.list);}
+ if(mode!=='D')restoreState(P.list,snap);curKey='list';
 }
 host.addEventListener('click',e=>{
  const m=e.target.closest('[data-m]');if(m){mode=m.dataset.m;sessionStorage.setItem('tbm',mode);init();return;}
