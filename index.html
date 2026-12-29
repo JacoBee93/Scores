@@ -2024,7 +2024,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V3.5';
+const APP_V = 'V3.6';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -5458,6 +5458,13 @@ async function loadLeaders(force) {
       else if (v._qbr) { cols.push({ label: 'QBR', name: 'qbr', ci: '', k: -1 }); qi = cols.length - 1; rows.forEach(r => r.vals.push(QM[String(r.a.id)] != null ? QM[String(r.a.id)] : '')); }
       if (v._qbr) { for (let i = rows.length - 1; i >= 0; i--) if (rows[i].vals[qi] === '' || rows[i].vals[qi] == null) rows.splice(i, 1); v.data = { cols, rows }; v.sk = qi; v.loading = false; if (state.lv === v) render(); return; } }
     
+    /* older NFL seasons: ESPN ignores the sort key for some stats (INT 2006 = sack leaders re-sorted, TFL before 2016 = random order) → the FULL list, sorted here */
+    if (v.league === 'nfl' && v.sy && String(v.sy) !== String(seasonYear('nfl')) && cg && cg !== 'goaltending' && !kq && !v.srt && !v._qbr && !/pct|percent|avg|perGame|average|rating|qbr|yardsPer/i.test(String(v.cat))) try {
+      const uf = (pg) => u.replace('isqualified=true', 'isqualified=false').replace('limit=100', 'limit=1000').replace('page=1', 'page=' + pg).replace(/&sort=[^&]*/, '');
+      const j1 = await getJson(uf(1)), A = [...((j1 && j1.athletes) || [])], pc = Math.min(+((j1.pagination || {}).pages) || 1, 4);
+      for (let p = 2; p <= pc; p++) { try { const jp = await getJson(uf(p)); A.push(...((jp && jp.athletes) || [])); } catch (e) {} }
+      if (A.length > rows.length) { rows.length = 0; rows._full = 1; A.forEach(a => { const ac = a.categories || []; rows.push({ a: a.athlete || {}, vals: cols.map(col => { const x = ac.find(q => q.name === col.ci); if (!x) return ''; const arr = x.totals || x.values || []; return arr[col.k] != null ? sackV(x, col.name, col.k, arr) : ''; }) }); }); }
+    } catch (e) {}
     /* check against the Stats tiles (ESPN's own leaders): if their leaders are not in this list, ESPN didn't sort by our key → take the FULL list (sorted here), so nobody is missing */
     if (cg !== 'goaltending' && !kq && !v.srt) try { /* v.srt = sorted by another column: ESPN's list for THAT stat is the truth, the tiles' leaders of the page's own stat must not be added to it */ const lc = state.lvC['lstats' + v.league + (v.sy || '')], C = lc ? [...(lc.cats || []), ...((lc.ps || []).map(x => x && x.c).filter(Boolean))] : [], cc = C.find(c => c && c.name === v.cat && (c.rows || []).length), top = cc ? cc.rows.slice(0, 5).map(r => r.a && String(r.a.id)).filter(Boolean) : [];
       if (!cc) try { const jl = await getJson('https://sports.core.api.espn.com/v2/sports/' + parts[0] + '/leagues/' + parts[1] + '/seasons/' + (v.sy || seasonYear(v.league)) + '/types/2/leaders?limit=5&lang=en&region=us'), ct = (jl.categories || []).find(x => x.name === v.cat); (ct && ct.leaders || []).slice(0, 5).forEach(l => { const m = /athletes\/(\d+)/.exec((l.athlete && l.athlete.$ref) || ''); if (m) top.push(m[1]); }); } catch (e) {} /* opened without the Stats tiles: ESPN's leaders for this one stat */
@@ -5474,6 +5481,7 @@ async function loadLeaders(force) {
     const keys = catKeys(v.cat);
     const li = leaderCol(cols, v, keys);
     if (rows._full && li >= 0) { const nv2 = x => { const n = parseFloat(String(x == null ? '' : x).replace(/,/g, '')); return isNaN(n) ? -1e9 : n; }; rows.sort((a, b) => nv2(b.vals[li]) - nv2(a.vals[li])); rows.splice(100); } /* full list: the best 100 for this stat */
+    if (v.league === 'nfl' && v.sy && li >= 0 && rows.length && !rows.some(r => parseFloat(String(r.vals[li] == null ? '' : r.vals[li]).replace(/,/g, '')) > 0)) { v.data = null; v.err = 'ESPN has no data for this stat in this season.'; v.loading = false; if (state.lv === v && topView() === 'lv') render(); return; } /* e.g. TFL before 2016: all zeros */
     /* the list must be ESPN's list FOR this stat (else e.g. Penalty minutes = the top 100 scorers re-sorted, the real leader missing): wrong key → load again with the column's own key */
     if (unsorted && !v.srt && !v.srt0 && li >= 0 && cg !== 'goaltending' && !kq && !v._qbr) { const c = cols[li], key = c.ci && c.name ? c.ci + '.' + c.name : ''; if (key && key.toLowerCase() !== String(sort).toLowerCase() && !/^(gamesPlayed|games)$/.test(c.name)) { v.srt0 = key; v.data = null; v.loading = false; return loadLeaders(true); } }
     if (v.sk == null) { v.sk = li >= 0 ? li : 0; const sc = cols[v.sk] || {}; v.asc = v.asc0 = /^(avgGoalsAgainst|goalsAgainstAverage)$/i.test(sc.name || ''); }
