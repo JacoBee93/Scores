@@ -2060,7 +2060,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.2';
+const APP_V = 'V4.0.3';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2542,7 +2542,7 @@ function render() {
     const brightOk = /^#?[0-9a-f]{6}$/i.test(String(c || '')) && hx(c)[1] > .18;
     if (ok) { const n = parseInt(String(c).replace('#', ''), 16), r = n >> 16, gg = (n >> 8) & 255, b = n & 255, L = (0.299 * r + 0.587 * gg + 0.114 * b) / 255, k = brightOk || rawAlt ? 1 : L < 0.08 ? 1.6 : Math.min(1, 0.32 / Math.max(L, .01)), f = x => Math.max(0, Math.min(255, Math.round(x * k)));
       bg = '#' + [f(r), f(gg), f(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
-    document.body.style.background = bg === '#000000' ? '' : bg; document.documentElement.style.background = bg; if (PGS.cur) PGS.cur.style.background = bg; document.documentElement.style.setProperty('--pbg', bg);
+    document.body.style.background = bg === '#000000' ? '' : bg; document.documentElement.style.background = bg; document.documentElement.style.setProperty('--pbg', bg);
     const tm = document.querySelector('meta[name="theme-color"]'); if (tm) tm.setAttribute('content', bg); })();
   if (v === 'game' && state.game && state.game.ncaa) $app.querySelectorAll('[data-player],[data-topen]').forEach(x => { x.removeAttribute('data-player'); x.removeAttribute('data-topen'); x.style.cursor = 'default'; });
   $app.classList.toggle('lst', v === 'list');
@@ -6339,7 +6339,7 @@ window.addEventListener('hashchange', () => { const h = location.hash, st = wind
   } else { st.push(h); window._backY = 0; window._backH = null;
     if (window._noSnap) window._noSnap = 0; else if (prev != null && $app.firstChild) { dropSnap(prev); window._snap[prev] = { pg: PGS.cur, vk: snapVK(), bg: snapBg(), t: Date.now() };
       const ks = Object.keys(window._snap).filter(k => k !== st[0]); if (ks.length > 6) dropSnap(ks[0]); /* the home page is always kept */
-      const pg = pgNew(); pg.style.background = document.documentElement.style.background || ''; pgAct(pg); } } });
+      const pg = pgNew(); pgAct(pg); } } });
 window.addEventListener('hashchange', route);
 
 let $app = document.getElementById('app');
