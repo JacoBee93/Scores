@@ -1696,6 +1696,7 @@ html.blko .stkw.v-team,html.blko .stkw.v-player{background:#000 !important} /* h
 html.blkc .stkw.v-player .phero,html.blkc .stkw.v-team .phero{position:relative;overflow:hidden;border-radius:22px;margin-left:-6px;margin-right:-6px;margin-top:-3px;padding-top:14px;margin-bottom:-8px;padding-bottom:9px;height:113px;min-height:113px;box-sizing:border-box;background:linear-gradient(120deg,var(--card) 22%,color-mix(in srgb,var(--pbg) 12%,var(--card)) 38%,color-mix(in srgb,var(--pbg) 28%,var(--card)) 54%,color-mix(in srgb,var(--pbg) 44%,var(--card)) 72%,color-mix(in srgb,var(--pbg) 58%,var(--card)) 100%)} /* 8 px from the buttons above and the tabs below (= the gap between Back and Home) */
 html.blkc .stkw .phero.pp .hs{-webkit-mask-image:none;mask-image:none;align-self:flex-end;margin-bottom:-12px} /* the photo stands on the bottom of the card, not fading out */ /* "Blacked out: Card": name + photo in a card, the team colour only on its right side */
 html.blkc .stkw .phero > .d2bg,html.blkc .stkw.v-player .phero > .d2bg[data-lglogo]{right:-14px;top:-16px;width:150px;height:150px;opacity:.2}
+html.blkc .stkw.v-player .dtabs button,html.blkc .stkw.v-team .dtabs button{padding:16px 0 9px} /* Blacked out: tab labels halfway between the card and the line under them */
 .appc.hpc > .hpw{margin-top:0 !important;padding-top:var(--hpt) !important;padding-bottom:var(--hpu) !important} /* a short page: the Home pill sits halfway between the last card and the bottom of the screen */
 
 .nfx .tot2l{width:30px;height:20px;margin-left:-1px;gap:0;display:inline-block;overflow:hidden;line-height:20px;text-align:center;vertical-align:calc(var(--capc) - 10px);position:relative;top:.5px}
@@ -2052,7 +2053,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.26';
+const APP_V = 'V4.0.27';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
