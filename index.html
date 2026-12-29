@@ -934,7 +934,7 @@ td{font-variant-numeric:tabular-nums}
 .stkw{position:sticky;top:0;z-index:40;background:var(--pbg,#000)}
 /* Design 2.0 (hidden menu): team / player header – team colour fading to black, big team logo in the back, player photo in front */
 body{background:#000 !important}
-html.tgB .stkw.v-team,html.tgB .stkw.v-player{background:linear-gradient(180deg,#000 0%,#000 8%,color-mix(in srgb,var(--pbg) 20%,#000) 17.6%,color-mix(in srgb,var(--pbg) 50%,#000) 28%,color-mix(in srgb,var(--pbg) 80%,#000) 38.4%,var(--pbg) 48%,var(--pbg) 50%,color-mix(in srgb,var(--pbg) 80%,#000) 62%,color-mix(in srgb,var(--pbg) 50%,#000) 75%,color-mix(in srgb,var(--pbg) 20%,#000) 88%,#000 100%) !important}
+html.tgB .stkw.v-team,html.tgB .stkw.v-player{background:linear-gradient(180deg,#000 0,#000 21px,rgba(0,0,0,.8) 47px,rgba(0,0,0,.5) 75px,rgba(0,0,0,.2) 103px,rgba(0,0,0,0) 129px),linear-gradient(180deg,var(--pbg) 0%,var(--pbg) 40%,color-mix(in srgb,var(--pbg) 80%,#000) 56%,color-mix(in srgb,var(--pbg) 50%,#000) 72%,color-mix(in srgb,var(--pbg) 20%,#000) 88%,#000 100%) !important} /* the top fade has a fixed length in px: it doesn't stretch when the header grows (Loading → loaded) */
 .stkw.v-team,.stkw.v-player{background:linear-gradient(180deg,var(--pbg) 0%,var(--pbg) 40%,color-mix(in srgb,var(--pbg) 80%,#000) 56%,color-mix(in srgb,var(--pbg) 50%,#000) 72%,color-mix(in srgb,var(--pbg) 20%,#000) 88%,#000 100%)}
 .stkw.v-team > *,.stkw.v-player > *{position:relative;z-index:1}
 .stkw.v-team > header,.stkw.v-player > header{z-index:5}
@@ -2065,7 +2065,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.11';
+const APP_V = 'V4.0.12';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
