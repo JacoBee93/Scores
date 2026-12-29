@@ -444,7 +444,7 @@ body{min-height:100vh}
 .skl.s{width:40%;margin-top:8px}
 .pane.nwp > .nws{flex:1}
 .pane.nwp > .iseg{width:100%;flex:none}
-.pane.nwp .nwi{flex:1 1 0}
+.pane.nwp .nwi{flex:none}
 .nwi{align-items:center;gap:12px;box-shadow:0 8px 14px -6px rgba(0,0,0,.5),0 2px 4px -1px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.07)}
 .nwi:active{opacity:.7}
 .nwi.nmn{justify-content:center;color:var(--mut);font-size:13px;font-weight:600;cursor:default;min-height:80px}
@@ -1966,7 +1966,7 @@ function tabHTML(k) {
   const ghost = (st, html, off) => { const g = document.createElement('div'); g.className = st.cls + ' ghost'; g._off = off;
     g.style.cssText = `position:absolute;top:${(st.el.getBoundingClientRect().top - st.el.parentNode.getBoundingClientRect().top) + window.scrollY}px;left:${st.el.offsetLeft}px;width:${st.W}px;min-height:${st.mode === 'day' ? Math.max(st.el.offsetHeight, window.innerHeight) : 0}px;margin:0;pointer-events:none;will-change:transform;transform:translate3d(${off * st.P}px,0,0)`;
     g.style.setProperty('margin', '0', 'important'); if (st.mode === 'day') { const cs = getComputedStyle(st.el); g.style.padding = cs.padding; g.style.boxSizing = 'border-box'; }
-    g.innerHTML = html; st.el.parentNode.appendChild(g); /* the ghost gets exactly the same finishing steps, in the same order, as the real page (render) — otherwise its table columns sat a few px elsewhere and jumped when the page landed */ { const F = [() => relabel(g), () => twEdge(g), () => tb2Fix(g), () => alignGrp(g), () => markSort(g), () => zebra(g), () => dashAlign(g), () => pmAlign(g), () => tNudge(g), () => glDash(g), () => stnFit(g), () => tblAlign(g), () => twSnap(g), () => nmFit(g), () => { if (st.mode !== 'day') addGlossary(topView(), g); }, () => { if (g.querySelector('.f1big')) f1TitleFit(g); }]; F.forEach(f => { try { f(); } catch (e) {} }); } if (st.mode !== 'day' && g.querySelector('.nws')) { const h = window._ovH || +(localStorage.getItem('ovH') || 0) || 415; g.style.minHeight = h + 'px'; g.classList.add('nwp'); } else if (st.mode !== 'day' && g.querySelector('tr.nomore')) { const h = window._ovH || +(localStorage.getItem('ovH') || 0); if (h > 200) g.style.minHeight = h + 'px'; }
+    g.innerHTML = html; st.el.parentNode.appendChild(g); /* the ghost gets exactly the same finishing steps, in the same order, as the real page (render) — otherwise its table columns sat a few px elsewhere and jumped when the page landed */ { const F = [() => relabel(g), () => twEdge(g), () => tb2Fix(g), () => alignGrp(g), () => markSort(g), () => zebra(g), () => dashAlign(g), () => pmAlign(g), () => tNudge(g), () => glDash(g), () => stnFit(g), () => tblAlign(g), () => twSnap(g), () => nmFit(g), () => { if (st.mode !== 'day') addGlossary(topView(), g); }, () => { if (g.querySelector('.f1big')) f1TitleFit(g); }]; F.forEach(f => { try { f(); } catch (e) {} }); } if (st.mode !== 'day' && g.querySelector('.nws') && !g.querySelector('.pnws')) g.classList.add('nwp');
     st.gh.push(g);
     if (st.hp) { const c = st.hp.cloneNode(true); c._off = off; c.classList.add('ghost'); const day = st.hpGap == null; c.style.cssText = `position:absolute;left:${day ? st.hp.offsetLeft : g.offsetLeft}px;width:${day ? st.hp.offsetWidth : g.offsetWidth}px;top:${day ? st.hpTop : g.offsetTop + g.offsetHeight + st.hpGap}px;margin:0;pointer-events:none;will-change:transform;transform:translate3d(${off * st.P}px,0,0)`; st.el.parentNode.appendChild(c); st.gh.push(c); } };
   document.addEventListener('touchcancel', () => { const st = S; S = null; if (!st || !st.hz) return; if (raf) { cancelAnimationFrame(raf); raf = 0; } anim(st, 0, 200, () => cleanup(st)); }, { passive: true });
@@ -2055,7 +2055,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.31';
+const APP_V = 'V4.0.32';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2558,8 +2558,8 @@ function render() {
   try { nmFit(); } catch (e) {}
   try { fwdBtn(); } catch (e) {}
   try { stickTop(v); } catch (e) {}
-  try { const pn = $app.querySelector('.pane'); if (pn && v === 'player' && state.player && state.player.tab === 'ov' && state.player.done && pn.querySelector('.ssum') && pn.querySelector('.glsec') && !pn.querySelector('tr.nomore')) { const h = pn.offsetHeight; if (h > 200) { window._ovH = h; try { localStorage.setItem('ovH', String(h)); } catch (e) {} } }
-    const nwOn = (v === 'team' && state.team && state.team.tab === 'news'); if (pn && nwOn) { const h = window._ovH || +(localStorage.getItem('ovH') || 0) || 415; if (h > 200) pn.style.minHeight = h + 'px'; if (pn.querySelector('.nws')) pn.classList.add('nwp'); } } catch (e) {}
+  try { const pn = $app.querySelector('.pane'); try { localStorage.removeItem('ovH'); } catch (e) {}
+    const nwOn = (v === 'team' && state.team && state.team.tab === 'news'); if (pn && nwOn && pn.querySelector('.nws')) pn.classList.add('nwp'); /* the stories take their own height (no stretching to another page's height) */ } catch (e) {}
   { const ov = v === 'player' && state.player && state.player.tab === 'ov'; document.documentElement.classList.remove('lock1'); requestAnimationFrame(detLock); if (v === 'list') requestAnimationFrame(listLock);  }
   if (window._noSlide) window._noSlide = 0;
   if (window._slide) { const p = window._slideSel ? $app.querySelector('main') : $app.querySelector('.pane'), d = window._slide; window._slide = 0; window._slideSel = null; if (p && p.animate) p.animate([{ transform: `translateX(${d * 70}px)`, opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 230, easing: 'cubic-bezier(.2,.7,.3,1)' }); }
@@ -2960,6 +2960,7 @@ function penaltiesHTML(g) {
 
 /* ----- news ----- */
 const isVideoArt = a => /media|video/i.test(String(a.type || '')) || (!a.story && Array.isArray(a.video) && a.video.length > 0 && !(a.links && a.links.api && a.links.api.news));
+const newsKind = a => { const t = String(a.type || '').toLowerCase(); return (!t || t === 'story' || t === 'headlinenews') && !/^live\b|live (tracking|updates|blog)|\bpreview\b:?|\brecap\b/i.test(a.headline || ''); }; /* real stories only (Story / HeadlineNews) */
 const NEWS_SKIP = /\bfantasy\b|\bhighlights?\b|best plays|top plays|\bmoments?\b.*\b(touchdowns?|goals?|dunks?|plays?)\b|\b(touchdowns?|goals?|dunks?|plays?)\b.*\bmoments?\b|every (touchdown|goal|basket)|\bwatch\b:|\bbetting\b|\bbets?\b|(?<!against the )\bodds\b|\bspread\b|player props|\bparlays?\b|\bsportsbook\b|\bpicks?\b.*\b(ats|against the spread)\b/i;
 async function loadNews(o, lg, kind) {
   if (!o || o.news) return; const nw = o.news = { loading: true }, id = String(o.id), path = LEAGUES[lg].path, SA = 'https://site.api.espn.com/apis/site/v2/sports/' + path;
@@ -2969,7 +2970,7 @@ async function loadNews(o, lg, kind) {
     : [[SA + '/news?team=' + id + '&limit=50', 1], [SA + '/news?limit=50', 1]];
   const all = new Map();
   await Promise.all(src.map(async ([u, chk]) => { try { const j = await getJson(u); let arr = (j && (j.news || j.articles)) || []; if (!Array.isArray(arr)) arr = arr.articles || arr.items || [];
-    arr.forEach(a => { if (!a || !a.headline || isVideoArt(a) || NEWS_SKIP.test(a.headline + ' ' + (a.description || '')) || (chk && !mine(a))) return; const k = String(a.id || a.dataSourceIdentifier || a.headline); if (!all.has(k)) all.set(k, a); }); } catch (e) {} }));
+    arr.forEach(a => { if (!a || !a.headline || isVideoArt(a) || !newsKind(a) || NEWS_SKIP.test(a.headline + ' ' + (a.description || '')) || (chk && !mine(a))) return; const k = String(a.id || a.dataSourceIdentifier || a.headline); if (!all.has(k)) all.set(k, a); }); } catch (e) {} }));
   const items = [...all.values()].sort((a, b) => new Date(b.published || b.lastModified || 0) - new Date(a.published || a.lastModified || 0));
   nw.items = items.slice(0, 4); nw.loading = false;
   if ((kind === 'player' ? state.player : state.team) === o) render();
@@ -2985,13 +2986,14 @@ function newsHTML(o, lg, kind) {
 }
 const infoSeg = (attr, a, b, cur) => `<div class="seg pseg iseg" style="max-width:240px"><button data-${attr}="${a[0]}" class="${cur === a[0] ? 'on' : ''}">${a[1]}</button><button data-${attr}="${b[0]}" class="${cur === b[0] ? 'on' : ''}">${b[1]}</button></div>`;
 function playerInfoHTML(p) { return overviewHTML(p) + `<section class="pnws"><div class="pnwh">Recent news</div>${newsHTML(p, p.league, 'player')}</section>`; } /* Info: season stats, Recent games, then Recent news — no Overview / News switch */
-function teamInfoHTML(t, k) { k = k || t.tab; return infoSeg('ttab', ['news', 'News'], ['roster', 'Roster'], k) + (k === 'news' ? newsHTML(t, t.league, 'team') : rosterHTML(t)); }
+function teamInfoHTML(t, k) { k = k || t.tab; return infoSeg('ttab', ['roster', 'Roster'], ['news', 'News'], k) + (k === 'news' ? newsHTML(t, t.league, 'team') : rosterHTML(t)); }
 async function openNews(kind, i) {
   const o = kind === 'lg' ? { news: state.newsC[state.newsLg] } : /^lg:/.test(kind) ? { news: state.newsC[kind.slice(3)] } : kind === 'player' ? state.player : state.team, a0 = o && o.news && o.news.items && o.news.items[i]; if (!a0) return;
   let a = a0;
   if (!a.story) { showArt({ headline: a0.headline, description: 'Loading…' });
     const api = a0.links && a0.links.api && ((a0.links.api.news && a0.links.api.news.href) || (a0.links.api.self && a0.links.api.self.href));
-    if (api) { try { const j = await getJson(String(api).replace(/^http:/, 'https:')); const h = (j.headlines && j.headlines[0]) || j.article || j; if (h && (h.story || h.description)) { a = Object.assign({}, a0, h); a0.story = h.story; } } catch (e) {} }
+    const urls = [api ? String(api).replace(/^http:/, 'https:') : '', /^\d+$/.test(String(a0.id || '')) ? 'https://content.core.api.espn.com/v1/sports/news/' + a0.id : ''].filter((u, k, A) => u && A.indexOf(u) === k);
+    for (const u of urls) { try { const j = await getJson(u); const h = (j.headlines && j.headlines[0]) || j.article || j; if (h && h.story) { a = Object.assign({}, a0, h); a0.story = h.story; break; } if (h && h.description && !a.description) a = Object.assign({}, a0, h); } catch (e) {} } /* the story's own link first, then by its id */
     if (!document.getElementById('artpop')) return; }
   const pn = kind === 'player' ? (o.name || (o.bio && o.bio.displayName) || '') : '', names = pn ? [pn] : [];
   showArt(a, names, a.story ? '' : ((a0.links && a0.links.web && a0.links.web.href) || ''));
@@ -3004,7 +3006,7 @@ async function loadLgNews(lg) {
   let arr = []; try { const j = await getJson('https://site.api.espn.com/apis/site/v2/sports/' + path + '/news?limit=50'); arr = (j && (j.articles || j.news)) || []; } catch (e) {}
   /* a story whose first league is another one (an NBA story in the NFL feed) stays out */
   const other = a => { if (lg === 'f1') return false; const L = (a.categories || []).filter(c => c && c.type === 'league'); if (!L.length) return false; const ab = String((L[0].league && L[0].league.abbreviation) || L[0].description || '').toLowerCase(); return !!ab && ab !== lg; };
-  const seen = new Set(); const feed = arr.filter(a => { if (!a || !a.headline || isVideoArt(a) || other(a) || NEWS_SKIP.test(a.headline + ' ' + (a.description || ''))) return false; const k = String(a.id || a.headline); if (seen.has(k)) return false; seen.add(k); return true; })
+  const seen = new Set(); const feed = arr.filter(a => { if (!a || !a.headline || isVideoArt(a) || !newsKind(a) || other(a) || NEWS_SKIP.test(a.headline + ' ' + (a.description || ''))) return false; const k = String(a.id || a.headline); if (seen.has(k)) return false; seen.add(k); return true; })
     .sort((a, b) => new Date(b.published || b.lastModified || 0) - new Date(a.published || a.lastModified || 0));
   nw.items = feed.slice(0, 50); /* the News tab shows 10; the Top bar 2.0 news card pages through 5 at a time */
   nw.loading = false; nw.t = Date.now(); if (state.league === 'news' && topView() === 'list') render(); if (window.nwcDraw) nwcDraw(lg);
@@ -4335,7 +4337,7 @@ function renderTeam() {
     <main><div class="phero${t.done || t.swap || (THC[t.league + '/' + t.id] || {}).sub ? '' : ' ld'}">${h.logo ? d2Html(dk(h.logo)) : ''}
       <div class="grow"><div class="pname up">${esc(h.name)}</div><div class="psub">${esc(h.sub)}</div></div>
       <button class="fstar ${isFav(t.league, t.id) ? 'on' : ''}" data-fav="${esc(t.id)}" data-fl="${t.league}" data-fn="${esc(h.name)}" data-flogo="${esc(h.logo)}" aria-label="Favorite team">${STAR_SVG}</button></div>
-      <div class="dtabs sm even">${tab(t.infoSub || 'news', 'Info', t.tab === 'roster' || t.tab === 'news')}${tab('sched', 'Schedule')}${tab('stats', 'Stats', t.tab === 'tstats')}${tab('inj', 'Injuries')}</div>
+      <div class="dtabs sm even">${tab(t.infoSub || 'roster', 'Info', t.tab === 'roster' || t.tab === 'news')}${tab('sched', 'Schedule')}${tab('stats', 'Stats', t.tab === 'tstats')}${tab('inj', 'Injuries')}</div>
       <div class="pane t">${body}</div></main>`;
   if (!t._shown && imgGate(t, $app.innerHTML, () => state.team === t && topView() === 'team')) { pgLoading(); return; } t._shown = 1; /* (not painted yet) the header logo and the schedule / roster logos first */
   const ms = document.getElementById('mstrip'), on = ms && ms.querySelector('.on');
