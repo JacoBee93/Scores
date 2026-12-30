@@ -313,8 +313,6 @@ details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .cmph{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;cursor:pointer}
 .cmph .hs{width:76px;height:76px;border-radius:50%;background:#1c1c1d;object-fit:cover}
 .cmpt{width:100%;border-collapse:collapse}
-.cmpcar{border-top:2px solid #333335;margin-top:22px}
-.cmpcar .cmps{margin-top:16px}
 .cmpt2{display:flex;align-items:center;justify-content:center;width:100%;padding:6px 0;color:#fff}
 .cmps{text-align:center;font-family:var(--wide);font-stretch:112%;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.5px;margin:22px 0 6px}
 .cmpys{display:flex;justify-content:center;margin:20px 0 6px}
@@ -1186,9 +1184,6 @@ header.lyc .strip{margin-top:12px}
 .lybar.bm2 button{flex:none;width:58px}
 .lybar.bm2 button span{font-size:11px}
 /* Menu 3 – docked full-width tab bar */
-.lybar.bm3{left:0;right:0;bottom:0;height:auto;border-radius:0;padding:7px 6px calc(max(env(safe-area-inset-bottom), 10px) + 4px);background:rgba(16,16,18,.3);-webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);box-shadow:none;border-top:.5px solid rgba(255,255,255,.14)}
-.lybar.bm3 button{padding:3px 0}
-.appc:has(nav.lybar.bm3){padding-bottom:calc(max(env(safe-area-inset-bottom), 10px) + 57px)}
 
 /* game cards: status (Final / time / live clock) in its own column on the right, behind a thin divider */
 .card[data-game]{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:0;padding:9px 0 9px 16px}
@@ -1505,13 +1500,13 @@ header.lyc.hdA.hf1{background:linear-gradient(160deg,rgba(14,14,16,0) 0%,rgba(14
 .f2sy b.f2st{font-size:13px !important}
 #calpop .cpld{display:flex;align-items:center;justify-content:center}#calpop .cpld > *{margin:0 !important}
 /* Liquid glass (hidden menu): the calendar, the season sheet and the hidden menu in the menu pill's glass — same tint, blur and edge light */
-html.lgl #calpop .cps,html.lgl #ypop .yps,html.lgl .lpm,html.lgl .nwcard{background:rgba(36,36,40,.2) !important;backdrop-filter:blur(10px) saturate(170%);-webkit-backdrop-filter:blur(10px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 .5px rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.6) !important}
+html.lgl #calpop .cps,html.lgl #ypop .yps,html.lgl .lpm{background:rgba(36,36,40,.2) !important;backdrop-filter:blur(10px) saturate(170%);-webkit-backdrop-filter:blur(10px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 .5px rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.6) !important}
 html.lgl #calpop .cpy .ybtn,html.lgl #ypop .ypg button:not(.on),html.lgl #calpop .cpa button,html.lgl #calpop .cpt{background:rgba(255,255,255,.1) !important}html.lgl #calpop .cpa button,html.lgl #calpop .cpt{color:#fff} /* liquid: month arrows and Back to current in the same glass as the season button */
 /* the season list over the calendar: little glass — nearly solid, the weeks under it must not show through */
 html.lgl #calpop .cpy .ylist{background:rgba(40,40,43,.94) !important;backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1),0 12px 30px rgba(0,0,0,.6)}
 html.lgl #calpop .cpy .ylist button,html.lgl .lpm button{border-bottom-color:rgba(255,255,255,.08) !important}
 html.lgl #calpop .cpk,html.lgl #ypop .ypk{background:rgba(255,255,255,.3)}
-html.lgl .nwcard .nwi{background:transparent !important;box-shadow:none !important;border-bottom:.5px solid rgba(255,255,255,.1)}html.lgl .nwcard .nwi:last-child{border-bottom:0}html.lgl .nwcard .nwh{font-size:15px}
+
 #calpop .cpy .ybtn{gap:0 !important}#calpop .cpy .ybtn .chev{margin-left:10.7px !important} /* year → arrow as far as arrow → the bubble's right edge */
 .sch .rg > .T{left:-2px !important} /* T's middle under W's and L's middle */
 /* every season / session picker: the calendar icon (as the Date button) after the label; a tap opens a sheet from the bottom (like the calendar), not a list under the button */
@@ -1727,7 +1722,7 @@ html.tbx header .hics{margin-top:4px} /* the buttons start where the date line's
 .nwcard .nwcb::-webkit-scrollbar{display:none}
 .nwcard .nwch{font-family:var(--num);font-weight:800;font-size:24px;line-height:36px;margin:0 44px 10px 6px}
 .nwcard .nwcx{position:absolute;top:14px;right:14px;z-index:2;margin:0}
-.nwcard .nwmore{display:block;margin:12px auto 0;padding:8px 26px;border-radius:999px;border:0;background:#2c2c2e;color:#fff;font:700 15px/1.2 var(--num)} /* small; as far from the last story as from the card's bottom (12 px) */
+/* small; as far from the last story as from the card's bottom (12 px) */
 html.tbx header .hBt b:empty::before{content:'\00a0'} /* loading (NFL before its weeks arrive): the title line keeps its height */
 html.tbx.tbxf header .hBt b{font-size:var(--tbxFs) !important}
 html.tbx header .f1yb{padding:0 !important;margin:0 !important;border:0;background:none} /* F1 title starts where the other sports titles start */
@@ -2140,7 +2135,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.78';
+const APP_V = 'V4.0.81';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2191,15 +2186,25 @@ function ttlFor(u, j) {
   return 30 * MIN;
 }
 const forceNow = () => Date.now() - (window._forceT || 0) < 12000;
+/* news lists: ESPN sends every story with all its images, videos, links and tags (a team feed ~0.4 MB); only what the app reads is kept — in memory and on disk */
+const NEWSL = /\/news\?|sports\/news\?/;
+const newsSlim = j => { const L = j && (j.articles || j.news || j.headlines); if (!Array.isArray(L)) return;
+  const im = x => x && (x.url || x.href) ? { url: x.url || x.href } : null, hr = x => x && x.href ? { href: x.href } : undefined;
+  const ct = c => c && { type: c.type, description: c.description, athleteId: c.athleteId, teamId: c.teamId, leagueId: c.leagueId, uid: c.uid, league: c.league && { abbreviation: c.league.abbreviation, name: c.league.name }, athlete: c.athlete && { id: c.athlete.id, description: c.athlete.description }, team: c.team && { id: c.team.id } };
+  const sl = a => !a || typeof a !== 'object' ? a : { id: a.id, type: a.type, headline: a.headline, description: a.description, published: a.published, lastModified: a.lastModified, byline: a.byline, story: a.story, premium: a.premium, dataSourceIdentifier: a.dataSourceIdentifier,
+    images: (a.images || []).map(im).filter(Boolean).slice(0, 1), video: Array.isArray(a.video) && a.video.length ? [1] : undefined,
+    links: a.links && { web: hr(a.links.web), api: a.links.api && { news: hr(a.links.api.news), self: hr(a.links.api.self) } }, categories: (a.categories || []).map(ct).filter(Boolean) };
+  const out = L.map(sl); if (j.articles) j.articles = out; else if (j.news) j.news = out; else j.headlines = out; };
 async function netJson(url, fresh) { const u = fresh || forceNow() ? url + (url.includes('?') ? '&' : '?') + '_=' + Date.now() : url;
   /* a request that hangs must not keep a page on Loading… forever */
   const ac = typeof AbortController === 'function' ? new AbortController() : null, tmo = ac && setTimeout(() => ac.abort(), 15000);
   const low = LOWRX.test(url) && !(fresh || forceNow()); if (low) { if (tmo) clearTimeout(tmo); await lowSlot(); }
   const tmo2 = low && ac && setTimeout(() => ac.abort(), 15000);
   let r; try { r = await fetch(u, { cache: fresh || forceNow() ? 'no-store' : 'no-cache', signal: ac ? ac.signal : undefined, priority: low ? 'low' : 'auto' }); } finally { if (tmo) clearTimeout(tmo); if (tmo2) clearTimeout(tmo2); if (low) lowDone(); } if (!r.ok) throw new Error('HTTP ' + r.status); const txt = await r.text(), j = JSON.parse(txt);
+  if (NEWSL.test(url)) newsSlim(j);
   const ttl = ttlFor(url, j), rec = { t: Date.now(), ttl, d: j }; jcSet(url, rec);
   /* league-wide stat dumps are only raw material for results that are cached on their own – keep them out of the disk cache */
-  if (ttl >= 2 * MIN && !/statistics\/byathlete/.test(url)) { rec.sz = txt.length; IDB.put(url, rec); } return j; }
+  if (ttl >= 2 * MIN && !/statistics\/byathlete|\/search(\/v2)?\?/.test(url)) { rec.sz = NEWSL.test(url) ? JSON.stringify(j).length : txt.length; IDB.put(url, rec); } return j; } /* name searches (story player links) are remembered by artLook itself */
 async function getJson(url, fresh) {
   const force = forceNow();
   let rec = JC.get(url);
@@ -2591,8 +2596,8 @@ function detLock() { const v = topView(); if (window._stAnim) return; const lk =
   const ov = document.documentElement.scrollHeight - window.innerHeight; if ((lk && ov < (state.player && state.player.tab === 'bio' ? 40 : 120)) || (v !== 'list' && ov > 0 && ov < 24)) { window.scrollTo(0, 0); document.documentElement.classList.add('lock1'); } } /* any page that overflows by a few px only: locked, no wobble */
 function listLock() { if (topView() !== 'list' || window._stAnim) return; const m = $app.querySelector(':scope > main'), n = m ? m.querySelectorAll('[data-game]').length : 99; const ov = document.documentElement.scrollHeight - window.innerHeight; if ((n <= 4 && ov < 220) || ov < 40) { /* a list that (almost) fits: no 2-px page wobble */ window.scrollTo(0, 0); document.documentElement.classList.add('lock1'); } }
 /* an open year / session dropdown closes on a tap anywhere outside it (that tap does nothing else) */
-document.addEventListener('click', ev => { if (!$app.querySelector('.ylist') || ev.target.closest('.ybtn, .ylist, [data-cmpcar]')) return; let ch = false;
-  [state.lv, state.player, state.team, state.cmp].forEach(o => { if (!o) return; ['yOpen', 'sOpen', 'syOpen', 'brOpen', 'glYOpen', 'carOpen'].forEach(k => { if (o[k]) { o[k] = false; ch = true; } }); });
+document.addEventListener('click', ev => { if (!$app.querySelector('.ylist') || ev.target.closest('.ybtn, .ylist')) return; let ch = false;
+  [state.lv, state.player, state.team, state.cmp].forEach(o => { if (!o) return; ['yOpen', 'sOpen', 'syOpen', 'brOpen', 'glYOpen'].forEach(k => { if (o[k]) { o[k] = false; ch = true; } }); });
   if (ch) { ev.stopPropagation(); ev.preventDefault(); render(); } }, true);
 /* swipe ghost for a switcher above the pane: the other side's content, built from what is already loaded */
 function segGhostHTML(btn) { const v = state.lv, d = btn.dataset; if (!v) return '';
@@ -2687,7 +2692,7 @@ const LY_NEWS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" str
 /* bottom bar (hidden menu): '2' = Pill menu (compact capsule, default), '3' = Bar menu (docked tab bar) */
 try { localStorage.removeItem('layout'); if (localStorage.getItem('bmenu') !== '3') localStorage.removeItem('bmenu'); } catch (e) {}
 const lyMenu = () => '2';
-const news2 = () => { try { return localStorage.getItem('news2') === '1'; } catch (e) { return false; } }; /* News 2.0 (hidden menu): 8 stories, the next 8 while scrolling, no More */ /* the pill menu only */
+/* News 2.0 is the only news list: 8 stories, the next 8 while scrolling */ /* the pill menu only */
 const LY_FB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="12" rx="9.5" ry="5.8" transform="rotate(-35 12 12)"/><path d="M9 15l6-6M10.5 10.5l1.5 1.5M12 9l1.5 1.5M9.5 12.5l1.5 1.5"/></svg>';
 const LY_BB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/></svg>';
 const LY_PK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="9.5" rx="8" ry="3.5"/><path d="M4 9.5v4c0 2 3.6 3.5 8 3.5s8-1.5 8-3.5v-4"/></svg>';
@@ -3095,12 +3100,12 @@ const NEWS_LG = [['nfl', 'NFL'], ['nba', 'NBA'], ['nhl', 'NHL'], ['f1', 'F1']];
 async function loadLgNews(lg) {
   const C = state.newsC, o = C[lg]; if (o && (o.loading || (o.items && Date.now() - o.t < 5 * 60e3))) return;
   const nw = C[lg] = { loading: true, items: o && o.items, t: 0 }, path = lg === 'f1' ? 'racing/f1' : LEAGUES[lg].path;
-  let arr = []; try { const j = await getJson('https://site.api.espn.com/apis/site/v2/sports/' + path + '/news?limit=' + (news2() ? 100 : 50)); arr = (j && (j.articles || j.news)) || []; } catch (e) {}
+  let arr = []; try { const j = await getJson('https://site.api.espn.com/apis/site/v2/sports/' + path + '/news?limit=100'); arr = (j && (j.articles || j.news)) || []; } catch (e) {}
   /* a story whose first league is another one (an NBA story in the NFL feed) stays out */
   const other = a => { if (lg === 'f1') return false; const L = (a.categories || []).filter(c => c && c.type === 'league'); if (!L.length) return false; const ab = String((L[0].league && L[0].league.abbreviation) || L[0].description || '').toLowerCase(); return !!ab && ab !== lg; };
   const seen = new Set(); const feed = arr.filter(a => { if (!a || !a.headline || isVideoArt(a) || !newsKind(a) || other(a) || NEWS_SKIP.test(a.headline + ' ' + (a.description || ''))) return false; const k = String(a.id || a.headline); if (seen.has(k)) return false; seen.add(k); return true; })
     .sort((a, b) => new Date(b.published || b.lastModified || 0) - new Date(a.published || a.lastModified || 0));
-  nw.items = feed.slice(0, news2() ? 100 : 50); /* the News tab shows 10; the Top bar 2.0 news card pages through 5 at a time */
+  nw.items = feed.slice(0, 100); /* the News tab shows 10; the Top bar 2.0 news card pages through 5 at a time */
   nw.loading = false; nw.t = Date.now(); if (state.league === 'news' && topView() === 'list') render(); if (window.nwcDraw) nwcDraw(lg);
 }
 /* News 2.0: the next page of the league's feed (ESPN gives 50 a page; after the filters ~20 stay) — appended, never twice the same story */
@@ -3113,7 +3118,7 @@ async function loadLgNewsMore(lg) { const o = state.newsC[lg]; if (!o || !o.item
     if (!o.pool) o.pool = new Map(); if (!o.tq) { let tl = []; try { tl = await ensureTeams(lg); } catch (e) {} o.tq = (tl || []).map(t => String(t.id || '')).filter(Boolean); }
     const seen = new Set(o.items.map(K)), last = o.items.length ? Math.min(...o.items.map(D)) : Infinity;
     const older = () => [...o.pool.values()].filter(a => !seen.has(K(a)) && D(a) <= last).sort((a, b) => D(b) - D(a));
-    while (older().length < 8 && o.tq.length) { const ids = o.tq.splice(0, 6); const rs = await Promise.all(ids.map(id => getJson('https://site.api.espn.com/apis/site/v2/sports/' + path + '/news?limit=50&team=' + id).then(j => (j && (j.articles || j.news)) || []).catch(() => [])));
+    while (older().length < 8 && o.tq.length) { const ids = o.tq.splice(0, 6); const rs = await Promise.all(ids.map(id => getJson('https://site.api.espn.com/apis/site/v2/sports/' + path + '/news?limit=20&team=' + id).then(j => (j && (j.articles || j.news)) || []).catch(() => [])));
       rs.flat().forEach(a => { if (ok(a) && !o.pool.has(K(a))) o.pool.set(K(a), a); }); }
     const add = older().slice(0, 8); if (!add.length && !o.tq.length) o.end = true; o.items = o.items.concat(add); o.more = false; if (window.nwcDraw) nwcDraw(lg); return; }
   /* ESPN's league feed may ignore 'page' (the same newest 50 again): the next ones also come from ESPN's news API by offset; both, never a story twice */
@@ -5379,29 +5384,30 @@ function paintCompare() {
   let out = `<div class="cmphd">${head}</div>`;
   const cats = d => { let L = statCats(d.st, lg); if (lg === 'nfl') { const pos = (d.bio.position && d.bio.position.abbreviation) || ''; const f = L.filter(x => nflRelevant(pos, x.title)); if (f.length) L = f; } return L; };
   const c0 = cats(A).filter(x => !(lg === 'nba' && /misc/i.test(x.title))), c1 = cats(B).filter(x => !(lg === 'nba' && /misc/i.test(x.title))), common = c0.filter(x => c1.some(y => y.title === x.title)).slice(0, 4).map(x => [x, c1.find(z => z.title === x.title)]);
-  const yrs = cs => new Set(cs.flatMap(x => x.rows.map(r => r.year)).filter(Boolean));
+  const yrs = cs => new Set(cs.flatMap(x => x.rows.filter(r => (r.vals || []).some(v => { const n = fnum(v); return n != null && n !== 0; })).map(r => r.year)).filter(Boolean)); /* only seasons with some stat (a year out — injury, a break — is no choice) */
   const ya = yrs(c0), yb = yrs(c1), Y = [...ya].filter(y => yb.has(y)).sort((a, b) => b - a);
   const yl = y => lg === 'nfl' ? y + '-' + String(y + 1).slice(2) : (y - 1) + '-' + String(y).slice(2);
-  if (!c.cy || !Y.includes(c.cy)) c.cy = Y[0];
+  if (c.cy !== 'car' && !Y.includes(c.cy)) c.cy = 'car'; /* Career is the first choice and the default */
   const pick = (cat, y) => { const rs = cat.rows.filter(r => r.year === y); if (!rs.length) return null; return (rs.find(r => !r.tid && !/^[A-Z]{2,4}$/.test(String(r.sub || ''))) || rs[rs.length - 1]).vals; };
   const ORDN = ['GP', 'GS', 'MIN', 'PTS', 'FG%', 'FG', '3P%', '3PT%', '3PT', 'FT%', 'FT', 'OR', 'DR', 'REB', 'AST', 'TO', 'STL', 'BLK', 'PF'];
   const oi = l => { const k = ORDN.indexOf(l); return k < 0 ? 99 : k; };
   const tab = (x, y, v0, v1, side) => { let rows = x.labels.map((l, k) => { const j = y.labels.indexOf(l); return j < 0 || /^PROD$/.test(l) || (lg === 'nhl' && l === 'SOG' && x.labels.includes('S')) ? null : [l, v0[k], v1[j]]; }).filter(Boolean);
     if (lg === 'nba') rows = rows.map((r, i) => [r, i]).sort((a, b) => (oi(a[0][0]) - oi(b[0][0])) || (a[1] - b[1])).map(r => r[0]);
     if (lg === 'nhl') rows = rows.map(r => [dl(r[0], 'nhl'), r[1], r[2]]); const ct = common.length > 1 ? (lg === 'nba' ? String(x.title).replace(/regular season\s*/i, '').trim() : catName(x.title, x.labels, lg)) : ''; return rows.length ? `${side ? `<div class="cmpc cmpcs"><span>${esc(side[0])}</span><b>${esc(ct)}</b><span>${esc(side[1])}</span></div>` : ct ? `<div class="cmpc">${esc(ct)}</div>` : ''}<div class="cmpb">${cmpRows(rows, CC)}</div>` : ''; };
-  if (Y.length) {
-    const ysel = `<div class="ysel cmpys"><button class="ybtn" data-cmpyo="1">${esc(yl(c.cy))} Season<i class="chev ${c.yOpen ? 'up' : ''}"></i></button>${c.yOpen ? `<div class="ylist">${Y.map(y => `<button data-cmpy="${y}" class="${y === c.cy ? 'on' : ''}">${esc(yl(y))}</button>`).join('')}</div>` : ''}</div>`;
-    let sec = '';
-    common.forEach(([x, y]) => { const v0 = pick(x, c.cy), v1 = pick(y, c.cy); if (v0 && v1) sec += tab(x, y, v0, v1); });
-    out += `<section class="pv">${ysel}${sec || msg('No common stats for this season.')}</section>`;
-  }
   let car = '';
   const fill = cat => { const T = cat.totals ? [...cat.totals] : cat.labels.map(() => null);
     return T.map((v, k) => { if (v != null && v !== '' && v !== '-') return v; const ns = cat.rows.map(r => fnum(r.vals[k])).filter(n => n != null); if (!ns.length) return v;
       const lab = cat.labels[k]; if (NOSUM.test(lab)) { const s0 = String(cat.rows.find(r => fnum(r.vals[k]) != null).vals[k]), dec = (s0.split('.')[1] || '').length; return (ns.reduce((a, b) => a + b, 0) / ns.length).toFixed(dec || 1); }
       return String(Math.round(ns.reduce((a, b) => a + b, 0) * 10) / 10); }); };
   common.forEach(([x, y], i) => { car += tab(x, y, fill(x), fill(y), i === 0 ? [ya.size + ' seasons', yb.size + ' seasons'] : null); });
-  if (car) out += `<section class="pv cmpcar"><button class="cmps cmpt2" data-cmpcar="1">Career<i class="chev ${c.carOpen ? 'up' : ''}"></i></button>${c.carOpen ? car : ''}</section>`;
+  const opts = (car ? ['car'] : []).concat(Y); if (c.cy === 'car' && !car && Y.length) c.cy = Y[0];
+  if (opts.length) {
+    const ol = y => y === 'car' ? 'Career' : yl(y);
+    const ysel = `<div class="ysel cmpys"><button class="ybtn" data-cmpyo="1">${esc(c.cy === 'car' ? 'Career' : yl(c.cy) + ' Season')}<i class="chev ${c.yOpen ? 'up' : ''}"></i></button>${c.yOpen ? `<div class="ylist">${opts.map(y => `<button data-cmpy="${y}" class="${y === c.cy ? 'on' : ''}">${esc(ol(y))}</button>`).join('')}</div>` : ''}</div>`;
+    let sec = '';
+    if (c.cy === 'car') sec = car; else common.forEach(([x, y]) => { const v0 = pick(x, c.cy), v1 = pick(y, c.cy); if (v0 && v1) sec += tab(x, y, v0, v1); });
+    out += `<section class="pv">${ysel}${sec || msg('No common stats for this season.')}</section>`;
+  }
   body.innerHTML = out; try { tNudge(body); } catch (e) {}
   relabel(body);
   addGlossary('cmp');
@@ -5800,13 +5806,12 @@ function renderLeaders() {
     const o = document.createElement('div'); o.className = 'lpo';
     const m = document.createElement('div'); m.className = 'lpm';
     m.style.top = (r.bottom + 8) + 'px'; m.style.left = Math.min(r.left, window.innerWidth - 216) + 'px';
-    const fill = () => { m.innerHTML = `<div class="appv">${APP_V}</div><button data-cc>Clear cache</button><button data-lglsw class="lyf on">Liquid glass: ${document.documentElement.classList.contains('lgl') ? 'On' : 'Off'}<span class="lpsw">⇄</span></button><button data-nw2sw class="on">News 2.0: ${news2() ? 'On' : 'Off'}<span class="lpsw">⇄</span></button><button data-tblsw class="on">New table: ${tblMode() ? 'On' : 'Off'}<span class="lpsw">⇄</span></button>${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`; }; fill();
+    const fill = () => { m.innerHTML = `<div class="appv">${APP_V}</div><button data-cc>Clear cache</button><button data-lglsw class="lyf on">Liquid glass: ${document.documentElement.classList.contains('lgl') ? 'On' : 'Off'}<span class="lpsw">⇄</span></button><button data-tblsw class="on">New table: ${tblMode() ? 'On' : 'Off'}<span class="lpsw">⇄</span></button>${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`; }; fill();
     /* show how much the cache takes (IndexedDB + localStorage) */
     const sz = async () => { let b = 0; try { const e = navigator.storage && navigator.storage.estimate && await navigator.storage.estimate(); b = (e && e.usage) || 0; } catch (er) {} try { Object.keys(localStorage).forEach(k => { b += (k.length + String(localStorage.getItem(k) || '').length) * 2; }); } catch (er) {} const cb = m.querySelector('[data-cc]'); if (cb && b) cb.textContent = 'Clear cache · ' + (b > 1e6 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB'); }; sz();
     o.addEventListener('click', close);
     m.addEventListener('click', ev => {
       if (ev.target.closest('[data-lglsw]')) { const on = !document.documentElement.classList.contains('lgl'); document.documentElement.classList.toggle('lgl', on); try { localStorage.setItem('lglass', on ? '1' : '0'); } catch (er) {} fill(); sz(); return; } /* the menu stays open */
-      if (ev.target.closest('[data-nw2sw]')) { try { localStorage.setItem('news2', news2() ? '0' : '1'); } catch (er) {} fill(); sz(); return; } /* test: endless news list */
       if (ev.target.closest('[data-tblsw]')) { const nx = tblMode() ? '' : 'C'; try { localStorage.setItem('tblv', nx); } catch (er) {} render(); fill(); sz(); return; } /* test: stats tables Off ↔ C */
       { const hb = ev.target.closest('[data-hsw]'); if (hb) { try { localStorage.setItem('hstyle', hb.dataset.hsw); } catch (er) {} render(); fill(); sz(); return; } }
       
@@ -6605,7 +6610,7 @@ document.getElementById('pages').addEventListener('click', ev => {
 }, true);
 document.getElementById('pages').addEventListener('click', ev => {
   if (window._lpAt && Date.now() - window._lpAt < 900) { const lb = ev.target.closest('[data-league]'); if (lb) { ev.preventDefault(); return; } }
-  const b = ev.target.closest('[data-ssort],[data-tpo],[data-rclear],[data-go2],[data-home],[data-csort],[data-glm],[data-glyo],[data-cexp],[data-glsort],[data-cmpcar],[data-brpg],[data-cmpclr],[data-spm],[data-l5m],[data-cmpyo],[data-cmpy],[data-scf],[data-bryo],[data-lsyo],[data-lsy],[data-draft],[data-drr],[data-drp],[data-f1],[data-sqx],[data-lvtm],[data-ltx],[data-lyo],[data-ly],[data-tlc],[data-tgrp],[data-tlsort],[data-tyo],[data-ty],[data-bry],[data-cmpgo],[data-cmpl],[data-cmpp],[data-cmpx],[data-gsort],[data-glsrc],[data-ncy],[data-sstat],[data-gly],[data-league],[data-game],[data-date],[data-wk],[data-pst],[data-smode],[data-cl],[data-lsort],[data-drv],[data-lref],[data-ldrv],[data-pm],[data-tab],[data-ptab],[data-pbio],[data-awy],[data-xp],[data-ttab],[data-pvt],[data-sort],[data-fav],[data-team],[data-player],[data-topen],[data-search],[data-month],[data-refresh],[data-back]');
+  const b = ev.target.closest('[data-ssort],[data-tpo],[data-rclear],[data-go2],[data-home],[data-csort],[data-glm],[data-glyo],[data-cexp],[data-glsort],[data-brpg],[data-cmpclr],[data-spm],[data-l5m],[data-cmpyo],[data-cmpy],[data-scf],[data-bryo],[data-lsyo],[data-lsy],[data-draft],[data-drr],[data-drp],[data-f1],[data-sqx],[data-lvtm],[data-ltx],[data-lyo],[data-ly],[data-tlc],[data-tgrp],[data-tlsort],[data-tyo],[data-ty],[data-bry],[data-cmpgo],[data-cmpl],[data-cmpp],[data-cmpx],[data-gsort],[data-glsrc],[data-ncy],[data-sstat],[data-gly],[data-league],[data-game],[data-date],[data-wk],[data-pst],[data-smode],[data-cl],[data-lsort],[data-drv],[data-lref],[data-ldrv],[data-pm],[data-tab],[data-ptab],[data-pbio],[data-awy],[data-xp],[data-ttab],[data-pvt],[data-sort],[data-fav],[data-team],[data-player],[data-topen],[data-search],[data-month],[data-refresh],[data-back]');
   if (!b) return;
   const d = b.dataset;
   if (topView() === 'search' && !ev.target.closest('.fstar')) { if (d.topen) addRecent({ k: 't', l: d.tl, id: d.topen, name: d.tn || '', logo: d.tlogo || '' }); else if (d.player) addRecent({ k: 'p', l: d.pl, id: d.player, name: d.pn || '', sub: d.pt || '' }); }
@@ -6633,7 +6638,7 @@ document.getElementById('pages').addEventListener('click', ev => {
     state.tmeta = { league: d.tl, id: d.topen, name: d.tn || '', logo: d.tlogo || '' };
     location.hash = '#/team/' + d.tl + '/' + d.topen;
   } else if (d.search !== undefined) {
-    state.sleague = state.league; state.search = true; render(); const sq = document.getElementById('sq'); if (sq) sq.focus(); window._noSnap = 1; location.hash = '#/search';
+    state.sleague = state.league; state.search = true; clearTimeout(sTimer); state.sq = ''; state.sp = null; render(); /* opened from the Search button: always an empty field (back from a player keeps the results) */ const sq = document.getElementById('sq'); if (sq) sq.focus(); window._noSnap = 1; location.hash = '#/search';
   } else if (d.month) {
     state.team.month = d.month; render();
   } else if (d.game !== undefined) {
@@ -6786,14 +6791,12 @@ document.getElementById('pages').addEventListener('click', ev => {
     if (c.sel[1 - i] && c.sel[1 - i].league !== d.clg) { c.sel[1 - i] = null; c.data[1 - i] = null; c.q[1 - i] = ''; const o = document.getElementById('cq' + (1 - i)); if (o) o.value = ''; } c.q[i] = d.cn; c.res[i] = []; c.data[i] = null;
     const inp = document.getElementById('cq' + i); if (inp) { inp.value = d.cn; inp.blur(); }
     loadCmp(i); paintCompare();
-  } else if (d.cmpcar) {
-    state.cmp.carOpen = !state.cmp.carOpen; paintCompare();
   } else if (d.cmpclr) {
     const c = state.cmp; c.sel = [null, null]; c.data = [null, null]; c.q = ['', '']; c.res = [[], []]; c.cy = null; [0, 1].forEach(i => { const el = document.getElementById('cq' + i); if (el) el.value = ''; }); paintCompare();
   } else if (d.cmpyo) {
     state.cmp.yOpen = !state.cmp.yOpen; paintCompare();
   } else if (d.cmpy) {
-    state.cmp.cy = +d.cmpy; state.cmp.yOpen = false; paintCompare();
+    state.cmp.cy = d.cmpy === 'car' ? 'car' : +d.cmpy; state.cmp.yOpen = false; paintCompare();
   } else if (d.cmpx !== undefined) {
     const c = state.cmp, i = +d.cmpx; c.sel[i] = null; c.data[i] = null; c.q[i] = ''; c.res[i] = []; const inp = document.getElementById('cq' + i); if (inp) { inp.value = ''; inp.focus(); } paintCompare();
   } else if (d.go2) {
@@ -6972,22 +6975,21 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
     Object.assign(c.style, { top: top + 'px', left: r.left + 'px', width: r.width + 'px', height: (innerHeight - top + 40) + 'px' }); c.classList.add('nwsc'); }; /* the card always reaches the bottom of the screen (its bottom corners below it); 5 stories, More adds 5, the list scrolls */
   const draw = lg => { const c = document.getElementById('nwcard'); if (!c || lg !== LG) return; const o = state.newsC[lg], nm = (NEWS_LG.find(x => x[0] === lg) || [0, lg.toUpperCase()])[1];
     const sk = '<div class="nwi nsk"><span class="nwim"></span><div class="nwt"><div class="skl"></div><div class="skl s"></div></div></div>';
-    const list = !o || !o.items ? sk.repeat(news2() ? 8 : 6) : !o.items.length ? '<div class="nwi nmn">No news available</div>' : o.items.slice(0, N).map((a, i) => { const im = a.images && a.images.find(x => x && (x.url || x.href)), src = im ? (im.url || im.href) : '';
+    const list = !o || !o.items ? sk.repeat(8) : !o.items.length ? '<div class="nwi nmn">No news available</div>' : o.items.slice(0, N).map((a, i) => { const im = a.images && a.images.find(x => x && (x.url || x.href)), src = im ? (im.url || im.href) : '';
       return `<div class="nwi" data-news="${i}" data-nk="lg:${lg}">${src ? `<img class="nwim" src="${esc(src)}" alt="" decoding="sync" onerror="this.style.visibility='hidden'">` : '<span class="nwim"></span>'}<div class="nwt"><div class="nwh">${esc(a.headline)}</div><div class="nwd">${esc(agoTxt(a.published || a.lastModified))}</div></div></div>`; }).join('');
-    const more = news2() && o && o.more && o.items && o.items.length <= N ? '<div class="nwi nsk"><span class="nwim"></span><div class="nwt"><div class="skl"></div><div class="skl s"></div></div></div>' : !news2() && o && o.items && o.items.length > N ? '<button class="nwmore" data-nwmore>More</button>' : ''; /* News 2.0: no button — the next 8 come in by themselves near the end of the list */
+    const more = o && o.more && o.items && o.items.length <= N ? '<div class="nwi nsk"><span class="nwim"></span><div class="nwt"><div class="skl"></div><div class="skl s"></div></div></div>' : ''; /* News 2.0: no button — the next 8 come in by themselves near the end of the list */
     const b = c.querySelector('.nwcb'), sc = b.scrollTop; b.innerHTML = `<div class="nwch">${esc(nm)} News</div><div class="nws">${list}</div>${more}`; place(c); b.scrollTop = sc; };
   window.nwcDraw = draw;
-  const open = () => { const lg = lgNow(); if (!lg || lg === 'news') return; if (LG === lg) return close(); close(); LG = lg; N = news2() ? 8 : 6;
+  const open = () => { const lg = lgNow(); if (!lg || lg === 'news') return; if (LG === lg) return close(); close(); LG = lg; N = 8;
     const c = document.createElement('div'); c.id = 'nwcard'; c.className = 'nwcard'; c._h = location.hash; c.innerHTML = '<button class="artx nwcx" data-nwcx aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="nwcb"></div>';
     document.body.appendChild(c); place(c); draw(lg); requestAnimationFrame(() => c.classList.add('in')); swipeDown(c, () => c.querySelector('.nwcb'), close);
-    { const b = c.querySelector('.nwcb'); b.addEventListener('scroll', () => { if (!news2() || LG !== lg) return; const o = state.newsC[lg]; if (!o || !o.items) return; if (b.scrollTop + b.clientHeight > b.scrollHeight - 400) { if (o.items.length > N) { N += 8; draw(lg); } if (o.items.length <= N + 8) loadLgNewsMore(lg); } }, { passive: true }); } /* News 2.0: endless list */
+    { const b = c.querySelector('.nwcb'); b.addEventListener('scroll', () => { if (LG !== lg) return; const o = state.newsC[lg]; if (!o || !o.items) return; if (b.scrollTop + b.clientHeight > b.scrollHeight - 400) { if (o.items.length > N) { N += 8; draw(lg); } if (o.items.length <= N + 8) loadLgNewsMore(lg); } }, { passive: true }); } /* News 2.0: endless list */
     /* before More nothing scrolls — neither the card nor the page behind it; after More only the card's list does */
     c.addEventListener('touchmove', e => { const b = c.querySelector('.nwcb'); if (!c.classList.contains('nwsc') || !b || b.scrollHeight <= b.clientHeight + 1) e.preventDefault(); }, { passive: false });
     const o = state.newsC[lg]; if (!o || (!o.items && !o.loading) || (o.t && Date.now() - o.t > 5 * 60e3)) loadLgNews(lg); };
   document.addEventListener('click', e => { if (!e.target.closest) return;
     if (e.target.closest('[data-nwc]')) { e.preventDefault(); e.stopPropagation(); open(); return; }
     if (e.target.closest('[data-nwcx]')) { e.preventDefault(); e.stopPropagation(); close(); return; }
-    if (e.target.closest('[data-nwmore]')) { e.preventDefault(); e.stopPropagation(); N += 6; draw(LG); return; }
     if (LG && e.target.closest('nav.lybar, [data-f1v], [data-home], #fhome, [data-league], [data-f1]')) { close(); const ap = document.getElementById('artpop'); if (ap && ap.hidden) ap.remove(); }
     else if (LG && e.target.closest('[data-go2], [data-search]')) {} /* Table / Stats / Search: the card waits hidden and is back with this page */
     else if (LG && document.querySelector('#nwcard:not([hidden])') && !e.target.closest('#nwcard, #artpop, [data-nwc]') && !ghostTap(e)) { e.preventDefault(); e.stopPropagation(); close(); } /* a tap anywhere outside the card (the title, a game) only closes it */ }, true);
