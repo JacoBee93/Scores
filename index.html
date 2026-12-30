@@ -1501,6 +1501,8 @@ header.lyc.hdA.hf1{background:linear-gradient(160deg,rgba(14,14,16,0) 0%,rgba(14
 /* one section-title style everywhere: 11 px, 800, .5 px, capitals, white (as the tables' own titles) */
 .gl2 .gh1 th.gtt,.pnwh,.cmpc,.f2ch .lb,.f2sy b,.gloss h4,.ssh,.blk.tbc .tbh{font-family:var(--num) !important;font-stretch:normal !important;font-size:11px !important;font-weight:800 !important;letter-spacing:.5px !important;text-transform:uppercase;color:#fff}
 .f2sy b.f2st{font-size:13px !important}
+#calpop .cpy .ybtn .chev{margin-left:12px !important} /* year → arrow as far as arrow → the bubble's right edge */
+.sch .rg > .T{left:-2px !important} /* T's middle under W's and L's middle */
 /* every season / session picker: the calendar icon (as the Date button) after the label; a tap opens a sheet from the bottom (like the calendar), not a list under the button */
 .ylist{display:none !important}#calpop .ylist{display:block !important}
 .f2syb .f2sz{display:none !important}
@@ -1695,7 +1697,7 @@ html.tbx header .hics{flex:none}
 #calpop .cpg i{width:5px;height:5px;border-radius:50%;background:transparent}
 #calpop .cpg .hg i{background:#8e8e93}
 #calpop .cpg .hg.on i{background:var(--brand,#e5484d)}
-#calpop .cph{position:relative}.glrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}.glrow .seg{flex:0 1 auto;width:auto;max-width:none;margin:0}.glrow .seg button{flex:0 0 auto;padding-left:16px;padding-right:16px}.glrow .ysel.glys{margin:0;flex:none}.ysel.glys{width:max-content;margin:0 0 8px auto;position:relative}.glys .ylist{left:auto;right:0}#calpop .cpy{position:relative}#calpop .cpy .ybtn{height:36px;border-radius:12px;background:#2c2c2e;padding:0 14px;font-size:15px;font-weight:700;display:inline-flex;align-items:center}#calpop .cpy .ylist{right:0;left:auto;z-index:5;max-height:40vh;background:#2c2c2e;border-radius:12px}#calpop .cpy .ylist button{border-bottom-color:#3a3a3c}#calpop .cpl{grid-column:1/-1;text-align:center;color:#8e8e93;padding:30px 0;font:700 15px var(--num)}
+#calpop .cph{position:relative}.glrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}.glrow .seg{flex:0 1 auto;width:auto;max-width:none;margin:0}.glrow .seg button{flex:0 0 auto;padding-left:16px;padding-right:16px}.glrow .ysel.glys{margin:0;flex:none}.ysel.glys{width:max-content;margin:0 0 8px auto;position:relative}.glys .ylist{left:auto;right:0}#calpop .cpy{position:relative}#calpop .cpy .ybtn{height:36px;border-radius:12px;background:#2c2c2e;padding:0 12px 0 14px;font-size:15px;font-weight:700;display:inline-flex;align-items:center}#calpop .cpy .ylist{right:0;left:auto;z-index:5;max-height:40vh;background:#2c2c2e;border-radius:12px}#calpop .cpy .ylist button{border-bottom-color:#3a3a3c}#calpop .cpl{grid-column:1/-1;text-align:center;color:#8e8e93;padding:30px 0;font:700 15px var(--num)}
 #calpop .cpt{display:block;width:100%;margin-top:12px;padding:12px 0;border-radius:999px;border:0;background:var(--brand,#e5484d);color:#fff;font:700 17px/1.2 var(--num)}
 #calpop .cpg .ot b{color:#8e8e93;color:#8e8e93}
 #calpop .cpg .off.ot b{color:#3a3a3c}
@@ -2123,7 +2125,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.61';
+const APP_V = 'V4.0.62';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2635,7 +2637,7 @@ function render() {
   $app.querySelectorAll(':scope > .hpw').forEach(x => x.remove()); if (v !== 'search') $app.insertAdjacentHTML('beforeend', '<div class="hpw"><button class="hpill" data-home><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" style="vertical-align:-3px;margin-right:7px"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg>Home</button></div>');
   if (v === 'list' && state.league === 'f1' && typeof F1 !== 'undefined' && F1._y0 != null) { const y0 = F1._y0; F1._y0 = null; if (!window._stAnim && Math.abs(window.scrollY - y0) > 1) window.scrollTo(0, y0); window._yOv = window.scrollY; }
   const bsw = document.getElementById('brsw');
-  if (bsw && state.lv && state.lv.brOpen != null && !document.getElementById('brpop') && (window._brI || [])[state.lv.brOpen]) { const k = state.lv.brOpen; requestAnimationFrame(() => { if (!document.getElementById('brpop') && state.lv && state.lv.brOpen === k && document.getElementById('brsw')) { openBrPop(k); const p = document.getElementById('brpop'); if (p) { p.querySelectorAll('.bpdim,.bpbox').forEach(x => x.style.transition = 'none'); p.classList.add('in'); requestAnimationFrame(() => p.querySelectorAll('.bpdim,.bpbox').forEach(x => x.style.transition = '')); } } }); }
+  if (bsw && window._brOpen != null && !document.getElementById('brpop') && (window._brI || [])[window._brOpen]) { const k = window._brOpen; requestAnimationFrame(() => { if (!document.getElementById('brpop') && window._brOpen === k && topView() === 'lv' && document.getElementById('brsw')) { openBrPop(k); const p = document.getElementById('brpop'); if (p) { p.querySelectorAll('.bpdim,.bpbox').forEach(x => x.style.transition = 'none'); p.classList.add('in'); requestAnimationFrame(() => p.querySelectorAll('.bpdim,.bpbox').forEach(x => x.style.transition = '')); } } }); }
   if (bsw && state.lv) { const lv = state.lv; bsw.scrollLeft = (lv.brPg || 0) * bsw.clientWidth;
     bsw.addEventListener('scroll', () => { const i = Math.round(bsw.scrollLeft / Math.max(1, bsw.clientWidth)); if (i !== lv.brPg) { lv.brPg = i; document.querySelectorAll('[data-brpg]').forEach((b, k) => b.classList.toggle('on', k === i)); } }, { passive: true }); }
   relabel($app);
@@ -2643,6 +2645,7 @@ function render() {
   $app.querySelectorAll('img[src*="/teamlogos/"]').forEach(im => { const d = dk(im.getAttribute('src')); if (d !== im.getAttribute('src')) im.setAttribute('src', d); });
   { const K = window._twKeep && Date.now() - window._twKeep.t < 8000 && window._twKeep.h === location.hash ? window._twKeep : null; if (K) document.querySelectorAll('.tw').forEach(x => { if (twHdS(x) !== K.hd) return; x._kp = 1; const ss = x.style.scrollSnapType; x.style.scrollSnapType = 'none'; twHold(x, () => { x.scrollLeft = K.end ? x.scrollWidth : twColAt(x, K.col, K.px); }); x.addEventListener('touchmove', () => { x.style.scrollSnapType = ss; }, { once: true, passive: true }); }); } /* a header tap: the same table (any rows, any render in between) stands where it was tapped */
   if (tws) document.querySelectorAll('.tw').forEach((x, i) => { if (x._kp) return; if (tws[i] && tws[i][1] && (tws[i][0] === twSig(x) || (Date.now() - (window._twSortT || 0) < 4000 && tws[i][4] === twHdS(x)))) { const ss = x.style.scrollSnapType, put = () => { x.scrollLeft = tws[i][2] ? x.scrollWidth : twColAt(x, tws[i][3], tws[i][1]); }; x.style.scrollSnapType = 'none'; put(); requestAnimationFrame(() => { if (x.isConnected && x.style.scrollSnapType === 'none') put(); }); /* column snapping comes back only when the finger touches the table again — re-enabling it at once made the browser glide to another column */ x.addEventListener('touchmove', () => { x.style.scrollSnapType = ss; }, { once: true, passive: true }); } /* exactly where it was (the end stays the end); no column-snap on the way back */ });
+  if (window.hpFit) window.hpFit();
   { const yo = window._yOv; window._yOv = null; window.scrollTo(0, yo != null ? yo : y); } if (window._backPend && Math.abs(window.scrollY - (window._backY || 0)) < 2) window._backPend = false;
 }
 const dk = u => String(u || '').replace(/(\/teamlogos\/\w+\/)500\/(?:scoreboard\/)?([\w-]+\.png)/, '$1500-dark/$2');
@@ -3065,7 +3068,8 @@ async function openNews(kind, i) {
   let a = a0;
   if (!a.story) { showArt({ headline: a0.headline, description: 'Loading…' });
     const api = a0.links && a0.links.api && ((a0.links.api.news && a0.links.api.news.href) || (a0.links.api.self && a0.links.api.self.href));
-    const urls = [api ? String(api).replace(/^http:/, 'https:') : '', /^\d+$/.test(String(a0.id || '')) ? 'https://content.core.api.espn.com/v1/sports/news/' + a0.id : ''].filter((u, k, A) => u && A.indexOf(u) === k);
+    const wid = (String((a0.links && a0.links.web && a0.links.web.href) || '').match(/\/id\/(\d+)/) || [])[1]; /* a short HeadlineNews item: its web link points to the full story — that story's id */
+    const urls = [api ? String(api).replace(/^http:/, 'https:') : '', /^\d+$/.test(String(a0.id || '')) ? 'https://content.core.api.espn.com/v1/sports/news/' + a0.id : '', wid ? 'https://content.core.api.espn.com/v1/sports/news/' + wid : '', wid ? 'https://site.api.espn.com/apis/site/v2/sports/news/' + wid : ''].filter((u, k, A) => u && A.indexOf(u) === k);
     for (const u of urls) { try { const j = await getJson(u); const h = (j.headlines && j.headlines[0]) || j.article || j; if (h && h.story) { a = Object.assign({}, a0, h); a0.story = h.story; break; } if (h && h.description && !a.description) a = Object.assign({}, a0, h); } catch (e) {} } /* the story's own link first, then by its id */
     if (!document.getElementById('artpop')) return; }
   const pn = kind === 'player' ? (o.name || (o.bio && o.bio.displayName) || '') : '', names = pn ? [pn] : [];
@@ -5094,11 +5098,11 @@ function bracketHTML(v, c) {
     const A = m.a, B = m.bye ? null : m.b, cA = tcl(A), cB = tcl(B), GC = A && B ? hGC({ league: v.league, away: cA, home: cB }) : [cA ? hCol(v.league, cA) : '#2c2c2e', cB ? hCol(v.league, cB) : '#2c2c2e'];
     const done = !!(A && B && (A.w || B.w)), ev = m.ev, live = !!(ev && ev.state === 'in') || !!(m.games && m.games.some(g => g.state === 'in'));
     const wn = done ? (A.w ? A : B) : null, ab = t => tcl(t).abbr || t.abbr || '', G0 = m.game ? (ev ? [ev] : []) : (m.games || []), started = G0.some(g => g.state !== 'pre'), nx = !started ? G0.find(g => g.state === 'pre') : null; /* a series not started yet: its first game's day and time, like an upcoming home card */
-    const lab = m.pin ? 'via play-in' : m.bye ? 'First-round bye' : done ? (m.r === 3 ? ab(wn) + ' wins title' : ab(wn) + ' advances') : nx ? fmtShort(nx.date) : m.game && ev && ev.state === 'in' ? hLiveT(ev) : (m.lead || '');
+    const lab = m.pin ? 'via play-in' : m.bye ? 'First-round bye' : done ? '' : nx ? fmtShort(nx.date) : m.game && ev && ev.state === 'in' ? hLiveT(ev) : ''; /* who goes on is clear from the score: no 'advances' line */
     const val = t => !started ? '' : m.game ? (t.sc != null && ev && ev.state !== 'pre' ? t.sc : '') : (t.sw != null && !proj ? t.sw : '');
     const sc = A && B && val(A) !== '' && val(B) !== '' ? `<span class="${done && !A.w ? 'lose' : ''}">${esc(val(A))}</span><i>–</i><span class="${done && !B.w ? 'lose' : ''}">${esc(val(B))}</span>` : `<span class="tm">${nx ? (nx.tbd ? 'TBD' : bigT(fmtTime(nx.date))) : 'VS'}</span>`;
     const tm = (t, r, nm) => { const n = `<div><b class="${t && done && !t.w ? 'lose' : ''}">${esc(t ? ab(t) : nm)}</b><span class="rc">${t && t.seed != null ? 'Seed ' + esc(t.seed) : '&nbsp;'}</span></div>`, lo = t ? logoImg(t.logo) : '<span class="ph"></span>'; return `<div class="t${r ? ' h' : ''}">${r ? n + lo : lo + n}</div>`; };
-    return `<div class="nA brn${m.bye || !B ? ' one' : ''}" ${click} style="--ca:${GC[0]};--ch:${GC[1]}"><div class="wm">${done ? 'FINAL' : live ? 'LIVE' : ''}</div><div class="mt">${tm(A, 0, 'TBD')}<div class="c"><span class="st${live && !done ? ' lv' : ''}">${esc(lab) || '&nbsp;'}</span><div class="sc">${sc}</div><span class="st">&nbsp;</span></div>${tm(B, 1, m.bye ? 'BYE' : 'TBD')}</div></div>`; };
+    return `<div class="nA brn${m.bye || !B ? ' one' : ''}" ${click} style="--ca:${GC[0]};--ch:${GC[1]}"><div class="wm">${!A || !B ? '' : done ? 'FINAL' : m.game && live ? 'LIVE' : started ? 'ONGOING' : 'UPCOMING'}</div><div class="mt">${tm(A, 0, 'TBD')}<div class="c"><span class="st${live && !done ? ' lv' : ''}">${esc(lab) || '&nbsp;'}</span><div class="sc">${sc}</div><span class="st">&nbsp;</span></div>${tm(B, 1, m.bye ? 'BYE' : 'TBD')}</div></div>`; };
   const card = m => { if (hN2()) return brNA(m); const k = items.indexOf(m), click = m.games && m.games.length ? `data-brm="${k}"` : m.ev ? `data-game="${esc(m.ev.id)}" data-gl="${v.league}"` : '';
     return `<div class="brm${bst(m)}" ${click}>${team(m.a, m)}${m.bye ? `<div class="brt tbd"><span class="ph"></span><b>BYE</b></div>` : team(m.b, m)}${m.pin ? `<div class="brl">via play-in</div>` : m.ev && m.game && m.ev.state !== 'post' ? `<div class="brl">${esc(m.ev.state === 'pre' ? fmtShort(m.ev.date) : m.ev.short)}</div>` : ''}</div>`; };
   let out = ysel;
@@ -5113,25 +5117,28 @@ function bracketHTML(v, c) {
   return out;
 }
 function openBrPop(k) {
-  const m = (window._brI || [])[k], lg = window._brL; if (!m || !m.games) return; if (state.lv) state.lv.brOpen = k; /* back from one of its games brings the series sheet back */
+  const m = (window._brI || [])[k], lg = window._brL; if (!m || !m.games) return; window._brOpen = k; /* back from one of its games brings the series sheet back */
   document.getElementById('brpop') && document.getElementById('brpop').remove();
   const row = (gm) => { const done = gm.state === 'post', ot = /OT|SO/.test(gm.short || '') ? (gm.short || '').replace(/^Final\/?/, '') : '';
     const ln = t => `<div class="bpt ${done && t.winner ? 'w' : ''}">${logoImg(t.logo || teamLogoOf(lg, t))}<span>${esc(((state.teamList[lg] || []).find(z => String(z.id) === String(t.id)) || {}).name || t.name || t.abbr)}</span><b>${esc(done || gm.state === 'in' ? t.score : '')}</b></div>`;
     return `<div class="bpr" data-bpg="${esc(gm.id)}"><div class="bpd">${esc(fmtShort(gm.date))}</div><div class="bpm">${ln(gm.away)}${ln(gm.home)}</div><div class="bpo">${esc(gm.state === 'in' ? 'Live' : gm.state === 'pre' ? fmtTime(gm.date) : ot)}</div></div>`; };
   const n2 = hN2(), card = gm => `<div class="bpg" data-bpg="${esc(gm.id)}">${HCARD.NA(Object.assign({}, gm, { league: lg })).replace(/ data-game="[^"]*"/, '').replace(/ data-gl="[^"]*"/, '').replace(' data-pre', '').replace('<span class="st">&nbsp;</span>', `<span class="st">${esc(fmtShort(gm.date))}</span>`)}</div>`; /* every game says its day above the score */
-  const ttl = m.lead ? m.lead.replace(/^(\S+) wins (\d+-\d+)$/, (x, a, sc) => a + ' advances · ' + sc) : 'Series';
+  const ab2 = t => (((state.teamList[lg] || []).find(z => String(z.id) === String(t.id)) || {}).abbr) || t.abbr || '', ttl = m.a && m.b ? ab2(m.a) + ' ' + (m.a.sw != null ? m.a.sw : 0) + '-' + (m.b.sw != null ? m.b.sw : 0) + ' ' + ab2(m.b) : 'Series'; /* the series score, no 'advances' */
   const ov = document.createElement('div'); ov.id = 'brpop';
   ov.innerHTML = `<div class="bpdim"></div><div class="bpbox${n2 ? ' n2' : ''}"><div class="cpk"></div><div class="bph">${esc(ttl)}</div>${m.games.map(n2 ? card : row).join('')}</div>`;
   document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add('in'));
   const bx = ov.querySelector('.bpbox'); swipeDown(bx, () => bx, brClose);
 }
-function brClose() { if (state.lv) state.lv.brOpen = null; const p = document.getElementById('brpop'); if (!p || p._x) return; p._x = 1; p.classList.remove('in'); setTimeout(() => p.remove(), 220); }
+function brClose() { window._brOpen = null; const p = document.getElementById('brpop'); if (!p || p._x) return; p._x = 1; p.classList.remove('in'); setTimeout(() => p.remove(), 220); }
 document.addEventListener('click', ev => {
   const pop = document.getElementById('brpop');
   if (pop && pop.contains(ev.target)) { const r = ev.target.closest('[data-bpg]'); if (r) { pop.remove(); location.hash = '#/game/' + window._brL + '/' + r.dataset.bpg; } else if (!ev.target.closest('.bpbox')) brClose(); return; }
   const b = ev.target.closest('[data-brm]'); if (b) openBrPop(+b.dataset.brm);
 });
-window.addEventListener('hashchange', () => { const p = document.getElementById('brpop'); if (p) p.remove(); });
+window.addEventListener('hashchange', () => { const p = document.getElementById('brpop'); if (p) p.remove();
+  [60, 250, 600].forEach(ms => setTimeout(() => { const k = window._brOpen; if (k == null || document.getElementById('brpop') || !document.getElementById('brsw') || !(window._brI || [])[k] || topView() !== 'lv') return; const sw = document.getElementById('brsw'); if (!sw.offsetParent) return;
+    openBrPop(k); const q = document.getElementById('brpop'); if (q) { q.querySelectorAll('.bpdim,.bpbox').forEach(x => x.style.transition = 'none'); q.classList.add('in'); requestAnimationFrame(() => q.querySelectorAll('.bpdim,.bpbox').forEach(x => x.style.transition = '')); } }, ms));
+  setTimeout(() => { const v = topView(); if (v !== 'lv' && v !== 'game') window._brOpen = null; }, 700); /* left the standings for somewhere else: the series is forgotten */ });
 /* NFL: ESPN's clinch letter (z division, * division + bye, y wild card, x playoff berth, e eliminated) as a symbol in the place of the rank */
 const CLN = (() => { const ic = (bg, fg, p) => `<svg class="cli" width="28" height="18" viewBox="0 0 28 18"><rect width="28" height="18" rx="5" fill="${bg}"/><g transform="translate(14 9) scale(.95) translate(-10 -10)">${p.replace('FG', fg)}</g></svg>`, CK = '<path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="FG" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
   const o = { '*': ic('#d4af37', '#000', '<path d="M10 4.2l1.7 3.6 3.9.5-2.9 2.7.8 3.9L10 13l-3.5 1.9.8-3.9-2.9-2.7 3.9-.5z" fill="FG"/>'), z: ic('#30d158', '#000', CK), y: ic('#4aa8ff', '#000', CK), x: ic('#4aa8ff', '#000', CK), e: ic('#3a3a3c', '#8e8e93', '<path d="M6.5 6.5l7 7M13.5 6.5l-7 7" fill="none" stroke="FG" stroke-width="2" stroke-linecap="round"/>') };
@@ -6598,7 +6605,7 @@ document.getElementById('pages').addEventListener('click', ev => {
   } else if (d.bryo) {
     state.lv.brOpen = !state.lv.brOpen; render();
   } else if (d.bry) {
-    state.lv.brY = +d.bry; state.lv.brOpen = false; state.lv.brPg = 0; render(); loadLV();
+    window._brOpen = null; state.lv.brY = +d.bry; state.lv.brOpen = false; state.lv.brPg = 0; render(); loadLV();
   } else if (d.lref !== undefined) {
     const gm = state.game; if (gm.lrT) return; gm.lrT = Date.now(); render();
     Promise.resolve(loadGame()).catch(() => {}).then(() => { const el = Date.now() - gm.lrT, rem = Math.max(800, Math.ceil(el / 800) * 800) - el; setTimeout(() => { gm.lrT = 0; if (state.game === gm && topView() === 'game') render(); }, rem); });
@@ -6790,6 +6797,7 @@ document.addEventListener('error', e => { const im = e.target; if (im && im.tagN
   const open = () => { const st = document.getElementById('strip'); if (!st) return; const items = [...st.querySelectorAll('button.dy')]; if (!items.length) return;
     const dated = items.some(b => dOf(b)), on = items.find(b => b.classList.contains('on')) || items[0];
     V = { items, dated }; if (state.league === 'nfl' && state.nflw) { V.nY = state.nflw.year; V.nCal = state.nflw.cal; V.nOpen = false; } if (dated) { const ds = items.map(dOf).filter(Boolean), d0 = dOf(on) || ds[0]; V.y = d0.getFullYear(); V.m = d0.getMonth(); V.lo = ds[0].getFullYear() * 12 + ds[0].getMonth(); const dl = ds[ds.length - 1]; V.hi = dl.getFullYear() * 12 + dl.getMonth(); }
+    document.querySelectorAll('#calpop').forEach(x => x.remove()); /* one still sliding away: the new one must not be drawn into it */
     const p = document.createElement('div'); p.id = 'calpop'; p.innerHTML = '<div class="cpd"></div><div class="cps"><div class="cpk"></div><div class="cpb"></div></div>'; document.body.appendChild(p); draw();
     requestAnimationFrame(() => p.classList.add('in'));
     p.addEventListener('click', e => { if (e.target.classList.contains('cpd')) return close(); const m = e.target.closest('[data-cm]'); if (m) { const n = V.y * 12 + V.m + +m.dataset.cm; V.y = Math.floor(n / 12); V.m = n % 12; return draw(); }
@@ -6921,6 +6929,7 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
     const G = 36, sh = free >= ph + G + 12, /* the cards fit on the screen: no scrolling, the pill sits 36 px above the bottom of the screen – the same place as at the end of a long page */ g = sh ? free - ph - G : G, t = Math.max(0, g - off) + 'px', u = G + 'px'; /* short page: halfway to the bottom of the screen; long page: the same 36 px above and below the pill (at the end of the page) */
     if (!on || a.style.getPropertyValue('--hpt') !== t || a.style.getPropertyValue('--hpu') !== u) { a.style.setProperty('--hpt', t); a.style.setProperty('--hpu', u); a.classList.add('hpc'); } };
   const ask = () => { if (!q) q = requestAnimationFrame(fit); };
+  window.hpFit = () => { try { fit(); } catch (e) {} }; /* render calls it at once: a new page shows the pill in its place from the first frame (no hop from the default spot) */
   APPMO.on(ask);
   addEventListener('resize', ask); addEventListener('orientationchange', ask);
   try { document.fonts && document.fonts.ready.then(ask); } catch (e) {}
