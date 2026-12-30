@@ -2097,7 +2097,7 @@ function tabHTML(k) {
     const vel = (st.x - (st.lx || 0)) / Math.max(1, (st.tt || 0) - (st.lt || 0)), dir = st.x < 0 ? 1 : -1, j = st.cur + dir;
     const go = j >= 0 && j < st.items.length && (Math.abs(st.x) > st.W * .22 || (Math.abs(vel) > .45 && Math.sign(vel) === Math.sign(st.x)));
     if (!go) { anim(st, 0, 220, () => cleanup(st)); return; }
-    anim(st, -dir * st.P, 240, () => { if (location.hash !== st.h0 || PGS.cur !== st.pg0) { try { cleanup(st); } catch (er) {} return; } if (st.mode === 'day') { st.items.forEach(b => b.classList.remove('on')); st.items[j].classList.add('on'); const s2 = st.strip; if (s2 && s2._tgt) { s2._sa = (s2._sa || 0) + 1; s2._roll2 = 0; /* stop the rolling animation: its late frames rolled the strip back and forth */ s2._u = 0; s2._tap = null; s2.scrollLeft = s2._tgt(st.items[j]); } } /* the strip is exactly on the new item before it is opened: a strip still rolling (quick flick) made the click roll it again, and the marker ran to the wrong day on the way */ window._noSlide = 1; { const ap = document.getElementById('artpop'); if (ap) { ap.remove(); document.body.style.overflow = ''; } } st.items[j].click(); cleanup(st); if (st.mode === 'tab' && window._forceY) window._forceY(0); /* the new tab sits exactly at the top; nothing may nudge it a few px afterwards */ });
+    anim(st, -dir * st.P, 240, () => { if (location.hash !== st.h0 || PGS.cur !== st.pg0) { try { cleanup(st); } catch (er) {} return; } if (st.mode === 'day') { st.items.forEach(b => b.classList.remove('on')); st.items[j].classList.add('on'); const s2 = st.strip; if (s2 && s2._tgt) { s2._sa = (s2._sa || 0) + 1; s2._roll2 = 0; /* stop the rolling animation: its late frames rolled the strip back and forth */ s2._u = 0; s2._tap = null; s2.scrollLeft = s2._tgt(st.items[j]); } } /* the strip is exactly on the new item before it is opened: a strip still rolling (quick flick) made the click roll it again, and the marker ran to the wrong day on the way */ window._noSlide = 1; { const ap = document.querySelector('#artpop:not([hidden])'); if (ap) { ap.remove(); document.body.style.overflow = ''; } } st.items[j].click(); cleanup(st); if (st.mode === 'tab' && window._forceY) window._forceY(0); /* the new tab sits exactly at the top; nothing may nudge it a few px afterwards */ });
   }, { passive: true });
 })();
 (() => { let tm = null, st = null, ready = null, x0 = 0, y0 = 0, HOLD = 1000;
@@ -2140,7 +2140,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.77';
+const APP_V = 'V4.0.78';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -3105,6 +3105,17 @@ async function loadLgNews(lg) {
 }
 /* News 2.0: the next page of the league's feed (ESPN gives 50 a page; after the filters ~20 stay) — appended, never twice the same story */
 async function loadLgNewsMore(lg) { const o = state.newsC[lg]; if (!o || !o.items || o.more || o.end) return; o.more = true; const pg = (o.page || 1) + 1, path = lg === 'f1' ? 'racing/f1' : LEAGUES[lg].path;
+  /* NFL / NBA / NHL: the league feed holds ~20 stories (the rest are previews, recaps, videos) and ignores paging — older stories come from the teams' feeds,
+     6 teams at a time; only stories older than the last one shown are appended (newest first), so nothing above moves */
+  if (lg !== 'f1') { const K = a => String(a.id || a.headline), D = a => new Date(a.published || a.lastModified || 0).getTime();
+    const oth = a => { const L = (a.categories || []).filter(c => c && c.type === 'league'); if (!L.length) return false; const ab = String((L[0].league && L[0].league.abbreviation) || L[0].description || '').toLowerCase(); return !!ab && ab !== lg; };
+    const ok = a => a && a.headline && !isVideoArt(a) && newsKind(a) && !oth(a) && !NEWS_SKIP.test(a.headline + ' ' + (a.description || ''));
+    if (!o.pool) o.pool = new Map(); if (!o.tq) { let tl = []; try { tl = await ensureTeams(lg); } catch (e) {} o.tq = (tl || []).map(t => String(t.id || '')).filter(Boolean); }
+    const seen = new Set(o.items.map(K)), last = o.items.length ? Math.min(...o.items.map(D)) : Infinity;
+    const older = () => [...o.pool.values()].filter(a => !seen.has(K(a)) && D(a) <= last).sort((a, b) => D(b) - D(a));
+    while (older().length < 8 && o.tq.length) { const ids = o.tq.splice(0, 6); const rs = await Promise.all(ids.map(id => getJson('https://site.api.espn.com/apis/site/v2/sports/' + path + '/news?limit=50&team=' + id).then(j => (j && (j.articles || j.news)) || []).catch(() => [])));
+      rs.flat().forEach(a => { if (ok(a) && !o.pool.has(K(a))) o.pool.set(K(a), a); }); }
+    const add = older().slice(0, 8); if (!add.length && !o.tq.length) o.end = true; o.items = o.items.concat(add); o.more = false; if (window.nwcDraw) nwcDraw(lg); return; }
   /* ESPN's league feed may ignore 'page' (the same newest 50 again): the next ones also come from ESPN's news API by offset; both, never a story twice */
   const off = o.off || 50; let arr = [];
   const get = async u => { try { const j = await getJson(u); return (j && (j.articles || j.news || j.headlines)) || []; } catch (e) { return []; } };
@@ -3176,12 +3187,12 @@ function showArt(a, names0, web) {
 }
 /* every player named in a story becomes a link: names in the text (2–4 capitalised words, Jr./III…) are looked up once in ESPN's player search (one request each, remembered for 2 weeks); found ones turn blue in place — only the colour changes, nothing moves */
 const ART_STOP = new Set('The A An In On At After Before With His Her Their Last This That These Those When But And Or For From By Of To As If It Its Since During Through Over Under Week Sunday Monday Tuesday Wednesday Thursday Friday Saturday January February March April May June July August September October November December Super Bowl Pro Hall Fame National Football League NFL NBA NHL ESPN AFC NFC East West North South Central Atlantic Pacific Metropolitan Northwest Southeast Southwest Eastern Western Conference Division Wild Card Game Games Head Coach General Manager Draft Round University College State Stadium Arena Center Field Park City New York Los Angeles San Francisco Bay Tampa Green Kansas Las Vegas St Louis Saint'.split(' '));
-const artNmK = n => n.toLowerCase().replace(/[’']/g, "'").replace(/[.\s]+/g, ' ').trim();
-let _artNm = null; const artNm = () => { if (!_artNm) { try { _artNm = JSON.parse(localStorage.getItem('artnm3') || '{}'); } catch (e) { _artNm = {}; } } return _artNm; };
-const artNmSave = () => { try { const o = artNm(), ks = Object.keys(o); if (ks.length > 3000) ks.slice(0, ks.length - 2500).forEach(k => delete o[k]); localStorage.setItem('artnm3', JSON.stringify(o)); } catch (e) {} };
+const artNmK = n => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, "'").replace(/[.\s]+/g, ' ').trim();
+let _artNm = null; const artNm = () => { if (!_artNm) { try { _artNm = JSON.parse(localStorage.getItem('artnm4') || '{}'); } catch (e) { _artNm = {}; } } return _artNm; };
+const artNmSave = () => { try { const o = artNm(), ks = Object.keys(o); if (ks.length > 3000) ks.slice(0, ks.length - 2500).forEach(k => delete o[k]); localStorage.setItem('artnm4', JSON.stringify(o)); } catch (e) {} };
 async function artLook(name, lg) { const k = lg + '|' + artNmK(name), o = artNm(), c = o[k]; if (c && Date.now() - c[1] < 14 * 864e5) return c[0];
   /* the story's league first; then ESPN's wide search (retired players, and players of the other leagues — an NHL story with NFL / NBA lists): [id, league] */
-  const pt = LEAGUES[lg].path.split('/'), want = artNmK(name), H = 'https://site.web.api.espn.com/apis/', q = encodeURIComponent(name), SL = { nfl: 'football', nba: 'basketball', nhl: 'hockey' };
+  const pt = LEAGUES[lg].path.split('/'), want = artNmK(name), H = 'https://site.web.api.espn.com/apis/', q = encodeURIComponent(name.normalize('NFD').replace(/[\u0300-\u036f]/g, '')), SL = { nfl: 'football', nba: 'basketball', nhl: 'hockey' };
   let hit = null, ok = false;
   for (const u of [H + 'common/v3/search?query=' + q + '&limit=8&type=player&sport=' + pt[0] + '&league=' + pt[1], H + 'common/v3/search?query=' + q + '&limit=15&type=player', H + 'search/v2?query=' + q + '&limit=15&type=player']) {
     try { const j = await getJson(u); ok = true; const raw = j.items || (j.results || []).flatMap(x => (x.contents || x.items || []).map(c => Object.assign({ type: x.type }, c))); let alt = null;
@@ -3205,14 +3216,14 @@ async function artScan(ov, lg, known) { const tok = ov._scan = (ov._scan || 0) +
   const apply = found => { if (!found.size) return; const full = [...found.keys()], sn = new Map(), dup = new Set();
     full.forEach(n => { const w = n.split(/\s+/).filter(x => !SUF.test(x)), l = w[w.length - 1]; if (!l || l.length < 4) return; if (sn.has(l) && sn.get(l)[0] !== found.get(n)[0]) dup.add(l); else sn.set(l, found.get(n)); });
     dup.forEach(l => sn.delete(l)); const map = new Map([...found, ...[...sn].filter(([l]) => !found.has(l))]);
-    const re = new RegExp('(' + [...map.keys()].sort((x, y) => y.length - x.length).map(esr).join('|') + ')(?![A-Za-z])', 'g');
+    const re = new RegExp('(' + [...map.keys()].sort((x, y) => y.length - x.length).map(esr).join('|') + ')(?![\\p{L}])', 'gu');
     els.forEach(e => { const W = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), ns = []; while (W.nextNode()) { const t = W.currentNode; if (!t.parentNode.closest('a')) ns.push(t); }
       ns.forEach(t => { const v = t.nodeValue; re.lastIndex = 0; if (!re.test(v)) return; re.lastIndex = 0; const f = document.createDocumentFragment(); let last = 0, m, hit = 0;
-        while ((m = re.exec(v))) { const pre = v.slice(0, m.index); if (/[A-Za-z]$/.test(pre)) continue; if (!found.has(m[1])) { const pm = /(^|[.!?]\s+|\S\s+)?([A-Z][A-Za-z.’'\-]*)\s+$/.exec(pre); if (pm && !ART_STOP.has(pm[2]) && !(pm[1] === undefined ? pre.trim() === pm[2] : /[.!?]/.test(pm[1]))) continue; } /* a lone surname, not the end of another name */
+        while ((m = re.exec(v))) { const pre = v.slice(0, m.index); if (/\p{L}$/u.test(pre)) continue; if (!found.has(m[1])) { const pm = /(^|[.!?]\s+|\S\s+)?(\p{Lu}[\p{L}.’'\-]*)\s+$/u.exec(pre); if (pm && !ART_STOP.has(pm[2]) && !(pm[1] === undefined ? pre.trim() === pm[2] : /[.!?]/.test(pm[1]))) continue; } /* a lone surname, not the end of another name */
           f.append(v.slice(last, m.index)); const a = document.createElement('a'); a.className = 'alk'; a.dataset.player = map.get(m[1])[0]; a.dataset.pl = map.get(m[1])[1]; a.dataset.pn = m[1]; a.textContent = m[1]; f.append(a); last = m.index + m[1].length; hit = 1; }
         if (!hit) return; f.append(v.slice(last)); t.parentNode.replaceChild(f, t); }); }); };
   const found = new Map([...known].map(([n, id]) => [n, [id, lg]])); apply(found); 
-  const RX = /\b(?:(?:[A-Z]\.){2,}|[A-Z][A-Za-z’'\-]+)(?:\s+(?:Jr\.|Sr\.|St\.|(?:[A-Z]\.){1,2}|[A-Z][A-Za-z’'\-]+)){1,4}/g, cand = new Set();
+  const RX = /(?<![\p{L}])(?:(?:\p{Lu}\.){2,}|\p{Lu}[\p{L}’'\-]+)(?:\s+(?:Jr\.|Sr\.|St\.|(?:\p{Lu}\.){1,2}|\p{Lu}[\p{L}’'\-]+)){1,4}/gu, cand = new Set();
   els.forEach(e => { const t = e.textContent; let m; while ((m = RX.exec(t))) { let n = m[0].replace(/[’']s$/, '').trim(); const w = n.split(/\s+/); while (w.length && ART_STOP.has(w[0].replace(/[.,]/g, ''))) w.shift(); n = w.join(' '); if (w.length < 2 || w.length > 4 || w.some(x => ART_STOP.has(x.replace(/[.,]/g, '')) && !SUF.test(x))) continue; if (!found.has(n)) cand.add(n); } });
   const add = new Map(), list = [...cand].slice(0, 30); let i = 0;
   await Promise.all([0, 1, 2, 3].map(async () => { while (i < list.length) { const n = list[i++]; const r = await artLook(n, lg); if (r && r[0]) add.set(n, r); } }));
