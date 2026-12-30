@@ -409,7 +409,7 @@ html,body{overscroll-behavior-y:none;scrollbar-width:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
 #fhome:active{transform:translateX(-50%) scale(.94)}
 main{padding-bottom:0}
-.pane:has(.ylist){overflow:visible}
+.pane:has(.ylist){overflow-y:visible} /* an open list may spill below the card; the sides stay cut (anything running past them, e.g. the F1 driver's chequered top, stays hidden) */
 .pane:has(.ylist) .ylist{z-index:40}
 .pane > .msg.ld:only-child,.pane > .seg + .msg.ld{min-height:58vh}
 
@@ -2057,7 +2057,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.35';
+const APP_V = 'V4.0.37';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -6178,7 +6178,7 @@ function f1RaceHTML(v) {
   const cd = c && c.date ? new Date(c.date) : null, when = cd && !isNaN(cd) ? `${DAYS[cd.getDay()]} ${cd.getDate()}.${cd.getMonth() + 1}. - ${String(cd.getHours()).padStart(2, '0')}:${String(cd.getMinutes()).padStart(2, '0')}` : '';
   const lvh = f1CompLive(c) ? (f1Chq(c) ? `<span class="f1when f1lvh"><i class="f1ld chq"></i>${f1Lap(c) ? f1LapT(ev, c) + ' · ' : ''}Chequered flag</span>` : `<span class="f1when f1lvh"><i class="f1ld"></i>${f1FlagT(c._flag) ? `<span class="flg" style="color:${f1FlagC(c._flag)}">${esc(f1FlagT(c._flag))}</span>${f1Lap(c) ? ' · ' + f1LapT(ev, c) : ''}` : f1Lap(c) ? f1LapT(ev, c) : c._flag === undefined ? '' : 'Live'}</span>`) : '';
   const whenT = grp[0] === 'g' ? '' : c && (f1Done(c) || f1Past(c)) ? 'Finished' : when;
-  let body = `<div class="sec f1sh">${esc(grp[0] === 'fp' ? (F1SES[ab] || ab) : grp[0] === 'r' ? 'Race' : grp[1])}${lvh || (whenT ? `<span class="f1when">${esc(whenT)}</span>` : '')}</div>` + sub;
+  let body = `<div class="sec f1sh">${esc(grp[0] === 'fp' ? (F1SES[ab] || ab) : grp[0] === 'r' ? (f1CompLive(c) ? 'Live Race' : 'Race Results') : grp[1] === 'S.Qualifying' ? 'Sprint Qualifying' : grp[1])}${lvh || (whenT ? `<span class="f1when">${esc(whenT)}</span>` : '')}</div>` + sub;
   if (!c) return { ysel, top, body: body + msg('No results availible') };
   const need0 = (cc, st) => { const k = cc.id + (st ? 's' : ''); F1.rdv = F1.rdv || {}; F1.rdp = F1.rdp || {}; if (F1.rdv[k] || F1.rdp[k]) return F1.rdv[k] || null; F1.rdp[k] = 1; f1Detail(ev.id, cc, st).then(rows => { F1.rdv[k] = rows; if (state.lv === v) render(); }).catch(() => { F1.rdp[k] = 0; F1.rdv[k] = []; if (state.lv === v) render(); }); return null; };
   if (grp[0] === 'g') { /* official grid (startOrder, incl. grid penalties); falls back to the qualifying order */
