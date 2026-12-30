@@ -2140,7 +2140,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.73';
+const APP_V = 'V4.0.74';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -3174,18 +3174,20 @@ function showArt(a, names0, web) {
 /* every player named in a story becomes a link: names in the text (2–4 capitalised words, Jr./III…) are looked up once in ESPN's player search (one request each, remembered for 2 weeks); found ones turn blue in place — only the colour changes, nothing moves */
 const ART_STOP = new Set('The A An In On At After Before With His Her Their Last This That These Those When But And Or For From By Of To As If It Its Since During Through Over Under Week Sunday Monday Tuesday Wednesday Thursday Friday Saturday January February March April May June July August September October November December Super Bowl Pro Hall Fame National Football League NFL NBA NHL ESPN AFC NFC East West North South Central Atlantic Pacific Metropolitan Northwest Southeast Southwest Eastern Western Conference Division Wild Card Game Games Head Coach General Manager Draft Round University College State Stadium Arena Center Field Park City New York Los Angeles San Francisco Bay Tampa Green Kansas Las Vegas St Louis Saint'.split(' '));
 const artNmK = n => n.toLowerCase().replace(/[’']/g, "'").replace(/[.\s]+/g, ' ').trim();
-let _artNm = null; const artNm = () => { if (!_artNm) { try { _artNm = JSON.parse(localStorage.getItem('artnm') || '{}'); } catch (e) { _artNm = {}; } } return _artNm; };
-const artNmSave = () => { try { const o = artNm(), ks = Object.keys(o); if (ks.length > 3000) ks.slice(0, ks.length - 2500).forEach(k => delete o[k]); localStorage.setItem('artnm', JSON.stringify(o)); } catch (e) {} };
+let _artNm = null; const artNm = () => { if (!_artNm) { try { _artNm = JSON.parse(localStorage.getItem('artnm2') || '{}'); } catch (e) { _artNm = {}; } } return _artNm; };
+const artNmSave = () => { try { const o = artNm(), ks = Object.keys(o); if (ks.length > 3000) ks.slice(0, ks.length - 2500).forEach(k => delete o[k]); localStorage.setItem('artnm2', JSON.stringify(o)); } catch (e) {} };
 async function artLook(name, lg) { const k = lg + '|' + artNmK(name), o = artNm(), c = o[k]; if (c && Date.now() - c[1] < 14 * 864e5) return c[0];
-  const pt = LEAGUES[lg].path.split('/'); let id = '';
-  try { const j = await getJson('https://site.web.api.espn.com/apis/common/v3/search?query=' + encodeURIComponent(name) + '&limit=6&type=player&sport=' + pt[0] + '&league=' + pt[1]);
-    const raw = j.items || (j.results || []).flatMap(x => x.contents || x.items || []), want = artNmK(name);
-    for (const i of raw) { const lg2 = i.league || i.defaultLeagueSlug || ''; if (lg2 && lg2 !== pt[1]) continue; const nm = i.displayName || i.name || i.fullName || ''; if (artNmK(nm) !== want) continue; id = (String(i.uid || '').match(/a:(\d+)/) || [])[1] || (/^\d+$/.test(String(i.id || '')) ? String(i.id) : ''); if (id) break; }
-  } catch (e) { return ''; } /* a failed request is not remembered */
+  const pt = LEAGUES[lg].path.split('/'), want = artNmK(name), H = 'https://site.web.api.espn.com/apis/', q = encodeURIComponent(name); let id = '', ok = false;
+  /* league search first; retired players (Eli Manning…) often come only from the wider searches the app's own search uses too */
+  for (const u of [H + 'common/v3/search?query=' + q + '&limit=8&type=player&sport=' + pt[0] + '&league=' + pt[1], H + 'common/v3/search?query=' + q + '&limit=15&type=player', H + 'search/v2?query=' + q + '&limit=15&type=player']) {
+    try { const j = await getJson(u); ok = true; const raw = j.items || (j.results || []).flatMap(x => (x.contents || x.items || []).map(c => Object.assign({ type: x.type }, c)));
+      for (const i of raw) { if (i.type && i.type !== 'player') continue; const lg2 = i.league || i.defaultLeagueSlug || ''; if (lg2 && lg2 !== pt[1]) continue; if (!lg2 && i.sport && i.sport !== pt[0]) continue; const nm = i.displayName || i.name || i.fullName || ''; if (artNmK(nm) !== want) continue; id = (String(i.uid || '').match(/a:(\d+)/) || [])[1] || (/^\d+$/.test(String(i.id || '')) ? String(i.id) : ''); if (id) break; }
+    } catch (e) {} if (id) break; }
+  if (!ok) return ''; /* a failed request is not remembered */
   o[k] = [id, Date.now()]; return id; }
 async function artScan(ov, lg, known) { const tok = ov._scan = (ov._scan || 0) + 1, bx = ov.querySelector('.artbox'); if (!bx) return;
   const els = [...bx.querySelectorAll(':scope > p, :scope > h3, :scope > ul li')].filter(e => !e.querySelector('a.rcm'));
-  const RX = /\b[A-Z][A-Za-z’'\-]+(?:\s+(?:Jr\.|Sr\.|St\.|[A-Z]\.|[A-Z][A-Za-z’'\-]+)){1,4}/g, cand = new Set();
+  const RX = /\b(?:(?:[A-Z]\.){2,}|[A-Z][A-Za-z’'\-]+)(?:\s+(?:Jr\.|Sr\.|St\.|(?:[A-Z]\.){1,2}|[A-Z][A-Za-z’'\-]+)){1,4}/g, cand = new Set();
   els.forEach(e => { const t = e.textContent; let m; while ((m = RX.exec(t))) { let n = m[0].replace(/[’']s$/, '').trim(); const w = n.split(/\s+/); while (w.length && ART_STOP.has(w[0].replace(/[.,]/g, ''))) w.shift(); n = w.join(' '); if (w.length < 2 || w.length > 4 || w.some(x => ART_STOP.has(x.replace(/[.,]/g, '')) && !/^(St\.|Jr\.|Sr\.|II|III|IV)$/.test(x))) continue; if (!known.has(n)) cand.add(n); } });
   const found = new Map(known), list = [...cand].slice(0, 30); let i = 0;
   await Promise.all([0, 1, 2, 3].map(async () => { while (i < list.length) { const n = list[i++]; const id = await artLook(n, lg); if (id) found.set(n, id); } }));
