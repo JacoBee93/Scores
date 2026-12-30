@@ -1486,7 +1486,7 @@ header.lyc.hdA.hf1{background:linear-gradient(160deg,rgba(14,14,16,0) 0%,rgba(14
 .f1yb .chev{font-size:.5em;margin-left:.4em;vertical-align:.34em !important;display:inline-block}
 /* F1 driver: the season line is a year picker */
 .f2sys .ysel{margin:0}.f2syb{display:inline-flex;align-items:center;background:none;padding:4px 2px;color:#fff;font:inherit}.f2sys .ylist{left:50%;transform:translateX(-50%);min-width:100%}.f2syb .chev{font-size:11px;margin-left:7px}
-.blk.tbc{background:#1a1a1d;border-radius:16px;overflow:hidden;margin:0 -2px 12px !important}.blk.tbc .tbh{background:color-mix(in srgb,var(--pbg,#444) 70%,#000);padding:5px 14px 4px;font-family:var(--num);font-weight:800;font-size:11px;letter-spacing:.5px;text-transform:uppercase;line-height:14px}.blk.tbc table tbody tr td{background:transparent}.blk.tbc table tbody tr:nth-child(even) td{background:rgba(255,255,255,.035)}.blk.tbc table td.n,.blk.tbc table th.n{background:#1a1a1d}.blk.tbc table tbody tr:nth-child(even) td.n{background:#1f1f22}.blk.tbc .tw{margin-left:0 !important;margin-right:0 !important;width:auto !important} /* the table sits inside the card (normally it runs to the pane's edges) */
+.blk.tbc{background:transparent;border-radius:16px;overflow:hidden;margin:0 -2px 12px !important}.blk.tbc .tbh{background:color-mix(in srgb,var(--pbg,#444) 70%,#000);padding:5px 14px 4px;font-family:var(--num);font-weight:800;font-size:11px;letter-spacing:.5px;text-transform:uppercase;line-height:14px}/* rows keep the classic table's own colours */.blk.tbc .tw{margin-left:0 !important;margin-right:0 !important;width:auto !important} /* the table sits inside the card (normally it runs to the pane's edges) */
 .ystk{display:inline-grid}.ystk > span{grid-area:1/1;text-align:left;white-space:nowrap}.ystk > .yg{visibility:hidden} /* the button is as wide as its longest choice, so the list (as wide as the button) shows every name whole */
 /* one switcher text size everywhere (= Switch 2.0); the red underline style stays */
 .dtabs button,.dtabs.sm button,.dtabs.five button{font-size:17px !important;letter-spacing:.3px !important}
@@ -1883,6 +1883,11 @@ function tNudge(root) {
   (root || document).querySelectorAll('.seg button, .dtabs button, .ybtn, .hpill, .cl, .lpm button, .msg button, .cmpclr, .ylist button').forEach(b => { [...b.childNodes].forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) { const sp = document.createElement('span'); sp.className = 'tnud'; n.replaceWith(sp); sp.appendChild(n); } }); }); }
 /* wide tables: a sideways scroll always stops on a column edge right after the sticky first column – never half a column hidden under it */
 /* a name with its position after it (NHL / NFL box score, team stats): the name is shortened so the position always fits next to it */
+/* New table: the Name / Year header row exactly as tall as a player row */
+function tbcFit(root) { (root || $app).querySelectorAll('.blk.tbc table').forEach(tb => { const hr = tb.tHead && tb.tHead.rows[tb.tHead.rows.length - 1], R = tb.tBodies[0] ? [...tb.tBodies[0].rows].filter(r => !r.classList.contains('hid')).slice(0, 4) : []; if (!hr || !R.length) return; [...hr.cells].forEach(c => { c.style.paddingTop = '0'; c.style.paddingBottom = '0'; }); hr.style.height = Math.min(...R.map(r => r.getBoundingClientRect().height)) + 'px'; /* a plain player row (the first row may carry extra room on top) */ }); }
+function teamColOf(ti) { const g = state.game, ts = g && g.sum && g.sum.boxscore && g.sum.boxscore.players, c = ts && ts[ti] && ts[ti].team && ts[ti].team.color; return c ? '#' + String(c).replace('#', '') : ''; }
+/* New table in a game box score: the category (Starters, Bench, Forwards, Passing…) in the team-colour bar, Name above the names */
+const tbcSec = (title, rows) => { if (!tblMode()) return ['<section class="blk">', esc(title)]; const c = rows && rows[0] ? teamColOf(rows[0].ti) : ''; return [`<section class="blk tbc"${c ? ` style="--pbg:${c}"` : ''}><div class="tbh">${esc(title)}</div>`, 'Name']; };
 function nmFit(root) { (root || $app).querySelectorAll('td.n > .pn + small').forEach(sm => { const pn = sm.previousElementSibling, td = sm.parentNode; if (!pn || !td) return; pn.style.maxWidth = '';
   const cs = getComputedStyle(td), room = td.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - sm.offsetWidth - (parseFloat(getComputedStyle(sm).marginLeft) || 0) - 1;
   if (room > 30 && pn.offsetWidth > room) pn.style.maxWidth = Math.floor(room) + 'px'; }); }
@@ -1979,7 +1984,7 @@ function tabHTML(k) {
   const ghost = (st, html, off) => { const g = document.createElement('div'); g.className = st.cls + ' ghost'; g._off = off;
     g.style.cssText = `position:absolute;top:${(st.el.getBoundingClientRect().top - st.el.parentNode.getBoundingClientRect().top) + window.scrollY}px;left:${st.el.offsetLeft}px;width:${st.W}px;min-height:${st.mode === 'day' ? Math.max(st.el.offsetHeight, window.innerHeight) : 0}px;margin:0;pointer-events:none;will-change:transform;transform:translate3d(${off * st.P}px,0,0)`;
     g.style.setProperty('margin', '0', 'important'); if (st.mode === 'day') { const cs = getComputedStyle(st.el); g.style.padding = cs.padding; g.style.boxSizing = 'border-box'; }
-    g.innerHTML = html; st.el.parentNode.appendChild(g); /* the ghost gets exactly the same finishing steps, in the same order, as the real page (render) — otherwise its table columns sat a few px elsewhere and jumped when the page landed */ { const F = [() => relabel(g), () => twEdge(g), () => tb2Fix(g), () => alignGrp(g), () => markSort(g), () => zebra(g), () => dashAlign(g), () => pmAlign(g), () => tNudge(g), () => glDash(g), () => stnFit(g), () => tblAlign(g), () => twSnap(g), () => nmFit(g), () => { if (st.mode !== 'day') addGlossary(topView(), g); }, () => { if (g.querySelector('.f1big')) f1TitleFit(g); }]; F.forEach(f => { try { f(); } catch (e) {} }); } if (st.mode !== 'day' && g.querySelector('.nws') && !g.querySelector('.pnws')) g.classList.add('nwp');
+    g.innerHTML = html; st.el.parentNode.appendChild(g); /* the ghost gets exactly the same finishing steps, in the same order, as the real page (render) — otherwise its table columns sat a few px elsewhere and jumped when the page landed */ { const F = [() => relabel(g), () => twEdge(g), () => tb2Fix(g), () => alignGrp(g), () => markSort(g), () => zebra(g), () => dashAlign(g), () => pmAlign(g), () => tNudge(g), () => glDash(g), () => stnFit(g), () => tblAlign(g), () => twSnap(g), () => nmFit(g), () => tbcFit(g), () => { if (st.mode !== 'day') addGlossary(topView(), g); }, () => { if (g.querySelector('.f1big')) f1TitleFit(g); }]; F.forEach(f => { try { f(); } catch (e) {} }); } if (st.mode !== 'day' && g.querySelector('.nws') && !g.querySelector('.pnws')) g.classList.add('nwp');
     st.gh.push(g);
     if (st.hp) { const c = st.hp.cloneNode(true); c._off = off; c.classList.add('ghost'); const day = st.hpGap == null; c.style.cssText = `position:absolute;left:${day ? st.hp.offsetLeft : g.offsetLeft}px;width:${day ? st.hp.offsetWidth : g.offsetWidth}px;top:${day ? st.hpTop : g.offsetTop + g.offsetHeight + st.hpGap}px;margin:0;pointer-events:none;will-change:transform;transform:translate3d(${off * st.P}px,0,0)`; st.el.parentNode.appendChild(c); st.gh.push(c); } };
   document.addEventListener('touchcancel', () => { const st = S; S = null; if (!st || !st.hz) return; if (raf) { cancelAnimationFrame(raf); raf = 0; } anim(st, 0, 200, () => cleanup(st)); }, { passive: true });
@@ -2068,7 +2073,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.46';
+const APP_V = 'V4.0.48';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2568,7 +2573,7 @@ function render() {
   try { stnFit(); } catch (e) {}
   try { tblAlign(); } catch (e) {}
   try { twSnap(); } catch (e) {}
-  try { nmFit(); } catch (e) {}
+  try { nmFit(); } catch (e) {} try { tbcFit(); } catch (e) {}
   try { fwdBtn(); } catch (e) {}
   try { stickTop(v); } catch (e) {}
   try { const pn = $app.querySelector('.pane'); try { localStorage.removeItem('ovH'); } catch (e) {}
@@ -2891,7 +2896,8 @@ function tbl(title, labels, rows) {
   const S = gSort(title, labels, rows); rows = S.rows;
   const trs = rows.map(r => `<tr data-player="${esc(r.id)}" data-pn="${esc(r.name)}" data-pp="${esc(r.pos)}" data-pj="${esc(r.jersey)}" data-pl="${esc(state.game ? state.game.league : '')}" data-pt="${esc(teamNameOf(r.ti))}">
     <td class="n"><span class="pn">${esc(shortNm(r.name || r.short))}</span><small>${esc(r.pos)}</small></td>${gTd(S, r.vals)}</tr>`).join('');
-  return `<section class="blk"><div class="tw"><table class="gst"><thead><tr><th class="n">${esc(title)}</th>${gTh(S, labels)}</tr></thead><tbody>${trs}</tbody></table></div></section>`;
+  const [sec, hd] = tbcSec(title, rows);
+  return `${sec}<div class="tw"><table class="gst"><thead><tr><th class="n">${hd}</th>${gTh(S, labels)}</tr></thead><tbody>${trs}</tbody></table></div></section>`;
 }
 /* table column widths: one factor for every stats table (15-px names leave room, so a column more fits on screen) */
 const TCW = .88, tcw = x => Math.round(x * TCW);
@@ -2902,7 +2908,8 @@ function nflTbl(title, labels, rows, totals) {
   const tw = 137 / TCW + labels.reduce((a, l) => a + w(l), 0);
   const trs = rows.map(r => `<tr data-player="${esc(r.id)}" data-pn="${esc(r.name)}" data-pp="${esc(r.pos)}" data-pj="${esc(r.jersey)}" data-pl="nfl" data-pt="${esc(teamNameOf(r.ti))}">
     <td class="n"><span class="pn">${esc(shortNm(r.name || r.short))}</span><small>${esc(r.pos)}</small></td>${gTd(S, r.vals)}<td class="flr"></td></tr>`).join('') + (totals ? `<tr class="tot"><td class="n">Total</td>${labels.map((l, k) => `<td>${nv(totals[k] != null ? totals[k] : '')}</td>`).join('')}<td class="flr"></td></tr>` : '');
-  return `<section class="blk"><div class="tw"><table class="nfx nbx" style="width:max(100%, ${tcw(tw)}px)"><colgroup><col style="width:137px">${labels.map(l => `<col style="width:${tcw(w(l))}px">`).join('')}<col class="flc"></colgroup><thead><tr><th class="n">${esc(title)}</th>${gTh(S, labels)}<th class="flr"></th></tr></thead><tbody>${trs}</tbody></table></div></section>`;
+  const [sec, hd] = tbcSec(title, rows);
+  return `${sec}<div class="tw"><table class="nfx nbx" style="width:max(100%, ${tcw(tw)}px)"><colgroup><col style="width:137px">${labels.map(l => `<col style="width:${tcw(w(l))}px">`).join('')}<col class="flc"></colgroup><thead><tr><th class="n">${hd}</th>${gTh(S, labels)}<th class="flr"></th></tr></thead><tbody>${trs}</tbody></table></div></section>`;
 }
 function mergedAthletes(t) {
   const map = new Map();
@@ -4636,7 +4643,7 @@ function nbaPlayersHTML(t, tn) {
   const tw = 132 + cols.reduce((a, x) => a + x[2], 0);
   const short = teamHead(t).name.split(' ').pop();
   const trs = rows.map(r => { const a = r.a, pos = (a.position && a.position.abbreviation) || ''; return `<tr data-player="${esc(a.id)}" data-pl="nba" data-pn="${esc(a.displayName || '')}" data-pp="${esc(pos)}" data-pj="${esc(a.jersey || '')}" data-pt="${esc(tn)}"><td class="n"><span class="pn">${esc(shortNm(a.displayName || a.fullName))}</span><small>${esc(pos)}</small></td>${cols.map(x => `<td class="${man && x[0] === sk ? 'on' : ''}">${nv(String(r.vals[x[0]] == null ? '' : r.vals[x[0]]).replace(/,/g, ''))}</td>`).join('')}</tr>`; }).join('');
-  return `<section class="blk"><div class="tw"><table class="nfx sep" style="width:max(100%, ${tcw(tw)}px)"><colgroup><col>${cols.map(x => `<col style="width:${tcw(x[2])}px">`).join('')}</colgroup><thead><tr><th class="n">${esc(short)}</th>${cols.map(x => `<th data-sort="${x[0]}" data-sg="${gk}" class="${man && x[0] === sk ? 'on' + (asc ? ' asc' : '') : ''}${!man && x[0] === sk ? ' dflt' : ''}">${esc(x[1])}</th>`).join('')}</tr></thead><tbody>${trs}</tbody></table></div></section>`;
+  return `<section class="blk${tblMode() ? ' tbc' : ''}">${tblMode() ? `<div class="tbh">${esc(short)}</div>` : ''}<div class="tw"><table class="nfx sep" style="width:max(100%, ${tcw(tw)}px)"><colgroup><col>${cols.map(x => `<col style="width:${tcw(x[2])}px">`).join('')}</colgroup><thead><tr><th class="n">${tblMode() ? 'Name' : esc(short)}</th>${cols.map(x => `<th data-sort="${x[0]}" data-sg="${gk}" class="${man && x[0] === sk ? 'on' + (asc ? ' asc' : '') : ''}${!man && x[0] === sk ? ' dflt' : ''}">${esc(x[1])}</th>`).join('')}</tr></thead><tbody>${trs}</tbody></table></div></section>`;
 }
 /* test switch: stats tables as Off (today) / C (each category its own card with a thin team-colour bar; team: Name, player career: Year above the first column) */
 function tblMode() { let v = ''; try { v = localStorage.getItem('tblv') || ''; } catch (e) {} return v === 'C' ? v : ''; }
@@ -5595,7 +5602,7 @@ function renderLeaders() {
     const o = document.createElement('div'); o.className = 'lpo';
     const m = document.createElement('div'); m.className = 'lpm';
     m.style.top = (r.bottom + 8) + 'px'; m.style.left = Math.min(r.left, window.innerWidth - 216) + 'px';
-    const fill = () => { m.innerHTML = `<div class="appv">${APP_V}</div><button data-cc>Clear cache</button><button data-tbxsw class="lyf on">${tbxOn() ? 'Top bar: Thin' : 'Top bar: Classic'}<span class="lpsw">⇄</span></button><button data-hbcsw class="on">${hColorOn() ? 'Top bar: Colorful' : 'Top bar: Black'}<span class="lpsw">⇄</span></button><button data-tblsw class="on">Table: ${tblMode() || 'Off'}<span class="lpsw">⇄</span></button><button data-bmsw="${lyMenu() === '3' ? '2' : '3'}" class="on">${lyMenu() === '3' ? 'Menu: Bar' : 'Menu: Pill'}<span class="lpsw">⇄</span></button>${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`; }; fill();
+    const fill = () => { m.innerHTML = `<div class="appv">${APP_V}</div><button data-cc>Clear cache</button><button data-tbxsw class="lyf on">${tbxOn() ? 'Top bar: Thin' : 'Top bar: Classic'}<span class="lpsw">⇄</span></button><button data-hbcsw class="on">${hColorOn() ? 'Top bar: Colorful' : 'Top bar: Black'}<span class="lpsw">⇄</span></button><button data-tblsw class="on">New table: ${tblMode() ? 'On' : 'Off'}<span class="lpsw">⇄</span></button><button data-bmsw="${lyMenu() === '3' ? '2' : '3'}" class="on">${lyMenu() === '3' ? 'Menu: Bar' : 'Menu: Pill'}<span class="lpsw">⇄</span></button>${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`; }; fill();
     /* show how much the cache takes (IndexedDB + localStorage) */
     const sz = async () => { let b = 0; try { const e = navigator.storage && navigator.storage.estimate && await navigator.storage.estimate(); b = (e && e.usage) || 0; } catch (er) {} try { Object.keys(localStorage).forEach(k => { b += (k.length + String(localStorage.getItem(k) || '').length) * 2; }); } catch (er) {} const cb = m.querySelector('[data-cc]'); if (cb && b) cb.textContent = 'Clear cache · ' + (b > 1e6 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB'); }; sz();
     o.addEventListener('click', close);
