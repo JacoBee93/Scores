@@ -318,6 +318,7 @@ details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .cmpt2{display:flex;align-items:center;justify-content:center;width:100%;padding:6px 0;color:#fff}
 .cmps{text-align:center;font-family:var(--wide);font-stretch:112%;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.5px;margin:22px 0 6px}
 .cmpys{display:flex;justify-content:center;margin:20px 0 6px}
+#cmpbody .pv > .cmpys{margin-top:20px !important} /* the season button midway between the players' team line and the first stat line */
 .cmpys .ylist{left:50%;transform:translateX(-50%)}
 .cmpc{text-align:center;font-size:11px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.5px;margin:14px 0 2px}
 .cmpcs{display:flex;justify-content:space-between;align-items:center}
@@ -1274,7 +1275,7 @@ html .seg > button.on::after{content:'';position:absolute;left:0;right:0;bottom:
 .f1big .nd b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.f1big .nd span{font-size:13px;color:var(--mut);font-weight:600}.f1big .nd.done{opacity:.45}
 .f1big .nd.next i,.f1big .nd.live i{background:var(--brand);box-shadow:0 0 0 3px var(--card),0 0 10px var(--brand)}.f1big .nd.next b,.f1big .nd.next span,.f1big .nd.live b,.f1big .nd.live span{color:#ff6b70}
 .f1card.f1big.fbD{background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 80%,#000) 0%,var(--card) 62%) !important;padding:18px 16px !important}
-.f1big .wm{position:absolute;right:-6px;font-family:var(--num);font-weight:700;color:rgba(255,255,255,.06);line-height:1;pointer-events:none}
+.f1big .wm{position:absolute;right:-6px;font-family:var(--num);font-weight:700;color:rgba(255,255,255,.075);line-height:1;pointer-events:none}
 .f1big .ph{position:relative}.f1big .ph .f1fl{width:34px;height:34px}.f1big .ph b{display:block;font-family:var(--num);font-size:44px;font-weight:700;line-height:44px;height:44px;margin-top:10px;white-space:nowrap}.f1big .ph small{display:block;font-family:var(--num);font-size:13px;line-height:1;font-weight:700;color:rgba(255,255,255,.7);letter-spacing:1px}
 .f1big .tag{display:inline-block;margin:12px 0 12px;line-height:1.25;font-family:var(--num);font-size:13px;font-weight:700;letter-spacing:1px;background:rgba(255,255,255,.12);border-radius:8px;padding:3px 9px}.f1big .tag.lv{background:color-mix(in srgb,var(--brand) 25%,transparent);color:#e5484d}
 
@@ -1331,7 +1332,7 @@ main .hsec.fvh{margin:8px 6px 14px !important;text-align:left}
 
 /* F1 2.0 race / driver pages */
 .f2po{position:relative;overflow:hidden;border-radius:22px;padding:16px;margin:0 0 12px;background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 80%,#000),var(--card) 70%);font-family:var(--num)}.f2po .f1fl{width:34px;height:34px;display:block;position:relative}
-.f2po .wm{position:absolute;right:-4px;top:-16px;font-size:104px;font-weight:700;line-height:1;color:rgba(255,255,255,.06)}.f2po b{position:relative;display:block;font-size:44px;font-weight:700;line-height:44px;height:44px;margin-top:8px;white-space:nowrap}.f2po small{position:relative;display:block;font-size:13px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden}
+.f2po .wm{position:absolute;right:-4px;top:-16px;font-size:104px;font-weight:700;line-height:1;color:rgba(255,255,255,.075)}.f2po b{position:relative;display:block;font-size:44px;font-weight:700;line-height:44px;height:44px;margin-top:8px;white-space:nowrap}.f2po small{position:relative;display:block;font-size:13px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden}
 .f2r.out .n b,.f2r.out > em{color:var(--live)}
 .f2dh{display:flex;align-items:center;gap:12px;font-family:var(--num)}.f2dh .ph{border-radius:50%;overflow:hidden;flex:none;background:#2c2c2e}.f2dh .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 10%}
 .f2dh .n{flex:1;min-width:0}.f2dh b{display:block;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.f2dh small{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);font-weight:600;line-height:1.3}.f2dh small i{width:4px;height:14px;border-radius:2px}
@@ -1410,7 +1411,7 @@ header .hwk.hsc:has(.dy[data-date]){-webkit-mask-image:linear-gradient(90deg,tra
 .f1big.fin .ph,.f1big.fin .cn{padding-left:12px}.f1big.fin .cn{margin-bottom:0 !important}.f1big.fin .cn + .bx{margin-top:6.4px !important}
 /* ===== New A: matchup card (F1 big-card language) ===== */
 .nA{position:relative;overflow:hidden;isolation:isolate;box-sizing:border-box;border-radius:22px;margin-bottom:10px;cursor:pointer;background:linear-gradient(115deg,color-mix(in srgb,var(--ca) 72%,#000) 0%,var(--card) 47%,var(--card) 53%,color-mix(in srgb,var(--ch) 72%,#000) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
-.nA .wm{position:absolute;right:-6px;top:-6px;z-index:-1;font-family:var(--num);font-size:64px;font-weight:800;color:rgba(255,255,255,.04);line-height:1;white-space:nowrap;pointer-events:none}
+.nA .wm{position:absolute;right:-6px;top:-6px;z-index:-1;font-family:var(--num);font-size:64px;font-weight:800;color:rgba(255,255,255,.05);line-height:1;white-space:nowrap;pointer-events:none}
 /* the game page's top card: logo columns placed so an upcoming card (DET  FRI 13:37  DAL) has equal gaps; the scores sit midway between the logo and the middle */
 .nA .mt{height:82px;box-sizing:border-box;padding:0 12px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
 .nA .t{display:flex;align-items:center;gap:6px;min-width:0}.nA .t.h{justify-content:flex-end;text-align:right}.nA .t>div{min-width:0}.nA .t img,.nA .t .ph{width:44px;height:44px;object-fit:contain;flex:none}
@@ -1434,7 +1435,7 @@ header .hwk.hsc:has(.dy[data-date]){-webkit-mask-image:linear-gradient(90deg,tra
 .f2r .sk{font-style:normal;flex:none;min-width:28px;height:19px;padding:0 4px;border-radius:5px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;background:#2c2c2e;color:#fff}.f2r .sk.W{background:#2e7d5b}.f2r .sk.L{background:var(--brand);color:#000}
 .ntl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .nti{position:relative;overflow:hidden;border-radius:20px;cursor:pointer;font-family:var(--num);background:linear-gradient(150deg,color-mix(in srgb,var(--tc) 70%,#000),var(--card) 78%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
-.nti .wm{position:absolute;right:-4px;top:-6px;font-size:32px;font-weight:800;color:rgba(255,255,255,.045);line-height:.9;text-align:right;white-space:nowrap;pointer-events:none}.nti .lb{position:relative;font-size:11px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.7);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nti .wm{position:absolute;right:-4px;top:-6px;font-size:32px;font-weight:800;color:rgba(255,255,255,.056);line-height:.9;text-align:right;white-space:nowrap;pointer-events:none}.nti .lb{position:relative;font-size:11px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.7);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nti .v{position:relative;display:block;font-weight:700;line-height:1.05}.nti .nm{position:relative;display:block;font-size:17px;font-weight:700}.nti small{position:relative;color:rgba(255,255,255,.6);font-size:13px}
 .pane:has(.ntl){background:none;box-shadow:none;padding-left:0;padding-right:0}
 
@@ -1519,6 +1520,8 @@ html .ysel:not(.cpy) > .ybtn .chev{margin-left:5px !important}html .f2syb .chev{
 /* one weight for grey text app-wide: grey labels 600 (reading text of stories stays 500); game status beside a score (OT, SO, 2OT, Q3…) 700 – grey when final, red when live */
 .row .rec,.hero > .srs,.hero .t .rc,.lhd .rc,.play .ast,.cmpcs span,.brt b,.brt b small,.ssl,.drw .dnm small,.f1dn small,.f1st .ldr .ln small,.f2r .n small,.nA .t .rc{font-weight:600 !important}
 .sch .rs .sf,.sfx,.bpo{font-weight:700 !important}
+/* OT / SO / the live period sit as far left of the score as W / L / T sit right of it */
+html .sch .rg.rgw:not(.w3) .sf{margin-right:3px !important}html .sch .rg.rgw.w3 .sf{margin-right:1px !important}
 /* F1 season picker: the button is as wide as its list (hidden longest choice in the list's own size), title + arrow centred in it */
 .f2syb{display:inline-grid !important;justify-items:center;align-items:center}.f2syb .f2sl{display:inline-flex;align-items:center}.f2syb .f2sz{height:0;overflow:hidden;visibility:hidden;font-size:15px;font-weight:700;padding:0 14px;white-space:nowrap;line-height:0}
 /* their column-header row (NAME, GP, YDS…) is 34 px too, New table on or off */
@@ -1546,7 +1549,7 @@ table.sch>tbody>tr,table.ros>tbody>tr,table.stn>tbody>tr,table.bio tr,table.cmpt
 
 /* Colorful 4.0: Classic game cards in the team colours, like the Colorful bracket, with the state watermark */
 .card.k2{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(160deg,color-mix(in srgb,var(--ca) 72%,#000) 0%,#1c1c1d 47%,#1c1c1d 53%,color-mix(in srgb,var(--ch) 72%,#000) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
-.card.k2 .wm{position:absolute;right:-6px;top:-6px;z-index:-1;font-family:var(--num);font-size:64px;font-weight:800;color:rgba(255,255,255,.04);line-height:1;white-space:nowrap;pointer-events:none}
+.card.k2 .wm{position:absolute;right:-6px;top:-6px;z-index:-1;font-family:var(--num);font-size:64px;font-weight:800;color:rgba(255,255,255,.05);line-height:1;white-space:nowrap;pointer-events:none}
 /* Preview: Recent games and Head to head the same height — the same head row, 5 rows of the same height, a border on top */
 .l5r,.h2r{box-sizing:border-box;height:49px;padding-top:0;padding-bottom:0}
 .h2l{border-top:1px solid #1c1c1d;min-height:245px}.h2l > .msg{min-height:245px;display:flex;align-items:center;justify-content:center}
@@ -1756,6 +1759,7 @@ html.blkc .stkw.v-player .dtabs button,html.blkc .stkw.v-team .dtabs button{padd
 .nfx .tot2l{width:30px;height:20px;margin-left:-1px;gap:0;display:inline-block;overflow:hidden;line-height:20px;text-align:center;vertical-align:calc(var(--capc) - 10px);position:relative;top:.5px}
 .nfx .tot2l .tot2{display:inline;line-height:20px;letter-spacing:0}
 .nfx tr.ctot .tot2l .chev{margin-left:0}
+.nfx .tot2l .chev{position:relative;left:2px;top:-1.5px} /* the arrow's middle on the team logo's middle (other seasons) and on the year's middle */
 .nfx tr.ctot.open .tot2{color:var(--brand) !important;text-decoration:underline}
 .nfx .tot2l .chev{width:auto !important;height:auto !important;border:0 !important;transform:none !important;transition:none;font-family:-apple-system,system-ui,sans-serif;font-style:normal;font-size:11px;line-height:20px;display:inline;margin:0 !important;color:var(--mut)}.nfx .tot2l .chev::before{content:'▼'}.nfx .tot2l .chev.up::before{content:'▲'} /* the same ▼ / ▲ as the dropdowns */
 .nfx tr.csub td{color:var(--mut)}
@@ -2119,7 +2123,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.60';
+const APP_V = 'V4.0.61';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2631,6 +2635,7 @@ function render() {
   $app.querySelectorAll(':scope > .hpw').forEach(x => x.remove()); if (v !== 'search') $app.insertAdjacentHTML('beforeend', '<div class="hpw"><button class="hpill" data-home><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" style="vertical-align:-3px;margin-right:7px"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg>Home</button></div>');
   if (v === 'list' && state.league === 'f1' && typeof F1 !== 'undefined' && F1._y0 != null) { const y0 = F1._y0; F1._y0 = null; if (!window._stAnim && Math.abs(window.scrollY - y0) > 1) window.scrollTo(0, y0); window._yOv = window.scrollY; }
   const bsw = document.getElementById('brsw');
+  if (bsw && state.lv && state.lv.brOpen != null && !document.getElementById('brpop') && (window._brI || [])[state.lv.brOpen]) { const k = state.lv.brOpen; requestAnimationFrame(() => { if (!document.getElementById('brpop') && state.lv && state.lv.brOpen === k && document.getElementById('brsw')) { openBrPop(k); const p = document.getElementById('brpop'); if (p) { p.querySelectorAll('.bpdim,.bpbox').forEach(x => x.style.transition = 'none'); p.classList.add('in'); requestAnimationFrame(() => p.querySelectorAll('.bpdim,.bpbox').forEach(x => x.style.transition = '')); } } }); }
   if (bsw && state.lv) { const lv = state.lv; bsw.scrollLeft = (lv.brPg || 0) * bsw.clientWidth;
     bsw.addEventListener('scroll', () => { const i = Math.round(bsw.scrollLeft / Math.max(1, bsw.clientWidth)); if (i !== lv.brPg) { lv.brPg = i; document.querySelectorAll('[data-brpg]').forEach((b, k) => b.classList.toggle('on', k === i)); } }, { passive: true }); }
   relabel($app);
@@ -4559,10 +4564,18 @@ async function teamPsFast(t, all0, base, catNm) {
   const Q = lg === 'nfl' ? ['offense:passing', 'offense:rushing', 'offense:receiving', 'defense', 'specialTeams'] : lg === 'nhl' ? ['', 'goaltending'] : [''];
   const U = (cg, pg) => 'https://site.web.api.espn.com/apis/common/v3/sports/' + LEAGUES[lg].path + '/statistics/byathlete?region=us&lang=en&contentorigin=espn&isqualified=false&limit=1000&page=' + pg + '&seasontype=' + ty + '&season=' + y + (cg ? '&category=' + cg : '');
   const res = [];
+  /* a past season: ESPN's list tags each player with his team of TODAY (Dalton 2013 showed as a Falcon, so the 2013 Bengals had no QB; a player who came later would be added) —
+     who played for the team that season is read from that season's box scores (every game in the NFL, up to 30 spread over the season elsewhere) */
+  let RS = null; const rsP = t.sy ? (async () => { try { const P = LEAGUES[lg].path, sj = await getJson('https://site.api.espn.com/apis/site/v2/sports/' + P + '/teams/' + t.id + '/schedule?season=' + y + '&seasontype=' + ty);
+    let ev = ((sj && sj.events) || []).filter(e => { const st = e.competitions && e.competitions[0] && e.competitions[0].status; return st && st.type && st.type.completed; }).map(e => e.id);
+    if (ev.length > 30) { const k = ev.length / 30; ev = Array.from({ length: 30 }, (_, i) => ev[Math.floor(i * k)]); }
+    const ids = new Set(); await Promise.all(ev.map(async id => { try { const g = await getJson('https://site.api.espn.com/apis/site/v2/sports/' + P + '/summary?event=' + id); ((g && g.boxscore && g.boxscore.players) || []).forEach(tp => { if (String(tp.team && tp.team.id) !== String(t.id)) return; (tp.statistics || []).forEach(sc => (sc.athletes || []).forEach(a => { if (a && a.athlete && a.athlete.id) ids.add(String(a.athlete.id)); })); }); } catch (e) {} }));
+    if (ids.size >= 15) RS = ids; } catch (e) {} })() : null;
   await Promise.all(Q.map(async cg => { try { const j = await getJson(U(cg, 1)); res.push(j); const pc = Math.min(+((j.pagination || {}).pages) || 1, 6);
     for (let pg = 2; pg <= pc; pg++) { try { res.push(await getJson(U(cg, pg))); } catch (e) {} } } catch (e) {} }));
+  if (rsP) await rsP;
   let teamField = false;
-  const isMine = x => { const a = x.athlete || {}; const ids = [a.teamId, a.team && a.team.id, x.teamId, x.team && x.team.id, (String(a.teamUid || x.teamUid || '').match(/t:(\d+)/) || [])[1]].filter(v => v != null && v !== '').map(String);
+  const isMine = x => { const a = x.athlete || {}; if (RS) { teamField = true; return RS.has(String(a.id || '')); } const ids = [a.teamId, a.team && a.team.id, x.teamId, x.team && x.team.id, (String(a.teamUid || x.teamUid || '').match(/t:(\d+)/) || [])[1]].filter(v => v != null && v !== '').map(String);
     if (ids.length) { teamField = true; return ids.includes(String(t.id)); }
     const ab = [a.teamShortName, a.teamAbbreviation, x.teamShortName, x.teamAbbreviation, a.team && a.team.abbreviation].filter(Boolean).map(v => String(v).toUpperCase());
     if (ab.length) { teamField = true; return !!abbr && ab.some(v => v.split('/').includes(abbr)); }
@@ -4606,7 +4619,7 @@ async function teamPsFast(t, all0, base, catNm) {
 }
 async function loadTeamPlayers(t) {
   if (t.ps || t.rosterLoading) return;
-  const past = !!(t.sy || t.stype === 3), ck = 'tps10_' + t.league + '_' + t.id + (t.sy ? '_' + t.sy : '') + (t.stype === 3 ? '_p' : ''), cached = lsGet(ck, past ? 30 * 864e5 : 6 * 3600e3);
+  const past = !!(t.sy || t.stype === 3), ck = 'tps11_' + t.league + '_' + t.id + (t.sy ? '_' + t.sy : '') + (t.stype === 3 ? '_p' : ''), cached = lsGet(ck, past ? 30 * 864e5 : 6 * 3600e3);
   const lastEnd = Math.max(0, ...(t.events || []).filter(e => e.state === 'post' || e.state === 'in').map(e => new Date(e.date).getTime() + 3.5 * 36e5).filter(x => x < Date.now()));
   if (cached && cached.ts && lastEnd > cached.ts) { /* od ulozeni se dohral zapas -> stahnout znovu */ }
   else if (cached && cached.rows && cached.rows.length) { t.ps = { loading: false, cats: psFromRows(cached.rows), season: cached.season }; if (state.team === t && t.tab === 'stats' && topView() === 'team') render(); return; }
@@ -5090,7 +5103,7 @@ function bracketHTML(v, c) {
     return `<div class="brm${bst(m)}" ${click}>${team(m.a, m)}${m.bye ? `<div class="brt tbd"><span class="ph"></span><b>BYE</b></div>` : team(m.b, m)}${m.pin ? `<div class="brl">via play-in</div>` : m.ev && m.game && m.ev.state !== 'post' ? `<div class="brl">${esc(m.ev.state === 'pre' ? fmtShort(m.ev.date) : m.ev.short)}</div>` : ''}</div>`; };
   let out = ysel;
   const pages = [];
-  const CNT = v.league === 'nfl' ? [3, 2, 1, 1] : [4, 2, 1, 1];
+  const CNT = v.league === 'nfl' ? [y >= 2020 ? 3 : 2, 2, 1, 1] : [4, 2, 1, 1]; /* NFL before 2020: 6 teams a conference, two wild-card games (seeds 1 and 2 had a bye) — no empty TBD card */
   for (let r = 0; r < 4; r++) {
     const ms = items.filter(m => m.r === r);
     if (r === 3) { pages.push([R[3], `<div class="brpair">${ms.map(card).join('')}${Array.from({ length: Math.max(0, 1 - ms.length) }, () => card({ a: null, b: null })).join('')}</div>`]); continue; }
@@ -5100,7 +5113,7 @@ function bracketHTML(v, c) {
   return out;
 }
 function openBrPop(k) {
-  const m = (window._brI || [])[k], lg = window._brL; if (!m || !m.games) return;
+  const m = (window._brI || [])[k], lg = window._brL; if (!m || !m.games) return; if (state.lv) state.lv.brOpen = k; /* back from one of its games brings the series sheet back */
   document.getElementById('brpop') && document.getElementById('brpop').remove();
   const row = (gm) => { const done = gm.state === 'post', ot = /OT|SO/.test(gm.short || '') ? (gm.short || '').replace(/^Final\/?/, '') : '';
     const ln = t => `<div class="bpt ${done && t.winner ? 'w' : ''}">${logoImg(t.logo || teamLogoOf(lg, t))}<span>${esc(((state.teamList[lg] || []).find(z => String(z.id) === String(t.id)) || {}).name || t.name || t.abbr)}</span><b>${esc(done || gm.state === 'in' ? t.score : '')}</b></div>`;
@@ -5112,7 +5125,7 @@ function openBrPop(k) {
   document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add('in'));
   const bx = ov.querySelector('.bpbox'); swipeDown(bx, () => bx, brClose);
 }
-function brClose() { const p = document.getElementById('brpop'); if (!p || p._x) return; p._x = 1; p.classList.remove('in'); setTimeout(() => p.remove(), 220); }
+function brClose() { if (state.lv) state.lv.brOpen = null; const p = document.getElementById('brpop'); if (!p || p._x) return; p._x = 1; p.classList.remove('in'); setTimeout(() => p.remove(), 220); }
 document.addEventListener('click', ev => {
   const pop = document.getElementById('brpop');
   if (pop && pop.contains(ev.target)) { const r = ev.target.closest('[data-bpg]'); if (r) { pop.remove(); location.hash = '#/game/' + window._brL + '/' + r.dataset.bpg; } else if (!ev.target.closest('.bpbox')) brClose(); return; }
@@ -5252,7 +5265,7 @@ function cmpRows(rows, CC) {
     return `<tr><td class="c0 ${w === 1 ? 'win' : ''}">${esc(a == null || a === '' ? '–' : a)}</td><td class="cl">${esc(l)}</td><td class="c1 ${w === 2 ? 'win' : ''}">${esc(b == null || b === '' ? '–' : b)}</td></tr>`; }).join('');
 }
 function paintCompare() {
-  const c = state.cmp; if (!c) return;
+  const c = state.cmp; if (!c) return; requestAnimationFrame(() => { if (topView() === 'compare' || document.getElementById('cmpw')) { document.documentElement.classList.remove('lock1'); detLock(); } }); /* the page grew after Loading (painted without a render): the 'short page' scroll lock must be measured again */
   [0, 1].forEach(i => { const el = document.getElementById('cr' + i); if (el) el.innerHTML = c.res[i].length ? c.res[i].map(r => `<div class="cmpo" data-cmpp="${i}" data-cid="${esc(r.id)}" data-cn="${esc(r.name)}" data-clg="${r.league}"><img class="hs" src="https://a.espncdn.com/i/headshots/${r.league}/players/full/${esc(r.id)}.png" alt="" onerror="this.onerror=null;this.src=SIL"><div><div class="ln">${esc(r.name)}</div><div class="ls">${esc([LEAGUES[r.league].name, r.sub].filter(Boolean).join(' · '))}</div></div></div>`).join('') : ''; });
   const body = document.getElementById('cmpbody'); if (!body) return;
   [0, 1].forEach(i => { const el = document.getElementById('cq' + i); if (el) el.placeholder = i && c.sel[0] ? 'Player 2 (' + LEAGUES[c.sel[0].league].name + ')' : !i && c.sel[1] ? 'Player 1 (' + LEAGUES[c.sel[1].league].name + ')' : 'Player ' + (i + 1); });
@@ -5887,8 +5900,8 @@ function f1HeadHTML(o) { const sy = f1ShowY(), y = F1.listY || sy || f1Year(), I
   const ic = (a, t, svg) => `<button class="hic" ${a} aria-label="${t}">${svg}</button>`;
   const line = !F1.listY && r && r[0] ? 'ROUND ' + r[0] + ' OF ' + r[1] : r && r[1] ? r[1] + ' ROUNDS' : 'SEASON';
   const hA = hColorOn(); /* header colour (hidden menu): Black = the Classic design's header, Colorful = the tinted card — with any design, with or without the day strip */
-  return `<header class="lyc hsh hB${hA ? ' hdA hf1' : ''}">${hA ? '<i class="hwm">Formula 1</i>' : ''}<div class="hBt"><div class="f1ys"><div class="f1yb" data-f1hist="1" role="button"><small>${esc(line)}</small><b>F1 ${tbxOn() ? '\'' + String(y).slice(2) : y}<i class="chev ${F1.hOpen ? 'up' : ''}"></i></b></div>
-    ${F1.hOpen ? `<div class="ylist"><button data-f1ly="0" class="${F1.listY ? '' : 'on'}">Current season (${sy || f1Year()})</button>${ys.map(x => `<button data-f1ly="${x}" class="${F1.listY === x ? 'on' : ''}">${x}</button>`).join('')}</div>` : ''}</div>
+  return `<header class="lyc hsh hB${hA ? ' hdA hf1' : ''}">${hA ? '<i class="hwm">Formula 1</i>' : ''}<div class="hBt"><div class="f1ys"><div class="f1yb"><small>${esc(line)}</small><b>F1 ${y}</b></div>${(window._f1Ys = [sy || f1Year()].concat(ys), '')}
+    </div>
     <div class="hics">${tbxOn() ? ic('data-nwc', 'News', LY_NEWS) : ''}${(o.quick || []).map(q => ic(q[0], q[1], q[2])).join('')}${ic('data-search', 'Search', LY_SRCH)}</div></div>${o.strip ? `<div class="strip hwk hsc f1wk st" id="strip">${o.strip}</div>` : ''}</header>`; }
 /* race weekend under way: from the start of the first session (FP1) until the race is over */
 const f1WkOn = e => { const ts = (e.competitions || []).map(c => new Date(c.date).getTime()).filter(t => t > 0); return !!ts.length && Date.now() >= Math.min(...ts); };
@@ -6640,7 +6653,7 @@ document.getElementById('pages').addEventListener('click', ev => {
     const rb = ev.target.closest('[data-refresh]'); if (rb) { rb.classList.add('spin'); setTimeout(() => rb.classList.remove('spin'), 800); }
     if (v === 'player') { const p = state.player; p.done = false; p.loaded = false; p.post = null; p.news = null; render(); loadPlayer(); }
     else if (v === 'game') { const g = state.game; g.ts = null; g.sl = null; g.l5x = null; loadGame(); }
-    else if (v === 'team') { const t = state.team; t.done = false; t.ps = null; t.news = null; if (!t.sy) { const K = lgsKey(t.league); delete state.lgs[K]; delete state.std[K]; t.std = null; try { localStorage.removeItem('lgs5_' + t.league); } catch (e) {} } try { localStorage.removeItem('tps10_' + t.league + '_' + t.id); } catch (e) {} render(); loadTeam(); }
+    else if (v === 'team') { const t = state.team; t.done = false; t.ps = null; t.news = null; if (!t.sy) { const K = lgsKey(t.league); delete state.lgs[K]; delete state.std[K]; t.std = null; try { localStorage.removeItem('lgs5_' + t.league); } catch (e) {} } try { localStorage.removeItem('tps11_' + t.league + '_' + t.id); } catch (e) {} render(); loadTeam(); }
     else if (v === 'lv' && /^f1/.test(state.lv.kind)) { render(); if (typeof f1Load === 'function') f1Load(state.lv); }
     else if (v === 'lv') { const lv = state.lv; if (lv.kind === 'leaders') { lv.data = null; lv.loading = false; render(); loadLeaders(); } else { Object.keys(state.lvC).forEach(k => { if (k.indexOf(lv.kind + lv.league) === 0) delete state.lvC[k]; }); render(); loadLV(); } }
     else if (v === 'list') loadList();
@@ -6766,6 +6779,8 @@ document.addEventListener('error', e => { const im = e.target; if (im && im.tagN
       else { const s0 = b.querySelector('small'), b0 = b.querySelector('b'); sm = s0 ? s0.textContent : (b0 ? b0.textContent : ''); big = f1 ? String(i + 1) : (b0 && s0 ? b0.textContent : String(i + 1)); }
       return `<button data-ci="${i}" class="${b.classList.contains('on') ? 'on' : ''}${b.classList.contains('tdy') && f1Cur ? ' td' : ''}${b.classList.contains('hg') ? ' hg' : ''}"><small>${esc(sm)}</small><b>${esc(big)}</b><i></i></button>`; }).join('');
     const ttl = f1 ? ((F1.listY || f1ShowY() || f1Year()) + ' Season') : nfl ? 'Season' : '';
+    if (f1) { const fy = F1.listY || f1ShowY() || f1Year(), FY = [...new Set((window._f1Ys || [fy]).concat([fy]))].sort((a, b) => b - a);
+      return `<div class="cph"><b>${esc(ttl)}</b><div class="ysel cpy"><button class="ybtn" data-cfy="1">${fy}<i class="chev ${V.fOpen ? 'up' : ''}"></i></button>${V.fOpen ? `<div class="ylist">${FY.map(x => `<button data-cfyv="${x}" class="${x === fy ? 'on' : ''}">${x}</button>`).join('')}</div>` : ''}</div></div><div class="cpg cpn">${cells}</div>`; }
     return `<div class="cph"><b>${esc(ttl)}</b></div><div class="cpg cpn">${cells}</div>`; };
   const draw = () => { const p = document.getElementById('calpop'); if (!p || !V) return; const td = state.league === 'f1' && F1.listY && F1.listY !== (f1ShowY() || f1Year()) ? null : V.items.find(b => b.classList.contains('tdy'));
     if (V.dated && LEAGUES[state.league] && state.league !== 'nfl') { const k = V.y * 12 + V.m; if (V._dk !== k) { V._dk = k; const ds = V.items.map(dOf).filter(d => d && d.getFullYear() * 12 + d.getMonth() === k); /* dots for the whole month shown (and its grey edges) */ hDots(state.league, ds); const iv = setInterval(() => { if (!document.getElementById('calpop') || V._dk !== k) return clearInterval(iv); const P2 = document.getElementById('calpop'); P2.querySelectorAll('.cpg [data-ci]').forEach(c => { const b = V.items[+c.dataset.ci]; if (b) c.classList.toggle('hg', b.classList.contains('hg')); }); }, 400); setTimeout(() => clearInterval(iv), 8000); } }
@@ -6783,6 +6798,13 @@ document.addEventListener('error', e => { const im = e.target; if (im && im.tagN
         if (V.nOpen && !e.target.closest('.ylist')) { V.nOpen = false; draw(); return; } /* with the list open a tap outside only closes it */
         const nw = e.target.closest('[data-nw]'); if (nw) { const [t, w] = nw.dataset.nw.split('-').map(Number), y = V.nY, cal = V.nCal; close(); nflGo(y, cal, t, w); return; }
         if (e.target.closest('[data-nwh]')) { const h = state.nflHome || state.nflw; close(); nflGo(h.year, h.cal, h.cur.t, h.cur.w); return; } }
+      if (state.league === 'f1') { if (e.target.closest('[data-cfy]')) { V.fOpen = !V.fOpen; return draw(); }
+        const fv = e.target.closest('[data-cfyv]'); if (fv) { const y = +fv.dataset.cfyv, cur = f1ShowY() || f1Year(), ly = y === cur ? null : y; V.fOpen = false; if ((F1.listY || null) === ly) return draw();
+          /* another season: the page switches to it and the calendar comes back with that season's races */
+          close(); F1.hOpen = false; F1.listY = ly; F1.selId = null; F1.picked = 0; F1.scrolled = 0; state.stripKey = null; render();
+          const t0 = Date.now(), again = () => { if (state.league !== 'f1' || topView() !== 'list' || (F1.listY || null) !== ly) return; const ok = F1.sb[y] && document.querySelector('#strip button.dy'); if (ok) { setTimeout(open, 60); return; } if (Date.now() - t0 < 8000) setTimeout(again, 150); };
+          (ly ? f1Season(ly).then(() => { F1.scrolled = 0; state.stripKey = null; if (topView() === 'list' && state.league === 'f1') render(); }).catch(() => { F1.err = 'Failed to load ' + ly; render(); }) : Promise.resolve()).then(() => setTimeout(again, 100)); return; }
+        if (V.fOpen && !e.target.closest('.ylist')) { V.fOpen = false; draw(); return; } }
       const c = e.target.closest('[data-ci]'); if (c) { const b = V.items[+c.dataset.ci]; close(); if (b && !b.classList.contains('on')) b.click(); } });
     /* swipe down on the sheet closes it */
     let y0 = null, x0s = 0, dir = ''; const sh = p.querySelector('.cps'); sh.addEventListener('touchstart', e => { if (e.target.closest('.ylist')) { y0 = null; return; } y0 = e.touches[0].clientY; x0s = e.touches[0].clientX; dir = ''; }, { passive: true });
@@ -6893,7 +6915,7 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
   let q = 0;
   const fit = () => { q = 0; const a = $app; if (!a) return; const hp = a.querySelector(':scope > .hpw'), pv = hp && hp.previousElementSibling, b = hp && hp.querySelector('.hpill');
     if (!hp || !pv || !b || a.classList.contains('lst') || a.querySelector('.ntl') || !hp.offsetHeight) { if (a.classList.contains('hpc')) { a.classList.remove('hpc'); a.style.removeProperty('--hpt'); a.style.removeProperty('--hpu'); } return; }
-    if (a.querySelector('.ghost')) return; /* a swipe is under way: the next page's preview (absolute, maybe much longer) is not this page's end — the pill stays put */
+    /* (the next page's preview during a swipe is skipped below: it is never this page's end) */
     const on = a.classList.contains('hpc'), sy = PGS.cur ? PGS.cur.scrollTop : 0, last = (pv.tagName === 'MAIN' && [...pv.children].filter(x => !x.classList.contains('ghost')).pop()) || pv, bot = last.getBoundingClientRect().bottom + sy, ph = b.offsetHeight, free = window.innerHeight - bot;
     const top0 = hp.getBoundingClientRect().top + sy + (on ? 0 : 6), off = Math.max(0, top0 - bot); /* the card's own bottom margin already sits between it and the pill */
     const G = 36, sh = free >= ph + G + 12, /* the cards fit on the screen: no scrolling, the pill sits 36 px above the bottom of the screen – the same place as at the end of a long page */ g = sh ? free - ph - G : G, t = Math.max(0, g - off) + 'px', u = G + 'px'; /* short page: halfway to the bottom of the screen; long page: the same 36 px above and below the pill (at the end of the page) */
