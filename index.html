@@ -2135,7 +2135,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.83';
+const APP_V = 'V4.0.84';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2180,6 +2180,7 @@ function ttlFor(u, j) {
   if (/standings/.test(u)) return 15 * MIN;
   if (/\/schedule/.test(u)) return 10 * MIN;
   if (/\/injuries/.test(u)) return HR;
+  if (/\/events\/\d+\/competitions\/\d+\/competitors\/\d+\/roster/.test(u)) return 30 * 24 * HR; /* a played game's roster */
   if (/\/roster/.test(u)) return 12 * HR;
   if (/\/teams(\?|$)/.test(u)) return 7 * 24 * HR;
   if (/\/athletes\/\d+(\?|$)/.test(u)) return 20 * MIN; /* carries the season stats summary (Info tab): it changes after every game */
@@ -4359,9 +4360,30 @@ function bioHTML(p) {
 }
 /* Bio: Details | Awards (ESPN's individual awards of the player, newest first) */
 function bioTabHTML(p) { const k = p.bioSub || 'det'; return infoSeg('pbio', ['det', 'Details'], ['aw', 'Awards'], k) + (k === 'aw' ? awardsHTML(p) : bioHTML(p)); }
+/* league titles (ESPN lists no championships among a player's awards): a season counts when one of his teams that season won its last playoff game in the Finals / Super Bowl,
+   and he was on that team's game roster in the Finals — NBA / NFL: on the roster (inactive / injured too); NHL: the Stanley Cup rule — dressed for a Final game or 41+ regular-season games for the team.
+   Schedules and rosters of finished seasons are cached for 30 days and shared by every player. */
+const TITLE_N = { nba: 'NBA Champion', nfl: 'Super Bowl Champion', nhl: 'Stanley Cup Champion' };
+async function playerTitles(p) { const lg = p.league; if (!TITLE_N[lg] || !p.st) return [];
+  const [sp, lgs] = LEAGUES[lg].path.split('/'), cats = statCats(p.st, lg), cur = seasonYear(lg), by = {};
+  cats.forEach(c => { const gi = c.labels.indexOf('GP'); c.rows.forEach(r => { if (!r.year || !r.tid) return; const k = r.year + '|' + r.tid, g = gi >= 0 ? fnum(r.vals[gi]) || 0 : 0; by[k] = Math.max(by[k] || 0, g); }); });
+  const out = [];
+  await Promise.all(Object.entries(by).map(async ([k, gp]) => { const [y, tid] = k.split('|');
+    try { const j = await getJson(API + LEAGUES[lg].path + '/teams/' + tid + '/schedule?season=' + y + '&seasontype=3');
+      const evs = (j.events || []).map(ev => { const c = (ev.competitions || [])[0] || {}, cs = c.competitors || [], me = cs.find(x => String(x.id || (x.team && x.team.id)) === String(tid)), op = cs.find(x => x !== me), st = c.status && c.status.type;
+        return { id: ev.id, d: Date.parse(ev.date), me, op: op && String(op.id || (op.team && op.team.id)), done: !!(st && st.completed), note: [((c.notes || [])[0] || {}).headline, ev.name, (ev.week && ev.week.text) || ''].join(' ') }; }).filter(e => e.me && e.op).sort((a, b) => a.d - b.d);
+      const last = evs[evs.length - 1]; if (!last || !last.done || !last.me.winner) return;
+      if (+y >= cur && !/final|super bowl/i.test(last.note)) return; /* the current season: only once its Finals are won */
+      const fin = []; for (let i = evs.length - 1; i >= 0 && evs[i].op === last.op; i--) fin.push(evs[i]); /* the Finals: the last games, all against the same opponent */
+      let ok = lg === 'nhl' && gp >= 41;
+      for (const e of fin) { if (ok) break; try { const r = await getJson('https://sports.core.api.espn.com/v2/sports/' + sp + '/leagues/' + lgs + '/events/' + e.id + '/competitions/' + e.id + '/competitors/' + tid + '/roster?lang=en&region=us');
+          const en = ((r && r.entries) || []).find(x => String(x.playerId) === String(p.id)); if (en && !(lg === 'nhl' && en.scratched)) ok = true; } catch (er) {} }
+      if (ok) out.push({ y: +y, n: TITLE_N[lg], d: '', i: -1 }); } catch (e) {} }));
+  return out; }
 async function loadAwards(p) { p.aw = 1; const [sp, lg] = LEAGUES[p.league].path.split('/'), fx = u => getJson(String(u).replace(/^http:/, 'https:')), out = [];
   try { const j = await getJson('https://sports.core.api.espn.com/v2/sports/' + sp + '/leagues/' + lg + '/athletes/' + p.id + '/awards?lang=en&region=us&limit=100');
     await Promise.all(((j && j.items) || []).map(async (it, i) => { try { const a = await fx(it.$ref), y = +((/seasons\/(\d{4})/.exec(it.$ref) || [])[1] || 0); if (a && a.name) out.push({ y, n: a.name, d: a.description || '', i }); } catch (e) {} })); } catch (e) {}
+  try { (await playerTitles(p)).forEach(t => out.push(t)); } catch (e) {}
   p.aw = out.sort((a, b) => b.y - a.y || a.i - b.i); if (state.player === p && p.tab === 'bio' && topView() === 'player') render(); }
 const AW_INFO = /trophy|memorial|smythe|payton|byng|rocket|bert bell|maxwell|munson|lindsay|selke|vezina|norris|calder|hart|jennings|masterton|messier|clancy|adams|podoloff|naismith|twyman|stokes|jerry west|larry bird|magic johnson|kareem|hakeem|kia /i; /* only awards whose name doesn't say what they are for (mostly the NHL trophies) get an explanation */
 function awardsHTML(p) { if (!p.aw) loadAwards(p); if (!p.aw || p.aw === 1) return msg('Loading…'); if (!p.aw.length) return msg('No awards.');
