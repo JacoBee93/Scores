@@ -2053,8 +2053,8 @@ function tabHTML(k) {
       c.style.cssText = `position:absolute;left:${day ? st.hp.offsetLeft : g.offsetLeft}px;width:${day ? st.hp.offsetWidth : g.offsetWidth}px;top:${day ? st.hpTop : top}px;margin:0;padding:0;pointer-events:none;will-change:transform;transform:translate3d(${off * st.P}px,0,0)`; st.el.parentNode.appendChild(c); st.gh.push(c); } };
   document.addEventListener('touchcancel', () => { const st = S; S = null; if (!st || !st.hz) return; if (raf) { cancelAnimationFrame(raf); raf = 0; } anim(st, 0, 200, () => cleanup(st)); }, { passive: true });
   document.addEventListener('touchstart', e => { if (S && S.hz) { try { cleanup(S); } catch (er) {} } S = null; $app.querySelectorAll('.ghost').forEach(g => g.remove()); if (e.touches.length !== 1 || pop()) return; const t = e.target; if (!t.closest) return;
-    if (window.isSAm && isSAm() && e.touches[0].clientX <= 24 && topView() !== 'list') return;
-    const v = topView(), x = e.touches[0].clientX, y = e.touches[0].clientY, base = { x0: x, y0: y, t0: Date.now(), x: 0, hz: false, gh: [], sy0: window.scrollY };
+    if (e.touches[0].clientX <= 24 && topView() !== 'list') return; /* the screen's left edge belongs to the browser's / iOS's swipe back: a tab swipe started there ran on, landed on the page you went back to and switched ITS tab (scrolled to the top) */
+    const v = topView(), x = e.touches[0].clientX, y = e.touches[0].clientY, base = { x0: x, y0: y, t0: Date.now(), x: 0, hz: false, gh: [], sy0: window.scrollY, h0: location.hash, pg0: PGS.cur };
     if (v === 'list' && state.league === 'news') { if (t.closest('header, #fhome, #ptr')) return; const items = [...$app.querySelectorAll('.nwseg button')], cur = items.findIndex(b => b.classList.contains('on')), el = $app.querySelector(':scope > main'); if (cur < 0 || !el) return;
       S = Object.assign(base, { mode: 'day', el, cls: el.className, items, cur }); return; } /* News: swipe to the next / previous sport */
     if (v === 'list') { if (t.closest('header, #fhome, #ptr')) return; const items = [...$app.querySelectorAll('.dy')], cur = items.findIndex(b => b.classList.contains('on')); if (cur < 0) return;
@@ -2091,10 +2091,11 @@ function tabHTML(k) {
     let x = t.clientX - S.x0; if ((x > 0 && S.cur === 0) || (x < 0 && S.cur === S.items.length - 1)) x *= .3;
     S.lx = S.x; S.lt = S.tt || S.t0; S.tt = Date.now(); S.x = x; if (!raf) raf = requestAnimationFrame(apply); }, { passive: false });
   document.addEventListener('touchend', () => { const st = S; S = null; if (!st || !st.hz) return; if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (location.hash !== st.h0 || PGS.cur !== st.pg0) { try { cleanup(st); } catch (er) {} return; } /* the page changed under the finger (back gesture): nothing is switched */
     const vel = (st.x - (st.lx || 0)) / Math.max(1, (st.tt || 0) - (st.lt || 0)), dir = st.x < 0 ? 1 : -1, j = st.cur + dir;
     const go = j >= 0 && j < st.items.length && (Math.abs(st.x) > st.W * .22 || (Math.abs(vel) > .45 && Math.sign(vel) === Math.sign(st.x)));
     if (!go) { anim(st, 0, 220, () => cleanup(st)); return; }
-    anim(st, -dir * st.P, 240, () => { if (st.mode === 'day') { st.items.forEach(b => b.classList.remove('on')); st.items[j].classList.add('on'); const s2 = st.strip; if (s2 && s2._tgt) { s2._sa = (s2._sa || 0) + 1; s2._roll2 = 0; /* stop the rolling animation: its late frames rolled the strip back and forth */ s2._u = 0; s2._tap = null; s2.scrollLeft = s2._tgt(st.items[j]); } } /* the strip is exactly on the new item before it is opened: a strip still rolling (quick flick) made the click roll it again, and the marker ran to the wrong day on the way */ window._noSlide = 1; { const ap = document.getElementById('artpop'); if (ap) { ap.remove(); document.body.style.overflow = ''; } } st.items[j].click(); cleanup(st); if (st.mode === 'tab' && window._forceY) window._forceY(0); /* the new tab sits exactly at the top; nothing may nudge it a few px afterwards */ });
+    anim(st, -dir * st.P, 240, () => { if (location.hash !== st.h0 || PGS.cur !== st.pg0) { try { cleanup(st); } catch (er) {} return; } if (st.mode === 'day') { st.items.forEach(b => b.classList.remove('on')); st.items[j].classList.add('on'); const s2 = st.strip; if (s2 && s2._tgt) { s2._sa = (s2._sa || 0) + 1; s2._roll2 = 0; /* stop the rolling animation: its late frames rolled the strip back and forth */ s2._u = 0; s2._tap = null; s2.scrollLeft = s2._tgt(st.items[j]); } } /* the strip is exactly on the new item before it is opened: a strip still rolling (quick flick) made the click roll it again, and the marker ran to the wrong day on the way */ window._noSlide = 1; { const ap = document.getElementById('artpop'); if (ap) { ap.remove(); document.body.style.overflow = ''; } } st.items[j].click(); cleanup(st); if (st.mode === 'tab' && window._forceY) window._forceY(0); /* the new tab sits exactly at the top; nothing may nudge it a few px afterwards */ });
   }, { passive: true });
 })();
 (() => { let tm = null, st = null, ready = null, x0 = 0, y0 = 0, HOLD = 1000;
@@ -2137,7 +2138,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.69';
+const APP_V = 'V4.0.70';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -3081,7 +3082,7 @@ async function openNews(kind, i) {
   if (!a.story) { showArt({ headline: a0.headline, description: 'Loading…' });
     const api = a0.links && a0.links.api && ((a0.links.api.news && a0.links.api.news.href) || (a0.links.api.self && a0.links.api.self.href));
     const wid = (String((a0.links && a0.links.web && a0.links.web.href) || '').match(/\/id\/(\d+)/) || [])[1]; /* a short HeadlineNews item: its web link points to the full story — that story's id */
-    const urls = [api ? String(api).replace(/^http:/, 'https:') : '', /^\d+$/.test(String(a0.id || '')) ? 'https://content.core.api.espn.com/v1/sports/news/' + a0.id : '', wid ? 'https://content.core.api.espn.com/v1/sports/news/' + wid : '', wid ? 'https://site.api.espn.com/apis/site/v2/sports/news/' + wid : ''].filter((u, k, A) => u && A.indexOf(u) === k);
+    const urls = [api ? String(api).replace(/^http:/, 'https:') : '', /^\d+$/.test(String(a0.id || '')) ? 'https://content.core.api.espn.com/v1/sports/news/' + a0.id : '', wid ? 'https://content.core.api.espn.com/v1/sports/news/' + wid : '', wid ? 'https://site.api.espn.com/apis/site/v2/sports/news/' + wid : '', (wid || a0.id) ? 'https://now.core.api.espn.com/v1/sports/news/' + (wid || a0.id) : '', (wid || a0.id) && (LEAGUES[state.league] || LEAGUES[state.newsLg] || {}).path ? 'https://site.api.espn.com/apis/site/v2/sports/' + (LEAGUES[state.league] || LEAGUES[state.newsLg]).path + '/news/' + (wid || a0.id) : ''].filter((u, k, A) => u && A.indexOf(u) === k);
     for (const u of urls) { try { const j = await getJson(u); const h = (j.headlines && j.headlines[0]) || j.article || j; if (h && h.story) { a = Object.assign({}, a0, h); a0.story = h.story; break; } if (h && h.description && !a.description) a = Object.assign({}, a0, h); } catch (e) {} } /* the story's own link first, then by its id */
     if (!document.getElementById('artpop')) return; }
   const pn = kind === 'player' ? (o.name || (o.bio && o.bio.displayName) || '') : '', names = pn ? [pn] : [];
