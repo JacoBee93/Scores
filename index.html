@@ -2135,7 +2135,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.81';
+const APP_V = 'V4.0.83';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -3086,11 +3086,7 @@ function teamInfoHTML(t, k) { k = k || t.tab; return infoSeg('ttab', ['roster', 
 async function openNews(kind, i) {
   const o = kind === 'lg' ? { news: state.newsC[state.newsLg] } : /^lg:/.test(kind) ? { news: state.newsC[kind.slice(3)] } : kind === 'player' ? state.player : state.team, a0 = o && o.news && o.news.items && o.news.items[i]; if (!a0) return;
   let a = a0;
-  if (!a.story) { showArt({ headline: a0.headline, description: 'Loading…' });
-    const api = a0.links && a0.links.api && ((a0.links.api.news && a0.links.api.news.href) || (a0.links.api.self && a0.links.api.self.href));
-    const wid = (String((a0.links && a0.links.web && a0.links.web.href) || '').match(/\/id\/(\d+)/) || [])[1]; /* a short HeadlineNews item: its web link points to the full story — that story's id */
-    const urls = [api ? String(api).replace(/^http:/, 'https:') : '', /^\d+$/.test(String(a0.id || '')) ? 'https://content.core.api.espn.com/v1/sports/news/' + a0.id : '', wid ? 'https://content.core.api.espn.com/v1/sports/news/' + wid : '', wid ? 'https://site.api.espn.com/apis/site/v2/sports/news/' + wid : '', (wid || a0.id) ? 'https://now.core.api.espn.com/v1/sports/news/' + (wid || a0.id) : '', (wid || a0.id) && (LEAGUES[state.league] || LEAGUES[state.newsLg] || {}).path ? 'https://site.api.espn.com/apis/site/v2/sports/' + (LEAGUES[state.league] || LEAGUES[state.newsLg]).path + '/news/' + (wid || a0.id) : ''].filter((u, k, A) => u && A.indexOf(u) === k);
-    for (const u of urls) { try { const j = await getJson(u); const h = (j.headlines && j.headlines[0]) || j.article || j; if (h && h.story) { a = Object.assign({}, a0, h); a0.story = h.story; break; } if (h && h.description && !a.description) a = Object.assign({}, a0, h); } catch (e) {} } /* the story's own link first, then by its id */
+  if (!a.story) { showArt({ headline: a0.headline, description: 'Loading…' }); a = await artFetch(a0);
     if (!document.getElementById('artpop')) return; }
   const pn = kind === 'player' ? (o.name || (o.bio && o.bio.displayName) || '') : '', names = pn ? [pn] : [];
   showArt(a, names, a.story ? '' : ((a0.links && a0.links.web && a0.links.web.href) || ''));
@@ -3172,7 +3168,7 @@ function showArt(a, names0, web) {
   const lasts = [...names].map(n => n.split(' ').filter(w => !/^(Jr\.?|Sr\.?|II|III|IV)$/.test(w)).pop()).filter(l => l && l.length > 3);
   const list = [...new Set([...names, ...lasts])].filter(n => n.length > 3).sort((x, y) => y.length - x.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   const re = list.length ? new RegExp('\\b(' + list.join('|') + ')\\b', 'g') : null;
-  const alg = (() => { const L = (a.categories || []).find(c => c && c.type === 'league'), ab = String((L && L.league && L.league.abbreviation) || (L && L.description) || '').toLowerCase(); return ['nfl', 'nba', 'nhl'].includes(ab) ? ab : ['nfl', 'nba', 'nhl'].includes(state.league) ? state.league : ['nfl', 'nba', 'nhl'].includes(state.newsLg) ? state.newsLg : ''; })();
+  const alg = artLg(a);
   const ath = new Map(); if (alg) (a.categories || []).forEach(c => { if (!c || c.type !== 'athlete') return; const id = String(c.athleteId || (c.athlete && c.athlete.id) || ''), n = String(c.description || (c.athlete && c.athlete.description) || '').trim(); if (id && n.length > 3 && !ath.has(n)) ath.set(n, id); });
   const hl = t => { const e = esc(t); return re ? e.replace(re, '<b class="hl">$1</b>') : e; };
   let paras = [];
@@ -3215,6 +3211,26 @@ async function artLook(name, lg) { const k = lg + '|' + artNmK(name), o = artNm(
    2) every full name in the text (2–4 capitalised words, initials L.C., Jr./III) checked in ESPN's player search (league, then wider — retired players), remembered 2 weeks,
    3) a found player's surname alone later in the text ("Manning, who…") when no other found player shares it.
    Links only change colour — nothing moves. */
+/* the story's league: its own tag first, then the sport on screen */
+const artLg = a => { const L = (a.categories || []).find(c => c && c.type === 'league'), ab = String((L && L.league && L.league.abbreviation) || (L && L.description) || '').toLowerCase(), ok = x => ['nfl', 'nba', 'nhl'].includes(x); return ok(ab) ? ab : ok(state.league) ? state.league : ok(state.newsLg) ? state.newsLg : ''; };
+/* full names in the text: 2–4 capitalised words (any alphabet — Jokić), initials L.C., Jr./III; a leading "The / Former …" word is dropped */
+const artCands = (texts, skip) => { const SUF = /^(Jr\.?|Sr\.?|II|III|IV)$/, RX = /(?<![\p{L}])(?:(?:\p{Lu}\.){2,}|\p{Lu}[\p{L}’'\-]+)(?:\s+(?:Jr\.|Sr\.|St\.|(?:\p{Lu}\.){1,2}|\p{Lu}[\p{L}’'\-]+)){1,4}/gu, cand = new Set();
+  texts.forEach(t => { let m; RX.lastIndex = 0; while ((m = RX.exec(t))) { let n = m[0].replace(/[’']s$/, '').trim(); const w = n.split(/\s+/); while (w.length && ART_STOP.has(w[0].replace(/[.,]/g, ''))) w.shift(); n = w.join(' '); if (w.length < 2 || w.length > 4 || w.some(x => ART_STOP.has(x.replace(/[.,]/g, '')) && !SUF.test(x))) continue; if (!skip || !skip.has(n)) cand.add(n); } });
+  return [...cand].slice(0, 30); };
+const artLookAll = async (list, lg) => { const add = new Map(); let i = 0; await Promise.all([0, 1, 2, 3].map(async () => { while (i < list.length) { const n = list[i++]; const r = await artLook(n, lg); if (r && r[0]) add.set(n, r); } })); artNmSave(); return add; };
+/* the story itself (a feed item often has only its headline): fetched once per item, shared by the tap and the touch that came before it */
+function artFetch(a0) { if (a0.story) return Promise.resolve(a0); if (a0._fp) return a0._fp;
+  return a0._fp = (async () => { let a = a0;
+    const api = a0.links && a0.links.api && ((a0.links.api.news && a0.links.api.news.href) || (a0.links.api.self && a0.links.api.self.href));
+    const wid = (String((a0.links && a0.links.web && a0.links.web.href) || '').match(/\/id\/(\d+)/) || [])[1]; /* a short HeadlineNews item: its web link points to the full story — that story's id */
+    const lp = (LEAGUES[state.league] || LEAGUES[state.newsLg] || {}).path, id = wid || a0.id;
+    const urls = [api ? String(api).replace(/^http:/, 'https:') : '', /^\d+$/.test(String(a0.id || '')) ? 'https://content.core.api.espn.com/v1/sports/news/' + a0.id : '', wid ? 'https://content.core.api.espn.com/v1/sports/news/' + wid : '', wid ? 'https://site.api.espn.com/apis/site/v2/sports/news/' + wid : '', id ? 'https://now.core.api.espn.com/v1/sports/news/' + id : '', id && lp ? 'https://site.api.espn.com/apis/site/v2/sports/' + lp + '/news/' + id : ''].filter((u, k, A) => u && A.indexOf(u) === k);
+    for (const u of urls) { try { const j = await getJson(u); const h = (j.headlines && j.headlines[0]) || j.article || j; if (h && h.story) { a = Object.assign({}, a0, h); a0.story = h.story; break; } if (h && h.description && !a.description) a = Object.assign({}, a0, h); } catch (e) {} } /* the story's own link first, then by its id */
+    a0._fp = null; return a; })(); }
+/* a finger on a story: its text and the player names in it are looked up already — the links are often ready when it opens */
+const newsItem = el => { const kind = el.dataset.nk, i = +el.dataset.news, o = kind === 'lg' ? { news: state.newsC[state.newsLg] } : /^lg:/.test(kind) ? { news: state.newsC[kind.slice(3)] } : kind === 'player' ? state.player : state.team; return o && o.news && o.news.items && o.news.items[i]; };
+document.addEventListener('touchstart', e => { const el = e.target.closest && e.target.closest('[data-news]'); if (!el) return; const a0 = newsItem(el); if (!a0 || a0._pre) return; a0._pre = 1;
+  artFetch(a0).then(a => { const lg = artLg(a); if (!lg || !a.story) return; const d = new DOMParser().parseFromString('<div>' + a.story + '</div>', 'text/html'); d.querySelectorAll('script,style,photo,video,alsosee,inline').forEach(x => x.remove()); return artLookAll(artCands([...d.querySelectorAll('p, h2, h3, h4, li')].map(p => p.textContent)), lg); }).catch(() => {}); }, { passive: true });
 async function artScan(ov, lg, known) { const tok = ov._scan = (ov._scan || 0) + 1, bx = ov.querySelector('.artbox'); if (!bx) return;
   const els = [...bx.querySelectorAll(':scope > p, :scope > h3, :scope > ul li')].filter(e => !e.querySelector('a.rcm'));
   const SUF = /^(Jr\.?|Sr\.?|II|III|IV)$/, esr = n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -3228,10 +3244,7 @@ async function artScan(ov, lg, known) { const tok = ov._scan = (ov._scan || 0) +
           f.append(v.slice(last, m.index)); const a = document.createElement('a'); a.className = 'alk'; a.dataset.player = map.get(m[1])[0]; a.dataset.pl = map.get(m[1])[1]; a.dataset.pn = m[1]; a.textContent = m[1]; f.append(a); last = m.index + m[1].length; hit = 1; }
         if (!hit) return; f.append(v.slice(last)); t.parentNode.replaceChild(f, t); }); }); };
   const found = new Map([...known].map(([n, id]) => [n, [id, lg]])); apply(found); 
-  const RX = /(?<![\p{L}])(?:(?:\p{Lu}\.){2,}|\p{Lu}[\p{L}’'\-]+)(?:\s+(?:Jr\.|Sr\.|St\.|(?:\p{Lu}\.){1,2}|\p{Lu}[\p{L}’'\-]+)){1,4}/gu, cand = new Set();
-  els.forEach(e => { const t = e.textContent; let m; while ((m = RX.exec(t))) { let n = m[0].replace(/[’']s$/, '').trim(); const w = n.split(/\s+/); while (w.length && ART_STOP.has(w[0].replace(/[.,]/g, ''))) w.shift(); n = w.join(' '); if (w.length < 2 || w.length > 4 || w.some(x => ART_STOP.has(x.replace(/[.,]/g, '')) && !SUF.test(x))) continue; if (!found.has(n)) cand.add(n); } });
-  const add = new Map(), list = [...cand].slice(0, 30); let i = 0;
-  await Promise.all([0, 1, 2, 3].map(async () => { while (i < list.length) { const n = list[i++]; const r = await artLook(n, lg); if (r && r[0]) add.set(n, r); } }));
+  const add = await artLookAll(artCands(els.map(e => e.textContent), found), lg);
   artNmSave(); if (ov._scan !== tok || !ov.isConnected || !add.size) return;
   [...add].forEach(([n, id]) => found.set(n, id)); apply(found); }
 /* Fastest lap: tap FL → a bubble with the time above it; any other tap, a swipe or a scroll hides it */
@@ -7006,7 +7019,11 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
   const lab = b => { const t = b.textContent.replace(/\s+/g, ' ').trim(), m = /^Season (\d{4})$/i.exec(t) || /^(\d{4}) Season$/i.exec(t); return m ? m[1] : t; };
   const close = pick => { if (!P) return; const p = P, l = src; P = null; src = null; p.classList.remove('in'); setTimeout(() => p.remove(), 230); if (!pick && l && l.isConnected) { const t = tog(l); if (t) t.click(); } };
   const build = l => { src = l; const B = [...l.querySelectorAll('button')], long = B.some(b => lab(b).length > 9), ttl = l.querySelector('[data-f1s]') ? 'Session' : 'Season';
-    const html = `<div class="ypk"></div><div class="yph">${ttl}</div><div class="ypg${long ? ' w2' : ''}">${B.map((b, i) => `<button data-ypi="${i}" class="${b.classList.contains('on') ? 'on' : ''}"${b.disabled ? ' disabled' : ''}>${esc(lab(b))}</button>`).join('')}</div>`;
+    /* F1 sessions in two columns: the weekend's run-up on the left, Grid / Results on the right (sprint: Practice | Qualifying, S.Qualifying | Grid, Sprint | Results) */
+    let ord = B.map((b, i) => i); if (ttl === 'Session') { const L = B.map(b => lab(b).toLowerCase()), f = rx => L.findIndex(t => rx.test(t)), sp = f(/sprint race|^sprint$/) >= 0 || f(/^s\.?\s*qual|sprint qual|shootout/) >= 0;
+      const want = (sp ? [/practice/, /^qualifying$/, /^s\.?\s*qual|sprint qual|shootout/, /grid/, /sprint race|^sprint$/, /result/] : [/practice/, /grid/, /^qualifying$/, /result/]).map(f);
+      if (want.every(i => i >= 0) && new Set(want).size === want.length) ord = want.concat(ord.filter(i => !want.includes(i))); }
+    const html = `<div class="ypk"></div><div class="yph">${ttl}</div><div class="ypg${long ? ' w2' : ''}">${ord.map(i => [B[i], i]).map(([b, i]) => `<button data-ypi="${i}" class="${b.classList.contains('on') ? 'on' : ''}"${b.disabled ? ' disabled' : ''}>${esc(lab(b))}</button>`).join('')}</div>`;
     if (P) { P.querySelector('.yps').innerHTML = html; return; }
     P = document.createElement('div'); P.id = 'ypop'; P.innerHTML = `<div class="ypd"></div><div class="yps">${html}</div>`; document.body.appendChild(P); const p = P;
     requestAnimationFrame(() => p.classList.add('in')); const sh = p.querySelector('.yps'); swipeDown(sh, () => sh, () => { if (P === p) close(); });
