@@ -1486,6 +1486,8 @@ header.lyc.hdA.hf1{background:linear-gradient(160deg,rgba(14,14,16,0) 0%,rgba(14
 .f1yb .chev{font-size:.5em;margin-left:.4em;vertical-align:.34em !important;display:inline-block}
 /* F1 driver: the season line is a year picker */
 .f2sys .ysel{margin:0}.f2syb{display:inline-flex;align-items:center;background:none;padding:4px 2px;color:#fff;font:inherit}.f2sys .ylist{left:50%;transform:translateX(-50%);min-width:100%}.f2syb .chev{font-size:11px;margin-left:7px}
+/* one row height for every player stats table (leaders, career, box score, team stats, gamelog): 34 px */
+table.lbt>tbody>tr,table.crt>tbody>tr,table.nbx>tbody>tr,table.gst>tbody>tr,table.stk>tbody>tr,table.nfx.sep:not(.stn):not(.f1t)>tbody>tr,table.gl2>tbody>tr{height:34px}table.lbt>tbody>tr>td,table.crt>tbody>tr>td,table.nbx>tbody>tr>td,table.gst>tbody>tr>td,table.stk>tbody>tr>td,table.nfx.sep:not(.stn):not(.f1t)>tbody>tr>td,table.gl2>tbody>tr>td{padding-top:0 !important;padding-bottom:0 !important;height:34px;box-sizing:border-box}
 .blk.tbc{background:transparent;border-radius:16px;overflow:hidden;margin:0 -2px 12px !important}.blk.tbc .tbh{background:color-mix(in srgb,var(--pbg,#444) 70%,#000);padding:5px 14px 4px;font-family:var(--num);font-weight:800;font-size:11px;letter-spacing:.5px;text-transform:uppercase;line-height:14px}/* rows keep the classic table's own colours */.blk.tbc .tw{margin-left:0 !important;margin-right:0 !important;width:auto !important} /* the table sits inside the card (normally it runs to the pane's edges) */
 .ystk{display:inline-grid}.ystk > span{grid-area:1/1;text-align:left;white-space:nowrap}.ystk > .yg{visibility:hidden} /* the button is as wide as its longest choice, so the list (as wide as the button) shows every name whole */
 /* one switcher text size everywhere (= Switch 2.0); the red underline style stays */
@@ -1885,7 +1887,7 @@ function tNudge(root) {
 /* a name with its position after it (NHL / NFL box score, team stats): the name is shortened so the position always fits next to it */
 /* New table: the Name / Year header row exactly as tall as a player row */
 function tbcFit(root) { (root || $app).querySelectorAll('.blk.tbc table').forEach(tb => { const hr = tb.tHead && tb.tHead.rows[tb.tHead.rows.length - 1], R = tb.tBodies[0] ? [...tb.tBodies[0].rows].filter(r => !r.classList.contains('hid')).slice(0, 4) : []; if (!hr || !R.length) return; [...hr.cells].forEach(c => { c.style.paddingTop = '0'; c.style.paddingBottom = '0'; }); hr.style.height = Math.min(...R.map(r => r.getBoundingClientRect().height)) + 'px'; /* a plain player row (the first row may carry extra room on top) */ }); }
-function teamColOf(ti) { const g = state.game, ts = g && g.sum && g.sum.boxscore && g.sum.boxscore.players, c = ts && ts[ti] && ts[ti].team && ts[ti].team.color; return c ? '#' + String(c).replace('#', '') : ''; }
+function teamColOf(ti) { const g = state.game, ts = g && g.sum && g.sum.boxscore && g.sum.boxscore.players, tm = ts && ts[ti] && ts[ti].team; if (!tm) return ''; try { const e = g.ev, GC = gameCols(g); if (e && e.home && String(tm.id) === String(e.home.id)) return GC[1]; if (e && e.away && String(tm.id) === String(e.away.id)) return GC[0]; } catch (er) {} return tm.color ? '#' + String(tm.color).replace('#', '') : ''; } /* the same team colour as the game's header and Team Stats */
 /* New table in a game box score: the category (Starters, Bench, Forwards, Passing…) in the team-colour bar, Name above the names */
 const tbcSec = (title, rows) => { if (!tblMode()) return ['<section class="blk">', esc(title)]; const c = rows && rows[0] ? teamColOf(rows[0].ti) : ''; return [`<section class="blk tbc"${c ? ` style="--pbg:${c}"` : ''}><div class="tbh">${esc(title)}</div>`, 'Name']; };
 function nmFit(root) { (root || $app).querySelectorAll('td.n > .pn + small').forEach(sm => { const pn = sm.previousElementSibling, td = sm.parentNode; if (!pn || !td) return; pn.style.maxWidth = '';
@@ -2073,7 +2075,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.48';
+const APP_V = 'V4.0.50';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -4083,7 +4085,7 @@ function summaryHTML(p) {
   const a = p.bio || {}, ss = a.statsSummary, st = ((ss && ss.statistics) || []).filter(x => x && x.displayValue != null).slice(0, 4);
   if (!st.length) return '';
   const col = a.team && a.team.color ? '#' + String(a.team.color).replace('#', '') : 'var(--acc)';
-  return `<section class="ssum"><div class="ssh"${a.team && a.team.color ? ` style="background:color-mix(in srgb,${col} 85%,#000)"` : ''}>${esc(String(ss.displayName || 'Season stats').replace(/^(\d{4})(?=\s)/, y => p.league === 'nfl' ? y + '-' + String(+y + 1).slice(2) : y))}</div><div class="ssg">${st.map(x => `<div ${a.active === false ? 'data-x' : 'data-sstat'}="${esc(ssCat(p, x))}" data-sstl="${esc(x.displayName || x.abbreviation || '')}" data-sslab="${esc(x.abbreviation || x.shortDisplayName || '')}"><div class="ssl">${esc(x.abbreviation || x.shortDisplayName || x.displayName || '')}</div><div class="ssv${(a.active === false ? st.some(y => String(y.displayValue).length > 5) : String(x.displayValue).length > 5) || (p.league === 'nhl' && /^G$/i.test(p.pos || '')) ? ' lng' : ''}">${esc(x.displayValue)}</div><div class="ssr">${esc(String(x.rankDisplayValue || '').replace(/^Tied-(\d+)(st|nd|rd|th)$/i, 'T-$1'))}</div></div>`).join('')}</div></section>`;
+  return `<section class="ssum"><div class="ssh"${a.team && a.team.color ? ` style="background:color-mix(in srgb,var(--pbg,${col}) 70%,#000)"` : ''}>${esc(String(ss.displayName || 'Season stats').replace(/^(\d{4})(?=\s)/, y => p.league === 'nfl' ? y + '-' + String(+y + 1).slice(2) : y))}</div><div class="ssg">${st.map(x => `<div ${a.active === false ? 'data-x' : 'data-sstat'}="${esc(ssCat(p, x))}" data-sstl="${esc(x.displayName || x.abbreviation || '')}" data-sslab="${esc(x.abbreviation || x.shortDisplayName || '')}"><div class="ssl">${esc(x.abbreviation || x.shortDisplayName || x.displayName || '')}</div><div class="ssv${(a.active === false ? st.some(y => String(y.displayValue).length > 5) : String(x.displayValue).length > 5) || (p.league === 'nhl' && /^G$/i.test(p.pos || '')) ? ' lng' : ''}">${esc(x.displayValue)}</div><div class="ssr">${esc(String(x.rankDisplayValue || '').replace(/^Tied-(\d+)(st|nd|rd|th)$/i, 'T-$1'))}</div></div>`).join('')}</div></section>`;
 }
 function overviewHTML(p) {
   const sum = summaryHTML(p);
