@@ -315,6 +315,7 @@ details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .cmpt{width:100%;border-collapse:collapse}
 .cmpt2{display:flex;align-items:center;justify-content:center;width:100%;padding:6px 0;color:#fff}
 .cmps{text-align:center;font-family:var(--wide);font-stretch:112%;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.5px;margin:22px 0 6px}
+.rosnote{font-size:11px;font-weight:600;color:#8e8e93;text-align:center;margin:12px 0 2px}
 .cmpys{display:flex;justify-content:center;margin:20px 0 6px}
 #cmpbody .pv > .cmpys{margin-top:20px !important} /* the season button midway between the players' team line and the first stat line */
 .cmpys .ylist{left:50%;transform:translateX(-50%)}
@@ -2135,7 +2136,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.84';
+const APP_V = 'V4.0.87';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -4571,6 +4572,25 @@ function renderTeam() {
 }
 const ROS_ORD = { nfl: ['QB','RB','FB','WR','TE','OT','T','OL','G','OG','C','DE','DT','NT','DL','EDGE','LB','OLB','ILB','MLB','CB','S','FS','SS','DB','PK','K','P','LS'], nba: ['PG','SG','G','SF','F','PF','C'], nhl: ['C','LW','RW','F','W','D','G'] };
 const ROS_GRP = { nfl: [['Offense', /^(QB|RB|FB|WR|TE|OT|T|OL|G|OG|C)$/], ['Defense', /^(DE|DT|NT|DL|EDGE|LB|OLB|ILB|MLB|CB|S|FS|SS|DB)$/], ['Special Teams', /^(PK|K|P|LS)$/]], nhl: [['Forwards', /^(C|LW|RW|F|W)$/], ['Defense', /^D$/], ['Goalies', /^G$/]] };
+/* a past season's roster: ESPN's season roster lists today's players, so it is read from that season's games — the game rosters (inactive players too) of ~35 % of its games
+   spread over the season give who was there; each player's profile gives name, position, height / weight and his age that season. Kept for 30 days. */
+async function pastRoster(t, y) { const lg = t.league, P = LEAGUES[lg].path, [sp, lgs] = P.split('/'), ck = 'pros3_' + lg + '_' + t.id + '_' + y, hit = lsGet(ck, 30 * 864e5); if (hit) return hit;
+  const sj = await getJson(API + P + '/teams/' + t.id + '/schedule?season=' + y + '&seasontype=2').catch(() => null);
+  let ev = ((sj && sj.events) || []).filter(e => { const st = e.competitions && e.competitions[0] && e.competitions[0].status; return st && st.type && st.type.completed; }).map(e => e.id);
+  const NG = Math.max(6, Math.ceil(ev.length * .35)); /* the same share of every league's season: ~35 % of the games, spread over it (NFL 6 of 17, NBA / NHL ~29 of 82) */
+  if (ev.length > NG) { const k = (ev.length - 1) / (NG - 1); ev = Array.from({ length: NG }, (_, i) => ev[Math.round(i * k)]); }
+  const M = new Map(); let i = 0;
+  const w1 = async () => { while (i < ev.length) { const id = ev[i++]; try { const r = await getJson('https://sports.core.api.espn.com/v2/sports/' + sp + '/leagues/' + lgs + '/events/' + id + '/competitions/' + id + '/competitors/' + t.id + '/roster?lang=en&region=us');
+    ((r && r.entries) || []).forEach(x => { const pid = String(x.playerId || ''); if (!pid || pid === '0') return; const m = M.get(pid) || { id: pid, jersey: x.jersey || '', n: 0 }; m.n++; if (x.jersey) m.jersey = x.jersey; M.set(pid, m); }); } catch (e) {} } };
+  await Promise.all(Array.from({ length: 6 }, w1));
+  if (!M.size) return null;
+  const out = [], L = [...M.values()]; let j = 0;
+  const w2 = async () => { while (j < L.length) { const m = L[j++]; try { const a = await getJson('https://sports.core.api.espn.com/v2/sports/' + sp + '/leagues/' + lgs + '/athletes/' + m.id + '?lang=en&region=us'); if (!a || !(a.displayName || a.fullName)) continue;
+    const by = a.dateOfBirth ? new Date(a.dateOfBirth).getFullYear() : null;
+    out.push({ id: m.id, displayName: a.displayName || a.fullName, fullName: a.fullName, lastName: a.lastName, jersey: m.jersey || a.jersey, position: { abbreviation: (a.position && a.position.abbreviation) || '' },
+      experience: null, /* today's years in the league say nothing exact about that season */ age: by ? y - by - (lg === 'nfl' ? 0 : 1) : '', displayHeight: a.displayHeight, displayWeight: a.displayWeight }); } catch (e) {} } };
+  await Promise.all(Array.from({ length: 8 }, w2));
+  if (!out.length) return null; const res = { athletes: out }; lsSet(ck, res, 'pros_list', 12); return res; }
 async function coreRoster(t) {
   const parts = LEAGUES[t.league].path.split('/'), cur = seasonYear(t.league);
   const j = await getJson('https://sports.core.api.espn.com/v2/sports/' + parts[0] + '/leagues/' + parts[1] + '/seasons/' + t.sy + '/teams/' + t.id + '/athletes?limit=200&lang=en&region=us');
@@ -4584,15 +4604,18 @@ async function coreRoster(t) {
   return out.length ? { athletes: out } : null;
 }
 function rosterHTML(t) {
-  if (t.sy) return msg('Data not available for this season.');
-  if (t.rosterLoading) return msg('Loading…');
-  if (t.rosterErr || !t.roster) return msg(t.sy ? 'Data not available for this season.' : 'Failed to load roster' + (t.rosterErr ? ' (' + t.rosterErr + ')' : '.'));
+  let src = t.roster;
+  if (t.sy) { const PR = t.pastR || (t.pastR = {}), y = t.sy, R0 = PR[y];
+    if (R0 === undefined) { PR[y] = 1; pastRoster(t, y).then(r => { PR[y] = r || 0; }, () => { PR[y] = 0; }).then(() => { if (state.team === t && t.sy === y && topView() === 'team') render(); }); return msg('Loading…'); }
+    if (R0 === 1) return msg('Loading…'); if (!R0) return msg('Data not available for this season.'); src = R0; }
+  else { if (t.rosterLoading) return msg('Loading…');
+    if (t.rosterErr || !t.roster) return msg('Failed to load roster' + (t.rosterErr ? ' (' + t.rosterErr + ')' : '.')); }
   const all = [];
   const gp = g => { const x = String(g || ''); return /left/i.test(x) ? 'LW' : /right/i.test(x) ? 'RW' : /cent/i.test(x) ? 'C' : /defen/i.test(x) && t.league === 'nhl' ? 'D' : /goal/i.test(x) ? 'G' : ''; };
-  (t.roster.athletes || []).forEach(a => { if (!a) return; if (Array.isArray(a.items)) { const g = t.league === 'nhl' ? gp(a.position) : ''; a.items.forEach(x => { if (g) x._gpos = g; all.push(x); }); } else all.push(a); });
+  (src.athletes || []).forEach(a => { if (!a) return; if (Array.isArray(a.items)) { const g = t.league === 'nhl' ? gp(a.position) : ''; a.items.forEach(x => { if (g) x._gpos = g; all.push(x); }); } else all.push(a); });
   /* injured players (IR) ESPN leaves off the roster stay on it – the roster waits for the list (max 3 s), so rows / dots don't pop in */
-  if (t.injX === 1 && Date.now() - (t.injT || 0) < 3000) { clearTimeout(t.injTo); t.injTo = setTimeout(() => { if (state.team === t && t.tab === 'roster' && topView() === 'team') render(); }, 3050 - (Date.now() - (t.injT || 0))); return msg('Loading…'); }
-  if (!t.injX) loadTeamInjX(t); else if (t.injX !== 1) { const by = {}; t.injX.forEach(a => { by[a.id] = a; }); all.forEach(x => { if (by[x.id]) x.injuries = by[x.id].injuries; }); if (t.league === 'nhl') t.injX.forEach(a => { if (a.displayName && !all.some(x => String(x.id) === String(a.id))) all.push(a); }); }
+  if (!t.sy && t.injX === 1 && Date.now() - (t.injT || 0) < 3000) { clearTimeout(t.injTo); t.injTo = setTimeout(() => { if (state.team === t && t.tab === 'roster' && topView() === 'team') render(); }, 3050 - (Date.now() - (t.injT || 0))); return msg('Loading…'); }
+  if (t.sy) {} else if (!t.injX) loadTeamInjX(t); else if (t.injX !== 1) { const by = {}; t.injX.forEach(a => { by[a.id] = a; }); all.forEach(x => { if (by[x.id]) x.injuries = by[x.id].injuries; }); if (t.league === 'nhl') t.injX.forEach(a => { if (a.displayName && !all.some(x => String(x.id) === String(a.id))) all.push(a); }); }
   if (!all.length) return msg('Roster not available.');
   const tn = teamHead(t).name, ord = ROS_ORD[t.league] || [], posOf = a => String(a._gpos || (a.position && a.position.abbreviation) || '').toUpperCase();
   const oi = a => { const i = ord.indexOf(posOf(a)); return i < 0 ? 99 : i; };
@@ -4605,12 +4628,12 @@ function rosterHTML(t) {
       <td class="n"><span class="pn">${esc(nm)}</span>${Array.isArray(a.injuries) && a.injuries.some(i => i && (i.status || i.type)) ? '<i class="rinj" title="Injured"></i>' : ''}</td><td>${esc(pos)}</td><td>${esc(a.jersey || '–')}</td><td>${esc(exp)}</td><td>${esc(ht)}</td><td>${esc(wt)}</td><td>${esc(a.age)}</td></tr>`;
   };
   const tbl = (title, list) => `<section class="blk"><div class="tw"><table class="ros"><thead><tr><th class="n">${esc(title)}</th><th>POS</th><th>#</th><th>EXP</th><th>HT</th><th>WT</th><th>AGE</th></tr></thead><tbody>${list.map(tr).join('')}</tbody></table></div></section>`;
-  const grp = ROS_GRP[t.league];
-  if (!grp) return tbl('Roster', all);
+  const grp = ROS_GRP[t.league], note = t.sy ? '<div class="rosnote">May be incomplete</div>' : ''; /* a past season's roster is read from a sample of its games */
+  if (!grp) return tbl('Roster', all) + note;
   const used = new Set(); let html = '';
   grp.forEach(([n, re]) => { const l = all.filter(a => !used.has(a) && re.test(posOf(a))); l.forEach(a => used.add(a)); if (l.length) html += tbl(n, l); });
   const rest = all.filter(a => !used.has(a)); if (rest.length) html += tbl('Other', rest);
-  return html;
+  return html + note;
 }
 function teamShortOf(league, tm) {
   const x = (state.teamList[league] || []).find(y => y.id === String(tm.id));
