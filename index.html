@@ -2140,7 +2140,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.72';
+const APP_V = 'V4.0.73';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -3169,7 +3169,32 @@ function showArt(a, names0, web) {
   ov.innerHTML = `<div class="artbox"><div class="artbar"><button class="artx" data-artclose="1" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><h2>${esc(a.headline || '')}</h2>${a.byline ? `<div class="artby">${esc(a.byline)}</div>` : ''}${paras.map(([tg, t], i) => tg === 'LI' ? `${i && paras[i - 1][0] === 'LI' ? '' : '<ul class="artul">'}<li>${hl(t)}</li>${paras[i + 1] && paras[i + 1][0] === 'LI' ? '' : '</ul>'}` : tg === 'H' ? `<h3>${hl(t)}</h3>` : `<p>${hl(t)}</p>`).join('')}${web ? `<p><a class="rcm" href="${esc(web)}" target="_blank" rel="noopener">Read on ESPN ›</a></p>` : ''}</div>`;
   { const bx = ov.querySelector('.artbox'), pn = $app.querySelector(':scope > main > .pane'), nc = document.querySelector('.nwcard.in:not([hidden])'); if (nc) { const r = nc.getBoundingClientRect(); Object.assign(bx.style, { position: 'fixed', top: r.top + 'px', left: r.left + 'px', width: r.width + 'px', height: r.height + 'px', maxHeight: 'none', maxWidth: 'none', borderRadius: '22px', paddingBottom: '18px' }); } /* Top bar 2.0 news card: the story opens right over it */ else if (pn) { const r = pn.getBoundingClientRect(), sy = window.scrollY, top = r.top + sy, pb = r.bottom + sy, H = window.innerHeight, full = pb > H - 4; if (sy > 0) { window._artSY = sy; cancelAnimationFrame(_stA); window.scrollTo(0, 0); } /* at once, under the article (a slow scroll back showed through) */ Object.assign(bx.style, { position: 'fixed', top: top + 'px', left: r.left + 'px', width: r.width + 'px', height: (full ? H + 40 - top : Math.max(220, pb - top)) + 'px', maxHeight: 'none', maxWidth: 'none', borderRadius: full ? '22px 22px 0 0' : '22px', paddingBottom: full ? '58px' : '18px' }); } bx.scrollTop = keep; }
   { const bx = ov.querySelector('.artbox'), bar = ov.querySelector('.artbar'); const f = () => bar.classList.toggle('sc', bx.scrollTop > 6); bx.addEventListener('scroll', f, { passive: true }); f(); swipeDown(bx, () => bx, window.artClose); } /* swipe down: back to News / the page */
+  if (alg && paras.length) artScan(ov, alg, ath);
 }
+/* every player named in a story becomes a link: names in the text (2–4 capitalised words, Jr./III…) are looked up once in ESPN's player search (one request each, remembered for 2 weeks); found ones turn blue in place — only the colour changes, nothing moves */
+const ART_STOP = new Set('The A An In On At After Before With His Her Their Last This That These Those When But And Or For From By Of To As If It Its Since During Through Over Under Week Sunday Monday Tuesday Wednesday Thursday Friday Saturday January February March April May June July August September October November December Super Bowl Pro Hall Fame National Football League NFL NBA NHL ESPN AFC NFC East West North South Central Atlantic Pacific Metropolitan Northwest Southeast Southwest Eastern Western Conference Division Wild Card Game Games Head Coach General Manager Draft Round University College State Stadium Arena Center Field Park City New York Los Angeles San Francisco Bay Tampa Green Kansas Las Vegas St Louis Saint'.split(' '));
+const artNmK = n => n.toLowerCase().replace(/[’']/g, "'").replace(/[.\s]+/g, ' ').trim();
+let _artNm = null; const artNm = () => { if (!_artNm) { try { _artNm = JSON.parse(localStorage.getItem('artnm') || '{}'); } catch (e) { _artNm = {}; } } return _artNm; };
+const artNmSave = () => { try { const o = artNm(), ks = Object.keys(o); if (ks.length > 3000) ks.slice(0, ks.length - 2500).forEach(k => delete o[k]); localStorage.setItem('artnm', JSON.stringify(o)); } catch (e) {} };
+async function artLook(name, lg) { const k = lg + '|' + artNmK(name), o = artNm(), c = o[k]; if (c && Date.now() - c[1] < 14 * 864e5) return c[0];
+  const pt = LEAGUES[lg].path.split('/'); let id = '';
+  try { const j = await getJson('https://site.web.api.espn.com/apis/common/v3/search?query=' + encodeURIComponent(name) + '&limit=6&type=player&sport=' + pt[0] + '&league=' + pt[1]);
+    const raw = j.items || (j.results || []).flatMap(x => x.contents || x.items || []), want = artNmK(name);
+    for (const i of raw) { const lg2 = i.league || i.defaultLeagueSlug || ''; if (lg2 && lg2 !== pt[1]) continue; const nm = i.displayName || i.name || i.fullName || ''; if (artNmK(nm) !== want) continue; id = (String(i.uid || '').match(/a:(\d+)/) || [])[1] || (/^\d+$/.test(String(i.id || '')) ? String(i.id) : ''); if (id) break; }
+  } catch (e) { return ''; } /* a failed request is not remembered */
+  o[k] = [id, Date.now()]; return id; }
+async function artScan(ov, lg, known) { const tok = ov._scan = (ov._scan || 0) + 1, bx = ov.querySelector('.artbox'); if (!bx) return;
+  const els = [...bx.querySelectorAll(':scope > p, :scope > h3, :scope > ul li')].filter(e => !e.querySelector('a.rcm'));
+  const RX = /\b[A-Z][A-Za-z’'\-]+(?:\s+(?:Jr\.|Sr\.|St\.|[A-Z]\.|[A-Z][A-Za-z’'\-]+)){1,4}/g, cand = new Set();
+  els.forEach(e => { const t = e.textContent; let m; while ((m = RX.exec(t))) { let n = m[0].replace(/[’']s$/, '').trim(); const w = n.split(/\s+/); while (w.length && ART_STOP.has(w[0].replace(/[.,]/g, ''))) w.shift(); n = w.join(' '); if (w.length < 2 || w.length > 4 || w.some(x => ART_STOP.has(x.replace(/[.,]/g, '')) && !/^(St\.|Jr\.|Sr\.|II|III|IV)$/.test(x))) continue; if (!known.has(n)) cand.add(n); } });
+  const found = new Map(known), list = [...cand].slice(0, 30); let i = 0;
+  await Promise.all([0, 1, 2, 3].map(async () => { while (i < list.length) { const n = list[i++]; const id = await artLook(n, lg); if (id) found.set(n, id); } }));
+  artNmSave(); if (ov._scan !== tok || !ov.isConnected || !found.size) return;
+  const re = new RegExp('(' + [...found.keys()].sort((x, y) => y.length - x.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z])', 'g');
+  els.forEach(e => { const W = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), ns = []; while (W.nextNode()) { const t = W.currentNode; if (!t.parentNode.closest('a')) ns.push(t); }
+    ns.forEach(t => { const v = t.nodeValue; re.lastIndex = 0; if (!re.test(v)) return; re.lastIndex = 0; const f = document.createDocumentFragment(); let last = 0, m;
+      while ((m = re.exec(v))) { if (m.index > 0 && /[A-Za-z]/.test(v[m.index - 1])) continue; f.append(v.slice(last, m.index)); const a = document.createElement('a'); a.className = 'alk'; a.dataset.player = found.get(m[1]); a.dataset.pl = lg; a.dataset.pn = m[1]; a.textContent = m[1]; f.append(a); last = m.index + m[1].length; }
+      f.append(v.slice(last)); t.parentNode.replaceChild(f, t); }); }); }
 /* Fastest lap: tap FL → a bubble with the time above it; any other tap, a swipe or a scroll hides it */
 const flPopX = () => { const p = document.getElementById('flpop'); if (p) p.remove(); };
 document.addEventListener('click', ev => { const f = ev.target.closest('[data-flt]'); if (!f) { flPopX(); return; } ev.preventDefault(); ev.stopPropagation(); if (document.getElementById('flpop')) { flPopX(); return; }
@@ -3180,10 +3205,11 @@ document.addEventListener('click', ev => {
   { const nl = ev.target.closest('[data-nwl]'); if (nl) { if (nl.dataset.nwl !== state.newsLg) { state.newsLg = nl.dataset.nwl; render(); window.scrollTo(0, 0); } return; } }
   if (ev.target.closest('[data-artopen]')) { openArticle(); return; }
   { const nwi = ev.target.closest('[data-news]'); if (nwi && !document.querySelector('#artpop:not([hidden])')) { openNews(nwi.dataset.nk, +nwi.dataset.news); return; } }
-  const p = document.querySelector('#artpop:not([hidden])'); if (p && (ev.target.closest('[data-artclose]') || !ev.target.closest('.artbox'))) { p.remove(); document.body.style.overflow = ''; if (window._artSY) { window.scrollTo(0, window._artSY); window._artSY = 0; } } /* back to where the page was before the story opened */
+  const p = document.querySelector('#artpop:not([hidden])'); if (p && (ev.target.closest('[data-artclose]') || !ev.target.closest('.artbox, [data-go2], [data-search]'))) { p.remove(); document.body.style.overflow = ''; if (window._artSY) { window.scrollTo(0, window._artSY); window._artSY = 0; } } /* back to where the page was before the story opened */
 });
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('nav.lybar, [data-home], #fhome, [data-league], [data-f1]')) { const ap = document.getElementById('artpop'); if (ap && ap.hidden) ap.remove(); } }, true);
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#artpop a.alk[data-player]'); if (a) { e.preventDefault(); e.stopPropagation(); const p = a.closest('#artpop'); if (p) p._keep = 1; playerNav(Object.assign({}, a.dataset)); } }, true);
-window.addEventListener('hashchange', () => { const p = document.getElementById('artpop'); if (p && !p.hidden && !p._keep) { p.remove(); document.body.style.overflow = ''; } });
+window.addEventListener('hashchange', () => { const p = document.getElementById('artpop'); if (p && false) { p.remove(); document.body.style.overflow = ''; } });
 function drivePopInner(g) {
   const e = g.ev, dr = g.sum && g.sum.drives; if (!e || !dr) return '';
   const cur = dr.current || (dr.previous || [])[(dr.previous || []).length - 1]; if (!cur) return '';
@@ -6487,7 +6513,7 @@ const snapVK = () => { try { return viewKey() + '|' + (state.lv ? lvKey(state.lv
 const snapBg = () => ({ h: document.documentElement.style.background, b: document.body.style.background, p: document.documentElement.style.getPropertyValue('--pbg'), t: (document.querySelector('meta[name="theme-color"]') || {}).content });
 const dropSnap = x => { const o = window._snap[x]; if (o) { if (o.pg && o.pg !== PGS.cur) o.pg.remove(); delete window._snap[x]; } };
 window.addEventListener('hashchange', () => { const h = location.hash, st = window._hstack, prev = window._curH; window._curH = h; window._restoreKey = null;
-  const ap = document.getElementById('artpop'); if (ap) { if (ap._keep) { ap._keep = 0; ap.hidden = true; ap._h = prev; } else if (ap.hidden) { if (h === ap._h) ap.hidden = false; } else ap.remove(); ovlSync(); } /* a story left by a player link waits hidden and comes back with its page (back) */
+  const ap = document.getElementById('artpop'); if (ap) { const bk = window._repl ? false : st.length > 1 && st.lastIndexOf(h, st.length - 2) >= 0; if (ap.hidden) { if (h === ap._h) ap.hidden = false; else if (bk && st.lastIndexOf(ap._h) < 0) ap.remove(); } else if (!bk && !window._repl) { ap._keep = 0; ap.hidden = true; ap._h = prev; document.body.style.overflow = ''; } else ap.remove(); ovlSync(); } /* a story open when another page opens waits hidden and comes back with its page (back); going back from it closes it */ /* a story left by a player link waits hidden and comes back with its page (back) */
   if (window._repl) { window._repl = 0; window._noRestore = 0; dropSnap(prev); st[st.length - 1] = h; window._backH = null; window._backY = 0; return; }
   const bi = st.length > 1 ? st.lastIndexOf(h, st.length - 2) : -1; const noR = window._noRestore; window._noRestore = 0;
   window._fwd = window._fwd || []; if (bi >= 0) { if (bi === st.length - 2) window._fwd.unshift(prev); else window._fwd = []; } else if (window._fwd[0] === h) window._fwd.shift(); else window._fwd = []; /* pages you went back from: the forward arrow */ setTimeout(() => { try { fwdBtn(); } catch (er) {} }, 0);
