@@ -350,7 +350,7 @@ details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 #brpop.in .bpbox{transform:none}#brpop .bpbox::-webkit-scrollbar{display:none}
 #brpop .cpk{width:38px;height:5px;border-radius:3px;background:#48484a;margin:0 auto 14px}
 #brpop .bph{font-family:var(--num);font-size:24px;font-weight:800;color:#fff;text-align:left;text-transform:none;letter-spacing:0;padding:0 8px 14px;line-height:1.1}
-#brpop .bpbox.n2 .nA{--card:#1c1c1d;margin-bottom:8px}
+#brpop .bpbox.n2 .nA{--card:#1c1c1d;margin-bottom:8px}#brpop .nA .t .rc{display:none}
 .brn{--card:#1c1c1d;margin-bottom:8px}.brpair .brn{margin-bottom:8px}.brn .t .ph{width:44px;height:44px;border-radius:50%;background:#2c2c2e;flex:none}
 .brn.one{background:linear-gradient(115deg,color-mix(in srgb,var(--ca) 72%,#000) 0%,var(--card) 50%)}
 .brn .sc .tm{font-size:22px;color:var(--mut)}
@@ -1501,7 +1501,7 @@ header.lyc.hdA.hf1{background:linear-gradient(160deg,rgba(14,14,16,0) 0%,rgba(14
 /* one section-title style everywhere: 11 px, 800, .5 px, capitals, white (as the tables' own titles) */
 .gl2 .gh1 th.gtt,.pnwh,.cmpc,.f2ch .lb,.f2sy b,.gloss h4,.ssh,.blk.tbc .tbh{font-family:var(--num) !important;font-stretch:normal !important;font-size:11px !important;font-weight:800 !important;letter-spacing:.5px !important;text-transform:uppercase;color:#fff}
 .f2sy b.f2st{font-size:13px !important}
-#calpop .cpy .ybtn .chev{margin-left:12px !important} /* year → arrow as far as arrow → the bubble's right edge */
+#calpop .cpy .ybtn{gap:0 !important}#calpop .cpy .ybtn .chev{margin-left:10.7px !important} /* year → arrow as far as arrow → the bubble's right edge */
 .sch .rg > .T{left:-2px !important} /* T's middle under W's and L's middle */
 /* every season / session picker: the calendar icon (as the Date button) after the label; a tap opens a sheet from the bottom (like the calendar), not a list under the button */
 .ylist{display:none !important}#calpop .ylist{display:block !important}
@@ -1870,7 +1870,7 @@ document.getElementById('fhome').addEventListener('click', () => {
   const ind = document.createElement('div'); ind.id = 'ptr'; ind.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>'; document.body.appendChild(ind);
   let y0 = null, x0 = 0, dy = 0, act = false;
   const TH = 150, DZ = 30, SA = () => window.isSAm(); /* a deliberate pull: nothing shows for the first 30 px, refresh only past 150 px */
-  document.addEventListener('touchstart', e => { if (!SA() || window.scrollY > 0 || document.getElementById('wpov') || document.getElementById('brpop') || document.getElementById('artpop') || document.getElementById('calpop') || document.getElementById('nwcard') || document.querySelector('.ylist, .lpm, .sgpop') || ptrInScroll(e.target) || e.touches.length !== 1) { y0 = null; return; } /* an open list (season / year picker, hidden menu) or any box that scrolls by itself: dragging in it never refreshes the page */ y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; act = false; }, { passive: true });
+  document.addEventListener('touchstart', e => { if (!SA() || window.scrollY > 0 || document.getElementById('wpov') || document.querySelector('#brpop:not([hidden])') || document.getElementById('artpop') || document.getElementById('calpop') || document.getElementById('nwcard') || document.querySelector('.ylist, .lpm, .sgpop') || ptrInScroll(e.target) || e.touches.length !== 1) { y0 = null; return; } /* an open list (season / year picker, hidden menu) or any box that scrolls by itself: dragging in it never refreshes the page */ y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; act = false; }, { passive: true });
   document.addEventListener('touchmove', e => { if (y0 == null) return; const t = e.touches[0]; dy = t.clientY - y0; const dx = Math.abs(t.clientX - x0);
     if (!act && (dy < DZ || dx > dy)) { if (dx > 12 || dy < -4) y0 = null; return; }
     act = true; const d = Math.max(0, Math.min(dy, 200) - DZ); ind.style.opacity = Math.min(1, d / (TH - DZ)); ind.style.transform = `translate(-50%, ${Math.min(d * .55, 70)}px) rotate(${d * 2.2}deg)`; ind.classList.toggle('ready', dy >= TH); }, { passive: true });
@@ -2016,7 +2016,7 @@ function tabHTML(k) {
 }
 (() => {
   let S = null, raf = 0;
-  const pop = () => document.getElementById('wpov') || document.getElementById('brpop') || document.getElementById('calpop') || document.getElementById('nwcard') || document.getElementById('ypop');
+  const pop = () => document.getElementById('wpov') || document.querySelector('#brpop:not([hidden])') || document.getElementById('calpop') || document.getElementById('nwcard') || document.getElementById('ypop');
   const keyOf = b => b && (b.dataset.tab || b.dataset.ptab || b.dataset.ttab);
   const apply = () => { raf = 0; if (!S || !S.hz) return; const x = S.x;
     S.el.style.transform = `translate3d(${x}px,0,0)`; if (S.hp) S.hp.style.transform = `translate3d(${x}px,0,0)`; if (S.ap) S.ap.style.transform = `translate3d(${x}px,0,0)`; S.gh.forEach(g => g.style.transform = `translate3d(${x + g._off * S.P}px,0,0)`);
@@ -2125,7 +2125,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.62';
+const APP_V = 'V4.0.63';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2637,7 +2637,6 @@ function render() {
   $app.querySelectorAll(':scope > .hpw').forEach(x => x.remove()); if (v !== 'search') $app.insertAdjacentHTML('beforeend', '<div class="hpw"><button class="hpill" data-home><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" style="vertical-align:-3px;margin-right:7px"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg>Home</button></div>');
   if (v === 'list' && state.league === 'f1' && typeof F1 !== 'undefined' && F1._y0 != null) { const y0 = F1._y0; F1._y0 = null; if (!window._stAnim && Math.abs(window.scrollY - y0) > 1) window.scrollTo(0, y0); window._yOv = window.scrollY; }
   const bsw = document.getElementById('brsw');
-  if (bsw && window._brOpen != null && !document.getElementById('brpop') && (window._brI || [])[window._brOpen]) { const k = window._brOpen; requestAnimationFrame(() => { if (!document.getElementById('brpop') && window._brOpen === k && topView() === 'lv' && document.getElementById('brsw')) { openBrPop(k); const p = document.getElementById('brpop'); if (p) { p.querySelectorAll('.bpdim,.bpbox').forEach(x => x.style.transition = 'none'); p.classList.add('in'); requestAnimationFrame(() => p.querySelectorAll('.bpdim,.bpbox').forEach(x => x.style.transition = '')); } } }); }
   if (bsw && state.lv) { const lv = state.lv; bsw.scrollLeft = (lv.brPg || 0) * bsw.clientWidth;
     bsw.addEventListener('scroll', () => { const i = Math.round(bsw.scrollLeft / Math.max(1, bsw.clientWidth)); if (i !== lv.brPg) { lv.brPg = i; document.querySelectorAll('[data-brpg]').forEach((b, k) => b.classList.toggle('on', k === i)); } }, { passive: true }); }
   relabel($app);
@@ -5117,7 +5116,7 @@ function bracketHTML(v, c) {
   return out;
 }
 function openBrPop(k) {
-  const m = (window._brI || [])[k], lg = window._brL; if (!m || !m.games) return; window._brOpen = k; /* back from one of its games brings the series sheet back */
+  const m = (window._brI || [])[k], lg = window._brL; if (!m || !m.games) return;
   document.getElementById('brpop') && document.getElementById('brpop').remove();
   const row = (gm) => { const done = gm.state === 'post', ot = /OT|SO/.test(gm.short || '') ? (gm.short || '').replace(/^Final\/?/, '') : '';
     const ln = t => `<div class="bpt ${done && t.winner ? 'w' : ''}">${logoImg(t.logo || teamLogoOf(lg, t))}<span>${esc(((state.teamList[lg] || []).find(z => String(z.id) === String(t.id)) || {}).name || t.name || t.abbr)}</span><b>${esc(done || gm.state === 'in' ? t.score : '')}</b></div>`;
@@ -5129,16 +5128,17 @@ function openBrPop(k) {
   document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add('in'));
   const bx = ov.querySelector('.bpbox'); swipeDown(bx, () => bx, brClose);
 }
-function brClose() { window._brOpen = null; const p = document.getElementById('brpop'); if (!p || p._x) return; p._x = 1; p.classList.remove('in'); setTimeout(() => p.remove(), 220); }
+function ovlSync() { document.documentElement.classList.toggle('ovl', !!document.querySelector('#calpop, #nwcard, #artpop, #brpop:not([hidden]), #ypop')); } /* the 'overlay open' lock follows a hidden / shown series sheet too */
+function brClose() { const p = document.getElementById('brpop'); if (!p || p._x) return; p._x = 1; p.classList.remove('in'); setTimeout(() => p.remove(), 220); }
 document.addEventListener('click', ev => {
   const pop = document.getElementById('brpop');
-  if (pop && pop.contains(ev.target)) { const r = ev.target.closest('[data-bpg]'); if (r) { pop.remove(); location.hash = '#/game/' + window._brL + '/' + r.dataset.bpg; } else if (!ev.target.closest('.bpbox')) brClose(); return; }
+  if (pop && pop.contains(ev.target)) { const r = ev.target.closest('[data-bpg]'); if (r) { pop.hidden = true; pop._h = location.hash; ovlSync(); location.hash = '#/game/' + window._brL + '/' + r.dataset.bpg; } else if (!ev.target.closest('.bpbox')) brClose(); return; }
   const b = ev.target.closest('[data-brm]'); if (b) openBrPop(+b.dataset.brm);
 });
-window.addEventListener('hashchange', () => { const p = document.getElementById('brpop'); if (p) p.remove();
-  [60, 250, 600].forEach(ms => setTimeout(() => { const k = window._brOpen; if (k == null || document.getElementById('brpop') || !document.getElementById('brsw') || !(window._brI || [])[k] || topView() !== 'lv') return; const sw = document.getElementById('brsw'); if (!sw.offsetParent) return;
-    openBrPop(k); const q = document.getElementById('brpop'); if (q) { q.querySelectorAll('.bpdim,.bpbox').forEach(x => x.style.transition = 'none'); q.classList.add('in'); requestAnimationFrame(() => q.querySelectorAll('.bpdim,.bpbox').forEach(x => x.style.transition = '')); } }, ms));
-  setTimeout(() => { const v = topView(); if (v !== 'lv' && v !== 'game') window._brOpen = null; }, 700); /* left the standings for somewhere else: the series is forgotten */ });
+window.addEventListener('hashchange', () => { const p = document.getElementById('brpop'); if (!p) return; if (!p.hidden) { p.remove(); return; }
+  /* back on the bracket (arrow or swipe, also through more pages): the series sheet is there again, as it was (same place in its list); Home forgets it */
+  const chk = () => { const q = document.getElementById('brpop'); if (!q || !q.hidden) return; if (location.hash !== q._h) { if (/^#?\/?$/.test(location.hash)) q.remove(); return; } /* Home: forgotten */ const sw = document.getElementById('brsw'); if (sw && sw.offsetParent) { q.querySelectorAll('.bpdim,.bpbox').forEach(x => x.style.transition = 'none'); q.hidden = false; ovlSync(); requestAnimationFrame(() => q.querySelectorAll('.bpdim,.bpbox').forEach(x => x.style.transition = '')); } };
+  chk(); requestAnimationFrame(chk); setTimeout(chk, 80); setTimeout(chk, 300); });
 /* NFL: ESPN's clinch letter (z division, * division + bye, y wild card, x playoff berth, e eliminated) as a symbol in the place of the rank */
 const CLN = (() => { const ic = (bg, fg, p) => `<svg class="cli" width="28" height="18" viewBox="0 0 28 18"><rect width="28" height="18" rx="5" fill="${bg}"/><g transform="translate(14 9) scale(.95) translate(-10 -10)">${p.replace('FG', fg)}</g></svg>`, CK = '<path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="FG" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
   const o = { '*': ic('#d4af37', '#000', '<path d="M10 4.2l1.7 3.6 3.9.5-2.9 2.7.8 3.9L10 13l-3.5 1.9.8-3.9-2.9-2.7 3.9-.5z" fill="FG"/>'), z: ic('#30d158', '#000', CK), y: ic('#4aa8ff', '#000', CK), x: ic('#4aa8ff', '#000', CK), e: ic('#3a3a3c', '#8e8e93', '<path d="M6.5 6.5l7 7M13.5 6.5l-7 7" fill="none" stroke="FG" stroke-width="2" stroke-linecap="round"/>') };
@@ -6605,7 +6605,7 @@ document.getElementById('pages').addEventListener('click', ev => {
   } else if (d.bryo) {
     state.lv.brOpen = !state.lv.brOpen; render();
   } else if (d.bry) {
-    window._brOpen = null; state.lv.brY = +d.bry; state.lv.brOpen = false; state.lv.brPg = 0; render(); loadLV();
+    { const q = document.getElementById('brpop'); if (q) q.remove(); } state.lv.brY = +d.bry; state.lv.brOpen = false; state.lv.brPg = 0; render(); loadLV();
   } else if (d.lref !== undefined) {
     const gm = state.game; if (gm.lrT) return; gm.lrT = Date.now(); render();
     Promise.resolve(loadGame()).catch(() => {}).then(() => { const el = Date.now() - gm.lrT, rem = Math.max(800, Math.ceil(el / 800) * 800) - el; setTimeout(() => { gm.lrT = 0; if (state.game === gm && topView() === 'game') render(); }, rem); });
@@ -6828,7 +6828,7 @@ document.addEventListener('error', e => { const im = e.target; if (im && im.tagN
   document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('[data-cal]'); if (!c) return; e.preventDefault(); e.stopPropagation(); if (Date.now() - (window._lpAt || 0) < 1500) return; /* the long press opened the hidden menu */ open(); }, true);
 })();
 /* while News / the calendar / an article is open nothing behind them scrolls: touches outside the overlay's own scroller are cancelled */
-(() => { let y0 = 0, x0 = 0; const OV = '#calpop, #nwcard, #artpop, #brpop, #ypop'; { const h = document.documentElement, f = () => h.classList.toggle('ovl', !!document.querySelector(OV)); try { new MutationObserver(f).observe(document.body, { childList: true }); } catch (e) {} }
+(() => { let y0 = 0, x0 = 0; const OV = '#calpop, #nwcard, #artpop, #brpop:not([hidden]), #ypop'; { const h = document.documentElement, f = () => h.classList.toggle('ovl', !!document.querySelector(OV)); try { new MutationObserver(f).observe(document.body, { childList: true }); } catch (e) {} }
   const _o = 0, SC = '.ylist, .artbox, .nwcard.nwsc .nwcb, #brpop .bpbox, #ypop .yps';
   document.addEventListener('touchstart', e => { if (e.touches.length === 1) { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; } }, { passive: true, capture: true });
   document.addEventListener('touchmove', e => { if (e.touches.length !== 1 || !document.querySelector(OV)) return; const t = e.target, el = t && t.closest ? t : null, dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
@@ -6879,7 +6879,8 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
     if (e.target.closest('[data-nwc]')) { e.preventDefault(); e.stopPropagation(); open(); return; }
     if (e.target.closest('[data-nwcx]')) { e.preventDefault(); e.stopPropagation(); close(); return; }
     if (e.target.closest('[data-nwmore]')) { e.preventDefault(); e.stopPropagation(); N += 6; draw(LG); return; }
-    if (LG && e.target.closest('nav.lybar, [data-go2], [data-f1v], [data-search]')) close(); }, true);
+    if (LG && e.target.closest('nav.lybar, [data-go2], [data-f1v], [data-search]')) close();
+    else if (LG && document.getElementById('nwcard') && !e.target.closest('#nwcard, #artpop, [data-nwc]')) { e.preventDefault(); e.stopPropagation(); close(); } /* a tap anywhere outside the card (the title, a game) only closes it */ }, true);
   /* calendar button bottom right (sports with a day / week / race strip); the news card stays only on the home of the sport it was opened on */
   const fab = () => { if (LG && (state.league === 'news' || topView() !== 'list' || lgNow() !== LG)) close(); const c = document.getElementById('nwcard'); if (c) place(c); }; /* the calendar is the Date button in the menu */
   let q = 0; APPMO.on(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; fab(); }); });
@@ -6924,8 +6925,8 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
   const fit = () => { q = 0; const a = $app; if (!a) return; const hp = a.querySelector(':scope > .hpw'), pv = hp && hp.previousElementSibling, b = hp && hp.querySelector('.hpill');
     if (!hp || !pv || !b || a.classList.contains('lst') || a.querySelector('.ntl') || !hp.offsetHeight) { if (a.classList.contains('hpc')) { a.classList.remove('hpc'); a.style.removeProperty('--hpt'); a.style.removeProperty('--hpu'); } return; }
     /* (the next page's preview during a swipe is skipped below: it is never this page's end) */
-    const on = a.classList.contains('hpc'), sy = PGS.cur ? PGS.cur.scrollTop : 0, last = (pv.tagName === 'MAIN' && [...pv.children].filter(x => !x.classList.contains('ghost')).pop()) || pv, bot = last.getBoundingClientRect().bottom + sy, ph = b.offsetHeight, free = window.innerHeight - bot;
-    const top0 = hp.getBoundingClientRect().top + sy + (on ? 0 : 6), off = Math.max(0, top0 - bot); /* the card's own bottom margin already sits between it and the pill */
+    const on = a.classList.contains('hpc'), sy = PGS.cur ? PGS.cur.scrollTop : 0, last = (pv.tagName === 'MAIN' && [...pv.children].filter(x => !x.classList.contains('ghost')).pop()) || pv, A0 = a.getBoundingClientRect().top - a.offsetTop, bot = last.getBoundingClientRect().bottom - A0, /* measured from the page's own top: right also while the page is still landing / scrolled (it had used the old page's scroll) */ ph = b.offsetHeight, free = window.innerHeight - bot;
+    const top0 = hp.getBoundingClientRect().top - A0 + (on ? 0 : 6), off = Math.max(0, top0 - bot); /* the card's own bottom margin already sits between it and the pill */
     const G = 36, sh = free >= ph + G + 12, /* the cards fit on the screen: no scrolling, the pill sits 36 px above the bottom of the screen – the same place as at the end of a long page */ g = sh ? free - ph - G : G, t = Math.max(0, g - off) + 'px', u = G + 'px'; /* short page: halfway to the bottom of the screen; long page: the same 36 px above and below the pill (at the end of the page) */
     if (!on || a.style.getPropertyValue('--hpt') !== t || a.style.getPropertyValue('--hpu') !== u) { a.style.setProperty('--hpt', t); a.style.setProperty('--hpu', u); a.classList.add('hpc'); } };
   const ask = () => { if (!q) q = requestAnimationFrame(fit); };
