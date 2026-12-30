@@ -282,6 +282,7 @@ details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .play.g .sco{letter-spacing:.3px;color:#fff;display:flex;align-items:center}
 .sco .sbg{font-family:var(--num);margin-left:7px;font-size:11px;line-height:13px;padding:0 3px;border-radius:4px;vertical-align:0;position:relative;top:1px}
 .play .ast{color:var(--mut);font-weight:400}
+.play.g .ast{font-size:13px}
 .pb{display:grid;grid-template-columns:24px 42px 1fr auto;column-gap:10px;align-items:center;padding:9px 10px;margin:0 -10px;border-radius:12px}
 .pb .pl img{width:24px;height:24px;object-fit:contain;display:block}
 .pb .clk{font-family:var(--num);font-size:15px;font-weight:600;color:var(--mut)}
@@ -342,7 +343,16 @@ details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 
 .brpair{margin-bottom:14px}
 .brpair .brm{margin-bottom:6px}
-#brpop{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+#brpop{position:fixed;inset:0;z-index:150}
+#brpop .bpdim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .18s ease}#brpop.in .bpdim{opacity:1}
+#brpop .bpbox{position:absolute;left:8px;right:8px;bottom:-40px;width:auto !important;max-width:none !important;max-height:82vh !important;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:var(--card);border-radius:22px !important;padding:10px 10px calc(50px + env(safe-area-inset-bottom,0px));box-shadow:inset 0 0 0 .5px rgba(255,255,255,.06);transform:translateY(105%);transition:transform .24s cubic-bezier(.2,.8,.2,1);touch-action:pan-y}
+#brpop.in .bpbox{transform:none}#brpop .bpbox::-webkit-scrollbar{display:none}
+#brpop .cpk{width:38px;height:5px;border-radius:3px;background:#48484a;margin:0 auto 14px}
+#brpop .bph{font-family:var(--num);font-size:24px;font-weight:800;color:#fff;text-align:left;text-transform:none;letter-spacing:0;padding:0 8px 14px;line-height:1.1}
+#brpop .bpbox.n2 .nA{--card:#1c1c1d;margin-bottom:8px}
+.brn{--card:#1c1c1d;margin-bottom:8px}.brpair .brn{margin-bottom:8px}.brn .t .ph{width:44px;height:44px;border-radius:50%;background:#2c2c2e;flex:none}
+.brn.one{background:linear-gradient(115deg,color-mix(in srgb,var(--ca) 72%,#000) 0%,var(--card) 50%)}
+.brn .sc .tm{font-size:22px;color:var(--mut)}
 .bpbox{width:100%;max-width:520px;max-height:80vh;overflow-y:auto;background:#0e0e10;border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
 .bph{text-align:center;font-size:13px;font-weight:700;color:var(--mut);padding:12px 0 4px;text-transform:uppercase;letter-spacing:.5px}
 .bpr{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #1c1c1d;cursor:pointer}
@@ -868,7 +878,7 @@ html.fbar .dy{padding:3.9px 0 6.1px}
 .sch .rg.lvr .sc2 i{color:var(--live)}
 .sch .rg.lvr .ldot{width:7px;height:7px;border-radius:50%;background:var(--live);justify-self:center;animation:blink 1.4s infinite;transform:translateY(.3px)}
 .sch .rg.lvr .sf{transform:translateY(-.7px)}
-.sch .sc2:not(.tmc) i{font-size:0;width:4.5px;height:1.6px;border-radius:.8px;background:var(--mut);justify-self:center;align-self:center;top:auto;transform:translate(-.12px,.9px)}
+.sch .sc2:not(.tmc) i{font-size:0;width:4.5px;height:1.6px;border-radius:.8px;background:var(--mut);justify-self:center;align-self:center;top:auto;transform:translate(.2px,.9px)}
 .sch .rg.lvr .sc2:not(.tmc) i{background:var(--live)} /* drawn dash: exactly in the middle between the digits, on the digits' centre line */
 @keyframes blink{50%{opacity:.25}}
 .rkbig{position:relative}
@@ -1007,7 +1017,7 @@ html,body{-webkit-tap-highlight-color:transparent;overflow-anchor:none}
 .stkw.det{padding-bottom:10px}
 .sch .rg.rgw.w1 .sc2{grid-template-columns:14px 8px 14px}
 .sch .rg.rgw.w1{grid-template-columns:22px 36px 16px;margin-right:30px}
-.sch .rg.rgw .sf{vertical-align:0;position:relative;top:1px}
+.sch .rg.rgw .sf{vertical-align:0;position:relative;top:.33px}
 .gl2 .glr small{position:relative;top:1px}
 
 .f1list{padding-bottom:0}
@@ -1490,6 +1500,22 @@ header.lyc.hdA.hf1{background:linear-gradient(160deg,rgba(14,14,16,0) 0%,rgba(14
 /* one section-title style everywhere: 11 px, 800, .5 px, capitals, white (as the tables' own titles) */
 .gl2 .gh1 th.gtt,.pnwh,.cmpc,.f2ch .lb,.f2sy b,.gloss h4,.ssh,.blk.tbc .tbh{font-family:var(--num) !important;font-stretch:normal !important;font-size:11px !important;font-weight:800 !important;letter-spacing:.5px !important;text-transform:uppercase;color:#fff}
 .f2sy b.f2st{font-size:13px !important}
+/* every season / session picker: the calendar icon (as the Date button) after the label; a tap opens a sheet from the bottom (like the calendar), not a list under the button */
+.ylist{display:none !important}#calpop .ylist{display:block !important}
+.f2syb .f2sz{display:none !important}
+html .ysel:not(.cpy) > .ybtn .chev,html .f2syb .chev,html .f1yb .chev{font-size:inherit !important;display:inline-flex !important;align-items:center;vertical-align:middle !important;transform:none !important}
+html .ysel:not(.cpy) > .ybtn .chev::before,html .f2syb .chev::before,html .f1yb .chev::before{content:'' !important;display:block;width:.85em;height:.85em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5' width='16' height='15' rx='2.5'/%3E%3Cpath d='M4 10h16M8.5 3v4M15.5 3v4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5' width='16' height='15' rx='2.5'/%3E%3Cpath d='M4 10h16M8.5 3v4M15.5 3v4'/%3E%3C/svg%3E") center/contain no-repeat}
+html .ysel:not(.cpy) > .ybtn .chev::before{width:17px !important;height:17px !important}html .f2syb .chev::before{width:15px !important;height:15px !important}html .f1yb .chev::before{width:.6em;height:.6em}
+html .ysel:not(.cpy) > .ybtn .chev{margin-left:5px !important}html .f2syb .chev{margin-left:7px !important}
+#ypop{position:fixed;inset:0;z-index:2000}
+#ypop .ypd{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .18s ease}#ypop.in .ypd{opacity:1}
+#ypop .yps{position:absolute;left:8px;right:8px;bottom:-40px;max-height:calc(75vh + 40px);box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-y;background:var(--card);border-radius:22px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.06);padding:10px 18px calc(58px + env(safe-area-inset-bottom,0px));color:#fff;font-family:var(--num);transform:translateY(105%);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+#ypop.in .yps{transform:none}#ypop .yps::-webkit-scrollbar{display:none}
+#ypop .ypk{width:38px;height:5px;border-radius:3px;background:#48484a;margin:0 auto 14px}
+#ypop .yph{font-size:24px;font-weight:800;line-height:36px;margin:0 0 14px}
+#ypop .ypg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#ypop .ypg.w2{grid-template-columns:repeat(2,1fr)}
+#ypop .ypg button{height:40px;border:0;border-radius:999px;background:#1c1c1d;color:#fff;font:700 17px/1 var(--num);padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ypop .ypg button.on{background:var(--brand,#e5484d)}#ypop .ypg button:disabled{opacity:.3}#ypop .ypg button:active{opacity:.6}
 /* one weight for grey text app-wide: grey labels 600 (reading text of stories stays 500); game status beside a score (OT, SO, 2OT, Q3…) 700 – grey when final, red when live */
 .row .rec,.hero > .srs,.hero .t .rc,.lhd .rc,.play .ast,.cmpcs span,.brt b,.brt b small,.ssl,.drw .dnm small,.f1dn small,.f1st .ldr .ln small,.f2r .n small,.nA .t .rc{font-weight:600 !important}
 .sch .rs .sf,.sfx,.bpo{font-weight:700 !important}
@@ -1909,7 +1935,12 @@ function nmFit(root) { (root || $app).querySelectorAll('td.n > .pn + small').for
 /* the first column fully visible after the (sticky) name column — a re-sort brings back that column, not a pixel value (widths may differ a little) */
 const twHdS = x => { const h = x.querySelector('thead'); return h ? h.textContent.slice(0, 120) : ''; };
 /* a header tap (sort) keeps the table's sideways place even when the sorted list brings other players (leaders top 100) */
-document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.tw thead th')) window._twSortT = Date.now(); }, true);
+document.addEventListener('click', e => { const th = e.target.closest && e.target.closest('.tw thead th'); if (!th) return; window._twSortT = Date.now(); const x = th.closest('.tw');
+  /* remember where the tapped table stood: every render of the same table in the next seconds (Loading → ESPN's list for that stat → a fresh copy) comes back exactly there */
+  if (x) window._twKeep = { t: Date.now(), h: location.hash, hd: twHdS(x), end: x.scrollLeft >= x.scrollWidth - x.clientWidth - 2, col: twCol(x), px: x.scrollLeft }; }, true);
+document.addEventListener('touchstart', e => { const K = window._twKeep; if (K && Date.now() - K.t > 400 && e.target.closest && e.target.closest('.tw')) window._twKeep = null; }, { passive: true, capture: true }); /* the finger moves the table itself: its own place wins from now on */
+/* put a table back and hold it there while its columns settle (bold sorted column, fonts, logos): a later width change no longer leaves the last column half cut */
+function twHold(x, put) { put(); requestAnimationFrame(() => { if (x.isConnected) put(); }); const t = x.querySelector('table'); if (!t || !window.ResizeObserver) return; let stop = false; const ro = new ResizeObserver(() => { if (!stop && x.isConnected) put(); }); ro.observe(t); const end = () => { stop = true; ro.disconnect(); }; setTimeout(end, 1500); x.addEventListener('touchstart', end, { once: true, passive: true }); }
 const twHd = x => { const t = x.querySelector('table'), h = t && t.tHead; return h ? [...h.rows[h.rows.length - 1].cells] : []; };
 const twNEdge = (x, n) => x.getBoundingClientRect().left + x.clientLeft + n.offsetWidth; /* where the sticky name column ends on screen */
 function twCol(x) { const C = twHd(x), n = C.find(c => c.classList.contains('n')); if (!n) return -1; const L = twNEdge(x, n); let bi = -1, bd = 1e9; C.forEach((c, i) => { if (c.classList.contains('n')) return; const d = Math.abs(c.getBoundingClientRect().left - L); if (d < bd) { bd = d; bi = i; } }); return bi; } /* the column whose left edge is nearest the name column's edge (a column 1–2 px under it counted as hidden before, and the table came back one column further) */
@@ -1979,7 +2010,7 @@ function tabHTML(k) {
 }
 (() => {
   let S = null, raf = 0;
-  const pop = () => document.getElementById('wpov') || document.getElementById('brpop') || document.getElementById('calpop') || document.getElementById('nwcard');
+  const pop = () => document.getElementById('wpov') || document.getElementById('brpop') || document.getElementById('calpop') || document.getElementById('nwcard') || document.getElementById('ypop');
   const keyOf = b => b && (b.dataset.tab || b.dataset.ptab || b.dataset.ttab);
   const apply = () => { raf = 0; if (!S || !S.hz) return; const x = S.x;
     S.el.style.transform = `translate3d(${x}px,0,0)`; if (S.hp) S.hp.style.transform = `translate3d(${x}px,0,0)`; if (S.ap) S.ap.style.transform = `translate3d(${x}px,0,0)`; S.gh.forEach(g => g.style.transform = `translate3d(${x + g._off * S.P}px,0,0)`);
@@ -2088,7 +2119,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.57';
+const APP_V = 'V4.0.60';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2605,7 +2636,8 @@ function render() {
   relabel($app);
   addGlossary(v);
   $app.querySelectorAll('img[src*="/teamlogos/"]').forEach(im => { const d = dk(im.getAttribute('src')); if (d !== im.getAttribute('src')) im.setAttribute('src', d); });
-  if (tws) document.querySelectorAll('.tw').forEach((x, i) => { if (tws[i] && tws[i][1] && (tws[i][0] === twSig(x) || (Date.now() - (window._twSortT || 0) < 4000 && tws[i][4] === twHdS(x)))) { const ss = x.style.scrollSnapType, put = () => { x.scrollLeft = tws[i][2] ? x.scrollWidth : twColAt(x, tws[i][3], tws[i][1]); }; x.style.scrollSnapType = 'none'; put(); requestAnimationFrame(() => { if (x.isConnected && x.style.scrollSnapType === 'none') put(); }); /* column snapping comes back only when the finger touches the table again — re-enabling it at once made the browser glide to another column */ x.addEventListener('touchmove', () => { x.style.scrollSnapType = ss; }, { once: true, passive: true }); } /* exactly where it was (the end stays the end); no column-snap on the way back */ });
+  { const K = window._twKeep && Date.now() - window._twKeep.t < 8000 && window._twKeep.h === location.hash ? window._twKeep : null; if (K) document.querySelectorAll('.tw').forEach(x => { if (twHdS(x) !== K.hd) return; x._kp = 1; const ss = x.style.scrollSnapType; x.style.scrollSnapType = 'none'; twHold(x, () => { x.scrollLeft = K.end ? x.scrollWidth : twColAt(x, K.col, K.px); }); x.addEventListener('touchmove', () => { x.style.scrollSnapType = ss; }, { once: true, passive: true }); }); } /* a header tap: the same table (any rows, any render in between) stands where it was tapped */
+  if (tws) document.querySelectorAll('.tw').forEach((x, i) => { if (x._kp) return; if (tws[i] && tws[i][1] && (tws[i][0] === twSig(x) || (Date.now() - (window._twSortT || 0) < 4000 && tws[i][4] === twHdS(x)))) { const ss = x.style.scrollSnapType, put = () => { x.scrollLeft = tws[i][2] ? x.scrollWidth : twColAt(x, tws[i][3], tws[i][1]); }; x.style.scrollSnapType = 'none'; put(); requestAnimationFrame(() => { if (x.isConnected && x.style.scrollSnapType === 'none') put(); }); /* column snapping comes back only when the finger touches the table again — re-enabling it at once made the browser glide to another column */ x.addEventListener('touchmove', () => { x.style.scrollSnapType = ss; }, { once: true, passive: true }); } /* exactly where it was (the end stays the end); no column-snap on the way back */ });
   { const yo = window._yOv; window._yOv = null; window.scrollTo(0, yo != null ? yo : y); } if (window._backPend && Math.abs(window.scrollY - (window._backY || 0)) < 2) window._backPend = false;
 }
 const dk = u => String(u || '').replace(/(\/teamlogos\/\w+\/)500\/(?:scoreboard\/)?([\w-]+\.png)/, '$1500-dark/$2');
@@ -2705,6 +2737,7 @@ const hRec = t => t.record ? esc(String(t.record).replace(/,\s*\d+\s*pts?\b/i, '
 const hAttr = e => `data-game="${e.id}" data-gl="${e.league || state.league}"${e.state === 'pre' ? ' data-pre' : ''}`;
 const hLiveT = e => { const t = statusText(e), m = /^\s*(\d{1,2}:\d{2}(?:\.\d)?)\s*-\s*(.+?)\s*$/.exec(t); return m ? m[2] + ' ' + m[1] : t; };
 /* New A / New C: the same team-colour pair as the game page's scoring plays */
+const hWm = e => { if (e.state === 'pre') return 'UPCOMING'; if (e.state === 'in') return 'LIVE'; const m = /\/?\s*(\d*\s*OT|SO)\s*$/i.exec(String(e.short || e.status || '')); return m ? m[1].replace(/\s+/g, '').toUpperCase() + ' FINAL' : 'FINAL'; };
 const hGC = e => { try { return gameCols({ ev: e, league: e.league || state.league, sum: null }); } catch (er) { return [hCol(e.league || state.league, e.away), hCol(e.league || state.league, e.home)]; } };
 const HCARD = {
   /* Colorful: logos, abbreviations and records with the score / time in the middle (live time or the NFL day above it), a watermark for the state.
@@ -2716,7 +2749,7 @@ const HCARD = {
     const st = e.state === 'in' ? `<span class="st lv">● ${esc(hLiveT(e))}</span>` : lg === 'nfl' ? `<span class="st">${esc(nflDay)}</span>` : '<span class="st">&nbsp;</span>';
     const sc = pre ? `<span class="tm">${e.tbd ? 'TBD' : bigT(fmtTime(e.date))}</span>` : `<span class="${hLose(e, a) ? 'lose' : ''}">${esc(a.score)}</span><i>–</i><span class="${hLose(e, h) ? 'lose' : ''}">${esc(h.score)}</span>`;
     const tm = (t, r) => { const n = `<div><b class="${hLose(e, t) ? 'lose' : ''}">${esc(t.abbr || t.name)}</b><span class="rc">${hRec(t)}</span></div>`; return `<div class="t${r ? ' h' : ''}">${r ? n + logoImg(t.logo) : logoImg(t.logo) + n}</div>`; };
-    return `<div class="nA" ${hAttr(e)} style="--ca:${GC[0]};--ch:${GC[1]}"><div class="wm">${pre ? 'UPCOMING' : e.state === 'in' ? 'LIVE' : 'FINAL'}</div>
+    return `<div class="nA" ${hAttr(e)} style="--ca:${GC[0]};--ch:${GC[1]}"><div class="wm">${hWm(e)}</div>
       <div class="mt">${tm(a)}<div class="c">${st}<div class="sc">${sc}</div><span class="st">&nbsp;</span></div>${tm(h, 1)}</div></div>`; },
 };
 function hGroups(evs, lg) { /* games of your favourite teams on top, the rest under a "Favorites" line */
@@ -2832,7 +2865,7 @@ function cardHTML(e) {
   };
   const lgc = e.league || state.league;
   const k2 = hK2() ? (G => ` k2" style="--ca:${G[0]};--ch:${G[1]}`)(hGC(e)) : '';
-  return `<div class="card${k2}" data-game="${e.id}" data-gl="${lgc}"${e.state === 'pre' ? ' data-pre' : ''}>${k2 ? `<div class="wm">${e.state === 'pre' ? 'UPCOMING' : e.state === 'in' ? 'LIVE' : 'FINAL'}</div>` : ''}<div class="top"><span class="${e.state === 'in' ? 'live' : ''}">${(m => e.state === 'in' && m ? `${esc(m[2])}<em>${esc(m[1])}</em>` : esc(statusText(e)))(/^\s*(\d{1,2}:\d{2}(?:\.\d)?)\s*-\s*(.+?)\s*$/.exec(statusText(e)))}</span>${(e.league || state.league) === 'nfl' && e.state !== 'in' && state.league !== 'fav' ? `<small class="ndt">${nflDay(e)}</small>` : ''}${e.league && state.league === 'fav' ? `<span class="lgt">${e.league.toUpperCase()}</span>` : ''}</div>${row(e.away)}${row(e.home)}</div>`;
+  return `<div class="card${k2}" data-game="${e.id}" data-gl="${lgc}"${e.state === 'pre' ? ' data-pre' : ''}>${k2 ? `<div class="wm">${hWm(e)}</div>` : ''}<div class="top"><span class="${e.state === 'in' ? 'live' : ''}">${(m => e.state === 'in' && m ? `${esc(m[2])}<em>${esc(m[1])}</em>` : esc(statusText(e)))(/^\s*(\d{1,2}:\d{2}(?:\.\d)?)\s*-\s*(.+?)\s*$/.exec(statusText(e)))}</span>${(e.league || state.league) === 'nfl' && e.state !== 'in' && state.league !== 'fav' ? `<small class="ndt">${nflDay(e)}</small>` : ''}${e.league && state.league === 'fav' ? `<span class="lgt">${e.league.toUpperCase()}</span>` : ''}</div>${row(e.away)}${row(e.home)}</div>`;
 }
 
 const GIMG = new Set(), GIMP = new Map(); /* photos / logos already loaded on a detail page / being loaded */
@@ -4248,7 +4281,14 @@ function careerHTML(p, cats) {
   let list = cats;
   if (p.league === 'nfl' && p.pos) { const f = cats.filter(c => nflRelevant(p.pos, c.title)); if (f.length) list = f; }
   if (p.league === 'nfl') { const gc = cats.find(x => (x.names || []).some(n => /^gamesPlayed$/i.test(n))), gi = gc ? gc.names.findIndex(n => /^gamesPlayed$/i.test(n)) : -1; const gpOf = r => { if (!gc || gi < 0) return null; if (!r) return gc.totals ? gc.totals[gi] : null; const m = gc.rows.find(x => x.year === r.year && x.n === r.n && String(x.sub || '') === String(r.sub || '')) || gc.rows.find(x => x.year === r.year && x.n === r.n); return m ? m.vals[gi] : null; }; list = list.flatMap(c => splitReturns(c, gc ? gpOf : null)); }
-  if (p.league === 'nba') { const c = cats.find(x => /averag/i.test(x.title) && x.labels.includes('PTS')) || cats.find(x => x.labels.includes('PTS') && x.labels.includes('MIN')) || cats[0]; list = [c]; }
+  if (p.league === 'nba') { let c = cats.find(x => /averag/i.test(x.title) && x.labels.includes('PTS')) || cats.find(x => x.labels.includes('PTS') && x.labels.includes('MIN')) || cats[0];
+    /* double-doubles / triple-doubles: ESPN keeps them in a separate list (miscellaneous) — joined to the same season + team rows; the career row is their sum */
+    const ms = cats.find(x => x !== c && x.labels.includes('DD2') && x.labels.includes('TD3'));
+    if (c && ms && !c.labels.includes('DD2')) { const K = ['DD2', 'TD3'].map(l => ms.labels.indexOf(l)), of = r => ms.rows.find(x => x.year === r.year && String(x.tid || '') === String(r.tid || '') && x.n === r.n) || (ms.rows.filter(x => x.year === r.year).length === 1 && c.rows.filter(x => x.year === r.year).length === 1 ? ms.rows.find(x => x.year === r.year) : null);
+      const rows = c.rows.map(r => { const m = of(r); return Object.assign({}, r, { vals: (r.vals || []).concat(K.map(k => m && m.vals[k] != null ? m.vals[k] : '-')) }); });
+      const tot = c.totals ? c.totals.concat(K.map((k, i) => ms.totals && ms.totals[k] != null && ms.totals[k] !== '' ? ms.totals[k] : String([...new Set(ms.rows.map(x => x.year))].reduce((a, y) => { const Y = ms.rows.filter(x => x.year === y), T = Y.find(x => !x.tid) || null; return a + (T ? parseFloat(T.vals[k]) || 0 : Y.reduce((b, x) => b + (parseFloat(x.vals[k]) || 0), 0)); }, 0)))) : null; /* a season with a total row counts once, not its teams again */
+      c = Object.assign({}, c, { labels: c.labels.concat(['DD2', 'TD3']), names: (c.names || []).concat(['doubleDouble', 'tripleDouble']), rows, totals: tot }); }
+    list = [c]; }
   const clean = v => String(v == null || v === '' ? '-' : v).replace(/,/g, '');
   const pv = (c, pm, k) => { const nm = c.names && c.names[k]; if (!nm || !pm) return null; if (/^calcAvg:/.test(nm)) { const [, yn, an] = nm.split(':'), a = parseFloat(pm[an]), y = parseFloat(pm[yn]); return a > 0 && !isNaN(y) ? (y / a).toFixed(1) : null; } if (pm[nm] != null) return pm[nm]; if (/-/.test(nm)) { const q = nm.split('-'); if (pm[q[0]] != null && pm[q[1]] != null) { const f = x => /\./.test(String(x)) ? (+x).toFixed(1) : x; return f(pm[q[0]]) + '-' + f(pm[q[1]]); } } return null; };
   const out = list.map(c => {
@@ -4654,7 +4694,7 @@ function teamTabStatsHTML(t) {
   if (!rows.length) return msg('Team stats not available.');
   return tstTable('Team stats', ['Value'], rows.map(r => [r[0], r[1].displayValue != null ? r[1].displayValue : r[1].value]));
 }
-const NBA_ALL = [['GP', 'G', 40], ['MIN', 'Min', 46], ['PTS', 'Pts', 48], ['FG%', 'FG%', 52], ['FG', 'FG', 84], ['3P%', '3PT%', 54], ['3PT', '3PT', 74], ['FT%', 'FT%', 54], ['FT', 'FT', 74], ['OR', 'Off', 44], ['REB', 'Reb', 46], ['AST', 'Ast', 46], ['TO', 'TO', 44], ['STL', 'Stl', 44], ['BLK', 'Blk', 44], ['PF', 'PF', 44]];
+const NBA_ALL = [['GP', 'G', 40], ['MIN', 'Min', 46], ['PTS', 'Pts', 48], ['FG%', 'FG%', 52], ['FG', 'FG', 84], ['3P%', '3PT%', 54], ['3PT', '3PT', 74], ['FT%', 'FT%', 54], ['FT', 'FT', 74], ['OR', 'Off', 44], ['REB', 'Reb', 46], ['AST', 'Ast', 46], ['TO', 'TO', 44], ['STL', 'Stl', 44], ['BLK', 'Blk', 44], ['PF', 'PF', 44], ['DD2', 'DD2', 46], ['TD3', 'TD3', 46]]; /* DD2 / TD3 only where the stats have them (career: ESPN's 'miscellaneous' list, joined in careerHTML) */
 function nbaPlayersHTML(t, tn) {
   const cats = [...t.ps.cats.values()];
   const c = cats.find(x => /averag/i.test(x.name) && x.labels.includes('PTS')) || cats.find(x => x.labels.includes('PTS') && x.labels.includes('MIN')) || cats[0];
@@ -5036,7 +5076,17 @@ function bracketHTML(v, c) {
   const bst = m => { if (!hN2()) return ''; const A = tcl(m.a), B = m.bye ? null : tcl(m.b); if (!A && !B) return '';
     if (A && B) { const G = hGC({ league: v.league, away: A, home: B }); return ` n2" style="--ca:${G[0]};--ch:${G[1]}`; }
     return ` n2 one" style="--ca:${hCol(v.league, A || B)}`; };
-  const card = m => { const k = items.indexOf(m), click = m.games && m.games.length ? `data-brm="${k}"` : m.ev ? `data-game="${esc(m.ev.id)}" data-gl="${v.league}"` : '';
+  /* Colorful 2.0: the matchup card is a home game card — logo + abbreviation (seed under it) at the sides, the series (or game) score in the middle, above it who advances / leads */
+  const brNA = m => { const k = items.indexOf(m), click = m.games && m.games.length ? `data-brm="${k}"` : m.ev ? `data-game="${esc(m.ev.id)}" data-gl="${v.league}"` : '';
+    const A = m.a, B = m.bye ? null : m.b, cA = tcl(A), cB = tcl(B), GC = A && B ? hGC({ league: v.league, away: cA, home: cB }) : [cA ? hCol(v.league, cA) : '#2c2c2e', cB ? hCol(v.league, cB) : '#2c2c2e'];
+    const done = !!(A && B && (A.w || B.w)), ev = m.ev, live = !!(ev && ev.state === 'in') || !!(m.games && m.games.some(g => g.state === 'in'));
+    const wn = done ? (A.w ? A : B) : null, ab = t => tcl(t).abbr || t.abbr || '', G0 = m.game ? (ev ? [ev] : []) : (m.games || []), started = G0.some(g => g.state !== 'pre'), nx = !started ? G0.find(g => g.state === 'pre') : null; /* a series not started yet: its first game's day and time, like an upcoming home card */
+    const lab = m.pin ? 'via play-in' : m.bye ? 'First-round bye' : done ? (m.r === 3 ? ab(wn) + ' wins title' : ab(wn) + ' advances') : nx ? fmtShort(nx.date) : m.game && ev && ev.state === 'in' ? hLiveT(ev) : (m.lead || '');
+    const val = t => !started ? '' : m.game ? (t.sc != null && ev && ev.state !== 'pre' ? t.sc : '') : (t.sw != null && !proj ? t.sw : '');
+    const sc = A && B && val(A) !== '' && val(B) !== '' ? `<span class="${done && !A.w ? 'lose' : ''}">${esc(val(A))}</span><i>–</i><span class="${done && !B.w ? 'lose' : ''}">${esc(val(B))}</span>` : `<span class="tm">${nx ? (nx.tbd ? 'TBD' : bigT(fmtTime(nx.date))) : 'VS'}</span>`;
+    const tm = (t, r, nm) => { const n = `<div><b class="${t && done && !t.w ? 'lose' : ''}">${esc(t ? ab(t) : nm)}</b><span class="rc">${t && t.seed != null ? 'Seed ' + esc(t.seed) : '&nbsp;'}</span></div>`, lo = t ? logoImg(t.logo) : '<span class="ph"></span>'; return `<div class="t${r ? ' h' : ''}">${r ? n + lo : lo + n}</div>`; };
+    return `<div class="nA brn${m.bye || !B ? ' one' : ''}" ${click} style="--ca:${GC[0]};--ch:${GC[1]}"><div class="wm">${done ? 'FINAL' : live ? 'LIVE' : ''}</div><div class="mt">${tm(A, 0, 'TBD')}<div class="c"><span class="st${live && !done ? ' lv' : ''}">${esc(lab) || '&nbsp;'}</span><div class="sc">${sc}</div><span class="st">&nbsp;</span></div>${tm(B, 1, m.bye ? 'BYE' : 'TBD')}</div></div>`; };
+  const card = m => { if (hN2()) return brNA(m); const k = items.indexOf(m), click = m.games && m.games.length ? `data-brm="${k}"` : m.ev ? `data-game="${esc(m.ev.id)}" data-gl="${v.league}"` : '';
     return `<div class="brm${bst(m)}" ${click}>${team(m.a, m)}${m.bye ? `<div class="brt tbd"><span class="ph"></span><b>BYE</b></div>` : team(m.b, m)}${m.pin ? `<div class="brl">via play-in</div>` : m.ev && m.game && m.ev.state !== 'post' ? `<div class="brl">${esc(m.ev.state === 'pre' ? fmtShort(m.ev.date) : m.ev.short)}</div>` : ''}</div>`; };
   let out = ysel;
   const pages = [];
@@ -5055,13 +5105,17 @@ function openBrPop(k) {
   const row = (gm) => { const done = gm.state === 'post', ot = /OT|SO/.test(gm.short || '') ? (gm.short || '').replace(/^Final\/?/, '') : '';
     const ln = t => `<div class="bpt ${done && t.winner ? 'w' : ''}">${logoImg(t.logo || teamLogoOf(lg, t))}<span>${esc(((state.teamList[lg] || []).find(z => String(z.id) === String(t.id)) || {}).name || t.name || t.abbr)}</span><b>${esc(done || gm.state === 'in' ? t.score : '')}</b></div>`;
     return `<div class="bpr" data-bpg="${esc(gm.id)}"><div class="bpd">${esc(fmtShort(gm.date))}</div><div class="bpm">${ln(gm.away)}${ln(gm.home)}</div><div class="bpo">${esc(gm.state === 'in' ? 'Live' : gm.state === 'pre' ? fmtTime(gm.date) : ot)}</div></div>`; };
+  const n2 = hN2(), card = gm => `<div class="bpg" data-bpg="${esc(gm.id)}">${HCARD.NA(Object.assign({}, gm, { league: lg })).replace(/ data-game="[^"]*"/, '').replace(/ data-gl="[^"]*"/, '').replace(' data-pre', '').replace('<span class="st">&nbsp;</span>', `<span class="st">${esc(fmtShort(gm.date))}</span>`)}</div>`; /* every game says its day above the score */
+  const ttl = m.lead ? m.lead.replace(/^(\S+) wins (\d+-\d+)$/, (x, a, sc) => a + ' advances · ' + sc) : 'Series';
   const ov = document.createElement('div'); ov.id = 'brpop';
-  ov.innerHTML = `<div class="bpbox">${m.lead ? `<div class="bph">${esc(m.lead)}</div>` : ''}${m.games.map(row).join('')}</div>`;
-  document.body.appendChild(ov);
+  ov.innerHTML = `<div class="bpdim"></div><div class="bpbox${n2 ? ' n2' : ''}"><div class="cpk"></div><div class="bph">${esc(ttl)}</div>${m.games.map(n2 ? card : row).join('')}</div>`;
+  document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add('in'));
+  const bx = ov.querySelector('.bpbox'); swipeDown(bx, () => bx, brClose);
 }
+function brClose() { const p = document.getElementById('brpop'); if (!p || p._x) return; p._x = 1; p.classList.remove('in'); setTimeout(() => p.remove(), 220); }
 document.addEventListener('click', ev => {
   const pop = document.getElementById('brpop');
-  if (pop && pop.contains(ev.target)) { const r = ev.target.closest('[data-bpg]'); if (r) { pop.remove(); location.hash = '#/game/' + window._brL + '/' + r.dataset.bpg; } else if (!ev.target.closest('.bpbox')) pop.remove(); return; }
+  if (pop && pop.contains(ev.target)) { const r = ev.target.closest('[data-bpg]'); if (r) { pop.remove(); location.hash = '#/game/' + window._brL + '/' + r.dataset.bpg; } else if (!ev.target.closest('.bpbox')) brClose(); return; }
   const b = ev.target.closest('[data-brm]'); if (b) openBrPop(+b.dataset.brm);
 });
 window.addEventListener('hashchange', () => { const p = document.getElementById('brpop'); if (p) p.remove(); });
@@ -6744,8 +6798,8 @@ document.addEventListener('error', e => { const im = e.target; if (im && im.tagN
   document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('[data-cal]'); if (!c) return; e.preventDefault(); e.stopPropagation(); if (Date.now() - (window._lpAt || 0) < 1500) return; /* the long press opened the hidden menu */ open(); }, true);
 })();
 /* while News / the calendar / an article is open nothing behind them scrolls: touches outside the overlay's own scroller are cancelled */
-(() => { let y0 = 0, x0 = 0; const OV = '#calpop, #nwcard, #artpop'; { const h = document.documentElement, f = () => h.classList.toggle('ovl', !!document.querySelector(OV)); try { new MutationObserver(f).observe(document.body, { childList: true }); } catch (e) {} }
-  const _o = 0, SC = '.ylist, .artbox, .nwcard.nwsc .nwcb';
+(() => { let y0 = 0, x0 = 0; const OV = '#calpop, #nwcard, #artpop, #brpop, #ypop'; { const h = document.documentElement, f = () => h.classList.toggle('ovl', !!document.querySelector(OV)); try { new MutationObserver(f).observe(document.body, { childList: true }); } catch (e) {} }
+  const _o = 0, SC = '.ylist, .artbox, .nwcard.nwsc .nwcb, #brpop .bpbox, #ypop .yps';
   document.addEventListener('touchstart', e => { if (e.touches.length === 1) { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; } }, { passive: true, capture: true });
   document.addEventListener('touchmove', e => { if (e.touches.length !== 1 || !document.querySelector(OV)) return; const t = e.target, el = t && t.closest ? t : null, dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
     if (!el) return; const inOv = !!el.closest(OV); if (inOv && Math.abs(dx) > Math.abs(dy)) return; /* sideways inside the overlay: its own swipes */
@@ -6801,6 +6855,28 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
   let q = 0; APPMO.on(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; fab(); }); });
   addEventListener('resize', fab);
 })();
+
+/* ===== pickers as a sheet: an open season / session list (.ylist) is shown as a bottom sheet of pills (like the calendar); a pill taps the list's own button, so every picker keeps its own logic; swipe down or a tap outside closes it ===== */
+(() => {
+  let P = null, src = null;
+  const tog = l => l && l.previousElementSibling;
+  const lab = b => { const t = b.textContent.replace(/\s+/g, ' ').trim(), m = /^Season (\d{4})$/i.exec(t) || /^(\d{4}) Season$/i.exec(t); return m ? m[1] : t; };
+  const close = pick => { if (!P) return; const p = P, l = src; P = null; src = null; p.classList.remove('in'); setTimeout(() => p.remove(), 230); if (!pick && l && l.isConnected) { const t = tog(l); if (t) t.click(); } };
+  const build = l => { src = l; const B = [...l.querySelectorAll('button')], long = B.some(b => lab(b).length > 9), ttl = l.querySelector('[data-f1s]') ? 'Session' : 'Season';
+    const html = `<div class="ypk"></div><div class="yph">${ttl}</div><div class="ypg${long ? ' w2' : ''}">${B.map((b, i) => `<button data-ypi="${i}" class="${b.classList.contains('on') ? 'on' : ''}"${b.disabled ? ' disabled' : ''}>${esc(lab(b))}</button>`).join('')}</div>`;
+    if (P) { P.querySelector('.yps').innerHTML = html; return; }
+    P = document.createElement('div'); P.id = 'ypop'; P.innerHTML = `<div class="ypd"></div><div class="yps">${html}</div>`; document.body.appendChild(P); const p = P;
+    requestAnimationFrame(() => p.classList.add('in')); const sh = p.querySelector('.yps'); swipeDown(sh, () => sh, () => { if (P === p) close(); });
+    requestAnimationFrame(() => { const o = sh.querySelector('button.on'); if (o && sh.scrollHeight > sh.clientHeight) sh.scrollTop = Math.max(0, o.offsetTop - sh.clientHeight / 2); }); };
+  /* taps inside the sheet never reach the page's own 'tap outside closes the list' handlers */
+  window.addEventListener('click', e => { if (!P || !e.target.closest || !e.target.closest('#ypop')) return; e.stopPropagation(); e.preventDefault();
+    if (!e.target.closest('.yps')) return close(); const b = e.target.closest('[data-ypi]'); if (!b || b.disabled || !src) return;
+    const l = src, o = l.querySelectorAll('button')[+b.dataset.ypi]; close(true); if (o) o.click(); setTimeout(() => { if (l.isConnected) { const t = tog(l); if (t) t.click(); } }, 80); }, true);
+  const scan = () => { const L = [...document.querySelectorAll('.ylist')].filter(l => !l.closest('#calpop')); const l = L[L.length - 1];
+    if (l && l !== src) build(l); else if (!l && P) close(true); };
+  let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; scan(); }); }).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('hashchange', () => close(true));
+})();
 /* open dropdown list (year / season / date…): the chosen item is always visible – centred, or as far as the list goes; a re-render of an already open list keeps its scroll */
 (() => {
   const seen = new WeakSet(); let lastTop = 0;
@@ -6817,7 +6893,8 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
   let q = 0;
   const fit = () => { q = 0; const a = $app; if (!a) return; const hp = a.querySelector(':scope > .hpw'), pv = hp && hp.previousElementSibling, b = hp && hp.querySelector('.hpill');
     if (!hp || !pv || !b || a.classList.contains('lst') || a.querySelector('.ntl') || !hp.offsetHeight) { if (a.classList.contains('hpc')) { a.classList.remove('hpc'); a.style.removeProperty('--hpt'); a.style.removeProperty('--hpu'); } return; }
-    const on = a.classList.contains('hpc'), sy = PGS.cur ? PGS.cur.scrollTop : 0, last = (pv.tagName === 'MAIN' && pv.lastElementChild) || pv, bot = last.getBoundingClientRect().bottom + sy, ph = b.offsetHeight, free = window.innerHeight - bot;
+    if (a.querySelector('.ghost')) return; /* a swipe is under way: the next page's preview (absolute, maybe much longer) is not this page's end — the pill stays put */
+    const on = a.classList.contains('hpc'), sy = PGS.cur ? PGS.cur.scrollTop : 0, last = (pv.tagName === 'MAIN' && [...pv.children].filter(x => !x.classList.contains('ghost')).pop()) || pv, bot = last.getBoundingClientRect().bottom + sy, ph = b.offsetHeight, free = window.innerHeight - bot;
     const top0 = hp.getBoundingClientRect().top + sy + (on ? 0 : 6), off = Math.max(0, top0 - bot); /* the card's own bottom margin already sits between it and the pill */
     const G = 36, sh = free >= ph + G + 12, /* the cards fit on the screen: no scrolling, the pill sits 36 px above the bottom of the screen – the same place as at the end of a long page */ g = sh ? free - ph - G : G, t = Math.max(0, g - off) + 'px', u = G + 'px'; /* short page: halfway to the bottom of the screen; long page: the same 36 px above and below the pill (at the end of the page) */
     if (!on || a.style.getPropertyValue('--hpt') !== t || a.style.getPropertyValue('--hpu') !== u) { a.style.setProperty('--hpt', t); a.style.setProperty('--hpu', u); a.classList.add('hpc'); } };
