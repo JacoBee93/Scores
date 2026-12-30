@@ -1589,6 +1589,7 @@ html.f12x .f1big .kv.k2:not(.kld){visibility:hidden} /* shown once placed */
 /* sorted column: its numbers white and bold, every other number grey (the name column stays as it is); a table not sorted by anything stays all white */
 table:has(tbody td.on) tbody td:not(.on):not(.n){color:var(--mut)}
 table:has(tbody td.on) tbody td.on{color:#fff;font-weight:800}
+table:has(tbody td.on) thead th:not(.on):not(.n):not(.grp){color:var(--mut)} /* the other headers grey too */
 /* a tapped row: its text (name included) and logos go grey while the finger is down – no background */
 tr[data-player]:active td,tr[data-player]:active td *,tr[data-topen]:active td,tr[data-topen]:active td *,tr[data-game]:active td,tr[data-game]:active td *{color:#5c5c61 !important}
 tr[data-player]:active td img,tr[data-topen]:active td img,tr[data-game]:active td img{opacity:.4}
@@ -2066,7 +2067,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.42';
+const APP_V = 'V4.0.43';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -4500,7 +4501,7 @@ async function teamPsFast(t, all0, base, catNm) {
       if (!ath.has(id)) ath.set(id, { id, displayName: a.displayName || a.fullName || '', fullName: a.fullName, lastName: a.lastName, jersey: a.jersey, position: { abbreviation: (a.position && a.position.abbreviation) || '' } });
       const m = M[id] || (M[id] = {}), mc = MC[id] || (MC[id] = {});
       /* values per ESPN category too: 'sacks' / 'interceptions' exist in passing (taken / thrown) and in defense (made) – a blank passing cell must not hide the defensive number */
-      (x.categories || []).forEach(ac => { const def = rc.find(c => c.name === ac.name); if (!def) return; const arr = ac.totals || ac.values || [], cm = mc[ac.name] || (mc[ac.name] = {}); (def.names || []).forEach((n, k) => { if (arr[k] == null) return; const v = sackV(ac, n, k, arr); if (cm[n] == null || cm[n] === '') cm[n] = v; if (m[n] == null || (m[n] === '' && v !== '')) m[n] = v; }); }); }); });
+      (x.categories || []).forEach(ac => { const def = rc.find(c => c.name === ac.name); if (!def) return; const arr = ac.totals || ac.values || [], cm = mc[ac.name] || (mc[ac.name] = {}); (def.names || []).forEach((n, k) => { if (arr[k] == null) return; const v = sackV(ac, n, k, arr), no = x => x == null || x === '' || x === '-'; if (no(cm[n]) && !(cm[n] != null && no(v))) cm[n] = v; if (m[n] == null || (no(m[n]) && !no(v))) m[n] = v; }); /* '-' is ESPN's 'not in this list' (a returner's return yards are '-' in the receiving list and filled in the special-teams list) – a real number always wins over it */ }); }); });
   t.psNoTeam = !teamField;
   if (!ath.size) return null;
   const all = [...ath.values()];
@@ -4648,7 +4649,7 @@ function teamStatsHTML(t) {
     catList = catList.filter(c => !/scor/i.test(String(c.name || ''))).sort((a, b) => oi(a) - oi(b));
     const gc = catList.find(x => (x.names || []).some(n => /^gamesPlayed$/i.test(n))), gi = gc ? gc.names.findIndex(n => /^gamesPlayed$/i.test(n)) : -1;
     const gpOf = r => { if (!r || !gc) return null; let best = null; [...t.ps.cats.values()].forEach(cc => { const k = (cc.names || []).findIndex(n => /^gamesPlayed$/i.test(n)); if (k < 0) return; const m = cc.rows.find(x => x.a && r.a && String(x.a.id) === String(r.a.id)); if (m && (best == null || +m.vals[k] > +best)) best = m.vals[k]; }); return best; };
-    catList = catList.flatMap(c => splitReturns(c, gpOf));
+    catList = catList.flatMap(c => splitReturns(c, gpOf)).map(c => { if (!/^[KP]\. Return$/.test(c.name)) return c; const ai = c.labels.indexOf('ATT'); if (ai < 0) return c; return Object.assign({}, c, { rows: c.rows.filter(r => (parseFloat(String(r.vals[ai]).replace(/,/g, '')) || 0) > 0) }); }).filter(c => !/^[KP]\. Return$/.test(c.name) || c.rows.length); /* return tables: only players who returned something; no table with just a header */
   }
   return catList.map(c => {
     const title = c.name;
