@@ -570,6 +570,7 @@ tr.zb > td{background:#17171a !important}
 .tsr{display:grid;grid-template-columns:1fr 2fr 1fr;align-items:center;padding:10px 0 9px;border-top:1px solid #1c1c1d}
 .tsv{font-family:var(--num);font-weight:700;font-size:19px}
 .tsv.r{text-align:right}
+.cmpb .tsv.lo{color:var(--mut)} /* compare: the better value white, the other grey (bars keep full colour) */
 .tsl{text-align:center;font-size:13px;color:var(--mut)}
 .tsb{grid-column:1 / -1;display:flex;gap:3px;height:5px;margin-top:7px}
 .tsb i{display:block;height:100%;border-radius:3px}
@@ -1486,6 +1487,8 @@ header.lyc.hdA.hf1{background:linear-gradient(160deg,rgba(14,14,16,0) 0%,rgba(14
 .f1yb .chev{font-size:.5em;margin-left:.4em;vertical-align:.34em !important;display:inline-block}
 /* F1 driver: the season line is a year picker */
 .f2sys .ysel{margin:0}.f2syb{display:inline-flex;align-items:center;background:none;padding:4px 2px;color:#fff;font:inherit}.f2sys .ylist{left:50%;transform:translateX(-50%);min-width:100%}.f2syb .chev{font-size:11px;margin-left:7px}
+/* their column-header row (NAME, GP, YDS…) is 34 px too, New table on or off */
+table.lbt>thead>tr:last-child,table.crt>thead>tr:last-child,table.nbx>thead>tr:last-child,table.gst>thead>tr:last-child,table.stk>thead>tr:last-child,table.nfx.sep:not(.stn):not(.f1t)>thead>tr:last-child,table.gl2>thead>tr:last-child{height:34px}table.lbt>thead>tr:last-child>th,table.crt>thead>tr:last-child>th,table.nbx>thead>tr:last-child>th,table.gst>thead>tr:last-child>th,table.stk>thead>tr:last-child>th,table.nfx.sep:not(.stn):not(.f1t)>thead>tr:last-child>th,table.gl2>thead>tr:last-child>th{padding-top:0 !important;padding-bottom:0 !important;height:34px;box-sizing:border-box}
 /* one row height for every player stats table (leaders, career, box score, team stats, gamelog): 34 px */
 table.lbt>tbody>tr,table.crt>tbody>tr,table.nbx>tbody>tr,table.gst>tbody>tr,table.stk>tbody>tr,table.nfx.sep:not(.stn):not(.f1t)>tbody>tr,table.gl2>tbody>tr{height:34px}table.lbt>tbody>tr>td,table.crt>tbody>tr>td,table.nbx>tbody>tr>td,table.gst>tbody>tr>td,table.stk>tbody>tr>td,table.nfx.sep:not(.stn):not(.f1t)>tbody>tr>td,table.gl2>tbody>tr>td{padding-top:0 !important;padding-bottom:0 !important;height:34px;box-sizing:border-box}
 /* schedule, roster, team stats (Team), standings, bio, compare: the same 34 px rows, the first row included (the linescore keeps its own) */
@@ -1888,7 +1891,7 @@ function tNudge(root) {
 /* wide tables: a sideways scroll always stops on a column edge right after the sticky first column – never half a column hidden under it */
 /* a name with its position after it (NHL / NFL box score, team stats): the name is shortened so the position always fits next to it */
 /* New table: the Name / Year header row exactly as tall as a player row */
-function tbcFit(root) { (root || $app).querySelectorAll('.blk.tbc table').forEach(tb => { const hr = tb.tHead && tb.tHead.rows[tb.tHead.rows.length - 1], R = tb.tBodies[0] ? [...tb.tBodies[0].rows].filter(r => !r.classList.contains('hid')).slice(0, 4) : []; if (!hr || !R.length) return; [...hr.cells].forEach(c => { c.style.paddingTop = '0'; c.style.paddingBottom = '0'; }); hr.style.height = Math.min(...R.map(r => r.getBoundingClientRect().height)) + 'px'; /* a plain player row (the first row may carry extra room on top) */ }); }
+function tbcFit(root) { (root || $app).querySelectorAll('.blk.tbc table:not(.lbt):not(.crt):not(.nbx):not(.gst):not(.stk):not(.sep):not(.gl2)').forEach(tb => { const hr = tb.tHead && tb.tHead.rows[tb.tHead.rows.length - 1], R = tb.tBodies[0] ? [...tb.tBodies[0].rows].filter(r => !r.classList.contains('hid')).slice(0, 4) : []; if (!hr || !R.length) return; [...hr.cells].forEach(c => { c.style.paddingTop = '0'; c.style.paddingBottom = '0'; }); hr.style.height = Math.min(...R.map(r => r.getBoundingClientRect().height)) + 'px'; /* a plain player row (the first row may carry extra room on top) */ }); }
 function teamColOf(ti) { const g = state.game, ts = g && g.sum && g.sum.boxscore && g.sum.boxscore.players, tm = ts && ts[ti] && ts[ti].team; if (!tm) return ''; try { const e = g.ev, GC = gameCols(g); if (e && e.home && String(tm.id) === String(e.home.id)) return GC[1]; if (e && e.away && String(tm.id) === String(e.away.id)) return GC[0]; } catch (er) {} return tm.color ? '#' + String(tm.color).replace('#', '') : ''; } /* the same team colour as the game's header and Team Stats */
 /* New table in a game box score: the category (Starters, Bench, Forwards, Passing…) in the team-colour bar, Name above the names */
 const tbcSec = (title, rows) => { if (!tblMode()) return ['<section class="blk">', esc(title)]; const c = rows && rows[0] ? teamColOf(rows[0].ti) : ''; return [`<section class="blk tbc"${c ? ` style="--pbg:${c}"` : ''}><div class="tbh">${esc(title)}</div>`, 'Name']; };
@@ -2077,7 +2080,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.51';
+const APP_V = 'V4.0.53';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2489,7 +2492,7 @@ const GLOSS = {
   nhl: { G: 'Goals', A: 'Assists', PTS: 'Points', '+/-': 'Plus/Minus Rating', PIM: 'Penalty Minutes', SOG: 'Shots On Goal', S: 'Shots', HIT: 'Hits', BKS: 'Blocked Shots', TOI: 'Time On Ice', 'TOI/G': 'Time On Ice Per Game', PPG: 'Power Play Goals', PPA: 'Power Play Assists', SHG: 'Short Handed Goals', SHA: 'Short Handed Assists', GWG: 'Game-Winning Goals', 'S%': 'Shooting Percentage', SPCT: 'Shooting Percentage', RW: 'Regulation Wins', ROW: 'Regulation + OT Wins', GF: 'Goals For', GA: 'Goals Against', 'GA/G': 'Goals Against Average', 'SV%': 'Save Percentage', SV: 'Saves', SA: 'Shots Against', SO: 'Shutouts', GS: 'Games Started', FW: 'Faceoffs Won', FL: 'Faceoffs Lost', 'FO%': 'Faceoff Percentage', SOSA: 'Shootout Shots Against', SOS: 'Shootout Saves', 'SOS%': 'Shootout Save %', SOA: 'Shootout Attempts', SOG2: 'Shootout Goals', 'GF/G': 'Goals For Per Game', 'PP%': 'Power Play %', 'PK%': 'Penalty Kill %', PPO: 'Power Play Opportunities', 'S/G': 'Shots Per Game', 'SA/G': 'Shots Against Per Game', TK: 'Takeaways', GV: 'Giveaways', BLK: 'Blocked Shots', PEN: 'Penalties', PROD: 'Production', OTG: 'Overtime Goals', TOTL: 'Total', ENG: 'Empty Net Goals', 'SHT%': 'Shooting %', OTL: 'Overtime Losses', GP: 'Games Played', W: 'Wins', L: 'Losses', T: 'Ties' }
 };
 const RELAB = { LST: 'LOST', GAA: 'GA/G', WINS: 'W', Wins: 'W' };
-function relabel(root) { root.querySelectorAll('th, .cmpt td.cl, .ssl').forEach(el => { if (el.children.length) return; const t = el.textContent.trim(); if (RELAB[t]) el.textContent = RELAB[t]; else if (/^Wins?-L/i.test(t)) el.textContent = t.replace(/^Wins?/i, 'W'); });
+function relabel(root) { root.querySelectorAll('th, .cmpt td.cl, .cmpb .tsl, .ssl').forEach(el => { if (el.children.length) return; const t = el.textContent.trim(); if (RELAB[t]) el.textContent = RELAB[t]; else if (/^Wins?-L/i.test(t)) el.textContent = t.replace(/^Wins?/i, 'W'); });
   root.querySelectorAll('.ssl, .ssv, .psub').forEach(el => { if (el.children.length) return; const t = el.textContent; if (el.classList.contains('ssv') || el.classList.contains('ssl') ? /^[\dA-Z%/]+(-[\dA-Z%/]+)+$/.test(t.trim()) : /\b\d+-\d+(-\d+)?\b/.test(t) && !/\d{4}-\d{2}/.test(t)) el.textContent = t.replace(/([A-Za-z0-9%])-(?=([A-Za-z0-9]))/g, (m, x, y) => x + '\u2009-' + (y === '1' ? '\u200A' : '\u2009')); }); }
 function addGlossary(v, pane0) {
   if (v === 'lv' && state.lv && /^f1/.test(state.lv.kind)) return;
@@ -5169,8 +5172,12 @@ function renderCompare() {
   paintCompare();
 }
 const CMP_LOW = /^(INT|TO|GAA|L|PF|GA|FUM|LST|OTL|PIM)$/i;
-function cmpRows(rows) {
+function cmpRows(rows, CC) {
   const n = v => { const m = String(v == null ? '' : v).replace(/,/g, '').match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; };
+  /* with the two players' colours: the same rows as a game's Team Stats – values left and right, the label between, a bar split by the ratio in each team's colour (never dimmed) */
+  if (CC) return rows.map(([l, a, b]) => { const x = n(a), y = n(b); let w = 0; if (x != null && y != null && x !== y) w = (x > y) !== CMP_LOW.test(l) ? 1 : 2;
+    const sm = (x || 0) + (y || 0), pa = sm > 0 ? x / sm * 100 : 50, bar = x != null && y != null && x >= 0 && y >= 0 ? `<div class="tsb"><i style="width:${pa.toFixed(1)}%;background:${CC[0]}"></i><i style="width:${(100 - pa).toFixed(1)}%;background:${CC[1]}"></i></div>` : '';
+    return `<div class="tsr"><div class="tsv ${w === 1 ? 'win' : 'lo'}">${esc(a == null || a === '' ? '–' : a)}</div><div class="tsl">${esc(l)}</div><div class="tsv r ${w === 2 ? 'win' : 'lo'}">${esc(b == null || b === '' ? '–' : b)}</div>${bar}</div>`; }).join('');
   return rows.map(([l, a, b]) => { const x = n(a), y = n(b); let w = 0; if (x != null && y != null && x !== y) w = (x > y) !== CMP_LOW.test(l) ? 1 : 2;
     return `<tr><td class="c0 ${w === 1 ? 'win' : ''}">${esc(a == null || a === '' ? '–' : a)}</td><td class="cl">${esc(l)}</td><td class="c1 ${w === 2 ? 'win' : ''}">${esc(b == null || b === '' ? '–' : b)}</td></tr>`; }).join('');
 }
@@ -5182,6 +5189,7 @@ function paintCompare() {
   if (!c.sel[0] || !c.sel[1]) { body.innerHTML = msg('Pick two players. The second one is searched in the same league as the first.'); return; }
   if (!c.data[0] || !c.data[1]) { body.innerHTML = msg('Loading…'); return; }
   const [A, B] = c.data, lg = c.league;
+  const CC = (() => { const tt = d => { const t = (d.bio && d.bio.team) || {}; return { id: t.id, abbr: t.abbreviation, color: t.color, alt: t.alternateColor }; }; try { return gameCols({ league: lg, ev: { away: tt(A), home: tt(B) }, sum: null }); } catch (e) { return ['#4aa3ff', '#d9c27a']; } })(); /* the players' team colours, picked exactly like a game's two teams (kept apart when they are alike) */
   const head = [A, B].map((d, i) => { const a = d.bio, pos = (a.position && a.position.abbreviation) || '', tm = (a.team && (a.team.displayName || a.team.name)) || '';
     return `<div class="cmph ${i ? 'r' : ''}" data-player="${esc(c.sel[i].id)}" data-pl="${lg}" data-pn="${esc(a.displayName || c.sel[i].name)}" data-pp="${esc(pos)}" data-pj="${esc(a.jersey || '')}" data-pt="${esc(tm)}"><img class="hs" src="https://a.espncdn.com/i/headshots/${lg}/players/full/${esc(c.sel[i].id)}.png" alt="" onerror="this.onerror=null;this.src=SIL"><div class="ln">${esc(a.displayName || c.sel[i].name)}</div><div class="ls">${esc([pos, tm].filter(Boolean).join(' · '))}</div></div>`; }).join('');
   let out = `<div class="cmphd">${head}</div>`;
@@ -5196,7 +5204,7 @@ function paintCompare() {
   const oi = l => { const k = ORDN.indexOf(l); return k < 0 ? 99 : k; };
   const tab = (x, y, v0, v1, side) => { let rows = x.labels.map((l, k) => { const j = y.labels.indexOf(l); return j < 0 || /^PROD$/.test(l) || (lg === 'nhl' && l === 'SOG' && x.labels.includes('S')) ? null : [l, v0[k], v1[j]]; }).filter(Boolean);
     if (lg === 'nba') rows = rows.map((r, i) => [r, i]).sort((a, b) => (oi(a[0][0]) - oi(b[0][0])) || (a[1] - b[1])).map(r => r[0]);
-    if (lg === 'nhl') rows = rows.map(r => [dl(r[0], 'nhl'), r[1], r[2]]); const ct = common.length > 1 ? (lg === 'nba' ? String(x.title).replace(/regular season\s*/i, '').trim() : catName(x.title, x.labels, lg)) : ''; return rows.length ? `${side ? `<div class="cmpc cmpcs"><span>${esc(side[0])}</span><b>${esc(ct)}</b><span>${esc(side[1])}</span></div>` : ct ? `<div class="cmpc">${esc(ct)}</div>` : ''}<table class="cmpt">${cmpRows(rows)}</table>` : ''; };
+    if (lg === 'nhl') rows = rows.map(r => [dl(r[0], 'nhl'), r[1], r[2]]); const ct = common.length > 1 ? (lg === 'nba' ? String(x.title).replace(/regular season\s*/i, '').trim() : catName(x.title, x.labels, lg)) : ''; return rows.length ? `${side ? `<div class="cmpc cmpcs"><span>${esc(side[0])}</span><b>${esc(ct)}</b><span>${esc(side[1])}</span></div>` : ct ? `<div class="cmpc">${esc(ct)}</div>` : ''}<div class="cmpb">${cmpRows(rows, CC)}</div>` : ''; };
   if (Y.length) {
     const ysel = `<div class="ysel cmpys"><button class="ybtn" data-cmpyo="1">${esc(yl(c.cy))} Season<i class="chev ${c.yOpen ? 'up' : ''}"></i></button>${c.yOpen ? `<div class="ylist">${Y.map(y => `<button data-cmpy="${y}" class="${y === c.cy ? 'on' : ''}">${esc(yl(y))}</button>`).join('')}</div>` : ''}</div>`;
     let sec = '';
