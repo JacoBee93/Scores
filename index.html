@@ -1486,6 +1486,8 @@ header.lyc.hdA.hf1{background:linear-gradient(160deg,rgba(14,14,16,0) 0%,rgba(14
 .f1yb .chev{font-size:.5em;margin-left:.4em;vertical-align:.34em !important;display:inline-block}
 /* F1 driver: the season line is a year picker */
 .f2sys .ysel{margin:0}.f2syb{display:inline-flex;align-items:center;background:none;padding:4px 2px;color:#fff;font:inherit}.f2sys .ylist{left:50%;transform:translateX(-50%);min-width:100%}.f2syb .chev{font-size:11px;margin-left:7px}
+.blk.tbc{background:#1a1a1d;border-radius:16px;overflow:hidden;margin:0 -2px 12px !important}.blk.tbc .tbh{background:color-mix(in srgb,var(--pbg,#444) 70%,#000);padding:9px 14px;font-family:var(--num);font-weight:700;font-size:15px;letter-spacing:1px;text-transform:uppercase}.blk.tbc table tbody tr td{background:transparent}.blk.tbc table tbody tr:nth-child(even) td{background:rgba(255,255,255,.035)}.blk.tbc table td.n,.blk.tbc table th.n{background:#1a1a1d}.blk.tbc table tbody tr:nth-child(even) td.n{background:#1f1f22}.blk.tbc table td.n,.blk.tbc table th.n{padding-left:12px !important}
+.tcch{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px 14px;padding:0 12px}.tcch::-webkit-scrollbar{display:none}.tcch button{flex:none;padding:7px 13px;border-radius:999px;background:#1f1f22;color:#c7c7cc;font-family:var(--num);font-size:15px;font-weight:700;white-space:nowrap}.tcch button.on{background:#fff;color:#000}
 .ystk{display:inline-grid}.ystk > span{grid-area:1/1;text-align:left;white-space:nowrap}.ystk > .yg{visibility:hidden} /* the button is as wide as its longest choice, so the list (as wide as the button) shows every name whole */
 /* one switcher text size everywhere (= Switch 2.0); the red underline style stays */
 .dtabs button,.dtabs.sm button,.dtabs.five button{font-size:17px !important;letter-spacing:.3px !important}
@@ -1897,6 +1899,7 @@ function twColAt(x, i, px) { const C = twHd(x), n = C.find(c => c.classList.cont
 const FWD_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
 function fwdBtn() { const b = $app.querySelector('header .tabs > .back'); if (!b) return; const has = (window._fwd || []).length > 0, f = b.parentNode.querySelector(':scope > .fwd');
   const hm = b.parentNode.querySelector(':scope > .home[data-home]') || b; if (has && !f) hm.insertAdjacentHTML('afterend', `<button class="back fwd" data-fwd aria-label="Forward">${FWD_SVG}</button>`); else if (!has && f) f.remove(); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-tcat]'); if (!b || !state.team) return; e.preventDefault(); e.stopPropagation(); if (state.team.tcat !== b.dataset.tcat) { state.team.tcat = b.dataset.tcat; render(); } }, true);
 document.addEventListener('click', e => { const f = e.target.closest && e.target.closest('[data-fwd]'); if (!f) return; e.preventDefault(); e.stopPropagation(); history.forward(); }, true);
 /* twSnap re-measures the table (width reset, then the end room back): a table scrolled to the end lost that room for a moment and ended up one column to the left – on every first touch of a table, i.e. the tap on a sort header (the 'jump'). The sideways position is now kept across the re-measure */
 function twSnap(root) { const keep = [...(root || $app).querySelectorAll('.tw')].map(tw => [tw, tw.scrollLeft, tw.scrollLeft > 0 && tw.scrollLeft >= tw.scrollWidth - tw.clientWidth - 2]);
@@ -2067,7 +2070,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.44';
+const APP_V = 'V4.0.45';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -4636,6 +4639,8 @@ function nbaPlayersHTML(t, tn) {
   const trs = rows.map(r => { const a = r.a, pos = (a.position && a.position.abbreviation) || ''; return `<tr data-player="${esc(a.id)}" data-pl="nba" data-pn="${esc(a.displayName || '')}" data-pp="${esc(pos)}" data-pj="${esc(a.jersey || '')}" data-pt="${esc(tn)}"><td class="n"><span class="pn">${esc(shortNm(a.displayName || a.fullName))}</span><small>${esc(pos)}</small></td>${cols.map(x => `<td class="${man && x[0] === sk ? 'on' : ''}">${nv(String(r.vals[x[0]] == null ? '' : r.vals[x[0]]).replace(/,/g, ''))}</td>`).join('')}</tr>`; }).join('');
   return `<section class="blk"><div class="tw"><table class="nfx sep" style="width:max(100%, ${tcw(tw)}px)"><colgroup><col>${cols.map(x => `<col style="width:${tcw(x[2])}px">`).join('')}</colgroup><thead><tr><th class="n">${esc(short)}</th>${cols.map(x => `<th data-sort="${x[0]}" data-sg="${gk}" class="${man && x[0] === sk ? 'on' + (asc ? ' asc' : '') : ''}${!man && x[0] === sk ? ' dflt' : ''}">${esc(x[1])}</th>`).join('')}</tr></thead><tbody>${trs}</tbody></table></div></section>`;
 }
+/* test switch: team player stats as Off (today) / C (each category its own card with a team-colour bar) / F (category chips, one table at a time) */
+function tblMode() { let v = ''; try { v = localStorage.getItem('tblv') || ''; } catch (e) {} return v === 'C' || v === 'F' ? v : ''; }
 function teamStatsHTML(t) {
   if (!t.ps) return msg('Loading…');
   if (t.ps.loading) return msg('Loading player stats…');
@@ -4651,7 +4656,11 @@ function teamStatsHTML(t) {
     const gpOf = r => { if (!r || !gc) return null; let best = null; [...t.ps.cats.values()].forEach(cc => { const k = (cc.names || []).findIndex(n => /^gamesPlayed$/i.test(n)); if (k < 0) return; const m = cc.rows.find(x => x.a && r.a && String(x.a.id) === String(r.a.id)); if (m && (best == null || +m.vals[k] > +best)) best = m.vals[k]; }); return best; };
     catList = catList.flatMap(c => splitReturns(c, gpOf)).map(c => { if (!/^[KP]\. Return$/.test(c.name)) return c; const ai = c.labels.indexOf('ATT'); if (ai < 0) return c; return Object.assign({}, c, { rows: c.rows.filter(r => (parseFloat(String(r.vals[ai]).replace(/,/g, '')) || 0) > 0) }); }).filter(c => !/^[KP]\. Return$/.test(c.name) || c.rows.length); /* return tables: only players who returned something; no table with just a header */
   }
-  return catList.map(c => {
+  const TM = tblMode(), cnm = c => CAT_NAME[String(c.name).toLowerCase()] || c.name;
+  let chips = '';
+  if (TM === 'F' && catList.length > 1) { const cur = catList.find(c => cnm(c) === t.tcat) || catList[0]; t.tcat = cnm(cur);
+    chips = `<div class="tcch">${catList.map(c => `<button data-tcat="${esc(cnm(c))}" class="${c === cur ? 'on' : ''}">${esc(cnm(c))}</button>`).join('')}</div>`; catList = [cur]; }
+  return chips + catList.map(c => {
     const title = c.name;
     const cols = t.league === 'nhl' && isGoalieCat(c.labels) ? goalieCols(c.labels, GOALIE_ALL, c.names).map(x => x[0]) : c.labels.map((_, k) => k).filter(k => !(t.league === 'nhl' && nhlHide(c.labels, c.names, k)) && !(t.league === 'nfl' && /^(STF|KB$)/i.test(c.labels[k]))); const cw = k => t.league === 'nhl' ? (title === 'Goalies' && /^(GA|GAA|SA|SV|SV%|SO)$/.test(c.labels[k]) ? 52 : String(c.labels[k]).length > 3 ? 46 : 36) : 50; const fcw = t.league === 'nfl' ? 108 : 124;
     const gk = title + '|' + c.labels.join(',');
@@ -4666,7 +4675,7 @@ function teamStatsHTML(t) {
       const a = r.a, pos = (a.position && a.position.abbreviation) || '';
       return `<tr data-player="${esc(a.id)}" data-pl="${t.league}" data-pn="${esc(a.displayName || '')}" data-pp="${esc(pos)}" data-pj="${esc(a.jersey || '')}" data-pt="${esc(tn)}"><td class="n"><span class="pn" style="max-width:none">${esc(shortNm(a.displayName || a.fullName))}</span><small>${esc(pos)}</small></td>${cols.map(k => manual && k === sk ? cell(r.vals[k]).replace('<td class="', '<td class="on ') : `${cell(r.vals[k])}`).join('')}</tr>`;
     }).join('');
-    return `<section class="blk"><div class="tw"><table class="fx sep stk" style="width:max(100%, ${tcw(fcw + cols.reduce((a, k) => a + cw(k), 0))}px)"><colgroup><col style="width:${tcw(fcw)}px">${cols.map(k => `<col style="width:${tcw(cw(k))}px">`).join('')}</colgroup><thead><tr><th class="n">${esc(CAT_NAME[String(title).toLowerCase()] || title)}</th>${cols.map(k => `<th data-sort="${k}" data-sg="${esc(gk)}" class="${manual && k === sk ? 'on' + (asc ? ' asc' : '') : ''}${!manual && k === sk ? ' dflt' : ''}">${esc((t.league === 'nhl' ? nhlLab(c.labels, c.names, k) : dl(c.labels[k], t.league)))}</th>`).join('')}</tr></thead><tbody>${trs}</tbody></table></div></section>`;
+    return `<section class="blk${TM === 'C' ? ' tbc' : ''}">${TM === 'C' ? `<div class="tbh">${esc(cnm(c))}</div>` : ''}<div class="tw"><table class="fx sep stk" style="width:max(100%, ${tcw(fcw + cols.reduce((a, k) => a + cw(k), 0))}px)"><colgroup><col style="width:${tcw(fcw)}px">${cols.map(k => `<col style="width:${tcw(cw(k))}px">`).join('')}</colgroup><thead><tr><th class="n">${TM ? (TM === 'F' ? 'Player' : '') : esc(CAT_NAME[String(title).toLowerCase()] || title)}</th>${cols.map(k => `<th data-sort="${k}" data-sg="${esc(gk)}" class="${manual && k === sk ? 'on' + (asc ? ' asc' : '') : ''}${!manual && k === sk ? ' dflt' : ''}">${esc((t.league === 'nhl' ? nhlLab(c.labels, c.names, k) : dl(c.labels[k], t.league)))}</th>`).join('')}</tr></thead><tbody>${trs}</tbody></table></div></section>`;
   }).join('');
 }
 
@@ -5590,11 +5599,12 @@ function renderLeaders() {
     const o = document.createElement('div'); o.className = 'lpo';
     const m = document.createElement('div'); m.className = 'lpm';
     m.style.top = (r.bottom + 8) + 'px'; m.style.left = Math.min(r.left, window.innerWidth - 216) + 'px';
-    const fill = () => { m.innerHTML = `<div class="appv">${APP_V}</div><button data-cc>Clear cache</button><button data-tbxsw class="lyf on">${tbxOn() ? 'Top bar: Thin' : 'Top bar: Classic'}<span class="lpsw">⇄</span></button><button data-hbcsw class="on">${hColorOn() ? 'Top bar: Colorful' : 'Top bar: Black'}<span class="lpsw">⇄</span></button><button data-bmsw="${lyMenu() === '3' ? '2' : '3'}" class="on">${lyMenu() === '3' ? 'Menu: Bar' : 'Menu: Pill'}<span class="lpsw">⇄</span></button>${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`; }; fill();
+    const fill = () => { m.innerHTML = `<div class="appv">${APP_V}</div><button data-cc>Clear cache</button><button data-tbxsw class="lyf on">${tbxOn() ? 'Top bar: Thin' : 'Top bar: Classic'}<span class="lpsw">⇄</span></button><button data-hbcsw class="on">${hColorOn() ? 'Top bar: Colorful' : 'Top bar: Black'}<span class="lpsw">⇄</span></button><button data-tblsw class="on">Table: ${tblMode() || 'Off'}<span class="lpsw">⇄</span></button><button data-bmsw="${lyMenu() === '3' ? '2' : '3'}" class="on">${lyMenu() === '3' ? 'Menu: Bar' : 'Menu: Pill'}<span class="lpsw">⇄</span></button>${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`; }; fill();
     /* show how much the cache takes (IndexedDB + localStorage) */
     const sz = async () => { let b = 0; try { const e = navigator.storage && navigator.storage.estimate && await navigator.storage.estimate(); b = (e && e.usage) || 0; } catch (er) {} try { Object.keys(localStorage).forEach(k => { b += (k.length + String(localStorage.getItem(k) || '').length) * 2; }); } catch (er) {} const cb = m.querySelector('[data-cc]'); if (cb && b) cb.textContent = 'Clear cache · ' + (b > 1e6 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB'); }; sz();
     o.addEventListener('click', close);
     m.addEventListener('click', ev => {
+      if (ev.target.closest('[data-tblsw]')) { const nx = { '': 'C', C: 'F', F: '' }[tblMode()]; try { localStorage.setItem('tblv', nx); } catch (er) {} render(); fill(); sz(); return; } /* test: team player stats layout Off → C → F */
       if (ev.target.closest('[data-hbcsw]')) { const c = !hColorOn(); try { localStorage.setItem('hbc', c ? 'c' : 'b'); } catch (er) {} state.stripKey = null; render(); fill(); sz(); return; } /* the menu stays open: several switches in one go; a tap outside closes it */
       if (ev.target.closest('[data-tbxsw]')) { const on = !document.documentElement.classList.contains('tbx'); document.documentElement.classList.toggle('tbx', on); try { localStorage.setItem('tbx', on ? '1' : ''); } catch (er) {} state.stripKey = null; render(); fill(); sz(); return; } /* the menu stays open: several switches in one go; a tap outside closes it */
       { const hb = ev.target.closest('[data-hsw]'); if (hb) { try { localStorage.setItem('hstyle', hb.dataset.hsw); } catch (er) {} render(); fill(); sz(); return; } }
