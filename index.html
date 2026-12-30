@@ -477,7 +477,7 @@ body{min-height:100vh}
 .glsec{margin:10px 0 18px}
 .glsec + .glsec{margin-top:22px}
 .pnws{margin:4px 0 0}.pane > .pnws:first-child{margin-top:0} /* player Info: Recent news under Recent games, as far from it as two tables are */
-.pnwh{font-family:var(--wide);font-stretch:105%;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:#fff;padding:4px 0;margin:0 0 10px;border-bottom:1px solid #282829}
+.pnwh{padding-left:2px !important;font-family:var(--wide);font-stretch:105%;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:#fff;padding:4px 0;margin:0 0 10px;border-bottom:1px solid #282829}
 .gl2{border-collapse:collapse;table-layout:fixed}
 .gl2 th,.gl2 td{white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:center;padding:0 3px}
 .gl2 .gh1 th{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;padding:4px 3px 4px;border-bottom:1px solid #282829;color:#fff;height:auto}
@@ -815,7 +815,7 @@ td.n .slg{width:20px;height:20px;object-fit:contain;margin-left:6px}
 .sch .rs .mu{color:var(--mut)}
 .sch .rs .sf{display:inline-block;text-align:left;margin-left:3px}
 .sch .rs .live{color:var(--live);font-weight:600}
-.sch .rs .T{font-family:var(--num);font-size:19px;color:var(--mut);text-align:center}
+.sch .rs .T{font-family:var(--num);font-size:19px;color:var(--mut);font-weight:700;display:inline-block;width:18px;text-align:center !important;margin-right:4px}
 .sch .rg{display:inline-grid;grid-template-columns:96px 20px;align-items:center;vertical-align:middle}
 .sch .rg .W,.sch .rg .L{text-align:center !important}
 .sch th.n,.sch td.n{min-width:78px}
@@ -893,7 +893,7 @@ input[type=search]::-webkit-search-cancel-button{display:none;-webkit-appearance
 .lcat .lh2,.lgh{padding-left:4px}
 .tlt th.tgh{text-align:center !important;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#fff;padding:4px 0;border-bottom:1px solid #282829}
 .tlt .sst{border-left:1px solid #282829}
-.dlk{color:#fff;cursor:pointer;text-decoration:none}
+.dlk{color:#8ab4ff;cursor:pointer;text-decoration:none}
 .drw{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #1c1c1d;cursor:pointer}
 .drw:first-child{border-top:0}
 .drw.hl{background:rgba(255,255,255,.08);border-radius:12px;margin:0 -8px;padding:9px 8px}
@@ -1125,7 +1125,7 @@ td.n .slg{vertical-align:calc(var(--capc) - 10px);position:relative;top:1.5px}
 
 /* article: the close ball rides along in a sticky strip */
 .artbar{position:sticky;top:0;height:0;z-index:3;display:flex;justify-content:flex-end}
-.artbar .artx{flex:none;margin:0 -4px 0 0}
+.artbar .artx{flex:none;margin:-4px -4px 0 0}
 .artul{margin:8px 0 10px;padding-left:22px;font-family:var(--num);font-weight:500;font-size:17px;line-height:1.35;color:var(--mut)}
 .artul li{margin:6px 0}
 .artul li::marker{color:#636366}
@@ -1489,6 +1489,12 @@ header.lyc.hdA.hf1{background:linear-gradient(160deg,rgba(14,14,16,0) 0%,rgba(14
 .f2sys .ysel{margin:0}.f2syb{display:inline-flex;align-items:center;background:none;padding:4px 2px;color:#fff;font:inherit}.f2sys .ylist{left:50%;transform:translateX(-50%);min-width:100%}.f2syb .chev{font-size:11px;margin-left:7px}
 /* one section-title style everywhere: 11 px, 800, .5 px, capitals, white (as the tables' own titles) */
 .gl2 .gh1 th.gtt,.pnwh,.cmpc,.f2ch .lb,.f2sy b,.gloss h4,.ssh,.blk.tbc .tbh{font-family:var(--num) !important;font-stretch:normal !important;font-size:11px !important;font-weight:800 !important;letter-spacing:.5px !important;text-transform:uppercase;color:#fff}
+.f2sy b.f2st{font-size:13px !important}
+/* one weight for grey text app-wide: grey labels 600 (reading text of stories stays 500); game status beside a score (OT, SO, 2OT, Q3…) 700 – grey when final, red when live */
+.row .rec,.hero > .srs,.hero .t .rc,.lhd .rc,.play .ast,.cmpcs span,.brt b,.brt b small,.ssl,.drw .dnm small,.f1dn small,.f1st .ldr .ln small,.f2r .n small,.nA .t .rc{font-weight:600 !important}
+.sch .rs .sf,.sfx,.bpo{font-weight:700 !important}
+/* F1 season picker: the button is as wide as its list (hidden longest choice in the list's own size), title + arrow centred in it */
+.f2syb{display:inline-grid !important;justify-items:center;align-items:center}.f2syb .f2sl{display:inline-flex;align-items:center}.f2syb .f2sz{height:0;overflow:hidden;visibility:hidden;font-size:15px;font-weight:700;padding:0 14px;white-space:nowrap;line-height:0}
 /* their column-header row (NAME, GP, YDS…) is 34 px too, New table on or off */
 table.lbt>thead>tr:last-child,table.crt>thead>tr:last-child,table.nbx>thead>tr:last-child,table.gst>thead>tr:last-child,table.stk>thead>tr:last-child,table.nfx.sep:not(.stn):not(.f1t)>thead>tr:last-child,table.gl2>thead>tr:last-child{height:34px}table.lbt>thead>tr:last-child>th,table.crt>thead>tr:last-child>th,table.nbx>thead>tr:last-child>th,table.gst>thead>tr:last-child>th,table.stk>thead>tr:last-child>th,table.nfx.sep:not(.stn):not(.f1t)>thead>tr:last-child>th,table.gl2>thead>tr:last-child>th{padding-top:0 !important;padding-bottom:0 !important;height:34px;box-sizing:border-box}
 /* one row height for every player stats table (leaders, career, box score, team stats, gamelog): 34 px */
@@ -1639,7 +1645,7 @@ html.tbx header .hBt b{white-space:nowrap}
 html.tbx header .hics{flex:none}
 #calpop{position:fixed;inset:0;z-index:2000}
 #calpop .cpd{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .18s ease}
-#calpop .cps{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.06);border-radius:28px;padding:10px 18px 18px;color:#fff;font-family:var(--num);transform:translateY(105%);transition:transform .24s cubic-bezier(.2,.8,.2,1);max-height:80vh;overflow-y:auto;scrollbar-width:none}
+#calpop .cps{position:absolute;left:8px;right:8px;bottom:-40px;background:var(--card);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.06);border-radius:22px;padding:10px 18px calc(58px + env(safe-area-inset-bottom,0px));color:#fff;font-family:var(--num);transform:translateY(105%);transition:transform .24s cubic-bezier(.2,.8,.2,1);max-height:80vh;overflow-y:auto;scrollbar-width:none}
 #calpop.in .cpd{opacity:1}#calpop.in .cps{transform:none}
 #calpop .cpk{width:38px;height:5px;border-radius:3px;background:#48484a;margin:0 auto 14px}
 #calpop .cph{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;min-height:36px}
@@ -2082,7 +2088,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.55';
+const APP_V = 'V4.0.57';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -3057,6 +3063,14 @@ function recapCard(g) {
   const a = g.sum && g.sum.article; if (!a || !(a.headline || a.story || a.description)) return '';
   return `<section class="pv rcpw"><div class="rcp" data-artopen="1"><div class="rch">${esc(a.headline || '')}</div>${a.description ? `<div class="rcd">${esc(a.description)}</div>` : ''}<div class="rcm">Read more ›</div></div></section>`;
 }
+/* swipe down on a sheet (News, a story) closes it — like the calendar; only from the top of its list */
+function swipeDown(el, sc, onClose) { let y0 = null, x0 = 0, dir = '', dy = 0;
+  el.addEventListener('touchstart', e => { const s2 = sc(); if (e.touches.length !== 1 || e.target.closest('.ylist') || (s2 && s2.scrollTop > 0)) { y0 = null; return; } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dir = ''; dy = 0; }, { passive: true });
+  el.addEventListener('touchmove', e => { if (y0 == null) return; const t = e.touches[0], ddy = t.clientY - y0, ddx = t.clientX - x0; if (!dir) { if (Math.abs(ddx) < 8 && Math.abs(ddy) < 8) return; dir = Math.abs(ddx) > Math.abs(ddy) || ddy < 0 ? 'x' : 'y'; }
+    if (dir !== 'y') { y0 = null; return; } dy = Math.max(0, ddy); el.style.transition = 'none'; el.style.transform = `translateY(${dy}px)`; }, { passive: true });
+  const end = () => { if (y0 == null) return; y0 = null; if (dir !== 'y') return; if (dy > 80) { el.style.transition = 'transform .2s ease'; el.style.transform = `translateY(${innerHeight}px)`; setTimeout(onClose, 190); } else { el.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1)'; el.style.transform = ''; setTimeout(() => { el.style.transition = ''; }, 220); } };
+  el.addEventListener('touchend', end, { passive: true }); el.addEventListener('touchcancel', end, { passive: true }); }
+window.artClose = () => { const p = document.getElementById('artpop'); if (!p) return; p.remove(); document.body.style.overflow = ''; if (window._artSY) { window.scrollTo(0, window._artSY); window._artSY = 0; } };
 function openArticle() {
   const g = state.game, a = g && g.sum && g.sum.article; if (!a) return;
   const names = new Set(); ((g.sum.boxscore && g.sum.boxscore.players) || []).forEach(t => (t.statistics || []).forEach(st => (st.athletes || []).forEach(x => { if (x.athlete && x.athlete.displayName) names.add(x.athlete.displayName); })));
@@ -3080,7 +3094,7 @@ function showArt(a, names0, web) {
   if (!ov) { ov = document.createElement('div'); ov.id = 'artpop'; document.body.appendChild(ov); }
   ov.innerHTML = `<div class="artbox"><div class="artbar"><button class="artx" data-artclose="1" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><h2>${esc(a.headline || '')}</h2>${a.byline ? `<div class="artby">${esc(a.byline)}</div>` : ''}${paras.map(([tg, t], i) => tg === 'LI' ? `${i && paras[i - 1][0] === 'LI' ? '' : '<ul class="artul">'}<li>${hl(t)}</li>${paras[i + 1] && paras[i + 1][0] === 'LI' ? '' : '</ul>'}` : tg === 'H' ? `<h3>${hl(t)}</h3>` : `<p>${hl(t)}</p>`).join('')}${web ? `<p><a class="rcm" href="${esc(web)}" target="_blank" rel="noopener">Read on ESPN ›</a></p>` : ''}</div>`;
   { const bx = ov.querySelector('.artbox'), pn = $app.querySelector(':scope > main > .pane'), nc = document.querySelector('.nwcard.in'); if (nc) { const r = nc.getBoundingClientRect(); Object.assign(bx.style, { position: 'fixed', top: r.top + 'px', left: r.left + 'px', width: r.width + 'px', height: r.height + 'px', maxHeight: 'none', maxWidth: 'none', borderRadius: '22px', paddingBottom: '18px' }); } /* Top bar 2.0 news card: the story opens right over it */ else if (pn) { const r = pn.getBoundingClientRect(), sy = window.scrollY, top = r.top + sy, pb = r.bottom + sy, H = window.innerHeight, full = pb > H - 4; if (sy > 0) { window._artSY = sy; cancelAnimationFrame(_stA); window.scrollTo(0, 0); } /* at once, under the article (a slow scroll back showed through) */ Object.assign(bx.style, { position: 'fixed', top: top + 'px', left: r.left + 'px', width: r.width + 'px', height: (full ? H + 40 - top : Math.max(220, pb - top)) + 'px', maxHeight: 'none', maxWidth: 'none', borderRadius: full ? '22px 22px 0 0' : '22px', paddingBottom: full ? '58px' : '18px' }); } bx.scrollTop = keep; }
-  { const bx = ov.querySelector('.artbox'), bar = ov.querySelector('.artbar'); const f = () => bar.classList.toggle('sc', bx.scrollTop > 6); bx.addEventListener('scroll', f, { passive: true }); f(); }
+  { const bx = ov.querySelector('.artbox'), bar = ov.querySelector('.artbar'); const f = () => bar.classList.toggle('sc', bx.scrollTop > 6); bx.addEventListener('scroll', f, { passive: true }); f(); swipeDown(bx, () => bx, window.artClose); } /* swipe down: back to News / the page */
 }
 /* Fastest lap: tap FL → a bubble with the time above it; any other tap, a swipe or a scroll hides it */
 const flPopX = () => { const p = document.getElementById('flpop'); if (p) p.remove(); };
@@ -4446,7 +4460,7 @@ function scheduleHTML(t) {
       res = !hs && /\d/.test(clk) ? `<span class="rg rgw lvr${lgc}"><small class="sf">${esc(per)}</small>${tsc(clk)}<span class="ldot"></span></span>` : hs ? `<span class="rg rgw lvr${lgc}"><small class="sf">${esc(per)}</small><span class="sc2"><b>${esc(mine.score)}</b><i></i><b>${esc(opp.score)}</b></span><span class="ldot"></span></span>` : `<span class="live">${esc(e.short)}</span>`; }
     else {
       const tie = String(mine.score) !== '' && String(mine.score) === String(opp.score), w = mine.winner, sfx = e.short.replace(/^Final\/?/, '');
-      res = `<span class="rg rgw${t.league === 'nba' ? ' w3' : t.league === 'nhl' ? ' w1' : ''}"><small class="sf">${esc(sfx)}</small><span class="sc2"><b class="${w ? '' : 'mu'}">${esc(mine.score)}</b><i></i><b class="${w ? 'mu' : ''}">${esc(opp.score)}</b></span><span class="${tie ? 'T' : w ? 'W' : 'L'}">${tie ? 'T' : w ? 'W' : 'L'}</span></span>`;
+      res = `<span class="rg rgw${t.league === 'nba' ? ' w3' : t.league === 'nhl' ? ' w1' : ''}"><small class="sf">${esc(sfx)}</small><span class="sc2"><b class="${w || tie ? '' : 'mu'}">${esc(mine.score)}</b><i></i><b class="${w && !tie ? 'mu' : ''}">${esc(opp.score)}</b></span><span class="${tie ? 'T' : w ? 'W' : 'L'}">${tie ? 'T' : w ? 'W' : 'L'}</span></span>`;
     }
     return `<tr data-game="${esc(e.id)}" data-gl="${t.league}"><td class="n"><span class="pn sdt">${when}</span></td>
       <td class="opp"><small>${mine === e.home ? 'vs' : '@'}</small>${logoImg(opp.logo || teamLogoOf(t.league, opp))}<b class="${teamShortOf(t.league, opp).length > 11 ? 'lng' : ''}">${esc(teamShortOf(t.league, opp))}</b></td><td class="rs">${res}</td></tr>`;
@@ -6122,7 +6136,7 @@ function f12DrvPage(v, y, en, evs) { const a = en.athlete || {}, id = String(a.i
   const cMax = Math.max(field || 20, ...car.map(c => c.p || 0)), cLab = ys.map((yy, i) => ys.length <= 8 || i % Math.ceil(ys.length / 7) === 0 || i === ys.length - 1 ? "'" + String(yy).slice(2) : '');
   const head = `<div class="f2dh"><span class="ph" style="box-shadow:0 0 0 2px ${tc}"><img src="${esc(f1Hs(id))}" alt="" onerror="this.onerror=null;this.src=SIL"></span><div class="n"><b>${esc(a.displayName || a.name || '')}</b><small><i style="background:${tc}"></i>${esc(tn)}</small></div><div class="p"><b>${esc(String(pts))}</b><small>PTS · P${esc(String(rk))}</small></div></div>`;
   /* season picker: only the seasons this driver raced; picking one redraws the charts for that year */
-  const yl = [...ys].sort((p, q) => q - p), ypk = `<div class="f2sy f2sys"><i></i><div class="ysel"><button class="f2syb" data-f1yo="1"><b>SEASON ${esc(String(y))}</b><i class="chev ${v.yOpen ? 'up' : ''}"></i></button>${v.yOpen ? `<div class="ylist">${yl.map(x => `<button data-f1y="${x}" class="${x === +y ? 'on' : ''}">Season ${x}</button>`).join('')}</div>` : ''}</div><i></i></div>`;
+  const yl = [...ys].sort((p, q) => q - p), ypk = `<div class="f2sy f2sys"><i></i><div class="ysel"><button class="f2syb" data-f1yo="1"><span class="f2sl"><b class="f2st">SEASON ${esc(String(y))}</b><i class="chev ${v.yOpen ? 'up' : ''}"></i></span><span class="f2sz" aria-hidden="true">Season ${esc(String(yl[0] || y))}</span></button>${v.yOpen ? `<div class="ylist">${yl.map(x => `<button data-f1y="${x}" class="${x === +y ? 'on' : ''}">Season ${x}</button>`).join('')}</div>` : ''}</div><i></i></div>`;
   /* charts rise from a flat line when the driver opens or the season changes; a re-render during that time picks the animation up where it is */
   if (v._animY !== +y) { v._animY = +y; v._animT = Date.now(); } { const el = Date.now() - (v._animT || 0); window._f2el = el < 1300 ? el : null; }
   const charts = ypk + f12PosChart('RACE POSITION', race, evs.length, lab, tc, maxP) + f12PosChart('QUALIFYING POSITION', qual, evs.length, lab, tc, maxP) + (ys.length > 1 ? f12PosChart('CHAMPIONSHIP · BY SEASON', car, ys.length, cLab, tc, cMax) : '<div class="f2ch"><div class="lb">CHAMPIONSHIP · BY SEASON</div><div class="f2nod">No career history yet</div></div>');
@@ -6773,7 +6787,7 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
   window.nwcDraw = draw;
   const open = () => { const lg = lgNow(); if (!lg || lg === 'news') return; if (LG === lg) return close(); close(); LG = lg; N = 6;
     const c = document.createElement('div'); c.id = 'nwcard'; c.className = 'nwcard'; c.innerHTML = '<button class="artx nwcx" data-nwcx aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="nwcb"></div>';
-    document.body.appendChild(c); place(c); draw(lg); requestAnimationFrame(() => c.classList.add('in'));
+    document.body.appendChild(c); place(c); draw(lg); requestAnimationFrame(() => c.classList.add('in')); swipeDown(c, () => c.querySelector('.nwcb'), close);
     /* before More nothing scrolls — neither the card nor the page behind it; after More only the card's list does */
     c.addEventListener('touchmove', e => { const b = c.querySelector('.nwcb'); if (!c.classList.contains('nwsc') || !b || b.scrollHeight <= b.clientHeight + 1) e.preventDefault(); }, { passive: false });
     const o = state.newsC[lg]; if (!o || (!o.items && !o.loading) || (o.t && Date.now() - o.t > 5 * 60e3)) loadLgNews(lg); };
