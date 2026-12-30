@@ -475,6 +475,8 @@ body{min-height:100vh}
 #artpop[data-dp]{width:100%!important;height:100%!important}
 #artpop[data-dp] .artbox{margin-bottom:0}
 #artpop .artbox{scrollbar-width:none}
+#artpop[hidden],#nwcard[hidden]{display:none !important}
+#artpop a.alk{color:#8ab4ff;text-decoration:none;cursor:pointer}
 #artpop .artbox::-webkit-scrollbar{display:none}
 #artpop{position:fixed;top:0;left:0;width:0;height:0;overflow:visible;z-index:160;background:transparent;pointer-events:none;display:flex;align-items:flex-end;justify-content:center}
 .artbox{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:18px 18px calc(28px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#0e0e10;overflow-y:auto;max-height:88vh;max-width:620px;width:calc(100% - 20px);position:relative;box-shadow:0 18px 26px -10px rgba(0,0,0,.6),0 4px 6px -2px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.07);pointer-events:auto;overscroll-behavior:contain;touch-action:pan-y;font-family:var(--num)}
@@ -1504,7 +1506,7 @@ header.lyc.hdA.hf1{background:linear-gradient(160deg,rgba(14,14,16,0) 0%,rgba(14
 #calpop .cpld{display:flex;align-items:center;justify-content:center}#calpop .cpld > *{margin:0 !important}
 /* Liquid glass (hidden menu): the calendar, the season sheet and the hidden menu in the menu pill's glass — same tint, blur and edge light */
 html.lgl #calpop .cps,html.lgl #ypop .yps,html.lgl .lpm,html.lgl .nwcard{background:rgba(36,36,40,.2) !important;backdrop-filter:blur(10px) saturate(170%);-webkit-backdrop-filter:blur(10px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 .5px rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.6) !important}
-html.lgl #calpop .cpy .ybtn,html.lgl #ypop .ypg button:not(.on){background:rgba(255,255,255,.1) !important}
+html.lgl #calpop .cpy .ybtn,html.lgl #ypop .ypg button:not(.on),html.lgl #calpop .cpa button,html.lgl #calpop .cpt{background:rgba(255,255,255,.1) !important}html.lgl #calpop .cpa button,html.lgl #calpop .cpt{color:#fff} /* liquid: month arrows and Back to current in the same glass as the season button */
 /* the season list over the calendar: little glass — nearly solid, the weeks under it must not show through */
 html.lgl #calpop .cpy .ylist{background:rgba(40,40,43,.94) !important;backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1),0 12px 30px rgba(0,0,0,.6)}
 html.lgl #calpop .cpy .ylist button,html.lgl .lpm button{border-bottom-color:rgba(255,255,255,.08) !important}
@@ -1879,7 +1881,7 @@ document.getElementById('fhome').addEventListener('click', () => {
   const ind = document.createElement('div'); ind.id = 'ptr'; ind.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>'; document.body.appendChild(ind);
   let y0 = null, x0 = 0, dy = 0, act = false;
   const TH = 150, DZ = 30, SA = () => window.isSAm(); /* a deliberate pull: nothing shows for the first 30 px, refresh only past 150 px */
-  document.addEventListener('touchstart', e => { if (!SA() || window.scrollY > 0 || document.getElementById('wpov') || document.querySelector('#brpop:not([hidden])') || document.getElementById('artpop') || document.getElementById('calpop') || document.getElementById('nwcard') || document.querySelector('.ylist, .lpm, .sgpop') || ptrInScroll(e.target) || e.touches.length !== 1) { y0 = null; return; } /* an open list (season / year picker, hidden menu) or any box that scrolls by itself: dragging in it never refreshes the page */ y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; act = false; }, { passive: true });
+  document.addEventListener('touchstart', e => { if (!SA() || window.scrollY > 0 || document.getElementById('wpov') || document.querySelector('#brpop:not([hidden])') || document.querySelector('#artpop:not([hidden])') || document.getElementById('calpop') || document.querySelector('#nwcard:not([hidden])') || document.querySelector('.ylist, .lpm, .sgpop') || ptrInScroll(e.target) || e.touches.length !== 1) { y0 = null; return; } /* an open list (season / year picker, hidden menu) or any box that scrolls by itself: dragging in it never refreshes the page */ y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; act = false; }, { passive: true });
   document.addEventListener('touchmove', e => { if (y0 == null) return; const t = e.touches[0]; dy = t.clientY - y0; const dx = Math.abs(t.clientX - x0);
     if (!act && (dy < DZ || dx > dy)) { if (dx > 12 || dy < -4) y0 = null; return; }
     act = true; const d = Math.max(0, Math.min(dy, 200) - DZ); ind.style.opacity = Math.min(1, d / (TH - DZ)); ind.style.transform = `translate(-50%, ${Math.min(d * .55, 70)}px) rotate(${d * 2.2}deg)`; ind.classList.toggle('ready', dy >= TH); }, { passive: true });
@@ -2025,7 +2027,7 @@ function tabHTML(k) {
 }
 (() => {
   let S = null, raf = 0;
-  const pop = () => document.getElementById('wpov') || document.querySelector('#brpop:not([hidden])') || document.getElementById('calpop') || document.getElementById('nwcard') || document.getElementById('ypop');
+  const pop = () => document.getElementById('wpov') || document.querySelector('#brpop:not([hidden])') || document.getElementById('calpop') || document.querySelector('#nwcard:not([hidden])') || document.getElementById('ypop');
   const keyOf = b => b && (b.dataset.tab || b.dataset.ptab || b.dataset.ttab);
   const apply = () => { raf = 0; if (!S || !S.hz) return; const x = S.x;
     S.el.style.transform = `translate3d(${x}px,0,0)`; if (S.hp) S.hp.style.transform = `translate3d(${x}px,0,0)`; if (S.ap) S.ap.style.transform = `translate3d(${x}px,0,0)`; S.gh.forEach(g => g.style.transform = `translate3d(${x + g._off * S.P}px,0,0)`);
@@ -2114,7 +2116,7 @@ function tabHTML(k) {
 })();
 (() => { let x0 = 0, y0 = 0; document.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
   document.addEventListener('touchmove', e => { if (!document.documentElement.classList.contains('lock1') || e.touches.length !== 1) return; const dx = Math.abs(e.touches[0].clientX - x0), dy = Math.abs(e.touches[0].clientY - y0); if (dy > dx && !e.target.closest('#artpop, .ylist, .nwcard, #calpop')) e.preventDefault(); }, { passive: false });
-  window.addEventListener('scroll', () => { if (document.documentElement.classList.contains('lock1') && !window._stAnim && window.scrollY !== 0 && !document.getElementById('artpop')) window.scrollTo(0, 0); }, { passive: true }); })();
+  window.addEventListener('scroll', () => { if (document.documentElement.classList.contains('lock1') && !window._stAnim && window.scrollY !== 0 && !document.querySelector('#artpop:not([hidden])')) window.scrollTo(0, 0); }, { passive: true }); })();
 window.SIL = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="38" r="18" fill="#48484a"/><path d="M14 100c2-22 17-34 36-34s34 12 36 34z" fill="#48484a"/></svg>');
 /* player photos: ESPN's full headshot is ~1040×760 (often 200 kB+); every place shows it at most 104 px, so ask ESPN's resizer for 440×322 (one size: lists and the player page share the download). If the resizer fails, the original loads (error handler at the bottom). */
 const hsSmall = h => h; /* off: ESPN's resizer (combiner) answered slowly and shared the host with the logos → photos AND logos came late. Originals again, loaded at once (no lazy pop-in). */
@@ -2138,7 +2140,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.70';
+const APP_V = 'V4.0.72';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -3149,7 +3151,11 @@ function showArt(a, names0, web) {
   const lasts = [...names].map(n => n.split(' ').filter(w => !/^(Jr\.?|Sr\.?|II|III|IV)$/.test(w)).pop()).filter(l => l && l.length > 3);
   const list = [...new Set([...names, ...lasts])].filter(n => n.length > 3).sort((x, y) => y.length - x.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   const re = list.length ? new RegExp('\\b(' + list.join('|') + ')\\b', 'g') : null;
-  const hl = t => { const e = esc(t); return re ? e.replace(re, '<b class="hl">$1</b>') : e; };
+  const alg = (() => { const L = (a.categories || []).find(c => c && c.type === 'league'), ab = String((L && L.league && L.league.abbreviation) || (L && L.description) || '').toLowerCase(); return ['nfl', 'nba', 'nhl'].includes(ab) ? ab : ['nfl', 'nba', 'nhl'].includes(state.league) ? state.league : ['nfl', 'nba', 'nhl'].includes(state.newsLg) ? state.newsLg : ''; })();
+  const ath = new Map(); if (alg) (a.categories || []).forEach(c => { if (!c || c.type !== 'athlete') return; const id = String(c.athleteId || (c.athlete && c.athlete.id) || ''), n = String(c.description || (c.athlete && c.athlete.description) || '').trim(); if (id && n.length > 3 && !ath.has(n)) ath.set(n, id); });
+  const are = ath.size ? new RegExp('\\b(' + [...ath.keys()].sort((x, y) => y.length - x.length).map(n => esc(n).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\b', 'g') : null, an = new Map([...ath].map(([n, id]) => [esc(n), id]));
+  const lk = e => are ? e.replace(are, m => `<a class="alk" data-player="${an.get(m)}" data-pl="${alg}" data-pn="${m}">${m}</a>`) : e; /* players named in the story: blue, a tap opens his card (back returns to the story) */
+  const hl = t => { const e = esc(t); return lk(re ? e.replace(re, '<b class="hl">$1</b>') : e); };
   let paras = [];
   if (a.story) { const d = new DOMParser().parseFromString('<div>' + a.story + '</div>', 'text/html'); d.querySelectorAll('script,style,photo,video,alsosee,inline').forEach(x => x.remove());
     /* paragraphs, headings and list items (ESPN lists = rankings etc.); a short paragraph that is only an underlined/bold label counts as a heading */
@@ -3157,10 +3163,11 @@ function showArt(a, names0, web) {
     const kind = p => { if (p.tagName === 'LI') return 'LI'; if (/^H/.test(p.tagName)) return 'H'; const t = p.textContent.trim(), k = [...p.children]; return t.length < 40 && k.length === 1 && /^(U|B|STRONG)$/.test(k[0].tagName) && k[0].textContent.trim() === t ? 'H' : 'P'; };
     paras = (ps.length ? ps.map(p => [kind(p), p.textContent.trim()]) : d.body.textContent.split(/\n{2,}/).map(t => ['P', t.trim()])).filter(x => x[1]); }
   else if (a.description) paras = [['P', a.description]];
+  { const o0 = document.getElementById('artpop'); if (o0 && o0.hidden) o0.remove(); }
   let ov = document.getElementById('artpop'); if (!ov) window._artSY = 0; const keep = ov ? ov.querySelector('.artbox').scrollTop : 0;
   if (!ov) { ov = document.createElement('div'); ov.id = 'artpop'; document.body.appendChild(ov); }
   ov.innerHTML = `<div class="artbox"><div class="artbar"><button class="artx" data-artclose="1" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><h2>${esc(a.headline || '')}</h2>${a.byline ? `<div class="artby">${esc(a.byline)}</div>` : ''}${paras.map(([tg, t], i) => tg === 'LI' ? `${i && paras[i - 1][0] === 'LI' ? '' : '<ul class="artul">'}<li>${hl(t)}</li>${paras[i + 1] && paras[i + 1][0] === 'LI' ? '' : '</ul>'}` : tg === 'H' ? `<h3>${hl(t)}</h3>` : `<p>${hl(t)}</p>`).join('')}${web ? `<p><a class="rcm" href="${esc(web)}" target="_blank" rel="noopener">Read on ESPN ›</a></p>` : ''}</div>`;
-  { const bx = ov.querySelector('.artbox'), pn = $app.querySelector(':scope > main > .pane'), nc = document.querySelector('.nwcard.in'); if (nc) { const r = nc.getBoundingClientRect(); Object.assign(bx.style, { position: 'fixed', top: r.top + 'px', left: r.left + 'px', width: r.width + 'px', height: r.height + 'px', maxHeight: 'none', maxWidth: 'none', borderRadius: '22px', paddingBottom: '18px' }); } /* Top bar 2.0 news card: the story opens right over it */ else if (pn) { const r = pn.getBoundingClientRect(), sy = window.scrollY, top = r.top + sy, pb = r.bottom + sy, H = window.innerHeight, full = pb > H - 4; if (sy > 0) { window._artSY = sy; cancelAnimationFrame(_stA); window.scrollTo(0, 0); } /* at once, under the article (a slow scroll back showed through) */ Object.assign(bx.style, { position: 'fixed', top: top + 'px', left: r.left + 'px', width: r.width + 'px', height: (full ? H + 40 - top : Math.max(220, pb - top)) + 'px', maxHeight: 'none', maxWidth: 'none', borderRadius: full ? '22px 22px 0 0' : '22px', paddingBottom: full ? '58px' : '18px' }); } bx.scrollTop = keep; }
+  { const bx = ov.querySelector('.artbox'), pn = $app.querySelector(':scope > main > .pane'), nc = document.querySelector('.nwcard.in:not([hidden])'); if (nc) { const r = nc.getBoundingClientRect(); Object.assign(bx.style, { position: 'fixed', top: r.top + 'px', left: r.left + 'px', width: r.width + 'px', height: r.height + 'px', maxHeight: 'none', maxWidth: 'none', borderRadius: '22px', paddingBottom: '18px' }); } /* Top bar 2.0 news card: the story opens right over it */ else if (pn) { const r = pn.getBoundingClientRect(), sy = window.scrollY, top = r.top + sy, pb = r.bottom + sy, H = window.innerHeight, full = pb > H - 4; if (sy > 0) { window._artSY = sy; cancelAnimationFrame(_stA); window.scrollTo(0, 0); } /* at once, under the article (a slow scroll back showed through) */ Object.assign(bx.style, { position: 'fixed', top: top + 'px', left: r.left + 'px', width: r.width + 'px', height: (full ? H + 40 - top : Math.max(220, pb - top)) + 'px', maxHeight: 'none', maxWidth: 'none', borderRadius: full ? '22px 22px 0 0' : '22px', paddingBottom: full ? '58px' : '18px' }); } bx.scrollTop = keep; }
   { const bx = ov.querySelector('.artbox'), bar = ov.querySelector('.artbar'); const f = () => bar.classList.toggle('sc', bx.scrollTop > 6); bx.addEventListener('scroll', f, { passive: true }); f(); swipeDown(bx, () => bx, window.artClose); } /* swipe down: back to News / the page */
 }
 /* Fastest lap: tap FL → a bubble with the time above it; any other tap, a swipe or a scroll hides it */
@@ -3172,10 +3179,11 @@ document.addEventListener('click', ev => { const f = ev.target.closest('[data-fl
 document.addEventListener('click', ev => {
   { const nl = ev.target.closest('[data-nwl]'); if (nl) { if (nl.dataset.nwl !== state.newsLg) { state.newsLg = nl.dataset.nwl; render(); window.scrollTo(0, 0); } return; } }
   if (ev.target.closest('[data-artopen]')) { openArticle(); return; }
-  { const nwi = ev.target.closest('[data-news]'); if (nwi && !document.getElementById('artpop')) { openNews(nwi.dataset.nk, +nwi.dataset.news); return; } }
-  const p = document.getElementById('artpop'); if (p && (ev.target.closest('[data-artclose]') || !ev.target.closest('.artbox'))) { p.remove(); document.body.style.overflow = ''; if (window._artSY) { window.scrollTo(0, window._artSY); window._artSY = 0; } } /* back to where the page was before the story opened */
+  { const nwi = ev.target.closest('[data-news]'); if (nwi && !document.querySelector('#artpop:not([hidden])')) { openNews(nwi.dataset.nk, +nwi.dataset.news); return; } }
+  const p = document.querySelector('#artpop:not([hidden])'); if (p && (ev.target.closest('[data-artclose]') || !ev.target.closest('.artbox'))) { p.remove(); document.body.style.overflow = ''; if (window._artSY) { window.scrollTo(0, window._artSY); window._artSY = 0; } } /* back to where the page was before the story opened */
 });
-window.addEventListener('hashchange', () => { const p = document.getElementById('artpop'); if (p) { p.remove(); document.body.style.overflow = ''; } });
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#artpop a.alk[data-player]'); if (a) { e.preventDefault(); e.stopPropagation(); const p = a.closest('#artpop'); if (p) p._keep = 1; playerNav(Object.assign({}, a.dataset)); } }, true);
+window.addEventListener('hashchange', () => { const p = document.getElementById('artpop'); if (p && !p.hidden && !p._keep) { p.remove(); document.body.style.overflow = ''; } });
 function drivePopInner(g) {
   const e = g.ev, dr = g.sum && g.sum.drives; if (!e || !dr) return '';
   const cur = dr.current || (dr.previous || [])[(dr.previous || []).length - 1]; if (!cur) return '';
@@ -3186,7 +3194,7 @@ function drivePopInner(g) {
   return `<h2>${esc(fn ? fn + ' drive' : 'Drive')}</h2><div class="artby">${esc(cur.description || '')}</div>${pl.map(card).join('')}`;
 }
 function openDrivePop(g) {
-  if (!g || document.getElementById('artpop')) return;
+  if (!g || document.querySelector('#artpop:not([hidden])')) return;
   const ov = document.createElement('div'); ov.id = 'artpop'; ov.dataset.dp = '1'; document.body.appendChild(ov);
   ov.innerHTML = `<div class="artbox"><div class="artbar"><button class="artx" data-artclose="1" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="dpb">${drivePopInner(g)}</div></div>`;
   const bx = ov.querySelector('.artbox'), sg = document.querySelector('.pseg'), pn = document.querySelector('main > .pane') || document.querySelector('.pane'), pr = pn ? pn.getBoundingClientRect() : { left: 10, width: window.innerWidth - 20 };
@@ -5154,7 +5162,7 @@ function openBrPop(k) {
   document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add('in'));
   const bx = ov.querySelector('.bpbox'); swipeDown(bx, () => bx, brClose);
 }
-function ovlSync() { document.documentElement.classList.toggle('ovl', !!document.querySelector('#calpop, #nwcard, #artpop, #brpop:not([hidden]), #ypop')); } /* the 'overlay open' lock follows a hidden / shown series sheet too */
+function ovlSync() { document.documentElement.classList.toggle('ovl', !!document.querySelector('#calpop, #nwcard:not([hidden]), #artpop:not([hidden]), #brpop:not([hidden]), #ypop')); } /* the 'overlay open' lock follows a hidden / shown series sheet too */
 function brClose() { const p = document.getElementById('brpop'); if (!p || p._x) return; p._x = 1; p.classList.remove('in'); setTimeout(() => p.remove(), 220); }
 document.addEventListener('click', ev => {
   const pop = document.getElementById('brpop');
@@ -6479,7 +6487,7 @@ const snapVK = () => { try { return viewKey() + '|' + (state.lv ? lvKey(state.lv
 const snapBg = () => ({ h: document.documentElement.style.background, b: document.body.style.background, p: document.documentElement.style.getPropertyValue('--pbg'), t: (document.querySelector('meta[name="theme-color"]') || {}).content });
 const dropSnap = x => { const o = window._snap[x]; if (o) { if (o.pg && o.pg !== PGS.cur) o.pg.remove(); delete window._snap[x]; } };
 window.addEventListener('hashchange', () => { const h = location.hash, st = window._hstack, prev = window._curH; window._curH = h; window._restoreKey = null;
-  const ap = document.getElementById('artpop'); if (ap) ap.remove();
+  const ap = document.getElementById('artpop'); if (ap) { if (ap._keep) { ap._keep = 0; ap.hidden = true; ap._h = prev; } else if (ap.hidden) { if (h === ap._h) ap.hidden = false; } else ap.remove(); ovlSync(); } /* a story left by a player link waits hidden and comes back with its page (back) */
   if (window._repl) { window._repl = 0; window._noRestore = 0; dropSnap(prev); st[st.length - 1] = h; window._backH = null; window._backY = 0; return; }
   const bi = st.length > 1 ? st.lastIndexOf(h, st.length - 2) : -1; const noR = window._noRestore; window._noRestore = 0;
   window._fwd = window._fwd || []; if (bi >= 0) { if (bi === st.length - 2) window._fwd.unshift(prev); else window._fwd = []; } else if (window._fwd[0] === h) window._fwd.shift(); else window._fwd = []; /* pages you went back from: the forward arrow */ setTimeout(() => { try { fwdBtn(); } catch (er) {} }, 0);
@@ -6820,8 +6828,9 @@ document.addEventListener('error', e => { const im = e.target; if (im && im.tagN
   const draw = () => { const p = document.getElementById('calpop'); if (!p || !V) return; const td = state.league === 'f1' && (V.f1Load || (F1.listY && F1.listY !== (f1ShowY() || f1Year()))) ? null : V.items.find(b => b.classList.contains('tdy'));
     if (V.dated && LEAGUES[state.league] && state.league !== 'nfl') { const k = V.y * 12 + V.m; if (V._dk !== k) { V._dk = k; const ds = V.items.map(dOf).filter(d => d && d.getFullYear() * 12 + d.getMonth() === k); /* dots for the whole month shown (and its grey edges) */ hDots(state.league, ds); const iv = setInterval(() => { if (!document.getElementById('calpop') || V._dk !== k) return clearInterval(iv); const P2 = document.getElementById('calpop'); P2.querySelectorAll('.cpg [data-ci]').forEach(c => { const b = V.items[+c.dataset.ci]; if (b) c.classList.toggle('hg', b.classList.contains('hg')); }); }, 400); setTimeout(() => clearInterval(iv), 8000); } }
     const nh = state.league === 'nfl' ? (state.nflHome || state.nflw) : null;
-    if (nh) { p.querySelector('.cpb').innerHTML = body() + (nh.cur ? '<button class="cpt" data-nwh="1">This week</button>' : ''); calH(p); return; }
-    p.querySelector('.cpb').innerHTML = body() + (td ? `<button class="cpt" data-ci="${V.items.indexOf(td)}">${V.dated ? 'Today' : state.league === 'nfl' ? 'This week' : 'Next race'}</button>` : ''); calH(p); };
+    if (nh) { p.querySelector('.cpb').innerHTML = body() + (nh.cur ? '<button class="cpt" data-nwh="1">Back to current</button>' : ''); calH(p); return; }
+    const f1Old = state.league === 'f1' && !V.f1Load && F1.listY && F1.listY !== (f1ShowY() || f1Year()); /* an older F1 season: the button brings back the current season and its next race */
+    p.querySelector('.cpb').innerHTML = body() + (td ? `<button class="cpt" data-ci="${V.items.indexOf(td)}">Back to current</button>` : f1Old ? '<button class="cpt" data-cf1h="1">Back to current</button>' : ''); calH(p); };
   /* a season still loading keeps the grid's height (Loading in its middle): the calendar never shrinks, blinks or shows the page behind */
   const calH = p => { { const l = p.querySelector('.cpy .ylist'), yb = p.querySelector('.cpy .ybtn'), ct = p.querySelector('.cpt'); if (l && yb) { l.style.maxHeight = ''; const lr = l.getBoundingClientRect(), gap = lr.top - yb.getBoundingClientRect().bottom, end = ct ? ct.getBoundingClientRect().top : window.innerHeight - 20; l.style.maxHeight = Math.max(120, end - gap - lr.top) + 'px'; } } /* the season list ends as far above the bottom button as it starts below the year button */
     const g = p.querySelector('.cpg'); if (!g || !V) return; if (g.querySelector('.cpl') || g.classList.contains('cpld')) { if (V.gh) { g.style.minHeight = V.gh + 'px'; g.classList.add('cpld'); } } else V.gh = g.offsetHeight; };
@@ -6838,6 +6847,7 @@ document.addEventListener('error', e => { const im = e.target; if (im && im.tagN
         const nw = e.target.closest('[data-nw]'); if (nw) { const [t, w] = nw.dataset.nw.split('-').map(Number), y = V.nY, cal = V.nCal; close(); nflGo(y, cal, t, w); return; }
         if (e.target.closest('[data-nwh]')) { const h = state.nflHome || state.nflw; close(); nflGo(h.year, h.cal, h.cur.t, h.cur.w); return; } }
       if (state.league === 'f1') { if (e.target.closest('[data-cfy]')) { V.fOpen = !V.fOpen; return draw(); }
+        if (e.target.closest('[data-cf1h]')) { close(); F1.hOpen = false; F1.listY = null; F1.selId = null; F1.picked = 0; F1.scrolled = 0; state.stripKey = null; window.scrollTo(0, 0); render(); return; }
         const fv = e.target.closest('[data-cfyv]'); if (fv) { const y = +fv.dataset.cfyv, cur = f1ShowY() || f1Year(), ly = y === cur ? null : y; V.fOpen = false; if ((F1.listY || null) === ly) return draw();
           /* another season: the page switches to it and the calendar comes back with that season's races */
           /* the calendar stays up (dark, still), its grid shows Loading, and that season's races come into it — no closing and opening again */
@@ -6866,7 +6876,7 @@ document.addEventListener('error', e => { const im = e.target; if (im && im.tagN
   document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('[data-cal]'); if (!c) return; e.preventDefault(); e.stopPropagation(); if (Date.now() - (window._lpAt || 0) < 1500) return; /* the long press opened the hidden menu */ open(); }, true);
 })();
 /* while News / the calendar / an article is open nothing behind them scrolls: touches outside the overlay's own scroller are cancelled */
-(() => { let y0 = 0, x0 = 0; const OV = '#calpop, #nwcard, #artpop, #brpop:not([hidden]), #ypop'; { const h = document.documentElement, f = () => h.classList.toggle('ovl', !!document.querySelector(OV)); try { new MutationObserver(f).observe(document.body, { childList: true }); } catch (e) {} }
+(() => { let y0 = 0, x0 = 0; const OV = '#calpop, #nwcard:not([hidden]), #artpop:not([hidden]), #brpop:not([hidden]), #ypop'; { const h = document.documentElement, f = () => h.classList.toggle('ovl', !!document.querySelector(OV)); try { new MutationObserver(f).observe(document.body, { childList: true }); } catch (e) {} }
   const _o = 0, SC = '.ylist, .artbox, .nwcard.nwsc .nwcb, #brpop .bpbox, #ypop .yps';
   document.addEventListener('touchstart', e => { if (e.touches.length === 1) { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; } }, { passive: true, capture: true });
   document.addEventListener('touchmove', e => { if (e.touches.length !== 1 || !document.querySelector(OV)) return; const t = e.target, el = t && t.closest ? t : null, dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
@@ -6908,7 +6918,7 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
     const b = c.querySelector('.nwcb'), sc = b.scrollTop; b.innerHTML = `<div class="nwch">${esc(nm)} News</div><div class="nws">${list}</div>${more}`; place(c); b.scrollTop = sc; };
   window.nwcDraw = draw;
   const open = () => { const lg = lgNow(); if (!lg || lg === 'news') return; if (LG === lg) return close(); close(); LG = lg; N = news2() ? 8 : 6;
-    const c = document.createElement('div'); c.id = 'nwcard'; c.className = 'nwcard'; c.innerHTML = '<button class="artx nwcx" data-nwcx aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="nwcb"></div>';
+    const c = document.createElement('div'); c.id = 'nwcard'; c.className = 'nwcard'; c._h = location.hash; c.innerHTML = '<button class="artx nwcx" data-nwcx aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="nwcb"></div>';
     document.body.appendChild(c); place(c); draw(lg); requestAnimationFrame(() => c.classList.add('in')); swipeDown(c, () => c.querySelector('.nwcb'), close);
     { const b = c.querySelector('.nwcb'); b.addEventListener('scroll', () => { if (!news2() || LG !== lg) return; const o = state.newsC[lg]; if (!o || !o.items) return; if (b.scrollTop + b.clientHeight > b.scrollHeight - 400) { if (o.items.length > N) { N += 8; draw(lg); } if (o.items.length <= N + 8) loadLgNewsMore(lg); } }, { passive: true }); } /* News 2.0: endless list */
     /* before More nothing scrolls — neither the card nor the page behind it; after More only the card's list does */
@@ -6918,10 +6928,11 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
     if (e.target.closest('[data-nwc]')) { e.preventDefault(); e.stopPropagation(); open(); return; }
     if (e.target.closest('[data-nwcx]')) { e.preventDefault(); e.stopPropagation(); close(); return; }
     if (e.target.closest('[data-nwmore]')) { e.preventDefault(); e.stopPropagation(); N += 6; draw(LG); return; }
-    if (LG && e.target.closest('nav.lybar, [data-go2], [data-f1v], [data-search]')) close();
-    else if (LG && document.getElementById('nwcard') && !e.target.closest('#nwcard, #artpop, [data-nwc]')) { e.preventDefault(); e.stopPropagation(); close(); } /* a tap anywhere outside the card (the title, a game) only closes it */ }, true);
+    if (LG && e.target.closest('nav.lybar, [data-f1v], [data-home], #fhome, [data-league], [data-f1]')) { close(); const ap = document.getElementById('artpop'); if (ap && ap.hidden) ap.remove(); }
+    else if (LG && e.target.closest('[data-go2], [data-search]')) {} /* Table / Stats / Search: the card waits hidden and is back with this page */
+    else if (LG && document.querySelector('#nwcard:not([hidden])') && !e.target.closest('#nwcard, #artpop, [data-nwc]')) { e.preventDefault(); e.stopPropagation(); close(); } /* a tap anywhere outside the card (the title, a game) only closes it */ }, true);
   /* calendar button bottom right (sports with a day / week / race strip); the news card stays only on the home of the sport it was opened on */
-  const fab = () => { if (LG && (state.league === 'news' || topView() !== 'list' || lgNow() !== LG)) close(); const c = document.getElementById('nwcard'); if (c) place(c); }; /* the calendar is the Date button in the menu */
+  const fab = () => { if (LG && (state.league === 'news' || lgNow() !== LG)) close(); const c = document.getElementById('nwcard'); if (!c) return; const away = topView() !== 'list' || location.hash !== c._h; if (c.hidden !== away) { c.hidden = away; ovlSync(); } if (!away) place(c); }; /* away from its page the card waits hidden; back on it, it is there again (no flash on swipe back) */ /* the calendar is the Date button in the menu */
   let q = 0; APPMO.on(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; fab(); }); });
   addEventListener('resize', fab);
 })();
