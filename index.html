@@ -2029,7 +2029,7 @@ function tabHTML(k) {
   let S = null, raf = 0;
   const pop = () => document.getElementById('wpov') || document.querySelector('#brpop:not([hidden])') || document.getElementById('calpop') || document.querySelector('#nwcard:not([hidden])') || document.getElementById('ypop');
   const keyOf = b => b && (b.dataset.tab || b.dataset.ptab || b.dataset.ttab);
-  const apply = () => { raf = 0; if (!S || !S.hz) return; const x = S.x;
+  const apply = () => { raf = 0; if (!S || !S.hz) return; if (location.hash !== S.h0 || PGS.cur !== S.pg0) { try { cleanup(S); } catch (er) {} S = null; return; } const x = S.x;
     S.el.style.transform = `translate3d(${x}px,0,0)`; if (S.hp) S.hp.style.transform = `translate3d(${x}px,0,0)`; if (S.ap) S.ap.style.transform = `translate3d(${x}px,0,0)`; S.gh.forEach(g => g.style.transform = `translate3d(${x + g._off * S.P}px,0,0)`);
     /* the strip stays still while the finger drags (its scroll would move the day marker back and forth); it moves once the swipe lands (stripTo) */ }; /* the marker stays on the current item while dragging; it moves once the swipe lands (stripTo) — no flip-flop on a swipe that springs back */
   const stripTo = (st, to, ms) => { const s2 = st.strip; if (!s2) return; const k = st.cur + (to < 0 ? 1 : to > 0 ? -1 : 0);
@@ -2068,14 +2068,14 @@ function tabHTML(k) {
     if (bs.length < 2) { bs = [...$app.querySelectorAll('.lvseg button[data-lvtm], .lvseg button[data-f1m]')]; seg = true; }
     if (bs.length < 2) return; const cur = bs.findIndex(b => b.classList.contains('on')); if (cur < 0) return;
     const tw = t.closest('.tw'); S = Object.assign(base, { mode: 'tab', seg, el: pe, cls: seg ? pe.className : 'pane t', items: bs, cur, tw, st0: tw ? tw.scrollLeft : 0 }); }, { passive: true });
-  document.addEventListener('touchmove', e => { if (!S) return; const t = e.touches[0], dx = t.clientX - S.x0, dy = t.clientY - S.y0;
+  document.addEventListener('touchmove', e => { if (!S) return; if (location.hash !== S.h0 || PGS.cur !== S.pg0) { try { cleanup(S); } catch (er) {} S = null; return; } const t = e.touches[0], dx = t.clientX - S.x0, dy = t.clientY - S.y0;
     if (!S.hz) {
       /* only a clearly sideways drag swipes days/tabs; a vertical scroll (or one already moving the page) never does */
       if (Math.abs(dy) > 8 && Math.abs(dy) * 1.5 > Math.abs(dx)) { S = null; return; }
       if (Math.abs(window.scrollY - (S.sy0 == null ? window.scrollY : S.sy0)) > 2) { S = null; return; }
       if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(dy) * 2) return;
       if (S.tw && S.tw.scrollWidth > S.tw.clientWidth + 2) { const atL = S.st0 <= 1, atR = S.st0 >= S.tw.scrollWidth - S.tw.clientWidth - 1; if (!((dx > 0 && atL) || (dx < 0 && atR))) { S = null; return; } }
-      { const ap = document.querySelector('#artpop .artbox'); if (ap && S.mode === 'tab') S.ap = ap; }
+      { const ap = document.querySelector('#artpop:not([hidden]) .artbox'); if (ap && S.mode === 'tab') S.ap = ap; } /* only a story open on this page moves with it — never one waiting hidden for the page behind */
       S.hz = true; S.W = S.el.offsetWidth; S.P = S.W + (S.mode === 'tab' ? 18 : 0); if (S.el.parentNode.style.position !== 'relative') { S._pp = S.el.parentNode; S._ppv = S.el.parentNode.style.position; S.el.parentNode.style.position = 'relative'; }
       { const hp = $app.querySelector(':scope > .hpw'); if (hp) { S.hp = hp; S.hpGap = S.mode === 'tab' ? hp.getBoundingClientRect().top - S.el.getBoundingClientRect().bottom : null; S.hpTop = hp.offsetTop; } } S.el.style.willChange = 'transform'; S.x0 = t.clientX;
       [[S.cur - 1, -1], [S.cur + 1, 1]].forEach(([k, off]) => { if (k < 0 || k >= S.items.length) return;
@@ -2140,7 +2140,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.76';
+const APP_V = 'V4.0.77';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -6536,7 +6536,7 @@ const snapVK = () => { try { return viewKey() + '|' + (state.lv ? lvKey(state.lv
 const snapBg = () => ({ h: document.documentElement.style.background, b: document.body.style.background, p: document.documentElement.style.getPropertyValue('--pbg'), t: (document.querySelector('meta[name="theme-color"]') || {}).content });
 const dropSnap = x => { const o = window._snap[x]; if (o) { if (o.pg && o.pg !== PGS.cur) o.pg.remove(); delete window._snap[x]; } };
 window.addEventListener('hashchange', () => { const h = location.hash, st = window._hstack, prev = window._curH; window._curH = h; window._restoreKey = null;
-  const ap = document.getElementById('artpop'); if (ap) { const bk = window._repl ? false : st.length > 1 && st.lastIndexOf(h, st.length - 2) >= 0; if (ap.hidden) { if (h === ap._h) ap.hidden = false; else if (bk && st.lastIndexOf(ap._h) < 0) ap.remove(); } else if (!bk && !window._repl) { ap._keep = 0; ap.hidden = true; ap._h = prev; document.body.style.overflow = ''; } else ap.remove(); ovlSync(); } /* a story open when another page opens waits hidden and comes back with its page (back); going back from it closes it */ /* a story left by a player link waits hidden and comes back with its page (back) */
+  const ap = document.getElementById('artpop'); if (ap) { const bk = window._repl ? false : st.length > 1 && st.lastIndexOf(h, st.length - 2) >= 0; if (ap.hidden) { if (h === ap._h) { ap.hidden = false; const bx = ap.querySelector('.artbox'); if (bx) { bx.style.transition = ''; bx.style.transform = ''; } } else if (bk && st.lastIndexOf(ap._h) < 0) ap.remove(); } else if (!bk && !window._repl) { ap._keep = 0; ap.hidden = true; ap._h = prev; document.body.style.overflow = ''; } else ap.remove(); ovlSync(); } /* a story open when another page opens waits hidden and comes back with its page (back); going back from it closes it */ /* a story left by a player link waits hidden and comes back with its page (back) */
   if (window._repl) { window._repl = 0; window._noRestore = 0; dropSnap(prev); st[st.length - 1] = h; window._backH = null; window._backY = 0; return; }
   const bi = st.length > 1 ? st.lastIndexOf(h, st.length - 2) : -1; const noR = window._noRestore; window._noRestore = 0;
   window._fwd = window._fwd || []; if (bi >= 0) { if (bi === st.length - 2) window._fwd.unshift(prev); else window._fwd = []; } else if (window._fwd[0] === h) window._fwd.shift(); else window._fwd = []; /* pages you went back from: the forward arrow */ setTimeout(() => { try { fwdBtn(); } catch (er) {} }, 0);
@@ -6981,7 +6981,7 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
     else if (LG && e.target.closest('[data-go2], [data-search]')) {} /* Table / Stats / Search: the card waits hidden and is back with this page */
     else if (LG && document.querySelector('#nwcard:not([hidden])') && !e.target.closest('#nwcard, #artpop, [data-nwc]') && !ghostTap(e)) { e.preventDefault(); e.stopPropagation(); close(); } /* a tap anywhere outside the card (the title, a game) only closes it */ }, true);
   /* calendar button bottom right (sports with a day / week / race strip); the news card stays only on the home of the sport it was opened on */
-  const fab = () => { if (LG && (state.league === 'news' || lgNow() !== LG)) close(); const c = document.getElementById('nwcard'); if (!c) return; const away = topView() !== 'list' || location.hash !== c._h; if (c.hidden !== away) { c.hidden = away; ovlSync(); } if (!away) place(c); }; /* away from its page the card waits hidden; back on it, it is there again (no flash on swipe back) */ /* the calendar is the Date button in the menu */
+  const fab = () => { if (LG && (state.league === 'news' || lgNow() !== LG)) close(); const c = document.getElementById('nwcard'); if (!c) return; const away = topView() !== 'list' || location.hash !== c._h; if (c.hidden !== away) { c.hidden = away; if (!away) { c.style.transition = ''; c.style.transform = ''; } ovlSync(); } if (!away) place(c); }; /* away from its page the card waits hidden; back on it, it is there again (no flash on swipe back) */ /* the calendar is the Date button in the menu */
   let q = 0; APPMO.on(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; fab(); }); });
   addEventListener('resize', fab);
 })();
