@@ -1343,7 +1343,8 @@ main .hsec.fvh{margin:8px 6px 14px !important;text-align:left}
 
 .f2ch .dx{fill:#ff5a5f;font-size:11px;font-weight:700;font-family:-apple-system,system-ui,sans-serif}.f2ch .dx.ns{fill:#8e8e93}.f2ch .tip b span{margin-left:2px}
 .bb.zd{font-family:-apple-system,system-ui,sans-serif !important;font-size:13px;line-height:1;padding-top:1px}.f2ch:first-of-type{margin-top:34px}
-.f2ch svg{height:128px !important}.f2ch{padding:8px 12px 6px !important;margin-bottom:0 !important}.f2ch .lb{margin-bottom:2px !important}.f2ch .tip{z-index:3;bottom:auto;top:-24px !important}.f2dh .ph{width:48px !important;height:48px !important}.f2dh b{font-size:24px !important}.f2dh .p b{font-size:32px !important}
+.f2ch svg{height:128px !important}.f2ch{padding:8px 12px 6px !important;margin-bottom:0 !important}.f2ch .lb{margin-bottom:2px !important;position:relative;top:-1px}
+.f2ndm{position:absolute;left:30px;right:0;top:18px;bottom:22px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:var(--mut);pointer-events:none}.f2ndm span{background:var(--card);padding:2px 12px} /* same words and grey as No data elsewhere */.f2ch .tip{z-index:3;bottom:auto;top:-24px !important}.f2dh .ph{width:48px !important;height:48px !important}.f2dh b{font-size:24px !important}.f2dh .p b{font-size:32px !important}
 
 /* big card, compact: flag beside the name, tighter rows – same design, ~60 px shorter */
 .f1big .pht{display:flex;align-items:center;gap:12px}.f1big .pht .f1fl{width:36px !important;height:36px !important;flex:none}.f1big .pht b{margin-top:0 !important;min-width:0;overflow:hidden;overflow-x:clip;overflow-y:visible}
@@ -1374,7 +1375,7 @@ html.fbar .f2po .pht b{top:-3.5px}.f2po small{margin-top:8px !important;text-ove
 .f1big .bx.cq .bxh u{color:#fff}.f1big .bx.cq .bxh u .fd{background:#fff}
 .f1big .bxh u s{text-decoration:none;color:rgba(255,255,255,.4);margin:0 -1px}.f1big .bxh u em{font-style:normal;color:#fff}
 .f2ch{padding-left:0 !important;padding-right:0 !important}.f2ch .xl{font-size:11px}.f2r .f2pen{white-space:nowrap;margin-left:auto;text-align:right;color:var(--mut);font-family:var(--num);font-size:13px;line-height:1.25}.f2r .f2pen em{font-style:normal;color:var(--brand);font-weight:700}.f1big .g span.qp{font-size:11px;line-height:1.15;color:var(--mut);text-align:right}.f1big .g span.qp em{display:block;font-style:normal;color:var(--brand);font-weight:700}
-.f2sy{gap:10px;font-family:var(--num)}.f2sy i{flex:1;height:1px;background:rgba(255,255,255,.1)}.f2sy b{font-size:15px;font-weight:700;letter-spacing:2px;color:#fff}
+.f2sy{gap:10px;font-family:var(--num)}.f2sy > i{flex:1;height:1px;background:rgba(255,255,255,.1)} /* only the two lines beside the picker, not its arrow */.f2sy b{font-size:15px;font-weight:700;letter-spacing:2px;color:#fff}
 .pane .f2l{padding-left:0;padding-right:0}.pane .f2hm{padding-left:0;padding-right:0}
 .f2r .fm{gap:3px}.f2r .f{width:20px;height:19px;border-radius:5px;font-size:11px}
 .f2r .f.zd,.f2hm .c.zd{background:var(--brand) !important;color:#000 !important;font-family:-apple-system,system-ui,sans-serif !important;font-size:11px;line-height:1;padding:0}
@@ -1483,6 +1484,7 @@ header.lyc.hdA.hf1{background:linear-gradient(160deg,rgba(14,14,16,0) 0%,rgba(14
 .f1yb .chev{font-size:.5em;margin-left:.4em;vertical-align:.34em !important;display:inline-block}
 /* F1 driver: the season line is a year picker */
 .f2sys .ysel{margin:0}.f2syb{display:inline-flex;align-items:center;background:none;padding:4px 2px;color:#fff;font:inherit}.f2sys .ylist{left:50%;transform:translateX(-50%);min-width:100%}.f2syb .chev{font-size:11px;margin-left:7px}
+.ystk{display:inline-grid}.ystk > span{grid-area:1/1;text-align:left;white-space:nowrap}.ystk > .yg{visibility:hidden} /* the button is as wide as its longest choice, so the list (as wide as the button) shows every name whole */
 /* one switcher text size everywhere (= Switch 2.0); the red underline style stays */
 .dtabs button,.dtabs.sm button,.dtabs.five button{font-size:17px !important;letter-spacing:.3px !important}
 .dtabs.five{gap:12px !important}
@@ -2055,7 +2057,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.32';
+const APP_V = 'V4.0.34';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -6063,6 +6065,8 @@ function f12PosChart(title, P, n, labels, tc, maxP) { const W = Math.max(280, Ma
   const el = window._f2el, fy = Y(maxP), AN = (attr, from, to) => el == null ? '' : `<animate attributeName="${attr}" from="${from}" to="${to}" begin="${(-el / 1000).toFixed(3)}s" dur="1.3s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".3 .7 .25 1"/>`;
   const flat = P.map(q => `${X(q.i).toFixed(1)},${fy.toFixed(1)}`).join(' ');
   const mkA = el == null ? mk : P.map(q => { const cx = X(q.i).toFixed(1), cy = (q.p ? Y(q.p) : yb).toFixed(1); return q.p ? `<circle cx="${cx}" cy="${cy}" r="${q.p <= 3 ? 4 : PT && q.p <= 10 ? 3.2 : 2.6}" fill="${MC[q.p] || (PT && q.p <= 10 ? '#2e7d5b' : tc)}" stroke="#111113" stroke-width="1.5">${AN('cy', fy.toFixed(1), cy)}</circle>` : `<g><circle cx="${cx}" cy="${cy}" r="5.5" fill="#111113"/><text class="dx${q.ns ? ' ns' : ''}" x="${cx}" y="${(+cy + 4).toFixed(1)}" text-anchor="middle">✕</text>${el == null ? '' : `<animate attributeName="opacity" from="0" to="1" begin="${(-el / 1000).toFixed(3)}s" dur="1.3s" fill="freeze"/>`}</g>`; }).join('');
+  /* no result at all (older seasons have no qualifying): empty grid with No data over it, no row of crosses */
+  if (P.length && !P.some(q => q.p)) return `<div class="f2ch f2nd" style="--tc:${tc}"><div class="lb">${esc(title)}</div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><g class="gr">${grid}</g></svg><div class="f2ndm"><span>No data</span></div></div>`;
   return `<div class="f2ch" data-pts='${esc(JSON.stringify(data))}' style="--tc:${tc}"><div class="lb">${esc(title)}</div><div class="tip"></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><g class="gr">${grid}</g>${fut}<polyline points="${line}" fill="none" stroke="${tc}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".9">${AN('points', flat, line)}</polyline>${mkA}<g class="sc"><line y1="6" y2="${H - B}"/><circle r="7"/></g></svg></div>`; }
 function f12DrvPage(v, y, en, evs) { const a = en.athlete || {}, id = String(a.id), tn = f1DrvTeam(y, id), tc = f1TCol(tn);
   const pts = f1SV(en, 'championshipPts') ?? f1SV(en, 'points') ?? 0, rk = f1SV(en, 'rank') || '-';
@@ -6146,7 +6150,7 @@ function f1Out(r) { const t = r.status && r.status.type; if (!t || !t.name) retu
 function f1IsDnf(r, LL) { const o = f1Out(r); if (o != null) return !!o; const s = JSON.stringify(r.status || {}); if (/retir|accident|collision|disqual|\bdsq\b|did not|\bdns\b|\bdnf\b|withdr|mechanical|engine|gearbox|hydraul|brakes?\b|spun|damage|power unit|electrical|puncture/i.test(s) && !/"finished"|lap\(s\) behind|\+\d+ laps?/i.test(s)) return true; const l = r.st && r.st.lapsCompleted ? r.st.lapsCompleted.v : null; if (!r.status && l != null && LL && l < LL - 4) return true; return false; }
 /* race page */
 const F1SES = { FP1: 'Free Practice 1', FP2: 'Free Practice 2', FP3: 'Free Practice 3', SS: 'Sprint Qualifying', SR: 'Sprint Race', Qual: 'Qualifying', Race: 'Race' };
-function f1Groups(ev) { const has = ab => !!f1Comp(ev, ab), G = []; const fp = ['FP1', 'FP2', 'FP3'].filter(has); if (fp.length) G.push(['fp', 'Free Practice', fp]); if (has('SS')) G.push(['ss', 'Sprint Qualifying', ['SS']]); if (has('SR')) G.push(['sr', 'Sprint Race', ['SR']]); if (has('Qual')) G.push(['q', 'Qualifying', ['Qual']]); if (has('Race') && has('Qual')) G.push(['g', 'Starting Grid', ['Race']]); if (has('Race')) G.push(['r', 'Race', ['Race']]);
+function f1Groups(ev) { const has = ab => !!f1Comp(ev, ab), G = []; const fp = ['FP1', 'FP2', 'FP3'].filter(has); if (fp.length) G.push(['fp', 'Free Practice', fp]); if (has('SS')) G.push(['ss', 'Sprint Qualifying', ['SS']]); if (has('SR')) G.push(['sr', 'Sprint Race', ['SR']]); if (has('Qual')) G.push(['q', 'Qualifying', ['Qual']]); if (has('Race') && has('Qual')) G.push(['g', 'Starting Grid', ['Race']]); if (has('Race')) G.push(['r', 'Race Results', ['Race']]);
   const known = new Set(['FP1', 'FP2', 'FP3', 'SS', 'SR', 'Sprint', 'Qual', 'Race']), dt = g => { const c = f1Comp(ev, g[2][0]); return (c && c.date ? new Date(c.date).getTime() : 0) - (g[0] === 'g' ? 1 : 0); };
   (ev.competitions || []).forEach(c => { const ab = c.type && c.type.abbreviation; if (!ab || known.has(ab) || G.some(g => g[2].includes(ab))) return; const tx = String((c.type && (c.type.text || c.type.name)) || ab); G.push(['x' + ab, tx, [ab], /sprint/i.test(tx) && (!/qual|shoot/i.test(tx) || +ev._y === 2021) ? 'sprint' : /qual|shoot/i.test(tx) ? 'qT' : 'fp']); });
   if (G.some(g => g[0][0] === 'x')) G.sort((a, b) => dt(a) - dt(b)); return G; }
@@ -6163,7 +6167,7 @@ function f1RaceHTML(v) {
   const G = f1Groups(ev); if (!v.g || !G.find(g => g[0] === v.g)) { const d = f1DefGroup(ev, G, v); v.g = d ? d[0] : 'r'; v.gAuto = true; }
   const grp = G.find(g => g[0] === v.g) || G[0], ey = ev._y || f1Year();
   const I = f1Idx(), code = I && I.evc[String(ev.id)], gpl = code && I.gp[code]; let ylist = []; if (gpl) ylist = [...new Set(gpl.map(x => x.y))]; else for (let y = Math.max(f1CurY(), ey); y >= 2002; y--) ylist.push(y); if (!ylist.includes(ey)) ylist.unshift(ey); ylist.sort((a, b) => b - a);
-  const ysel = `<div class="ysel tys"><button class="ybtn" data-f1so="1">${esc(grp ? grp[1] : 'Session')}<i class="chev ${v.sOpen ? 'up' : ''}"></i></button>${v.sOpen ? `<div class="ylist">${G.map(g => `<button data-f1s="${g[0]}" class="${g[0] === v.g ? 'on' : ''}">${esc(g[1])}</button>`).join('')}</div>` : ''}</div>`;
+  const ysel = `<div class="ysel tys"><button class="ybtn" data-f1so="1"><span class="ystk">${G.map(g => `<span${g === grp ? '' : ' class="yg"'}>${esc(g[1])}</span>`).join('')}${grp ? '' : '<span>Session</span>'}</span><i class="chev ${v.sOpen ? 'up' : ''}"></i></button>${v.sOpen ? `<div class="ylist">${G.map(g => `<button data-f1s="${g[0]}" class="${g[0] === v.g ? 'on' : ''}">${esc(g[1])}</button>`).join('')}</div>` : ''}</div>`;
   const top = (f12RaceTop(ev));
   if (!grp) return { ysel, top, body: msg('No results availible') };
   let sub = '', ab = grp[2][0];
@@ -6174,7 +6178,7 @@ function f1RaceHTML(v) {
   const cd = c && c.date ? new Date(c.date) : null, when = cd && !isNaN(cd) ? `${DAYS[cd.getDay()]} ${cd.getDate()}.${cd.getMonth() + 1}. - ${String(cd.getHours()).padStart(2, '0')}:${String(cd.getMinutes()).padStart(2, '0')}` : '';
   const lvh = f1CompLive(c) ? (f1Chq(c) ? `<span class="f1when f1lvh"><i class="f1ld chq"></i>${f1Lap(c) ? f1LapT(ev, c) + ' · ' : ''}Chequered flag</span>` : `<span class="f1when f1lvh"><i class="f1ld"></i>${f1FlagT(c._flag) ? `<span class="flg" style="color:${f1FlagC(c._flag)}">${esc(f1FlagT(c._flag))}</span>${f1Lap(c) ? ' · ' + f1LapT(ev, c) : ''}` : f1Lap(c) ? f1LapT(ev, c) : c._flag === undefined ? '' : 'Live'}</span>`) : '';
   const whenT = grp[0] === 'g' ? '' : c && (f1Done(c) || f1Past(c)) ? 'Finished' : when;
-  let body = `<div class="sec f1sh">${esc(grp[0] === 'fp' ? (F1SES[ab] || ab) : grp[1])}${lvh || (whenT ? `<span class="f1when">${esc(whenT)}</span>` : '')}</div>` + sub;
+  let body = `<div class="sec f1sh">${esc(grp[0] === 'fp' ? (F1SES[ab] || ab) : grp[0] === 'r' ? 'Race' : grp[1])}${lvh || (whenT ? `<span class="f1when">${esc(whenT)}</span>` : '')}</div>` + sub;
   if (!c) return { ysel, top, body: body + msg('No results availible') };
   const need0 = (cc, st) => { const k = cc.id + (st ? 's' : ''); F1.rdv = F1.rdv || {}; F1.rdp = F1.rdp || {}; if (F1.rdv[k] || F1.rdp[k]) return F1.rdv[k] || null; F1.rdp[k] = 1; f1Detail(ev.id, cc, st).then(rows => { F1.rdv[k] = rows; if (state.lv === v) render(); }).catch(() => { F1.rdp[k] = 0; F1.rdv[k] = []; if (state.lv === v) render(); }); return null; };
   if (grp[0] === 'g') { /* official grid (startOrder, incl. grid penalties); falls back to the qualifying order */
