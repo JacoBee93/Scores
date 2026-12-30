@@ -253,7 +253,7 @@ td.n{text-align:left;padding-left:0;position:sticky;left:0;background:var(--card
 td.n small{color:var(--mut);font-family:var(--num);font-size:11px;font-weight:600;margin-left:4px}
 .neg{display:inline-block;width:.45em;margin-left:-.45em;text-align:right}
 tr[data-player]{cursor:pointer}
-tr[data-player]:active td,tr[data-topen]:active td{background:#1a1a1d}
+
 .res{text-align:left;white-space:nowrap;padding:4.8px 10px 4.8px 4px}
 .wl{display:inline-block;width:21px;font-weight:700}
 .scr{display:inline-block;min-width:34px;font-variant-numeric:normal}
@@ -490,7 +490,7 @@ body{min-height:100vh}
 .gl2 td.on{background:rgba(38,49,74,.85) !important}
 .gl2 tbody tr{cursor:pointer}
 .gl2 tbody tr:nth-child(even) td{background:#17171a}
-.gl2 tbody tr:active td{background:#222228}
+
 .gl2 tbody td{font-size:15px;padding-top:7.5px;padding-bottom:7.5px;line-height:20px;border:0}
 .gl2 td.gd,.gl2 td.go,.gl2 td.gr{text-align:left}
 .gl2 td.gd{font-size:15px}
@@ -1709,6 +1709,7 @@ html.blkc .stkw.v-player .dtabs button,html.blkc .stkw.v-team .dtabs button{padd
 .nfx .tot2l .tot2{display:inline;line-height:20px;letter-spacing:0}
 .nfx tr.ctot .tot2l .chev{margin-left:0}
 .nfx tr.ctot.open .tot2{color:var(--brand) !important;text-decoration:underline}
+.nfx .tot2l .chev{width:auto !important;height:auto !important;border:0 !important;transform:none !important;transition:none;font-family:-apple-system,system-ui,sans-serif;font-style:normal;font-size:11px;line-height:20px;display:inline;margin:0 !important;color:var(--mut)}.nfx .tot2l .chev::before{content:'▼'}.nfx .tot2l .chev.up::before{content:'▲'} /* the same ▼ / ▲ as the dropdowns */
 .nfx tr.csub td{color:var(--mut)}
 .hsec.fvh{font-family:var(--wide);font-stretch:112%;font-weight:800;font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);margin:8px 6px 14px;text-align:left;line-height:1.2}
 
@@ -1883,8 +1884,9 @@ const twHdS = x => { const h = x.querySelector('thead'); return h ? h.textConten
 /* a header tap (sort) keeps the table's sideways place even when the sorted list brings other players (leaders top 100) */
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.tw thead th')) window._twSortT = Date.now(); }, true);
 const twHd = x => { const t = x.querySelector('table'), h = t && t.tHead; return h ? [...h.rows[h.rows.length - 1].cells] : []; };
-function twCol(x) { const C = twHd(x), n = C.find(c => c.classList.contains('n')); if (!n) return -1; const L = x.getBoundingClientRect().left + n.offsetWidth - 1; return C.findIndex(c => !c.classList.contains('n') && c.getBoundingClientRect().left >= L); }
-function twColAt(x, i, px) { const C = twHd(x), n = C.find(c => c.classList.contains('n')); if (i < 0 || !n || !C[i]) return px; return C[i].offsetLeft - n.offsetWidth; }
+const twNEdge = (x, n) => x.getBoundingClientRect().left + x.clientLeft + n.offsetWidth; /* where the sticky name column ends on screen */
+function twCol(x) { const C = twHd(x), n = C.find(c => c.classList.contains('n')); if (!n) return -1; const L = twNEdge(x, n); let bi = -1, bd = 1e9; C.forEach((c, i) => { if (c.classList.contains('n')) return; const d = Math.abs(c.getBoundingClientRect().left - L); if (d < bd) { bd = d; bi = i; } }); return bi; } /* the column whose left edge is nearest the name column's edge (a column 1–2 px under it counted as hidden before, and the table came back one column further) */
+function twColAt(x, i, px) { const C = twHd(x), n = C.find(c => c.classList.contains('n')); if (i < 0 || !n || !C[i]) return px; return Math.max(0, x.scrollLeft + C[i].getBoundingClientRect().left - twNEdge(x, n)); } /* measured on screen, the same way as twCol */
 /* forward arrow next to Back: only after going back (game → player → back shows it; it leads to that player again) */
 const FWD_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
 function fwdBtn() { const b = $app.querySelector('header .tabs > .back'); if (!b) return; const has = (window._fwd || []).length > 0, f = b.parentNode.querySelector(':scope > .fwd');
@@ -2059,7 +2061,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.38';
+const APP_V = 'V4.0.41';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -4257,7 +4259,7 @@ function careerHTML(p, cats) {
         const blk = rows.slice(q, z + 1), r = blk.find(isTot), sub = blk.filter(x => !isTot(x)); q = z;
         if (!r || !sub.length) { blk.forEach(x => out.push(RT(x, '', '', null))); continue; }
         const key = mode + r.n, open = !!(p.cexp && p.cexp[key]);
-        const lg2 = `<span class="tot2l"><small class="tot2">TOT</small></span>`; /* centred where the team logos sit in the other rows */
+        const lg2 = `<span class="tot2l"><i class="chev${open ? ' up' : ''}"></i></span>`; /* a season with several teams: the app's ▼ / ▲ where the team logos sit in the other rows */
         out.push(RT(r, 'ctot' + (open ? ' open' : ''), `data-cexp="${esc(key)}"`, lg2)); sub.forEach(x => out.push(RT(x, 'csub' + (open ? '' : ' hid'), '', null))); }
       return out.join(''); })()}${tot ? `<tr class="tot"><td class="n">Career</td>${tot.map(v => `<td>${nv(clean(v))}</td>`).join('')}</tr>` : ''}</tbody></table></div></section>`;
   }).join('');
