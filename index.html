@@ -2138,7 +2138,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.94';
+const APP_V = 'V4.0.95';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -5282,7 +5282,7 @@ function openBrPop(k) {
   const row = (gm) => { const done = gm.state === 'post', ot = /OT|SO/.test(gm.short || '') ? (gm.short || '').replace(/^Final\/?/, '') : '';
     const ln = t => `<div class="bpt ${done && t.winner ? 'w' : ''}">${logoImg(t.logo || teamLogoOf(lg, t))}<span>${esc(((state.teamList[lg] || []).find(z => String(z.id) === String(t.id)) || {}).name || t.name || t.abbr)}</span><b>${esc(done || gm.state === 'in' ? t.score : '')}</b></div>`;
     return `<div class="bpr" data-bpg="${esc(gm.id)}"><div class="bpd">${esc(fmtShort(gm.date))}</div><div class="bpm">${ln(gm.away)}${ln(gm.home)}</div><div class="bpo">${esc(gm.state === 'in' ? 'Live' : gm.state === 'pre' ? fmtTime(gm.date) : ot)}</div></div>`; };
-  const tlF = t => Object.assign({}, t, (state.teamList[lg] || []).find(z => String(z.id) === String(t && t.id)) || {}), SC = m.a && m.b ? hGC({ league: lg, away: tlF(m.a), home: tlF(m.b) }) : null, COL = SC ? { [m.a.id]: SC[0], [m.b.id]: SC[1] } : {}; /* each team keeps the colour of the series card in every game, home or away */
+  const tlF = t => Object.assign({}, (state.teamList[lg] || []).find(z => String(z.id) === String(t && t.id)) || {}, Object.fromEntries(Object.entries(t || {}).filter(([k, v]) => v != null && v !== ''))), SC = m.a && m.b ? hGC({ league: lg, away: tlF(m.a), home: tlF(m.b) }) : null, COL = SC ? { [m.a.id]: SC[0], [m.b.id]: SC[1] } : {}; /* each team keeps the colour of the series card in every game, home or away */
   const n2 = hN2(), card = gm => `<div class="bpg" data-bpg="${esc(gm.id)}">${HCARD.NA(Object.assign({}, gm, { league: lg })).replace(/--ca:[^;"]*;--ch:[^;"]*/, x => COL[gm.away.id] && COL[gm.home.id] ? '--ca:' + COL[gm.away.id] + ';--ch:' + COL[gm.home.id] : x).replace(/ data-game="[^"]*"/, '').replace(/ data-gl="[^"]*"/, '').replace(' data-pre', '').replace('<span class="st">&nbsp;</span>', `<span class="st">${esc(fmtShort(gm.date))}</span>`)}</div>`; /* every game says its day above the score */
   const ab2 = t => (((state.teamList[lg] || []).find(z => String(z.id) === String(t.id)) || {}).abbr) || t.abbr || '', ttl = m.a && m.b ? ab2(m.a) + ' ' + (m.a.sw != null ? m.a.sw : 0) + '-' + (m.b.sw != null ? m.b.sw : 0) + ' ' + ab2(m.b) : 'Series'; /* the series score, no 'advances' */
   const ov = document.createElement('div'); ov.id = 'brpop';
@@ -5525,7 +5525,8 @@ const CH_LAB = { nfl: 'SB Winners', nba: 'Champions', nhl: 'Cup Winners' };
 /* the finals from ESPN's season lists (their date-range scoreboards are refused): the season's postseason events, newest first — the last games with the same two teams are the
    final (NBA / NHL series) or the Super Bowl; each event says who won. Kept 30 days; scores (NFL) and the series' games are read from that day's scoreboard. */
 const ymdET = d => { const t = new Date(new Date(d).getTime() - 5 * 36e5); return t.getUTCFullYear() + String(t.getUTCMonth() + 1).padStart(2, '0') + String(t.getUTCDate()).padStart(2, '0'); };
-async function loadChamps(lg) { const S = state.chC || (state.chC = {}); if (S[lg]) return; const ck = 'chmp2_' + lg, keep = lsGet(ck, 30 * 864e5) || {}, o = S[lg] = { y: {}, left: 1, from: null }, C = atCore(lg), cur = seasonYear(lg);
+const tmOf = (ev, id) => { const t = ev && [ev.home, ev.away].find(x => x && String(x.id) === String(id)); return t ? { id: String(t.id), abbr: t.abbr, color: t.color, alt: t.alt, logo: t.logo } : null; };
+async function loadChamps(lg) { const S = state.chC || (state.chC = {}); if (S[lg]) return; const ck = 'chmp3_' + lg, keep = lsGet(ck, 30 * 864e5) || {}, o = S[lg] = { y: {}, left: 1, from: null }, C = atCore(lg), cur = seasonYear(lg);
   await ensureTeams(lg).catch(() => {}); const known = id => (state.teamList[lg] || []).some(t => String(t.id) === String(id)); /* Pro Bowl / All-Star sides are no teams */
   const ev1 = async id => { try { const e = await getJson(C + '/events/' + id + '?lang=en&region=us'); const c = (e.competitions || [])[0] || {}, cs = (c.competitors || []).map(x => ({ id: String(x.id), ha: x.homeAway, w: !!x.winner }));
     if (cs.length !== 2 || !cs.every(x => known(x.id))) return null; return { id: String(e.id), date: e.date, t: Date.parse(e.date), cs }; } catch (er) { return null; } };
@@ -5537,9 +5538,10 @@ async function loadChamps(lg) { const S = state.chC || (state.chC = {}); if (S[l
       const yr = new Date(last.t).getUTCFullYear(); if (lg === 'nfl' ? yr !== y + 1 && yr !== y : yr !== y) return null; /* ESPN answers an old season it doesn't have with another one's games */
       const pr = last.cs.map(x => x.id).sort().join('-'), G = E.filter(e => e.cs.map(x => x.id).sort().join('-') === pr);
       if (lg === 'nfl') { const w = last.cs.find(x => x.w); if (!w) return null; let ev = null; try { const j = await getJson(API + LEAGUES[lg].path + '/scoreboard?dates=' + ymdET(last.date)); ev = (j.events || []).map(normEvent).find(x => String(x.id) === last.id) || null; } catch (er) {}
-        return { game: 1, g: { id: last.id, date: last.date }, w: w.id, l: last.cs.find(x => !x.w).id, sc: ev ? [ev.home, ev.away] : null }; }
+        const lid = last.cs.find(x => !x.w).id; return { game: 1, g: { id: last.id, date: last.date }, w: w.id, l: lid, sc: ev ? [ev.home, ev.away] : null, tw: tmOf(ev, w.id), tl: tmOf(ev, lid) }; }
       const T = last.cs.map(x => x.id), wins = T.map(id => G.filter(g => g.cs.some(x => x.id === id && x.w)).length), wi = wins[0] >= 4 ? 0 : wins[1] >= 4 ? 1 : -1;
-      if (wi >= 0) return { G: G.map(g => ({ id: g.id, date: g.date })), w: T[wi], l: T[1 - wi], sw: [wins[wi], wins[1 - wi]] };
+      if (wi >= 0) { let ev = null; try { const j = await getJson(API + LEAGUES[lg].path + '/scoreboard?dates=' + ymdET(last.date)); ev = (j.events || []).map(normEvent).find(x => String(x.id) === last.id) || null; } catch (er) {}
+        return { G: G.map(g => ({ id: g.id, date: g.date })), w: T[wi], l: T[1 - wi], sw: [wins[wi], wins[1 - wi]], tw: tmOf(ev, T[wi]), tl: tmOf(ev, T[1 - wi]) }; } /* the teams as they were then (NJ Nets, not today's Brooklyn): name, logo and colours — the same as the game page */
       if (y >= cur && !last.cs.some(x => x.w)) return null; pool = byNum.filter(id => !got.has(id)).slice(0, 10); } /* games of the final not among the first ones read: read more */
     return null; };
   /* newest first, back to where ESPN's archive ends (three seasons in a row without a final) */
@@ -5558,7 +5560,7 @@ function champsHTML(v) { const lg = v.league, o = (state.chC || {})[lg]; if (!o 
     const tm = (ab, t, side, win) => { const n = `<div><b class="${win ? '' : 'lose'}">${esc(ab)}</b><span class="rc">${win ? 'Champion' : '&nbsp;'}</span></div>`, lo = t ? logoImg(t.logo || teamLogoOf(lg, t)) : '<span class="ph"></span>'; return `<div class="t${side ? ' h' : ''}">${side ? n + lo : lo + n}</div>`; };
     const top = lg === 'nfl' ? 'Super Bowl ' + roman(y - 1965) : (y - 1) + '-' + String(y).slice(2);
     return `<div class="nA brn chn old" style="--ca:${GC[0]};--ch:${GC[1]}"><div class="wm">${lg === 'nfl' ? y + 1 : y}</div><div class="mt">${tm(aA, tA, 0, 1)}<div class="c"><span class="st">${esc(top)}</span><div class="sc"><span>${esc(va)}</span><i>–</i><span class="lose">${esc(vb)}</span></div><span class="st">&nbsp;</span></div>${tm(aB, tB, 1, 0)}</div></div>`; };
-  const cards = Object.keys(o.y).map(Number).sort((a, b) => b - a).map(y => { const r = o.y[y]; if (!r) return ''; if (r.old) return oldCard(y, r); const cA = tl(r.w), cB = tl(r.l), GC = hGC({ league: lg, away: cA, home: cB });
+  const cards = Object.keys(o.y).map(Number).sort((a, b) => b - a).map(y => { const r = o.y[y]; if (!r) return ''; if (r.old) return oldCard(y, r); const cA = Object.assign({}, tl(r.w), r.tw || {}), cB = Object.assign({}, tl(r.l), r.tl || {}), GC = hGC({ league: lg, away: cA, home: cB });
     let va, vb, click, bot; if (r.game) { const sc = id => { const t = r.sc && r.sc.find(x => String(x.id) === String(id)); return t ? t.score : ''; }; va = sc(r.w); vb = sc(r.l); click = `data-game="${esc(r.g.id)}" data-gl="${lg}"`; bot = fmtShort(r.g.date); }
     else { va = r.sw[0]; vb = r.sw[1]; click = `data-chs="${lg}|${y}"`; bot = ''; }
     const tm = (c, side, win) => { const n = `<div><b class="${win ? '' : 'lose'}">${esc(c.abbr || '')}</b><span class="rc">${win ? 'Champion' : '&nbsp;'}</span></div>`, lo = logoImg(c.logo || teamLogoOf(lg, c)); return `<div class="t${side ? ' h' : ''}">${side ? n + lo : lo + n}</div>`; };
@@ -5571,7 +5573,7 @@ document.addEventListener('click', async ev => { const b = ev.target.closest && 
   await Promise.all(days.map(async d => { try { const j = await getJson(API + LEAGUES[lg].path + '/scoreboard?dates=' + d); (j.events || []).forEach(e => { if (want.has(String(e.id))) out.push(normEvent(e)); }); } catch (er) {} }));
   b._busy = 0; b.style.opacity = ''; if (!out.length) return; out.sort((a, c) => new Date(a.date) - new Date(c.date));
   const tl = id => (state.teamList[lg] || []).find(z => String(z.id) === String(id)) || {};
-  window._brI = [{ a: { id: r.w, abbr: tl(r.w).abbr, sw: r.sw[0] }, b: { id: r.l, abbr: tl(r.l).abbr, sw: r.sw[1] }, games: out }]; window._brL = lg; openBrPop(0); });
+  window._brI = [{ a: Object.assign({}, tl(r.w), r.tw || {}, { sw: r.sw[0] }), b: Object.assign({}, tl(r.l), r.tl || {}, { sw: r.sw[1] }), games: out }]; /* the series card's teams, colours included */ window._brL = lg; openBrPop(0); });
 function renderLV() {
   if (/^f1/.test(state.lv.kind)) return renderF1();
   if (state.lv.kind === 'leaders') return renderLeaders();
