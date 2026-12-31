@@ -2156,7 +2156,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.124';
+const APP_V = 'V4.0.125';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -5897,7 +5897,7 @@ const F1R = {
 };
 const F1R_TABS = [['seasonal', 'Seasonal'], ['alltime', 'All time']];
 /* who drove for whom in a season (tile colour / Team column): champions + each season's most wins + most poles */
-const F1R_MAP = [{ pg: 'WDC', h: 'By season', y: /^season$/ }, { pg: 'W', h: 'Most wins per season', y: /^year$/ }, { pg: 'P', h: 'Most pole positions per season', y: /^year$/ }];
+const F1R_MAP = [{ pg: 'WDC', h: 'By season', y: /^season$/ }, { pg: 'W', h: 'Most wins per season', y: /^year$/ }, { pg: 'P', h: 'Most pole positions per season', y: /^year$/ }, { pg: 'F', h: 'Most fastest laps per season', y: /^year$/ }];
 const F1R_HCOL = [[/lotus/i, '#c9a227'], [/brabham/i, '#1e4d8c'], [/tyrrell/i, '#2a4fa0'], [/benetton/i, '#19a24b'], [/cooper/i, '#1f6b3a'], [/brm/i, '#3b6e4a'], [/maserati/i, '#b5121b'], [/vanwall/i, '#1b5e20'], [/matra/i, '#2a5db0'], [/ligier/i, '#0057b8'], [/jordan/i, '#d9b800'], [/brawn/i, '#b8c900'], [/march/i, '#c62828'], [/alfa romeo/i, '#9b1b30'], [/red bull/i, '#3671c6'], [/sauber/i, '#52e252']];
 const f1rCol = n => { for (const [re, c] of F1R_HCOL) if (re.test(String(n || ''))) return c; return f1TCol(n); };
 const F1R_AB = { 'mercedes': 'MER', 'red bull racing': 'RBR', 'red bull': 'RBR', 'ferrari': 'FER', 'mclaren': 'MCL', 'williams': 'WIL', 'lotus': 'LOT', 'brabham': 'BRA', 'tyrrell': 'TYR', 'benetton': 'BEN', 'renault': 'REN', 'cooper': 'COO', 'brm': 'BRM', 'maserati': 'MAS', 'alfa romeo': 'ALF', 'vanwall': 'VAN', 'matra': 'MAT', 'brawn': 'BGP', 'ligier': 'LIG', 'jordan': 'JOR', 'aston martin': 'AMR', 'alpine': 'ALP', 'racing point': 'RP', 'force india': 'FI', 'sauber': 'SAU', 'haas': 'HAA', 'toro rosso': 'STR', 'alphatauri': 'AT', 'racing bulls': 'RB', 'march': 'MAR' };
@@ -5930,7 +5930,7 @@ async function f1rList(sp) { const K = 'f1rl1_' + sp.pg + '|' + sp.h + '|' + sp.
     const L = R0 ? R0.map((x, i) => [x, i]).sort((a, b) => b[0].v - a[0].v || a[1] - b[1]).map(a => a[0]).slice(0, n) : [];
     if (L.length >= Math.min(n, 8) && L[0].v > 0) { try { localStorage.setItem(K, JSON.stringify({ t: Date.now(), L })); } catch (e) {} return L; } } catch (e) {}
   return c ? c.L : null; }
-async function f1rMap() { const K = 'f1rmap1'; let c = null; try { c = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {} if (c && Date.now() - c.t < 3 * 864e5) return c.m;
+async function f1rMap() { const K = 'f1rmap2'; let c = null; try { c = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {} if (c && Date.now() - c.t < 3 * 864e5) return c.m;
   const m = {}; let ok = 0;
   for (const sp of F1R_MAP) { try { const html = await f1rHtml(sp.pg, sp.h); if (!html) continue; const d = new DOMParser().parseFromString(html, 'text/html');
       d.querySelectorAll('table.wikitable').forEach(tb => { const G = wkGrid(tb); let hr = -1, hs = []; for (let i = 0; i < Math.min(3, G.length); i++) { hs = G[i].map(wkH); if (hs.some(h => sp.y.test(h)) && hs.some(h => F1R_D.test(h)) && hs.some(h => F1R_C.test(h))) { hr = i; break; } } if (hr < 0) return;
@@ -5942,9 +5942,11 @@ const f1rTeam = (M, nm, se) => { const r = M[artNmK(nm)]; if (!r) return ''; if 
 const f1rYrs = (t, cy) => { const Y = (String(t || '').match(/\d{4}/g) || []).map(Number); if (!Y.length) return null; let b = Math.max(...Y); if (/[–-]\s*$|ongoing|present/i.test(t)) b = cy; return [Math.min(...Y), Math.min(b, cy)]; };
 async function f1rLoad() { if (state.f1r && (state.f1r.tabs || state.f1r.loading)) return; state.f1r = { loading: 1 };
   try { const cy = f1CurY(); const [M, act] = await Promise.all([f1rMap(), f1Stand(cy).then(r => new Set((((r && r.drv) || {}).entries || (Array.isArray(r && r.drv) ? r.drv : [])).map(e => artNmK(((e.athlete || {}).displayName) || '')).filter(Boolean)), () => new Set())]);
-    const tabs = {}; await Promise.all(Object.entries(F1R).map(async ([tb, specs]) => { tabs[tb] = await Promise.all(specs.map(async sp => { const L = await f1rList(sp);
+    const LS = {}; await Promise.all(Object.entries(F1R).map(async ([tb, specs]) => { LS[tb] = await Promise.all(specs.map(sp => f1rList(sp))); }));
+    const YM = {}; Object.entries(F1R).forEach(([tb, specs]) => specs.forEach((sp, i) => { if (sp.s || /^W[DC]C$/.test(sp.pg)) return; (LS[tb][i] || []).forEach(x => { const r = f1rYrs(x.ys, cy), k = (sp.c ? 'c|' : 'd|') + artNmK(x.nm); if (r && !YM[k]) YM[k] = r; }); })); /* active span: from any list with a Seasons column (titles lists show title years — not used) */
+    const tabs = {}; Object.entries(F1R).forEach(([tb, specs]) => { tabs[tb] = specs.map((sp, i) => { const L = LS[tb][i];
       if (!L || !L.length) return { t: sp.t, ab: sp.ab, c: sp.c, s: sp.s, none: 1, L: [] };
-      return { t: sp.t, ab: sp.ab, c: sp.c, s: sp.s, L: L.map(x => ({ nm: x.nm, v: x.v, se: x.se, yr: sp.s ? null : f1rYrs(x.ys, cy), tm: sp.c ? x.nm : f1rTeam(M, x.nm, sp.s ? x.se : ''), act: !sp.c && act.has(artNmK(x.nm)) })) }; })); }));
+      return { t: sp.t, ab: sp.ab, c: sp.c, s: sp.s, L: L.map(x => ({ nm: x.nm, v: x.v, se: x.se, yr: sp.s ? null : (YM[(sp.c ? 'c|' : 'd|') + artNmK(x.nm)] || f1rYrs(x.ys, cy)), tm: sp.c ? x.nm : f1rTeam(M, x.nm, sp.s ? x.se : ''), act: !sp.c && act.has(artNmK(x.nm)) })) }; }); });
     state.f1r = { tabs }; } catch (e) { state.f1r = { err: "F1 records not available." }; }
   if (state.lv && /^rf1/.test(state.lv.kind)) render(); }
 const f1rLast = n => String(n || '').replace(/\s+(Jr\.?|Sr\.?)$/i, '').split(' ').slice(-1)[0];
@@ -5963,7 +5965,7 @@ function renderF1R() { const v = state.lv; if (!F1R_TABS.some(t => t[0] === v.rt
 function renderF1RL() { const v = state.lv, S = state.f1r, c = S && S.tabs && (S.tabs[v.rt] || [])[v.cat]; let body;
   if (!S || S.loading) { body = msg('Loading…'); f1rLoad(); atPoll(); } else if (!c || c.none) body = msg((S && S.err) || 'Not available.');
   else { const anyAct = c.L.some(x => x.act), tmc = x => x.tm ? `<span class="f1rt"><i style="background:${f1rCol(x.tm)}"></i>${esc(f1rAb(x.tm))}</span>` : '<span class="atlg"><i class="tna">–</i></span>';
-    body = `<section class="blk"><div class="tw"><table class="nfx sep lbt atl atlt rect"><thead><tr><th class="n">${c.c ? 'Constructor' : 'Name'}</th><th class="tm">${c.s ? 'Season' : 'Years'}</th>${c.c ? '' : '<th class="tm">Team</th>'}<th>${esc(c.ab)}</th></tr></thead><tbody>${c.L.map((x, i) => `<tr><td class="n"><div class="tc"><span class="rk">${i + 1}</span><span class="pn">${esc(x.nm)}${x.act ? '<sup class="ast">*</sup>' : ''}</span></div></td><td class="tm${c.s && +x.se === f1CurY() ? ' cur' : ' sub'}">${c.s ? esc(x.se || '–') : (x.yr ? (x.yr[0] === x.yr[1] ? esc(String(x.yr[0])) : YR2(x.yr[0], x.yr[1])) : YR2())}</td>${c.c ? '' : `<td class="tm">${tmc(x)}</td>`}<td>${esc(atFmt(x.v))}</td></tr>`).join('')}</tbody></table></div></section>${anyAct ? '<div class="rosnote">* Active driver</div>' : ''}<div class="rosnote">Source: Wikipedia${c.L.length < 20 ? ' · top ' + c.L.length : ''}</div>`; }
+    body = `<section class="blk"><div class="tw"><table class="nfx sep lbt atl atlt rect"><thead><tr><th class="n">${c.c ? 'Constructor' : 'Name'}</th><th class="tm">${c.s ? 'Season' : 'Years'}</th>${c.c ? '' : '<th class="tm">Team</th>'}<th>${esc(c.ab)}</th></tr></thead><tbody>${c.L.map((x, i) => `<tr><td class="n"><div class="tc"><span class="rk">${i + 1}</span><span class="pn">${esc(x.nm)}${x.act ? '<sup class="ast">*</sup>' : ''}</span></div></td><td class="tm${c.s && +x.se === f1CurY() ? ' cur' : ' sub'}">${c.s ? esc(x.se || '–') : (x.yr ? YR2(x.yr[0], x.yr[1]) : YR2())}</td>${c.c ? '' : `<td class="tm">${tmc(x)}</td>`}<td>${esc(atFmt(x.v))}</td></tr>`).join('')}</tbody></table></div></section>${anyAct ? '<div class="rosnote">* Active driver</div>' : ''}<div class="rosnote">Source: Wikipedia${c.L.length < 20 ? ' · top ' + c.L.length : ''}</div>`; }
   $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main><div class="lvt">${esc('F1 · ' + (c ? (c.c ? 'Constructors · ' : '') + c.t : 'Records') + (c && c.s ? ' · Season Records' : ' · Records'))}</div><div class="pane t">${body}</div></main>`; }
 const REC_TABS = () => [['players', 'Career'], ['seasonal', 'Seasonal'], ['teams', 'Teams']]; /* Seasonal: only with the Wikipedia switch on (on trial) */
 function renderRecords() { const v = state.lv, lg = v.league, T = REC_TABS(); if (!T.some(t => t[0] === v.rt)) v.rt = 'players';
@@ -6684,7 +6686,7 @@ const F1_FLAGS = `<svg class="f12fl" viewBox="0 13 300 158" fill="#fff" stroke="
 /* history of the same Grand Prix: last year's pole (with its time) and the most wins over the last 10 seasons; null while loading */
 /* team colour of a driver in one race (its entry list) – the season team map may not be loaded yet, so the same driver could get two colours */
 async function f1RaceCol(ev, comp, id, y) { id = String(id); try { if (!f1TM(y)[id]) { const L = await getJson(F1C + 'events/' + ev.id + '/competitions/' + comp.id + '/competitors?limit=40'); const it = (L.items || []).find(x => String(x.id) === id); if (it && it.vehicle && it.vehicle.manufacturer) f1TM(y)[id] = it.vehicle.manufacturer; } } catch (er) {} return f1TM(y)[id] ? f1TCol(f1TM(y)[id]) : '#d4af37'; }
-function f1GpHist(e) { const k = e.id; if (k in F1.gh) return F1.gh[k]; F1.gh[k] = null; const y0 = +(e._y || F1.listY || f1ShowY() || f1Year()), key = x => f1Short(x).toLowerCase().replace(/[^a-z]/g, '');
+function f1GpHist(e) { const k = e.id; if (k in F1.gh) return F1.gh[k]; const y0 = +(e._y || F1.listY || f1ShowY() || f1Year()), LK = 'f1gh1_' + k + '_' + y0; try { const c = JSON.parse(localStorage.getItem(LK) || 'null'); if (c) return (F1.gh[k] = c); } catch (er) {} /* past seasons don't change: kept until this season's race */ F1.gh[k] = null; const key = x => f1Short(x).toLowerCase().replace(/[^a-z]/g, '');
   const same = evs => (evs || []).find(x => key(x) === key(e)) || (evs || []).find(x => x.circuit && e.circuit && x.circuit.id === e.circuit.id);
   const ys = []; for (let y = y0 - 1; y >= 2002; y--) ys.push(y); /* every season ESPN has (from 2002) */
   Promise.all(ys.map(y => f1Season(y).then(evs => ({ y, p: same(evs) })).catch(() => ({ y, p: null })))).then(async L => { const out = {}, wins = {}, poles = {};
@@ -6698,12 +6700,12 @@ function f1GpHist(e) { const k = e.id; if (k in F1.gh) return F1.gh[k]; F1.gh[k]
       if (w) try { const t = await new Promise(res => { let n = 0; const go = () => { const h = f1BigTimes(ly, rc); if (h || ++n > 20) res(h); else setTimeout(go, 400); }; go(); }); if (t && t[String(w.id)] && t[String(w.id)] !== 'TBD') out.winT = t[String(w.id)]; } catch (er) {} }
     if (pw) { const y = LI.y; out.pole = { n: (pw.athlete && (pw.athlete.displayName || pw.athlete.fullName)) || f1Ab(pw), c: await f1RaceCol(ly, f1Comp(ly, 'Race') || q, pw.id, y), t: '' };
       try { const t = await new Promise(res => { let n = 0; const go = () => { const h = f1BigTimes(ly, q); if (h || ++n > 20) res(h); else setTimeout(go, 400); }; go(); }); if (t && t[String(pw.id)] && t[String(pw.id)] !== 'TBD') out.pole.t = t[String(pw.id)]; } catch (er) {} }
-    F1.gh[k] = out; if (topView() === 'list' && state.league === 'f1' && F1.selId === e.id) f1ShowBig(e.id); }).catch(() => { F1.gh[k] = {}; }); return null; }
+    F1.gh[k] = out; try { localStorage.setItem(LK, JSON.stringify(out)); } catch (er) {} if (topView() === 'list' && state.league === 'f1' && F1.selId === e.id) f1ShowBig(e.id); }).catch(() => { F1.gh[k] = {}; }); return null; }
 /* last winner of the same Grand Prix: from the season before (same GP name, else same circuit); null while loading / none */
-function f1LastWin(e) { const y = +(e._y || F1.listY || f1ShowY() || f1Year()) - 1, k = e.id; if (k in F1.lw) return F1.lw[k];
+function f1LastWin(e) { const y = +(e._y || F1.listY || f1ShowY() || f1Year()) - 1, k = e.id; if (k in F1.lw) return F1.lw[k]; const LK = 'f1lw1_' + k + '_' + y; try { const c = JSON.parse(localStorage.getItem(LK) || 'null'); if (c !== null) return (F1.lw[k] = c); } catch (er) {}
   F1.lw[k] = null; const key = x => f1Short(x).toLowerCase().replace(/[^a-z]/g, '');
   f1Season(y).then(evs => { const p = (evs || []).find(x => key(x) === key(e)) || (evs || []).find(x => x.circuit && e.circuit && x.circuit.id === e.circuit.id); const rc = p && f1Comp(p, 'Race'), w = rc && (rc.competitors || []).find(c => c.order === 1);
-    return (w ? f1RaceCol(p, rc, w.id, y) : Promise.resolve('')).then(c => { F1.lw[k] = w ? { n: (w.athlete && (w.athlete.displayName || w.athlete.fullName)) || f1Ab(w), c } : 0; /* stays loading until the colour is known */
+    return (w ? f1RaceCol(p, rc, w.id, y) : Promise.resolve('')).then(c => { F1.lw[k] = w ? { n: (w.athlete && (w.athlete.displayName || w.athlete.fullName)) || f1Ab(w), c } : 0; /* stays loading until the colour is known */ try { localStorage.setItem(LK, JSON.stringify(F1.lw[k])); } catch (er) {}
     if (topView() === 'list' && state.league === 'f1' && F1.selId === e.id) f1ShowBig(e.id); }); }).catch(() => { F1.lw[k] = 0; }); return null; }
 /* a driver's time in a session – the Total tab and the cards share it: qualifying = best of Q3/Q2/Q1 (pole = Q3); older seasons without the split → fastest lap → session time */
 const f1QOwn = (r, q) => { const V = n => r.st && r.st[n] && r.st[n].v > 0 ? r.st[n].v : 0; return (q ? (V('qual3TimeMS') || V('qual2TimeMS') || V('qual1TimeMS')) : 0) || V('fastestLap') || V('totalTime'); };
@@ -6736,7 +6738,10 @@ function f1BigLive(e, c) { F1.lvd = F1.lvd || {}; const L = F1.lvd[c.id] || (F1.
 function f1ShowBig(id) { const evs = f1ListEvs(), m = $app.querySelector('main.f1list'); if (!evs || !m) return; const k = evs.findIndex(e => e.id === id); if (k < 0) return; F1.selId = id;
   const h = f1BigHTML(evs[k], k); if (m._h !== h) { m._h = h; m.innerHTML = h; f1BigFit(); }
   [k - 1, k + 1].forEach(j => { if (evs[j]) try { f1BigHTML(evs[j], j); } catch (e) {} }); } /* load the neighbours' results too, so a swipe lands on a full card */
-function renderF1List() {
+/* the season's upcoming GPs: their history (last win / pole, most wins) read one by one in the background, so a card opens filled */
+function f1HistPrefetch() { if (F1._hp) return; const evs = f1ListEvs(); if (!evs || !evs.length) return; F1._hp = 1;
+  setTimeout(async () => { for (const e of evs) { const rc = f1Comp(e, 'Race'); if (rc && f1Done(rc)) continue; try { f1LastWin(e); f1GpHist(e); } catch (er) { continue; } let n = 0; while ((F1.gh[e.id] === null || F1.lw[e.id] === null) && n++ < 150) await new Promise(r => setTimeout(r, 400)); } }, 2500); }
+function renderF1List() { try { f1HistPrefetch(); } catch (er) {}
   F1._y0 = F1.scrolled ? window.scrollY : null;
   const evs = f1ListEvs();
   let body = '', strip = '';
@@ -7596,7 +7601,7 @@ document.documentElement.classList.add('f12x'); /* F1 2.0 is the only F1 design 
   const lgNow = () => state.league === 'f1' ? 'f1' : state.league;
   const close = () => { const c = document.getElementById('nwcard'); if (c) { c.id = ''; c.classList.add('out'); c.classList.remove('in'); setTimeout(() => c.remove(), 160); } LG = ''; };
   const place = c => { const m = $app.querySelector(':scope > main'), f = m && [...m.children].find(x => x.offsetHeight > 30 && !x.classList.contains('ghost')), nav = document.querySelector('nav.lybar'), hd = $app.querySelector('header');
-    const r = f ? f.getBoundingClientRect() : m ? m.getBoundingClientRect() : { top: 120, left: 10, width: innerWidth - 20 }, top = Math.max(r.top, hd ? hd.getBoundingClientRect().bottom + 8 : 0), bot = nav ? nav.getBoundingClientRect().top - 10 : innerHeight - 20;
+    const r = f ? f.getBoundingClientRect() : m ? m.getBoundingClientRect() : { top: 120, left: 10, width: innerWidth - 20 }, top = Math.max(r.top, hd ? hd.getBoundingClientRect().bottom : 0), bot = nav ? nav.getBoundingClientRect().top - 10 : innerHeight - 20;
     Object.assign(c.style, { top: top + 'px', left: r.left + 'px', width: r.width + 'px', height: (innerHeight - top + 40) + 'px' }); c.classList.add('nwsc'); };
   window.nwcPlace = place; /* the home search card sits exactly where the News card does */ /* the card always reaches the bottom of the screen (its bottom corners below it); 5 stories, More adds 5, the list scrolls */
   const draw = lg => { const c = document.getElementById('nwcard'); if (!c || lg !== LG) return; const o = state.newsC[lg], nm = (NEWS_LG.find(x => x[0] === lg) || [0, lg.toUpperCase()])[1];
