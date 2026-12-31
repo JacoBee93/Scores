@@ -1519,7 +1519,7 @@ header.lyc.hdA.hf1{background:linear-gradient(160deg,rgba(14,14,16,0) 0%,rgba(14
 /* one section-title style everywhere: 11 px, 800, .5 px, capitals, white (as the tables' own titles) */
 .gl2 .gh1 th.gtt,.pnwh,.cmpc,.f2ch .lb,.f2sy b,.gloss h4,.ssh,.blk.tbc .tbh{font-family:var(--num) !important;font-stretch:normal !important;font-size:11px !important;font-weight:800 !important;letter-spacing:.5px !important;text-transform:uppercase;color:#fff}
 .f2sy b.f2st{font-size:13px !important}
-#calpop .cpld{display:flex;align-items:center;justify-content:center}#calpop .cpld > *{margin:0 !important}.cpg.cpld{display:flex}.cpg.cpld > .msg{width:100%;height:auto;min-height:0;padding:0}
+#calpop .cpld{display:flex;align-items:center;justify-content:center}#calpop .cpld > *{margin:0 !important}#calpop .cpg.cpld{display:flex !important;align-items:center;justify-content:center}#calpop .cpg.cpld > .msg{width:100% !important;height:auto !important;min-height:0 !important;padding:0 !important}
 /* Liquid glass (hidden menu): the calendar, the season sheet and the hidden menu in the menu pill's glass — same tint, blur and edge light */
 html.lgl #calpop .cps,html.lgl #ypop .yps,html.lgl .lpm{background:rgba(36,36,40,.2) !important;backdrop-filter:blur(10px) saturate(170%);-webkit-backdrop-filter:blur(10px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 .5px rgba(255,255,255,.08),0 12px 30px rgba(0,0,0,.6) !important}
 html.lgl #calpop .cpy .ybtn,html.lgl #ypop .ypg button:not(.on),html.lgl #calpop .cpa button,html.lgl #calpop .cpt{background:rgba(255,255,255,.1) !important}html.lgl #calpop .cpa button,html.lgl #calpop .cpt{color:#fff} /* liquid: month arrows and Back to current in the same glass as the season button */
@@ -2156,7 +2156,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.127';
+const APP_V = 'V4.0.128';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -5883,7 +5883,7 @@ const CH_LONG = { nfl: 'Super Bowl winners', nba: 'NBA champions', nhl: 'Stanley
 const F1R_PG = { D: 'List_of_Formula_One_driver_records', C: 'List_of_Formula_One_constructor_records', W: 'List_of_Formula_One_Grand_Prix_winners', P: 'List_of_Formula_One_polesitters', F: 'List_of_Formula_One_drivers_who_set_a_fastest_lap', WDC: "List_of_Formula_One_World_Drivers'_Champions", WCC: "List_of_Formula_One_World_Constructors'_Champions", DL: 'List_of_Formula_One_drivers' };
 const F1R_D = /^driver/, F1R_C = /^constructor/;
 const F1R = {
-  drivers: [{ t: 'World Championships', ab: 'WDC', pg: 'WDC', h: 'By driver', v: /^titles$/, n: 25 }, { t: 'Wins', ab: 'W', pg: 'W', h: 'By driver', v: /^wins$/, n: 25 }, { t: 'Pole Positions', ab: 'POLE', pg: 'P', h: 'By driver', v: /^poles$/, n: 25 },
+  drivers: [{ t: 'World Championships', ab: 'WDC', pg: 'WDC', h: 'By driver', v: /^titles$/, n: 99 }, { t: 'Wins', ab: 'W', pg: 'W', h: 'By driver', v: /^wins$/, n: 25 }, { t: 'Pole Positions', ab: 'POLE', pg: 'P', h: 'By driver', v: /^poles$/, n: 25 },
     { t: 'Podiums', ab: 'POD', pg: 'D', h: 'Total podium finishes', v: /^podiums$/ }, { t: 'Fastest Laps', ab: 'FL', pg: 'F', h: 'By driver', v: /^fastestlaps$/, n: 25 }, { t: 'Points', ab: 'PTS', pg: 'D', h: 'Total career points', v: /^points$/ },
     { t: 'Starts', ab: 'GP', pg: 'D', h: 'Total starts', v: /^starts$/ }, { t: 'Points Finishes', ab: 'PF', pg: 'D', h: 'Total points-scoring races', v: /^pointsfinishes$/ }, { t: 'Laps Led', ab: 'LAPS', pg: 'D', h: 'Total laps led', v: /^laps$/ },
     { t: 'Wins from Pole', ab: 'W', pg: 'D', h: 'Wins from pole position', v: /^races$/ }],
@@ -5891,7 +5891,7 @@ const F1R = {
     { t: 'Points', ab: 'PTS', pg: 'D', h: 'Most championship points in a season', v: /^points$/, s: 1 }, { t: 'Fastest Laps', ab: 'FL', pg: 'D', h: 'Most fastest laps in a season', v: /^fastestlaps$/, s: 1 },
     { t: 'Wins', ab: 'W', pg: 'C', h: 'Most wins in a season', v: /^wins$/, s: 1, c: 1 }, { t: 'Pole Positions', ab: 'POLE', pg: 'C', h: 'Most pole positions in a season', v: /^poles$/, s: 1, c: 1 }, { t: 'Podiums', ab: 'POD', pg: 'C', h: 'Most podiums in a season', v: /^podiums$/, s: 1, c: 1 },
     { t: 'Points', ab: 'PTS', pg: 'C', h: 'Most championship points in a season', v: /^points$/, s: 1, c: 1 }],
-  constructors: [{ t: "Constructors' Titles", ab: 'WCC', pg: 'WCC', h: 'By chassis constructor', v: /^titles$/, c: 1, n: 25 }, { t: 'Wins', ab: 'W', pg: 'C', h: 'Total wins', v: /^wins$/, c: 1 }, { t: 'Pole Positions', ab: 'POLE', pg: 'C', h: 'Total pole positions', v: /^poles$/, c: 1 },
+  constructors: [{ t: "Constructors' Titles", ab: 'WCC', pg: 'WCC', h: 'By chassis constructor', v: /^titles$/, c: 1, n: 99 }, { t: 'Wins', ab: 'W', pg: 'C', h: 'Total wins', v: /^wins$/, c: 1 }, { t: 'Pole Positions', ab: 'POLE', pg: 'C', h: 'Total pole positions', v: /^poles$/, c: 1 },
     { t: 'Podiums', ab: 'POD', pg: 'C', h: 'Total podiums', v: /^podiums$/, c: 1 }, { t: 'Points', ab: 'PTS', pg: 'C', h: 'Total points', v: /^wccpoints$/, c: 1 }, { t: 'Fastest Laps', ab: 'FL', pg: 'C', h: 'Total fastest laps', v: /^fastestlaps$/, c: 1 },
     { t: '1–2 Finishes', ab: '1–2', pg: 'C', h: 'Total 1–2 finishes', v: /^1[–-]2s$/, c: 1 }]
 };
@@ -5924,7 +5924,7 @@ function f1rParse(html, nre, vre) { if (!html) return null; const d = new DOMPar
       const nm = f1rNames(row[nc]).join(' / ').replace(/^[\s/]+|[\s*^†‡§#]+$/g, '').trim(), m = wkTxt(row[vc]).replace(/,/g, '').match(/\d+(\.\d+)?/); if (!nm || !m) return;
       out.push({ nm, v: +m[0], se: sc >= 0 && row[sc] ? (wkTxt(row[sc]).match(/\d{4}/) || [''])[0] : '', ys: yc >= 0 && row[yc] ? wkTxt(row[yc]) : '' }); });
     if (out.length) return out; } return null; }
-async function f1rList(sp) { const K = 'f1rl1_' + sp.pg + '|' + sp.h + '|' + sp.t; let c = null; try { c = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
+async function f1rList(sp) { const K = 'f1rl2_' + sp.pg + '|' + sp.h + '|' + sp.t; let c = null; try { c = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
   if (c && Date.now() - c.t < 3 * 864e5) return c.L;
   try { const R0 = f1rParse(await f1rHtml(sp.pg, sp.h), sp.c ? F1R_C : F1R_D, sp.v), n = sp.n || 25;
     const L = R0 ? R0.map((x, i) => [x, i]).sort((a, b) => b[0].v - a[0].v || a[1] - b[1]).map(a => a[0]).slice(0, n) : [];
@@ -5939,11 +5939,11 @@ async function f1rMap() { const K = 'f1rmap2'; let c = null; try { c = JSON.pars
           D.forEach((dn, i) => { const k = artNmK(dn); (m[k] = m[k] || {})[y] = C[Math.min(i, C.length - 1)]; ok++; }); }); }); } catch (e) {} }
   if (ok) { try { localStorage.setItem(K, JSON.stringify({ t: Date.now(), m })); } catch (e) {} return m; } return c ? c.m : {}; }
 /* every driver's seasons (first – last) from Wikipedia's list of all F1 drivers; kept for a week */
-async function f1rSpans(cy) { const K = 'f1rsp2'; let c = null; try { c = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {} if (c && Date.now() - c.t < 7 * 864e5) return c.m;
-  const m = {}; try { const html = await f1rHtml('DL', 'Drivers'); const d = html && new DOMParser().parseFromString(html, 'text/html');
+async function f1rSpans(cy) { const K = 'f1rsp3'; let c = null; try { c = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {} if (c && Date.now() - c.t < 7 * 864e5) return c.m;
+  const m = {}, SX = {}; try { const html = await f1rHtml('DL', 'Drivers'); const d = html && new DOMParser().parseFromString(html, 'text/html');
     if (d) d.querySelectorAll('table.wikitable').forEach(tb => { const G = wkGrid(tb); let hr = -1, hs = []; for (let i = 0; i < Math.min(3, G.length); i++) { hs = G[i].map(wkH); if (hs.some(h => /driver/.test(h)) && hs.some(h => /^seasons/.test(h))) { hr = i; break; } } if (hr < 0) return;
       const dc = hs.findIndex(h => /driver/.test(h)), yc = hs.findIndex(h => /^seasons/.test(h));
-      G.slice(hr + 1).forEach(row => { if (!row[dc] || !row[yc] || row[dc] === row[yc]) return; const nm = f1rNames(row[dc])[0], r = nm && f1rYrs(wkTxt(row[yc]), cy); if (r) { const k = artNmK(nm), sn = '#' + k.split(' ').pop(); m[k] = r; m[sn] = sn in m ? 0 : r; } }); }); } catch (e) {} /* '#surname' → only when one driver has it (Nino / Giuseppe Farina) */
+      G.slice(hr + 1).forEach(row => { if (!row[dc] || !row[yc] || row[dc] === row[yc]) return; const nm = f1rNames(row[dc])[0], r = nm && f1rYrs(wkTxt(row[yc]), cy); if (r) { const k = artNmK(nm), sn = '#' + k.split(' ').pop(), sx = /\b(sr|jr|ii|iii)\.?$/i.test(nm.trim()); if (!(k in m) || (SX[k] && !sx)) { m[k] = r; SX[k] = sx; } m[sn] = sn in m ? 0 : r; } /* Jacques Villeneuve and his uncle (Sr.): the plain name is the one people mean */ }); }); } catch (e) {} /* '#surname' → only when one driver has it (Nino / Giuseppe Farina) */
   if (Object.keys(m).length > 100) { try { localStorage.setItem(K, JSON.stringify({ t: Date.now(), m })); } catch (e) {} return m; } return c ? c.m : {}; }
 /* who drove for whom, every season ESPN has (2002 →): the last race's grid of each season — past seasons kept for good, the running one a day */
 const f1rK = n => artNmK(String(n || '')).replace(/ (jr|sr)$/, '');
@@ -7540,7 +7540,7 @@ document.addEventListener('error', e => { const im = e.target; if (im && im.tagN
     const nh = state.league === 'nfl' ? (state.nflHome || state.nflw) : null;
     if (nh) { p.querySelector('.cpb').innerHTML = body() + (nh.cur ? '<button class="cpt" data-nwh="1">Back to current</button>' : ''); calH(p); return; }
     const f1Old = state.league === 'f1' && !V.f1Load && F1.listY && F1.listY !== (f1ShowY() || f1Year()); /* an older F1 season: the button brings back the current season and its next race */
-    const f1LdOld = state.league === 'f1' && V.f1Load && +V.f1Load !== +(f1ShowY() || f1Year()); /* loading an older season: its button's place is kept, so the sheet doesn't jump when it arrives */
+    const f1LdOld = state.league === 'f1' && !!V.f1Load; /* loading an older season: its button's place is kept, so the sheet doesn't jump when it arrives */
     p.querySelector('.cpb').innerHTML = body() + (td ? `<button class="cpt" data-ci="${V.items.indexOf(td)}">Back to current</button>` : f1Old ? '<button class="cpt" data-cf1h="1">Back to current</button>' : f1LdOld ? '<button class="cpt" style="visibility:hidden" tabindex="-1">Back to current</button>' : ''); calH(p); };
   /* a season still loading keeps the grid's height (Loading in its middle): the calendar never shrinks, blinks or shows the page behind */
   const calH = p => { { const l = p.querySelector('.cpy .ylist'), yb = p.querySelector('.cpy .ybtn'), ct = p.querySelector('.cpt'); if (l && yb) { l.style.maxHeight = ''; const lr = l.getBoundingClientRect(), gap = lr.top - yb.getBoundingClientRect().bottom, end = ct ? ct.getBoundingClientRect().top : window.innerHeight - 20; l.style.maxHeight = Math.max(120, end - gap - lr.top) + 'px'; } } /* the season list ends as far above the bottom button as it starts below the year button */
@@ -7580,7 +7580,10 @@ document.addEventListener('error', e => { const im = e.target; if (im && im.tagN
     p.addEventListener('touchend', e => { if (gx == null) return; const dx = e.changedTouches[0].clientX - gx, g = p.querySelector('.cpg'); gx = null; const st = dx < -50 ? 1 : dx > 50 ? -1 : 0, n = V.y * 12 + V.m + st;
       /* NFL / F1 (weeks, races): a sideways swipe moves to the next / previous season, as the picker would */
       if (!V.dated) { const lg = state.league, nf = lg === 'nfl'; const ys = nf ? brYears('nfl').slice().sort((a, b) => a - b) : [...new Set(window._f1Ys || [])].sort((a, b) => a - b), cur = nf ? V.nY : (F1.listY || f1ShowY() || f1Year()), i = ys.indexOf(cur), ny = i >= 0 ? ys[i + st] : null;
-        if (st && ny != null) { if (g) { g.style.transition = ''; g.style.transform = ''; g.style.opacity = ''; } const b = document.createElement('button'); b.setAttribute(nf ? 'data-cnyv' : 'data-cfyv', ny); b.style.display = 'none'; const cb = p.querySelector('.cpb'); if (cb) { cb.appendChild(b); b.click(); b.remove(); } }
+        if (st && ny != null) { /* the season slides out the way the finger went, the next one (or its Loading) slides in from the other side — as the months do */
+          if (g) { g.style.transition = 'transform .14s ease, opacity .14s ease'; g.style.transform = `translateX(${-st * 120}px)`; g.style.opacity = '0'; }
+          setTimeout(() => { if (!V) return; const b = document.createElement('button'); b.setAttribute(nf ? 'data-cnyv' : 'data-cfyv', ny); b.style.display = 'none'; const cb = p.querySelector('.cpb'); if (cb) { cb.appendChild(b); b.click(); b.remove(); }
+            const g2 = p.querySelector('.cpg'); if (!g2) return; g2.style.transition = 'none'; g2.style.transform = `translateX(${st * 120}px)`; g2.style.opacity = '0'; requestAnimationFrame(() => requestAnimationFrame(() => { g2.style.transition = 'transform .18s cubic-bezier(.2,.8,.2,1), opacity .18s ease'; g2.style.transform = ''; g2.style.opacity = ''; })); }, 140); }
         else if (g) { g.style.transition = 'transform .18s ease, opacity .18s ease'; g.style.transform = ''; g.style.opacity = ''; } return; }
       if (st && n >= V.lo && n <= V.hi) { if (g) { g.style.transition = 'transform .14s ease, opacity .14s ease'; g.style.transform = `translateX(${-st * 120}px)`; g.style.opacity = '0'; } setTimeout(() => { V.y = Math.floor(n / 12); V.m = n % 12; draw(); const g2 = p.querySelector('.cpg'); if (!g2) return; g2.style.transition = 'none'; g2.style.transform = `translateX(${st * 120}px)`; g2.style.opacity = '0'; requestAnimationFrame(() => requestAnimationFrame(() => { g2.style.transition = 'transform .18s cubic-bezier(.2,.8,.2,1), opacity .18s ease'; g2.style.transform = ''; g2.style.opacity = ''; })); }, 140); }
       else if (g) { g.style.transition = 'transform .18s ease, opacity .18s ease'; g.style.transform = ''; g.style.opacity = ''; } }, { passive: true }); };
