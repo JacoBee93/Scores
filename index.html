@@ -315,7 +315,7 @@ details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .cmpt{width:100%;border-collapse:collapse}
 .cmpt2{display:flex;align-items:center;justify-content:center;width:100%;padding:6px 0;color:#fff}
 .cmps{text-align:center;font-family:var(--wide);font-stretch:112%;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.5px;margin:22px 0 6px}
-.chl{display:flex;flex-direction:column;gap:12px;margin-top:4px}.chl .nA.dim{filter:grayscale(1);opacity:.45}
+.chl{display:flex;flex-direction:column;gap:0;margin-top:4px}.chl .nA{margin-bottom:10px}.chl .nA.dim{filter:grayscale(1);opacity:.45}
 table.atl td.n small{margin-left:8px;font-size:11px;font-weight:700;color:#8e8e93;letter-spacing:.3px;text-transform:uppercase}
 .rosnote{font-size:11px;font-weight:600;color:#8e8e93;text-align:center;margin:12px 0 2px}
 .cmpys{display:flex;justify-content:center;margin:20px 0 6px}
@@ -2138,7 +2138,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.92';
+const APP_V = 'V4.0.93';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -5298,7 +5298,7 @@ document.addEventListener('click', ev => {
 });
 window.addEventListener('hashchange', () => { const p = document.getElementById('brpop'); if (!p) return; if (!p.hidden) { p.remove(); return; }
   /* back on the bracket (arrow or swipe, also through more pages): the series sheet is there again, as it was (same place in its list); Home forgets it */
-  const chk = () => { const q = document.getElementById('brpop'); if (!q || !q.hidden) return; if (location.hash !== q._h) { if (/^#?\/?$/.test(location.hash)) q.remove(); return; } /* Home: forgotten */ const sw = document.getElementById('brsw'); if (sw && sw.offsetParent) { q.querySelectorAll('.bpdim,.bpbox').forEach(x => x.style.transition = 'none'); q.hidden = false; ovlSync(); requestAnimationFrame(() => q.querySelectorAll('.bpdim,.bpbox').forEach(x => x.style.transition = '')); } };
+  const chk = () => { const q = document.getElementById('brpop'); if (!q || !q.hidden) return; if (location.hash !== q._h) { if (/^#?\/?$/.test(location.hash)) q.remove(); return; } /* Home: forgotten */ const sw = document.getElementById('brsw') || document.querySelector('.chl'); if (sw && sw.offsetParent) { q.querySelectorAll('.bpdim,.bpbox').forEach(x => x.style.transition = 'none'); q.hidden = false; ovlSync(); requestAnimationFrame(() => q.querySelectorAll('.bpdim,.bpbox').forEach(x => x.style.transition = '')); } };
   chk(); requestAnimationFrame(chk); setTimeout(chk, 80); setTimeout(chk, 300); });
 /* NFL: ESPN's clinch letter (z division, * division + bye, y wild card, x playoff berth, e eliminated) as a symbol in the place of the rank */
 const CLN = (() => { const ic = (bg, fg, p) => `<svg class="cli" width="28" height="18" viewBox="0 0 28 18"><rect width="28" height="18" rx="5" fill="${bg}"/><g transform="translate(14 9) scale(.95) translate(-10 -10)">${p.replace('FG', fg)}</g></svg>`, CK = '<path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="FG" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
@@ -5514,28 +5514,40 @@ const CH_LAB = { nfl: 'SB Winners', nba: 'Champions', nhl: 'Cup Winners' };
 /* the finals from ESPN's season lists (their date-range scoreboards are refused): the season's postseason events, newest first — the last games with the same two teams are the
    final (NBA / NHL series) or the Super Bowl; each event says who won. Kept 30 days; scores (NFL) and the series' games are read from that day's scoreboard. */
 const ymdET = d => { const t = new Date(new Date(d).getTime() - 5 * 36e5); return t.getUTCFullYear() + String(t.getUTCMonth() + 1).padStart(2, '0') + String(t.getUTCDate()).padStart(2, '0'); };
-async function loadChamps(lg) { const S = state.chC || (state.chC = {}); if (S[lg]) return; const o = S[lg] = { y: {}, left: 0 }, Y = brYears(lg), C = atCore(lg); o.left = Y.length; let i = 0;
+async function loadChamps(lg) { const S = state.chC || (state.chC = {}); if (S[lg]) return; const ck = 'chmp2_' + lg, keep = lsGet(ck, 30 * 864e5) || {}, o = S[lg] = { y: {}, left: 1, from: null }, C = atCore(lg), cur = seasonYear(lg);
+  await ensureTeams(lg).catch(() => {}); const known = id => (state.teamList[lg] || []).some(t => String(t.id) === String(id)); /* Pro Bowl / All-Star sides are no teams */
+  const ev1 = async id => { try { const e = await getJson(C + '/events/' + id + '?lang=en&region=us'); const c = (e.competitions || [])[0] || {}, cs = (c.competitors || []).map(x => ({ id: String(x.id), ha: x.homeAway, w: !!x.winner }));
+    if (cs.length !== 2 || !cs.every(x => known(x.id))) return null; return { id: String(e.id), date: e.date, t: Date.parse(e.date), cs }; } catch (er) { return null; } };
   const one = async y => { const L = await getJson(C + '/seasons/' + y + '/types/3/events?limit=300&lang=en&region=us'); const ids = ((L && L.items) || []).map(x => (String(x.$ref || '').match(/events\/(\d+)/) || [])[1]).filter(Boolean); if (!ids.length) return null;
-    const G = []; let pair = null;
-    for (let k = ids.length - 1; k >= 0 && G.length < 8 && k >= ids.length - 12; k--) { let e; try { e = await getJson(C + '/events/' + ids[k] + '?lang=en&region=us'); } catch (er) { continue; }
-      const c = (e.competitions || [])[0] || {}, cs = (c.competitors || []).map(x => ({ id: String(x.id), ha: x.homeAway, w: !!x.winner })), note = (((c.notes || [])[0] || {}).headline) || '';
-      if (cs.length !== 2 || /pro bowl/i.test(note)) continue; const pr = cs.map(x => x.id).sort().join('-'); if (pair && pr !== pair) break; pair = pr; G.unshift({ id: String(e.id), date: e.date, cs, note }); if (lg === 'nfl') break; }
-    if (!G.length) return null; const T = G[0].cs.map(x => x.id), wins = T.map(id => G.filter(g => g.cs.some(x => x.id === id && x.w)).length);
-    if (lg === 'nfl') { const g = G[0], w = g.cs.find(x => x.w); if (!w) return null; let ev = null; try { const j = await getJson(API + LEAGUES[lg].path + '/scoreboard?dates=' + ymdET(g.date)); ev = (j.events || []).map(normEvent).find(x => String(x.id) === g.id) || null; } catch (er) {}
-      return { game: 1, g, w: w.id, l: T.find(id => id !== w.id), ev, sc: ev ? [ev.home, ev.away] : null }; }
-    const wi = wins[0] >= 4 ? 0 : wins[1] >= 4 ? 1 : -1; if (wi < 0) return null; /* a final not decided yet: no card */
-    return { G, w: T[wi], l: T[1 - wi], sw: [wins[wi], wins[1 - wi]] }; };
-  await Promise.all(Array.from({ length: 6 }, async () => { while (i < Y.length) { const y = Y[i++]; let r = null; try { r = await one(y); } catch (e) {} o.y[y] = r; o.left--; } }));
+    /* the list isn't always in date order (NHL): the last ones listed and the highest ids, then by date */
+    const byNum = [...ids].sort((a, b) => b.length - a.length || (b < a ? -1 : 1)), got = new Map(); let pool = [...new Set([...ids.slice(-8), ...byNum.slice(0, 8)])];
+    for (let round = 0; round < 3 && pool.length; round++) { (await Promise.all(pool.map(ev1))).forEach((e, k) => { got.set(pool[k], e); });
+      const E = [...got.values()].filter(Boolean).sort((a, b) => a.t - b.t), last = E[E.length - 1]; if (!last) return null;
+      const yr = new Date(last.t).getUTCFullYear(); if (lg === 'nfl' ? yr !== y + 1 && yr !== y : yr !== y) return null; /* ESPN answers an old season it doesn't have with another one's games */
+      const pr = last.cs.map(x => x.id).sort().join('-'), G = E.filter(e => e.cs.map(x => x.id).sort().join('-') === pr);
+      if (lg === 'nfl') { const w = last.cs.find(x => x.w); if (!w) return null; let ev = null; try { const j = await getJson(API + LEAGUES[lg].path + '/scoreboard?dates=' + ymdET(last.date)); ev = (j.events || []).map(normEvent).find(x => String(x.id) === last.id) || null; } catch (er) {}
+        return { game: 1, g: { id: last.id, date: last.date }, w: w.id, l: last.cs.find(x => !x.w).id, sc: ev ? [ev.home, ev.away] : null }; }
+      const T = last.cs.map(x => x.id), wins = T.map(id => G.filter(g => g.cs.some(x => x.id === id && x.w)).length), wi = wins[0] >= 4 ? 0 : wins[1] >= 4 ? 1 : -1;
+      if (wi >= 0) return { G: G.map(g => ({ id: g.id, date: g.date })), w: T[wi], l: T[1 - wi], sw: [wins[wi], wins[1 - wi]] };
+      if (y >= cur && !last.cs.some(x => x.w)) return null; pool = byNum.filter(id => !got.has(id)).slice(0, 10); } /* games of the final not among the first ones read: read more */
+    return null; };
+  /* newest first, back to where ESPN's archive ends (three seasons in a row without a final) */
+  let miss = 0, y0 = cur, first = true;
+  while (y0 >= 1980 && miss < 3) { const ys = []; for (let y = y0; ys.length < 4 && y >= 1980; y--) if (!(lg === 'nhl' && y === 2005)) ys.push(y); y0 = ys[ys.length - 1] - 1; /* 4 seasons at a time */
+    const rs = await Promise.all(ys.map(async y => { let r = keep[y]; if (r === undefined) { try { r = await one(y); } catch (e) { r = null; } if (y < cur && (r || y < cur - 1)) keep[y] = r || 0; } return r || null; }));
+    ys.forEach((y, k) => { o.y[y] = rs[k]; if (rs[k]) { miss = 0; o.from = y; } else if (y < cur - 1) miss++; });
+    if (first) { first = false; o.left = 0; if (state.lv && state.lv.kind === 'standings' && state.lv.league === lg && state.lv.sbw) render(); } } /* the newest cards show while older seasons are still read */
+  lsSet(ck, keep); o.left = 0; o.done = 1;
   if (state.lv && state.lv.kind === 'standings' && state.lv.league === lg) render(); }
 function champsHTML(v) { const lg = v.league, o = (state.chC || {})[lg]; if (!o || o.left > 0) { loadChamps(lg); return msg('Loading…'); }
   const tl = id => (state.teamList[lg] || []).find(z => String(z.id) === String(id)) || { id, abbr: '' };
-  const cards = brYears(lg).map(y => { const r = o.y[y]; if (!r) return ''; const cA = tl(r.w), cB = tl(r.l), GC = hGC({ league: lg, away: cA, home: cB });
+  const cards = Object.keys(o.y).map(Number).sort((a, b) => b - a).map(y => { const r = o.y[y]; if (!r) return ''; const cA = tl(r.w), cB = tl(r.l), GC = hGC({ league: lg, away: cA, home: cB });
     let va, vb, click, bot; if (r.game) { const sc = id => { const t = r.sc && r.sc.find(x => String(x.id) === String(id)); return t ? t.score : ''; }; va = sc(r.w); vb = sc(r.l); click = `data-game="${esc(r.g.id)}" data-gl="${lg}"`; bot = fmtShort(r.g.date); }
-    else { va = r.sw[0]; vb = r.sw[1]; click = `data-chs="${lg}|${y}"`; bot = 'Series'; }
+    else { va = r.sw[0]; vb = r.sw[1]; click = `data-chs="${lg}|${y}"`; bot = ''; }
     const tm = (c, side, win) => { const n = `<div><b class="${win ? '' : 'lose'}">${esc(c.abbr || '')}</b><span class="rc">${win ? 'Champion' : '&nbsp;'}</span></div>`, lo = logoImg(c.logo || teamLogoOf(lg, c)); return `<div class="t${side ? ' h' : ''}">${side ? n + lo : lo + n}</div>`; };
     const top = lg === 'nfl' ? 'Super Bowl ' + roman(y - 1965) : (y - 1) + '-' + String(y).slice(2);
-    return `<div class="nA brn chn" ${click} style="--ca:${GC[0]};--ch:${GC[1]}"><div class="wm">${lg === 'nfl' ? 'SB ' + roman(y - 1965) : String(y)}</div><div class="mt">${tm(cA, 0, 1)}<div class="c"><span class="st">${esc(top)}</span><div class="sc">${va !== '' ? `<span>${esc(va)}</span><i>–</i><span class="lose">${esc(vb)}</span>` : '<span class="tm">FINAL</span>'}</div><span class="st">${esc(bot)}</span></div>${tm(cB, 1, 0)}</div></div>`; }).join('');
-  return cards ? `<div class="chl">${cards}</div>` : msg('Not available.'); }
+    return `<div class="nA brn chn" ${click} style="--ca:${GC[0]};--ch:${GC[1]}"><div class="wm">${lg === 'nfl' ? String(y + 1) : String(y)}</div><div class="mt">${tm(cA, 0, 1)}<div class="c"><span class="st">${esc(top)}</span><div class="sc">${va !== '' ? `<span>${esc(va)}</span><i>–</i><span class="lose">${esc(vb)}</span>` : '<span class="tm">FINAL</span>'}</div><span class="st">${bot ? esc(bot) : '&nbsp;'}</span></div>${tm(cB, 1, 0)}</div></div>`; }).join('');
+  return cards ? `<div class="chl">${cards}</div>${o.done ? (o.from ? `<div class="rosnote">Winners since ${lg === 'nfl' ? 'Super Bowl ' + roman(o.from - 1965) + ' (' + (o.from + 1) + ')' : o.from}</div>` : '') : '<div class="msg ld">Loading…</div>'}` : (o.done ? msg('Not available.') : msg('Loading…')); }
 /* a final series tapped: its games from each game day's scoreboard, then the same series sheet as the bracket's */
 document.addEventListener('click', async ev => { const b = ev.target.closest && ev.target.closest('[data-chs]'); if (!b || b._busy) return; const [lg, y] = b.dataset.chs.split('|'), r = (((state.chC || {})[lg] || {}).y || {})[y]; if (!r || !r.G) return;
   b._busy = 1; b.style.opacity = '.6'; const days = [...new Set(r.G.map(g => ymdET(g.date)))], want = new Set(r.G.map(g => g.id)), out = [];
