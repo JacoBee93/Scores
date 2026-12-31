@@ -2156,7 +2156,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.123';
+const APP_V = 'V4.0.124';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -5553,9 +5553,7 @@ const WK = {
 };
 const WK_NOTE = { nba: 'NBA only (no ABA)' };
 /* on trial (below the line): new lists — kept apart until they prove themselves */
-const WK_N = {
-  nfl: [{ t: 'Punting Yards', ab: 'YDS', pg: 'List_of_National_Football_League_career_punting_yards_leaders', re: /^yards$/, pos: 'P' }, { t: 'Kick Return Yards', ab: 'YDS', pg: 'List_of_National_Football_League_career_kickoff_return_yards_leaders', re: /^yards$/ }]
-};
+const WK_N = {}; /* on trial (below the line): none at the moment */
 const wkTxt = c => c ? (c.querySelector && c.querySelector('style') ? (k => (k.querySelectorAll('style').forEach(x => x.remove()), k.textContent))(c.cloneNode(true)) : c.textContent).replace(/\[[^\]]*\]/g, '').replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim() : '';
 const wkH = c => wkTxt(c).toLowerCase().replace(/\s+/g, ''); /* header words without spaces: line breaks, hyphenation and spacing changes don't matter */
 function wkGrid(tb) { const G = [], span = {}; [...tb.rows].forEach((tr, r) => { const row = []; let c = 0; const cells = [...tr.cells]; let k = 0;
@@ -5967,7 +5965,7 @@ function renderF1RL() { const v = state.lv, S = state.f1r, c = S && S.tabs && (S
   else { const anyAct = c.L.some(x => x.act), tmc = x => x.tm ? `<span class="f1rt"><i style="background:${f1rCol(x.tm)}"></i>${esc(f1rAb(x.tm))}</span>` : '<span class="atlg"><i class="tna">–</i></span>';
     body = `<section class="blk"><div class="tw"><table class="nfx sep lbt atl atlt rect"><thead><tr><th class="n">${c.c ? 'Constructor' : 'Name'}</th><th class="tm">${c.s ? 'Season' : 'Years'}</th>${c.c ? '' : '<th class="tm">Team</th>'}<th>${esc(c.ab)}</th></tr></thead><tbody>${c.L.map((x, i) => `<tr><td class="n"><div class="tc"><span class="rk">${i + 1}</span><span class="pn">${esc(x.nm)}${x.act ? '<sup class="ast">*</sup>' : ''}</span></div></td><td class="tm${c.s && +x.se === f1CurY() ? ' cur' : ' sub'}">${c.s ? esc(x.se || '–') : (x.yr ? (x.yr[0] === x.yr[1] ? esc(String(x.yr[0])) : YR2(x.yr[0], x.yr[1])) : YR2())}</td>${c.c ? '' : `<td class="tm">${tmc(x)}</td>`}<td>${esc(atFmt(x.v))}</td></tr>`).join('')}</tbody></table></div></section>${anyAct ? '<div class="rosnote">* Active driver</div>' : ''}<div class="rosnote">Source: Wikipedia${c.L.length < 20 ? ' · top ' + c.L.length : ''}</div>`; }
   $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main><div class="lvt">${esc('F1 · ' + (c ? (c.c ? 'Constructors · ' : '') + c.t : 'Records') + (c && c.s ? ' · Season Records' : ' · Records'))}</div><div class="pane t">${body}</div></main>`; }
-const REC_TABS = () => [['players', 'Players'], ['seasonal', 'Seasonal'], ['teams', 'Teams']]; /* Seasonal: only with the Wikipedia switch on (on trial) */
+const REC_TABS = () => [['players', 'Career'], ['seasonal', 'Seasonal'], ['teams', 'Teams']]; /* Seasonal: only with the Wikipedia switch on (on trial) */
 function renderRecords() { const v = state.lv, lg = v.league, T = REC_TABS(); if (!T.some(t => t[0] === v.rt)) v.rt = 'players';
   let body; if (v.rt === 'seasonal') body = srHTML(v); else if (v.rt === 'teams') { const o = (state.chC || {})[lg], ys = o ? Object.keys(o.y).map(Number).filter(y => o.y[y]).sort((a, b) => b - a) : [], r = ys.length && o.y[ys[0]];
       const wn = r ? (r.old ? Object.assign({ abbr: r.w }, (state.teamList[lg] || []).find(z => String(z.abbr).toUpperCase() === String(((CH_FR[lg] || {})[r.w] || [r.w, r.w])[1]).toUpperCase()) || {}) : Object.assign({}, (state.teamList[lg] || []).find(z => String(z.id) === String(r.w)) || {}, r.tw || {})) : null;
