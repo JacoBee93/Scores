@@ -316,7 +316,8 @@ details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .cmpt2{display:flex;align-items:center;justify-content:center;width:100%;padding:6px 0;color:#fff}
 .cmps{text-align:center;font-family:var(--wide);font-stretch:112%;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.5px;margin:22px 0 6px}
 .chl{display:flex;flex-direction:column;gap:0;margin-top:4px}.chl .nA{margin-bottom:10px}.chl .nA.old{filter:grayscale(1);opacity:.72;cursor:default}.chl .nA.dim{filter:grayscale(1);opacity:.45}
-table.atl td.n{width:100%;max-width:0}table.atl td.n .tc{min-width:0;overflow:hidden}table.atl td.n .pn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}table.atl sup.ast{font-size:.8em;margin-left:1px;color:var(--mut);vertical-align:.35em}table.atl .atlg{display:inline-flex;align-items:center;gap:3px;margin-left:8px;flex:0 0 auto}table.atl .atlg img{width:18px;height:18px;object-fit:contain}table.atl .atlg em{font-style:normal;font-size:11px;color:var(--mut);margin-left:1px}
+table.atl td.n{width:100%;max-width:0}table.atl td.n .tc{min-width:0;overflow:hidden}table.atl td.n .pn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}table.atl sup.ast{font-size:.8em;margin-left:1px;color:var(--mut);vertical-align:.35em}table.atl .atlg{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto}table.atl th.tm{text-transform:uppercase}table.atl th.tm,table.atl td.tm{text-align:left !important;padding-left:6px !important;padding-right:4px !important}table.atl td.tm .atlg em{min-width:18px}table.atl .atlg img{width:18px;height:18px;object-fit:contain}table.atl .atlg em{font-style:normal;font-size:11px;color:var(--mut);margin-left:1px}
+table.atl th.srt{color:#fff}table.atr4 th[data-atrs]{cursor:pointer}table.atr4 td:not(.n){padding-left:10px !important;padding-right:12px !important}table.atr4 td.n .tc img{width:22px;height:22px;object-fit:contain;margin-right:8px}
 table.atl td.n small{margin-left:8px;font-size:11px;font-weight:700;color:#8e8e93;letter-spacing:.3px;text-transform:uppercase}
 table.atl{width:100%;table-layout:auto}table.atl th:not(.n),table.atl td:not(.n){width:1%;white-space:nowrap;text-align:right;padding-left:14px;padding-right:18px;font-variant-numeric:tabular-nums}table.atl td.sub{color:var(--mut)}table.atl th:not(.n) + th,table.atl td:not(.n) + td{padding-left:4px}
 .rosnote{font-size:11px;font-weight:600;color:#8e8e93;text-align:center;margin:12px 0 2px}
@@ -1435,7 +1436,7 @@ header .hwk.hsc:has(.dy[data-date]){-webkit-mask-image:linear-gradient(90deg,tra
 .f2r.nst img,.f2r.nst .ph{width:24px;height:24px;flex:none;object-fit:contain}.f2r.nst > span small{color:var(--mut);margin-left:2px}
 .f2r.nst.cut{border-bottom:1px dashed color-mix(in srgb,var(--brand) 70%,transparent)}
 .f2r .sk{font-style:normal;flex:none;min-width:28px;height:19px;padding:0 4px;border-radius:5px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;background:#2c2c2e;color:#fff}.f2r .sk.W{background:#2e7d5b}.f2r .sk.L{background:var(--brand);color:#000}
-.ntl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ntl{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ntl .nti.wide{grid-column:1 / -1}
 .nti{position:relative;overflow:hidden;border-radius:20px;cursor:pointer;font-family:var(--num);background:linear-gradient(150deg,color-mix(in srgb,var(--tc) 70%,#000),var(--card) 78%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 .nti .wm{position:absolute;right:-4px;top:-6px;font-size:32px;font-weight:800;color:rgba(255,255,255,.056);line-height:.9;text-align:right;white-space:nowrap;pointer-events:none}.nti .lb{position:relative;font-size:11px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.7);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nti .v{position:relative;display:block;font-weight:700;line-height:1.05}.nti .nm{position:relative;display:block;font-size:17px;font-weight:700}.nti small{position:relative;color:rgba(255,255,255,.6);font-size:13px}
@@ -2140,7 +2141,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.99';
+const APP_V = 'V4.0.102';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -5481,6 +5482,9 @@ function paintCompare() {
    All-time (Stats → Players, button by the season): ESPN's career leaders feed — NFL / NHL are kept current by ESPN; the NBA one is frozen (no LeBron), so its active players
    are read live from their career totals and merged in. Tiles like the season's; a tile opens the top 25 (#/atl/lg/n). */
 const AT_AB = { 'Total Points': 'PTS', 'Total Touchdowns': 'TD', 'Rushing Touchdowns': 'TD', 'Rushing Yards': 'YDS', 'Passing Touchdowns': 'TD', 'Completions': 'CMP', 'Passing Yards': 'YDS', 'Receptions': 'REC', 'Interceptions': 'INT', 'Sacks': 'SACK', 'Goals': 'G', 'Assists': 'A', 'Points': 'PTS', 'Penalty Minutes': 'PIM', 'Wins': 'W', 'Shutouts': 'SO', 'Games Played': 'GP', 'Rebounds': 'REB', 'Steals': 'STL', 'Blocks': 'BLK' };
+const AT_ORD = { nfl: ['passing yards', 'passing touchdowns', 'rushing yards', 'rushing touchdowns', 'total points', 'total touchdowns', 'completions', 'receptions', 'interceptions', 'sacks'], nba: ['points', 'assists', 'rebounds', 'steals', 'blocks'], nhl: ['points', 'goals', 'assists', 'wins', 'shutouts', 'games played', 'penalty minutes'] };
+const AT_WIDE = { nba: 1, nhl: 1 }; /* the first tile (Points) spans both columns */
+const atT = t => String(t || '').replace(/Touchdowns/g, 'TD'); /* titles stay on one line */
 const AT_OK = lg => lg === 'nfl' || lg === 'nba' || lg === 'nhl';
 const AT_ACT = { nba: ['1966', '3202', '3975', '3992', '3468', '2779', '3978', '3032977', '3112335', '3012', '3213', '3195', '3032976', '3448', '6585', '6589', '6442'] }; /* active NBA players near the all-time lists (a wrong id only adds a player who doesn't make the top 25) */
 const atCore = lg => { const [sp, l] = LEAGUES[lg].path.split('/'); return 'https://sports.core.api.espn.com/v2/sports/' + sp + '/leagues/' + l; };
@@ -5493,6 +5497,7 @@ async function loadAllTime(lg) { const S = state.atC || (state.atC = {}); if (S[
       await Promise.all([...ids].map(async id => { try { const st = await getJson(C + '/athletes/' + id + '/statistics/0?lang=en&region=us'), m = {}; ((st.splits && st.splits.categories) || []).forEach(cg => (cg.stats || []).forEach(x => { if (m[x.name] == null && x.value != null) m[x.name] = +x.value; })); if (Object.keys(m).length) live[id] = m; } catch (e) {} }));
       const SN = { points: ['points'], rebounds: ['rebounds', 'totalRebounds'], assists: ['assists'], steals: ['steals'], blocks: ['blocks'] };
       cats.forEach(c => { const ks = SN[c.key]; if (!ks) return; const L = c.L.filter(x => !live[x.id]); Object.entries(live).forEach(([id, m]) => { const v = ks.map(k => m[k]).find(x => x != null); if (v) L.push({ id, v, act: true }); }); c.L = L.sort((a, b) => b.v - a.v).slice(0, 25); }); }
+    const ORD = AT_ORD[lg] || []; cats.sort((a, b) => { const ia = ORD.indexOf(a.title.toLowerCase()), ib = ORD.indexOf(b.title.toLowerCase()); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
     S[lg] = { cats, nm: {} }; } catch (e) { S[lg] = { err: 'All-time leaders not available.', nm: {} }; }
   if (state.lv && state.lv.league === lg) render(); atNames(lg); }
 /* names: the tiles need each list's leader, the list its 25 — profiles kept a week */
@@ -5502,13 +5507,14 @@ async function atNames(lg) { const S = (state.atC || {})[lg]; if (!S || !S.cats 
   await Promise.all(Array.from({ length: 6 }, async () => { while (i < L.length) { const id = L[i++]; try { const a = await getJson(C + '/athletes/' + id + '?lang=en&region=us'); S.nm[id] = { n: a.displayName || a.fullName || '', last: a.lastName || '', tid: (String((a.team && a.team.$ref) || '').match(/teams\/(\d+)/) || [])[1] || '', pos: (a.position && a.position.abbreviation) || '' }; } catch (e) { S.nm[id] = { n: '', last: '' }; } } }));
   S.nmBusy = 0; if (state.lv && state.lv.league === lg) render(); atNames(lg); }
 /* teams a record holder played for, in order (career stats rows) — kept in localStorage: a month for retired players, a day for active ones */
-async function atTeams(lg, ids, act) { const S = (state.atC || {})[lg]; if (!S) return; const K = 'attm1_' + lg; let st = {}; try { st = JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) {}
+async function atTeams(lg, ids, act) { const S = (state.atC || {})[lg]; if (!S) return; const K = 'attm2_' + lg; let st = {}; try { st = JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) {}
   S.tm = S.tm || {}; const now = Date.now(), need = ids.filter(id => { if (S.tm[id]) return false; const c = st[id]; if (c && now - c.t < (act.has(id) ? 864e5 : 30 * 864e5)) { S.tm[id] = c.l; return false; } return true; });
   if (!need.length || S.tmBusy) return; S.tmBusy = 1; let i = 0;
   await Promise.all(Array.from({ length: 6 }, async () => { while (i < need.length) { const id = need[i++]; let l = [];
     try { const j = await getJson(WEB + LEAGUES[lg].path + '/athletes/' + id + '/stats?region=us&lang=en&contentorigin=espn'), seen = [];
-      const rows = []; ((j && j.categories) || []).forEach(c => (c.statistics || []).forEach(r => { const t = String(r.teamId || (r.team && r.team.id) || ''), y = +((r.season && r.season.year) || 0); if (t && y) rows.push([y, t]); }));
-      rows.sort((a, b) => a[0] - b[0]).forEach(([, t]) => { if (!seen.includes(t)) seen.push(t); }); l = seen; } catch (e) {}
+      const ys = {}; ((j && j.categories) || []).forEach(c => (c.statistics || []).forEach(r => { const t = String(r.teamId || (r.team && r.team.id) || ''), y = +((r.season && r.season.year) || 0); if (t && y) (ys[t] || (ys[t] = new Set())).add(y); }));
+      /* the teams he spent the most seasons with first; a tie: the earlier one */
+      l = Object.keys(ys).sort((a, b) => ys[b].size - ys[a].size || Math.min(...ys[a]) - Math.min(...ys[b])); void seen; } catch (e) {}
     S.tm[id] = l; st[id] = { t: now, l }; } }));
   try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {}
   S.tmBusy = 0; if (state.lv && state.lv.kind === 'atl' && state.lv.league === lg) render(); }
@@ -5516,16 +5522,16 @@ function atHTML(v) { const lg = v.league, S = (state.atC || {})[lg]; if (!S || S
   if (S.cats.some(c => !S.nm[c.L[0].id])) return msg('Loading…'); /* all tiles at once — nothing pops in */
   const TM = tid => (state.teamList[lg] || []).find(x => x.id === String(tid)) || {};
   return '<div class="ntl">' + S.cats.map((c, i) => { const x = c.L[0], n = S.nm[x.id] || {}, tm = x.act ? TM(n.tid) : {}, col = tm.abbr ? hCol(lg, { abbr: tm.abbr, color: tm.color, alt: tm.alt }) : '#3a3a3c', last = n.last || String(n.n || '').split(' ').slice(-1)[0] || '…';
-    return `<div class="nti" data-atc="${i}" style="--tc:${col}"><div class="wm">${psWm(c.title)}</div><div class="lb">${esc(c.title)}</div><b class="v">${esc(atFmt(x.v))}</b><b class="nm pn2"><i class="nn">${esc(last)}</i>${tm.name ? ` <span>· ${esc(String(tm.name).split(' ').slice(-1)[0])}</span>` : ''}</b></div>`; }).join('') + '</div>'; }
+    return `<div class="nti${i === 0 && AT_WIDE[lg] ? ' wide' : ''}" data-atc="${i}" style="--tc:${col}"><div class="wm">${psWm(c.title)}</div><div class="lb">${esc(atT(c.title))}</div><b class="v">${esc(atFmt(x.v))}</b><b class="nm pn2"><i class="nn">${esc(last)}</i>${tm.name ? ` <span>· ${esc(String(tm.name).split(' ').slice(-1)[0])}</span>` : ''}</b></div>`; }).join('') + '</div>'; }
 function renderATL() { const v = state.lv, lg = v.league, S = (state.atC || {})[lg], c = S && S.cats && S.cats[v.cat];
   let body; if (!S || S.loading) body = msg('Loading…'); else if (!c) body = msg(S.err || 'Not available.');
   else if (c.L.some(x => !S.nm[x.id])) { body = msg('Loading…'); atNames(lg); }
   else if (c.L.some(x => !(S.tm || {})[x.id])) { body = msg('Loading…'); atTeams(lg, c.L.map(x => x.id), new Set(c.L.filter(x => x.act).map(x => x.id))); } /* names and logos together — nothing pops in */
   else { const TL = state.teamList[lg] || [], lgo = tid => { const t = TL.find(z => String(z.id) === String(tid)); return t && t.logo ? `<img src="${esc(dk(t.logo))}" alt="" onerror="this.style.display='none'">` : ''; };
     const anyAct = c.L.some(x => x.act);
-    body = `<section class="blk"><div class="tw"><table class="nfx sep lbt atl"><colgroup><col><col></colgroup><thead><tr><th class="n">Name</th><th>${esc(AT_AB[c.title] || c.title.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 4))}</th></tr></thead><tbody>${c.L.map((x, i) => { const n = S.nm[x.id] || {}, tl = S.tm[x.id] || [], lg5 = tl.slice(0, 4).map(lgo).join('');
-      return `<tr data-player="${esc(x.id)}" data-pl="${lg}" data-pn="${esc(n.n || '')}" data-pp="${esc(n.pos || '')}"><td class="n"><div class="tc"><span class="rk">${i + 1}</span><span class="pn">${esc(n.n || '–')}${x.act ? '<sup class="ast">*</sup>' : ''}</span>${lg5 ? `<span class="atlg">${lg5}${tl.length > 4 ? `<em>+${tl.length - 4}</em>` : ''}</span>` : ''}</div></td><td>${esc(atFmt(x.v))}</td></tr>`; }).join('')}</tbody></table></div></section>${anyAct ? '<div class="rosnote">* Active player</div>' : ''}${lg === 'nhl' ? '<div class="rosnote">ESPN data – players before the mid-1980s are missing</div>' : ''}`; }
-  $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main><div class="lvt">${esc(LEAGUES[lg].name + ' · ' + (c ? c.title : 'Records') + ' · Records')}</div><div class="pane t">${body}</div></main>`; }
+    body = `<section class="blk"><div class="tw"><table class="nfx sep lbt atl atlt"><colgroup><col><col><col></colgroup><thead><tr><th class="n">Name</th><th class="tm">Team</th><th>${esc(AT_AB[c.title] || c.title.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 4))}</th></tr></thead><tbody>${c.L.map((x, i) => { const n = S.nm[x.id] || {}, tl = S.tm[x.id] || [], lg2 = tl.slice(0, 2).map(lgo).join('');
+      return `<tr data-player="${esc(x.id)}" data-pl="${lg}" data-pn="${esc(n.n || '')}" data-pp="${esc(n.pos || '')}"><td class="n"><div class="tc"><span class="rk">${i + 1}</span><span class="pn">${esc(n.n || '–')}${x.act ? '<sup class="ast">*</sup>' : ''}</span></div></td><td class="tm"><span class="atlg">${lg2 || '–'}${tl.length > 2 ? `<em>+${tl.length - 2}</em>` : ''}</span></td><td>${esc(atFmt(x.v))}</td></tr>`; }).join('')}</tbody></table></div></section>${anyAct ? '<div class="rosnote">* Active player</div>' : ''}${lg === 'nhl' ? '<div class="rosnote">ESPN data – players before the mid-1980s are missing</div>' : ''}`; }
+  $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main><div class="lvt">${esc(LEAGUES[lg].name + ' · ' + (c ? atT(c.title) : 'Records') + ' · Records')}</div><div class="pane t">${body}</div></main>`; }
 /* Champions (Standings → Bracket, button by the season): every season's final as a game card — the Super Bowl (tap: the game) or the final series (tap: its games) */
 /* finals before ESPN's archive (Wikipedia's lists of champions): [year, winner, loser, score or series] — NFL keyed by season (Super Bowl I = 1966). Shown without a tap. */
 const CH_OLD = {
@@ -5598,13 +5604,20 @@ function atTeamHTML(v) { const lg = v.league, R0 = teamRecs(lg); if (!R0) return
     const val = c.t === 'Longest Drought' ? x2.v + ' yrs' : String(x2.v), sub = c.t === 'Longest Streak' ? x2.c[1] : c.t === 'Most Finals' ? x2.c[1] + ' won' : c.t === 'Longest Drought' ? 'since ' + x2.c[1] : '';
     return `<div class="nti" data-atr="${i}" style="--tc:${col}"><div class="wm">${psWm(c.t)}</div><div class="lb">${esc(c.t)}</div><b class="v">${esc(val)}</b><b class="nm">${t.logo ? `<img src="${esc(dk(t.logo))}" alt="" onerror="this.remove()">` : ''}${esc(String(t.short || t.name || '').split(' ').slice(-1)[0])}${sub ? ` <span>· ${esc(sub)}</span>` : ''}</b></div>`; }).join('') + '</div>'; }
 function renderATR() { const v = state.lv, lg = v.league, R0 = teamRecs(lg), c = R0 && R0[v.cat];
-  if (v.team) { const t = trTeam(lg, v.team), mine = c && c.L.find(x => x.k === v.team), wonOnly = !mine || mine.tap === 'w';
-    const body = champsHTML({ league: lg }, k => wonOnly ? k.w === v.team : (k.w === v.team || k.l === v.team));
-    $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main><div class="lvt">${esc((t.name || t.short || v.team) + ' · ' + (wonOnly ? (c ? c.t : 'Titles') : 'Finals'))}</div><div class="pane t">${body}</div></main>`; return; }
-  const n = c ? c.h.length : 1;
-  const body = !R0 ? msg('Loading…') : !c ? msg('Not available.') : `<section class="blk"><div class="tw"><table class="nfx sep lbt atl atr"><colgroup><col>${c.h.map(() => '<col>').join('')}</colgroup><thead><tr><th class="n">Team</th>${c.h.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${c.L.map((x, i) => { const t = trTeam(lg, x.k), tap = x.c[0] === 'Never' ? (t.id ? ` data-topen="${esc(t.id)}" data-tl="${lg}"` : '') : ` data-atrt="${esc(x.k)}"`;
-      return `<tr${tap}><td class="n"><div class="tc"><span class="rk">${i + 1}</span>${t.logo ? logoImg(dk(t.logo)) : '<span class="ph"></span>'}<span class="pn">${esc(t.name || t.short || x.k)}</span></div></td>${x.c.map((y, j) => `<td class="${j ? 'sub' : ''}">${esc(y)}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div></section>${c.note ? `<div class="rosnote">${esc(c.note)}</div>` : ''}`;
-  $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main><div class="lvt">${esc(LEAGUES[lg].name + ' · ' + (c ? c.t : 'Records'))}</div><div class="pane t">${body}</div></main>`; void n; }
+  if (v.team) { const t = trTeam(lg, v.team), won = R0 ? (R0[0].L.find(x => x.k === v.team) || {}).v || 0 : 0, all = v.cat === 1 || !won;
+    const body = champsHTML({ league: lg }, k => all ? (k.w === v.team || k.l === v.team) : k.w === v.team);
+    $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main><div class="lvt">${esc((t.name || t.short || v.team) + ' · ' + (all ? 'Finals' : (R0 ? R0[0].t : 'Titles')))}</div><div class="pane t">${body}</div></main>`; return; }
+  let body = !R0 ? msg('Loading…') : !c ? msg('Not available.') : '';
+  if (!body) { /* one table: titles · finals · best streak · drought — sorted by the tile tapped (or the header) */
+    const row = {}, G = k => row[k] || (row[k] = { k, w: 0, f: 0, s: 0, d: null, sb: 0, lw: 0, lf: 0 });
+    R0[0].L.forEach(x => { G(x.k).w = x.v; }); R0[1].L.forEach(x => { G(x.k).f = x.v; }); R0[2].L.forEach(x => { const r = G(x.k); if (x.v > r.s) { r.s = x.v; r.sb = x.b; } });
+    R0[3].L.forEach(x => { const r = G(x.k); r.d = x.c[0] === 'Never' ? null : x.v; r.never = x.c[0] === 'Never'; });
+    const L = Object.values(row), dk2 = r => r.k[0] === '~' ? -2 : r.never || r.d == null ? (r.w ? -1 : 1e4) : r.d; /* clubs that are gone: last */
+    const SORT = [(a, b) => b.w - a.w || b.f - a.f, (a, b) => b.f - a.f || b.w - a.w, (a, b) => b.s - a.s || b.sb - a.sb || b.w - a.w, (a, b) => dk2(b) - dk2(a) || a.k.localeCompare(b.k)];
+    L.sort(SORT[v.cat] || SORT[0]); const H = ['W', 'F', 'STK', 'DRT'], d0 = x => x ? String(x) : '–';
+    body = `<section class="blk"><div class="tw"><table class="nfx sep lbt atl atr4"><colgroup><col><col><col><col><col></colgroup><thead><tr><th class="n">Team</th>${H.map((h, j) => `<th data-atrs="${j}" class="${j === v.cat ? 'srt' : ''}">${h}</th>`).join('')}</tr></thead><tbody>${L.map((r, i) => { const t = trTeam(lg, r.k), tap = (r.f ? ` data-atrt="${esc(r.k)}"` : (t.id ? ` data-topen="${esc(t.id)}" data-tl="${lg}"` : ''));
+      return `<tr${tap}><td class="n"><div class="tc"><span class="rk">${i + 1}</span>${t.logo ? logoImg(dk(t.logo)) : '<span class="ph"></span>'}<span class="pn">${esc(t.short || t.name || r.k)}</span></div></td><td>${d0(r.w)}</td><td>${d0(r.f)}</td><td>${r.s >= 2 ? r.s : '–'}</td><td>${r.never || r.d == null ? '–' : r.d}</td></tr>`; }).join('')}</tbody></table></div></section><div class="rosnote">W: titles · F: finals · STK: longest title streak · DRT: years since the last title (– none yet)</div>`; }
+  $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main><div class="lvt">${esc(LEAGUES[lg].name + ' · Team Records')}</div><div class="pane t">${body}</div></main>`; }
 function champsHTML(v, filt) { const lg = v.league, o = (state.chC || {})[lg]; if (!o || o.left > 0 || (filt && !o.done)) { loadChamps(lg); return msg('Loading…'); }
   const tl = id => (state.teamList[lg] || []).find(z => String(z.id) === String(id)) || { id, abbr: '' };
   chOld(lg, o);
@@ -6835,7 +6848,7 @@ document.getElementById('pages').addEventListener('click', ev => {
 }, true);
 document.getElementById('pages').addEventListener('click', ev => {
   if (window._lpAt && Date.now() - window._lpAt < 900) { const lb = ev.target.closest('[data-league]'); if (lb) { ev.preventDefault(); return; } }
-  const b = ev.target.closest('[data-ssort],[data-tpo],[data-lat],[data-atr],[data-atrt],[data-sbw],[data-atc],[data-rclear],[data-go2],[data-home],[data-csort],[data-glm],[data-glyo],[data-cexp],[data-glsort],[data-brpg],[data-cmpclr],[data-spm],[data-l5m],[data-cmpyo],[data-cmpy],[data-scf],[data-bryo],[data-lsyo],[data-lsy],[data-draft],[data-drr],[data-drp],[data-f1],[data-sqx],[data-lvtm],[data-ltx],[data-lyo],[data-ly],[data-tlc],[data-tgrp],[data-tlsort],[data-tyo],[data-ty],[data-bry],[data-cmpgo],[data-cmpl],[data-cmpp],[data-cmpx],[data-gsort],[data-glsrc],[data-ncy],[data-sstat],[data-gly],[data-league],[data-game],[data-date],[data-wk],[data-pst],[data-smode],[data-cl],[data-lsort],[data-drv],[data-lref],[data-ldrv],[data-pm],[data-tab],[data-ptab],[data-pbio],[data-awy],[data-xp],[data-ttab],[data-pvt],[data-sort],[data-fav],[data-team],[data-player],[data-topen],[data-search],[data-month],[data-refresh],[data-back]');
+  const b = ev.target.closest('[data-ssort],[data-tpo],[data-lat],[data-atr],[data-atrt],[data-atrs],[data-sbw],[data-atc],[data-rclear],[data-go2],[data-home],[data-csort],[data-glm],[data-glyo],[data-cexp],[data-glsort],[data-brpg],[data-cmpclr],[data-spm],[data-l5m],[data-cmpyo],[data-cmpy],[data-scf],[data-bryo],[data-lsyo],[data-lsy],[data-draft],[data-drr],[data-drp],[data-f1],[data-sqx],[data-lvtm],[data-ltx],[data-lyo],[data-ly],[data-tlc],[data-tgrp],[data-tlsort],[data-tyo],[data-ty],[data-bry],[data-cmpgo],[data-cmpl],[data-cmpp],[data-cmpx],[data-gsort],[data-glsrc],[data-ncy],[data-sstat],[data-gly],[data-league],[data-game],[data-date],[data-wk],[data-pst],[data-smode],[data-cl],[data-lsort],[data-drv],[data-lref],[data-ldrv],[data-pm],[data-tab],[data-ptab],[data-pbio],[data-awy],[data-xp],[data-ttab],[data-pvt],[data-sort],[data-fav],[data-team],[data-player],[data-topen],[data-search],[data-month],[data-refresh],[data-back]');
   if (!b) return;
   const d = b.dataset;
   if (topView() === 'search' && !ev.target.closest('.fstar')) { if (d.topen) addRecent({ k: 't', l: d.tl, id: d.topen, name: d.tn || '', logo: d.tlogo || '' }); else if (d.player) addRecent({ k: 'p', l: d.pl, id: d.player, name: d.pn || '', sub: d.pt || '' }); }
@@ -6875,6 +6888,8 @@ document.getElementById('pages').addEventListener('click', ev => {
     const v = state.lv; v.at = !v.at; (state.lsAt = state.lsAt || {})[v.league] = v.at; if (v.at) { loadAllTime(v.league); loadChamps(v.league); } render(); window.scrollTo(0, 0);
   } else if (d.sbw) {
     const v = state.lv; v.sbw = !v.sbw; { const q = document.getElementById('brpop'); if (q) q.remove(); } if (v.sbw) loadChamps(v.league); render(); window.scrollTo(0, 0);
+  } else if (d.atrs !== undefined) {
+    state.lv.cat = +d.atrs; try { history.replaceState(history.state, '', '#/atr/' + state.lv.league + '/' + d.atrs); } catch (e) {} if (window._hstack && window._hstack.length) window._hstack[window._hstack.length - 1] = location.hash; window._curH = location.hash; render();
   } else if (d.atrt) {
     location.hash = '#/atr/' + state.lv.league + '/' + state.lv.cat + '/' + encodeURIComponent(d.atrt);
   } else if (d.atr !== undefined) {
