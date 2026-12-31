@@ -2141,7 +2141,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.105';
+const APP_V = 'V4.0.106';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2767,8 +2767,9 @@ const hStyle = () => { const v = hStyleRaw(); return hN2() ? 'NA' : v; };
 const hK2 = () => hStyleRaw() === 'C5'; /* Colorful 2.0: Classic game cards in the team colours */
 const hCardS = () => hK2() ? '' : hStyle(); /* the home game-card style (Colorful 4.0 uses the Classic card) */
 /* team colour for the home styles: primary, or the secondary one when the primary is near-black (it would vanish on the dark cards) */
-const hCol = (lg, t) => { const P = tcol(lg, t.abbr) || [t.color, t.alt], ok = c => /^[0-9a-f]{6}$/i.test(String(c || '').replace('#', '')), lum = c => { const n = parseInt(String(c).replace('#', ''), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
-  let c = P.filter(ok).map(x => String(x).replace('#', '')).find(x => lum(x) > .12 && lum(x) < .92) || P.filter(ok).map(x => String(x).replace('#', ''))[0]; return c ? '#' + c : '#3a3a3c'; };
+/* one team's colour — the same rule as the game cards (gameCols): the primary as a card background, unless it's dull; then the alternate */
+const hVivid = c => { const n = parseInt(c.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, sa = mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * l - 1)); return (sa > .25 && l > .18 && l < .85) || (l > .55 && l < .9); };
+const hCol = (lg, t) => { const P = tcol(lg, t.abbr) || [t.color, t.alt], L = P.map(x => String(x || '').replace('#', '')).filter(x => /^[0-9a-f]{6}$/i.test(x)).map(bgOf); return L.find(hVivid) || L[0] || '#3a3a3c'; };
 const hLose = (e, t) => e.state === 'post' && !t.winner;
 const hRec = t => t.record ? esc(String(t.record).replace(/,\s*\d+\s*pts?\b/i, '')) : '';
 const hAttr = e => `data-game="${e.id}" data-gl="${e.league || state.league}"${e.state === 'pre' ? ' data-pre' : ''}`;
