@@ -76,6 +76,7 @@ header .ysel:has(> .ybtn) .ybtn{height:40px;border-radius:12px;background:var(--
 header .ysel:has(> .ybtn) .ylist{left:auto;right:0;z-index:60;min-width:100%;width:100%;max-height:60vh}header .ysel:has(> .ybtn) .ylist button{white-space:nowrap}
 header .tys{margin:0;position:relative;z-index:60}header .ysel:has(> .ybtn) .ybtn{padding-bottom:2px}
 header.d .tabs:has(> .fwd):has(> .tpo) > .grow{display:none}header.d .tabs:has(> .fwd) > .tpo{flex:1 1 0;max-width:140px} /* with the forward arrow the chip fills the slot exactly; without it, it keeps its fixed size next to the year */
+header .gsw{flex:none;display:flex;align-items:center;height:40px;border-radius:12px;background:var(--card);box-shadow:0 4px 12px rgba(0,0,0,.3);padding:0 2px}header .gsw button{width:38px;height:40px;border:0;background:none;color:#fff;display:flex;align-items:center;justify-content:center;padding:0}header .gsw button:disabled{color:var(--mut);opacity:.35}header .gsw span{font-size:15px;font-weight:700;color:#fff;white-space:nowrap;min-width:64px;text-align:center}[data-bpg].nod,.bpr.nod{opacity:.45;filter:grayscale(.85);pointer-events:none}.gtoast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2c2c2e;color:#fff;font-size:14px;font-weight:600;padding:10px 16px;border-radius:12px;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 header .tpo{flex:none;height:40px;border:0;border-radius:12px;background:var(--card);color:var(--mut);padding:0 12px;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3);font-family:inherit;flex:0 0 97px;min-width:76px;padding:0 0 2px;text-align:center}header .tpo.on{color:#fff}header .tpo .pl{position:relative;display:inline-block}header .tpo.on .pl::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:3px;border-radius:2px;background:var(--brand)}
 header .back,header .home[data-home]{height:40px;min-width:48px;padding:0 13px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 header .home[data-home] svg{width:22px;height:22px}
@@ -2141,7 +2142,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.106';
+const APP_V = 'V4.0.107';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2956,8 +2957,10 @@ function renderGame() {
   /* one loading screen until the page is complete: data, season leaders and the photos — no banner first, then a line, then rows, then faces */
   const ldAll = !g.sum || !g.tabInit || (g.tab === 'preview' && body.indexOf(msg('Loading…')) >= 0) || (!g.err && body === msg('Loading…'));
   if (ldAll || imgGate(g, hero + body, () => state.game === g && topView() === 'game')) { pgLoading(g.err && !g.sum ? body : ''); return; }
+  const SC = window._serCtx, si = SC && SC.lg === g.league ? SC.ids.indexOf(String(g.id)) : -1, chev = d => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'}"/></svg>`;
+  const gsw = si >= 0 && SC.ids.length > 1 ? `<span class="grow"></span><div class="gsw"><button data-gsw="-1"${si ? '' : ' disabled'} aria-label="Previous game">${chev(0)}</button><span>Game ${si + 1}</span><button data-gsw="1"${si < SC.ids.length - 1 ? '' : ' disabled'} aria-label="Next game">${chev(1)}</button></div>` : ''; /* < Game 2 > — page through the series */
   $app.innerHTML = `
-    <header class="d"><div class="tabs">${HDR_BHR}</div></header>
+    <header class="d"><div class="tabs">${HDR_BHR}${gsw}</div></header>
     <main>${hero}
       ${g.tabInit ? `<div class="dtabs sm ${gTabs(g).length > 4 ? 'five' : 'even'}">${gTabs(g).map(([k, l]) => `<button data-tab="${k}" class="${g.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>` : '<div class="dtabs sm"></div>'}
       <div class="pane t">${body}</div></main>`;
@@ -5280,8 +5283,21 @@ function bracketHTML(v, c) {
   out += `<div class="brsw" id="brsw">${pages.map(p => `<section class="brp"><div class="sec">${esc(p[0])}<span class="brpn">${pages.indexOf(p) + 1}/${pages.length}</span></div>${p[1]}</section>`).join('')}</div>`;
   return out;
 }
+/* old finals: ESPN sometimes has the score but no box score (Super Bowl XXVIII) — such a game isn't opened, the card goes grey; checked once, then remembered */
+const gNoData = () => { try { return JSON.parse(localStorage.getItem('gnod1') || '{}'); } catch (e) { return {}; } };
+async function gHasData(lg, id, date, el) { if (!date || new Date(date).getFullYear() >= 2003) return true; const K = gNoData(); if (K[id] === 0) return true; if (K[id] === 1) { gNoDataMsg(); return false; }
+  if (el) { if (el._busy) return false; el._busy = 1; el.style.opacity = '.6'; } let ok = true;
+  try { const s = await getJson(API + LEAGUES[lg].path + '/summary?event=' + id); ok = (((s && s.boxscore && s.boxscore.players) || []).some(p => (p.statistics || []).some(x => (x.athletes || []).length))); } catch (e) { ok = true; } /* a network error: let the game page say so */
+  if (el) { el._busy = 0; el.style.opacity = ''; } K[id] = ok ? 0 : 1; try { localStorage.setItem('gnod1', JSON.stringify(K)); } catch (e) {}
+  if (!ok) { gNoDataMsg(); if (el) { el.classList.add('old', 'nod'); el.removeAttribute('data-game'); el.removeAttribute('data-bpg'); } } return ok; }
+function gNoDataMsg() { const t = document.createElement('div'); t.className = 'gtoast'; t.textContent = 'No game data from ESPN for this game'; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-gsw]'); if (!b || b.disabled || !state.game) return; const SC = window._serCtx, i = SC ? SC.ids.indexOf(String(state.game.id)) : -1, id = i >= 0 && SC.ids[i + +b.dataset.gsw]; if (!id) return;
+  window._gFwd = 1; location.replace('#/game/' + SC.lg + '/' + id); }); /* replaces the entry: Back still goes to the series */
+document.addEventListener('click', ev => { const c = ev.target.closest && ev.target.closest('.chl [data-game]'); if (!c || c._ok) return; const lg = c.dataset.gl, r = Object.values(((state.chC || {})[lg] || {}).y || {}).find(x => x && x.g && String(x.g.id) === c.dataset.game);
+  const d = r && r.g && r.g.date; if (!d || new Date(d).getFullYear() >= 2003) return; ev.stopPropagation(); ev.preventDefault();
+  gHasData(lg, c.dataset.game, d, c).then(ok => { if (ok) { c._ok = 1; c.click(); c._ok = 0; } }); }, true);
 function openBrPop(k) {
-  const m = (window._brI || [])[k], lg = window._brL; if (!m || !m.games) return;
+  const m = (window._brI || [])[k], lg = window._brL; if (!m || !m.games) return; window._brK = k;
   document.getElementById('brpop') && document.getElementById('brpop').remove();
   const row = (gm) => { const done = gm.state === 'post', ot = /OT|SO/.test(gm.short || '') ? (gm.short || '').replace(/^Final\/?/, '') : '';
     const ln = t => `<div class="bpt ${done && t.winner ? 'w' : ''}">${logoImg(t.logo || teamLogoOf(lg, t))}<span>${esc(((state.teamList[lg] || []).find(z => String(z.id) === String(t.id)) || {}).name || t.name || t.abbr)}</span><b>${esc(done || gm.state === 'in' ? t.score : '')}</b></div>`;
@@ -5298,7 +5314,8 @@ function ovlSync() { document.documentElement.classList.toggle('ovl', !!document
 function brClose() { const p = document.getElementById('brpop'); if (!p || p._x) return; p._x = 1; p.classList.remove('in'); setTimeout(() => p.remove(), 220); }
 document.addEventListener('click', ev => {
   const pop = document.getElementById('brpop');
-  if (pop && pop.contains(ev.target)) { const r = ev.target.closest('[data-bpg]'); if (r) { pop.hidden = true; pop._h = location.hash; ovlSync(); location.hash = '#/game/' + window._brL + '/' + r.dataset.bpg; } else if (!ev.target.closest('.bpbox')) brClose(); return; }
+  if (pop && pop.contains(ev.target)) { const r = ev.target.closest('[data-bpg]'); if (r) { const lg = window._brL, m = (window._brI || [])[window._brK] || {}, G = [...(m.games || [])].sort((a, c) => new Date(a.date) - new Date(c.date)), gm = G.find(x => String(x.id) === r.dataset.bpg) || {};
+      gHasData(lg, r.dataset.bpg, gm.date, r).then(ok => { if (!ok) return; window._serCtx = { lg, ids: G.map(x => String(x.id)) }; /* the game page can page through the series */ pop.hidden = true; pop._h = location.hash; ovlSync(); location.hash = '#/game/' + lg + '/' + r.dataset.bpg; }); } else if (!ev.target.closest('.bpbox')) brClose(); return; }
   const b = ev.target.closest('[data-brm]'); if (b) openBrPop(+b.dataset.brm);
 });
 window.addEventListener('hashchange', () => { const p = document.getElementById('brpop'); if (!p) return; if (!p.hidden) { p.remove(); return; }
@@ -5694,11 +5711,11 @@ function champsHTML(v, filt) { const lg = v.league, o = (state.chC || {})[lg]; i
     const top = lg === 'nfl' ? 'Super Bowl ' + roman(y - 1965) : (y - 1) + '-' + String(y).slice(2);
     return `<div class="nA brn chn old" style="--ca:${GC[0]};--ch:${GC[1]}"><div class="wm">${lg === 'nfl' ? y + 1 : y}</div><div class="mt">${tm(aA, tA, 0, 1)}<div class="c"><span class="st">${esc(top)}</span><div class="sc"><span>${esc(va)}</span><i>–</i><span class="lose">${esc(vb)}</span></div><span class="st">&nbsp;</span></div>${tm(aB, tB, 1, 0)}</div></div>`; };
   const cards = Object.keys(o.y).map(Number).sort((a, b) => b - a).map(y => { const r = o.y[y]; if (!r) return ''; if (filt && !filt(chKey(lg, r))) return ''; if (r.old) return oldCard(y, r); const cA = Object.assign({}, tl(r.w), r.tw || {}), cB = Object.assign({}, tl(r.l), r.tl || {}), GC = hGC({ league: lg, away: cA, home: cB });
-    let va, vb, click, bot; if (r.game) { const sc = id => { const t = r.sc && r.sc.find(x => String(x.id) === String(id)); return t ? t.score : ''; }; va = sc(r.w); vb = sc(r.l); click = `data-game="${esc(r.g.id)}" data-gl="${lg}"`; bot = fmtShort(r.g.date); }
+    let va, vb, click, bot, nod = ''; if (r.game) { const sc = id => { const t = r.sc && r.sc.find(x => String(x.id) === String(id)); return t ? t.score : ''; }; va = sc(r.w); vb = sc(r.l); click = gNoData()[r.g.id] === 1 ? '' : `data-game="${esc(r.g.id)}" data-gl="${lg}"`; if (!click) nod = ' old nod'; bot = fmtShort(r.g.date); }
     else { va = r.sw[0]; vb = r.sw[1]; click = `data-chs="${lg}|${y}"`; bot = ''; }
     const tm = (c, side, win) => { const n = `<div><b class="${win ? '' : 'lose'}">${esc(c.abbr || '')}</b><span class="rc">${win ? 'Champion' : '&nbsp;'}</span></div>`, lo = logoImg(c.logo || teamLogoOf(lg, c)); return `<div class="t${side ? ' h' : ''}">${side ? n + lo : lo + n}</div>`; };
     const top = lg === 'nfl' ? 'Super Bowl ' + roman(y - 1965) : (y - 1) + '-' + String(y).slice(2);
-    return `<div class="nA brn chn" ${click} style="--ca:${GC[0]};--ch:${GC[1]}"><div class="wm">${lg === 'nfl' ? String(y + 1) : String(y)}</div><div class="mt">${tm(cA, 0, 1)}<div class="c"><span class="st">${esc(top)}</span><div class="sc">${va !== '' ? `<span>${esc(va)}</span><i>–</i><span class="lose">${esc(vb)}</span>` : '<span class="tm">FINAL</span>'}</div><span class="st">${bot ? esc(bot) : '&nbsp;'}</span></div>${tm(cB, 1, 0)}</div></div>`; }).join('');
+    return `<div class="nA brn chn${nod}" ${click} style="--ca:${GC[0]};--ch:${GC[1]}"><div class="wm">${lg === 'nfl' ? String(y + 1) : String(y)}</div><div class="mt">${tm(cA, 0, 1)}<div class="c"><span class="st">${esc(top)}</span><div class="sc">${va !== '' ? `<span>${esc(va)}</span><i>–</i><span class="lose">${esc(vb)}</span>` : '<span class="tm">FINAL</span>'}</div><span class="st">${bot ? esc(bot) : '&nbsp;'}</span></div>${tm(cB, 1, 0)}</div></div>`; }).join('');
   if (filt) return cards ? `<div class="chl">${cards}</div>` : msg('Not available.');
   return cards ? `<div class="chl">${cards}</div>${o.done ? (o.from ? `<div class="rosnote">Games to tap since ${lg === 'nfl' ? 'Super Bowl ' + roman(o.from - 1965) : (o.from - 1) + '-' + String(o.from).slice(2)}; earlier finals show the result only</div>` : '') : '<div class="msg ld">Loading…</div>'}` : (o.done ? msg('Not available.') : msg('Loading…')); }
 /* a final series tapped: its games from each game day's scoreboard, then the same series sheet as the bracket's */
