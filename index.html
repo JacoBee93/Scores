@@ -77,6 +77,11 @@ header .ysel:has(> .ybtn) .ylist{left:auto;right:0;z-index:60;min-width:100%;wid
 header .tys{margin:0;position:relative;z-index:60}header .ysel:has(> .ybtn) .ybtn{padding-bottom:2px}
 header.d .tabs:has(> .fwd):has(> .tpo) > .grow{display:none}header.d .tabs:has(> .fwd) > .tpo{flex:1 1 0;max-width:140px} /* with the forward arrow the chip fills the slot exactly; without it, it keeps its fixed size next to the year */
 header .tpo.tpow{flex:0 0 auto;min-width:190px;padding:0 16px 2px}header .atsel .ylist{left:auto;right:0;min-width:170px;z-index:60}header .atsel .ylist button{white-space:nowrap}.nti.nod{opacity:.55}table.atls td.tm{white-space:nowrap}
+header .hcol{display:flex;flex-direction:column;align-items:stretch;gap:10px;flex:none}header .hsb{position:relative;height:36px;border-radius:18px;background:var(--card);display:flex;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+header .hsq{flex:1;min-width:0;width:0;height:36px;border:0;background:none;color:#fff;font:600 16px/1 var(--num);padding:0 0 0 14px;outline:none;-webkit-appearance:none;appearance:none}header .hsq::placeholder{color:var(--mut)}header .hsq::-webkit-search-cancel-button{display:none}
+header .hsbi{width:36px;height:36px;border:0;background:none;color:var(--mut);display:flex;align-items:center;justify-content:center;font-size:22px;padding:0;flex:none}header .hsb:focus-within{box-shadow:inset 0 0 0 1.5px #48484a}
+.hic.off{opacity:.3;pointer-events:none}main.hsm{position:relative;min-height:100vh}.hspan{position:absolute;left:12px;right:12px;top:0;min-height:calc(100vh + 200px);background:var(--card);border-radius:22px;z-index:30;padding:4px 12px 0;box-sizing:border-box}
+.ntl.rch{margin-bottom:10px}
 header .gsw{flex:none;display:flex;align-items:center;height:40px;border-radius:12px;background:var(--card);box-shadow:0 4px 12px rgba(0,0,0,.3);padding:0 2px}header .gsw button{width:38px;height:40px;border:0;background:none;color:#fff;display:flex;align-items:center;justify-content:center;padding:0}header .gsw button:disabled{color:var(--mut);opacity:.35}header .gsw span{font-size:15px;font-weight:700;color:#fff;white-space:nowrap;min-width:64px;text-align:center}[data-bpg].nod,.bpr.nod{opacity:.45;filter:grayscale(.85);pointer-events:none}.gtoast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2c2c2e;color:#fff;font-size:14px;font-weight:600;padding:10px 16px;border-radius:12px;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 header .tpo{flex:none;height:40px;border:0;border-radius:12px;background:var(--card);color:var(--mut);padding:0 12px;font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.3);font-family:inherit;flex:0 0 97px;min-width:76px;padding:0 0 2px;text-align:center}header .tpo.on{color:#fff}header .tpo .pl{position:relative;display:inline-block}header .tpo.on .pl::after{content:'';position:absolute;left:0;right:0;bottom:-7px;height:3px;border-radius:2px;background:var(--brand)}
 header .back,header .home[data-home]{height:40px;min-width:48px;padding:0 13px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
@@ -2105,16 +2110,16 @@ function tabHTML(k) {
 })();
 (() => { let tm = null, st = null, ready = null, x0 = 0, y0 = 0, HOLD = 1000;
   const clear = () => { if (tm) clearTimeout(tm); if (st) clearTimeout(st); tm = st = null; const h = document.getElementById('lptip'); if (h) h.remove(); };
-  document.addEventListener('touchstart', e => { clear(); ready = null; if (topView() !== 'search' || e.touches.length !== 1) return; const r = e.target.closest && e.target.closest('.res-row[data-player]'); if (!r) return;
+  document.addEventListener('touchstart', e => { clear(); ready = null; if ((topView() !== 'search' && !(topView() === 'list' && state.hs)) || e.touches.length !== 1) return; const r = e.target.closest && e.target.closest('.res-row[data-player]'); if (!r) return;
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
-    st = setTimeout(() => { st = null; const sq = document.getElementById('sq'), rr = sq && sq.getBoundingClientRect(); if (!rr) return;
+    st = setTimeout(() => { st = null; const sq = topView() === 'list' ? $app.querySelector('#hsq') : document.getElementById('sq'), rr = sq && sq.getBoundingClientRect(); if (!rr) return;
       const h = document.createElement('div'); h.id = 'lptip'; h.innerHTML = '<i></i><span>Hold to compare</span>'; h.style.cssText = `left:${rr.left}px;top:${rr.top}px;width:${rr.width}px;height:${rr.height}px`; document.body.appendChild(h);
       requestAnimationFrame(() => { const f = h.querySelector('i'); if (f) { f.style.transition = `width ${HOLD - 120}ms linear`; f.style.width = '100%'; } });
       tm = setTimeout(() => { tm = null; ready = { el: r }; h.classList.add('done'); h.querySelector('span').textContent = 'Release to compare'; try { navigator.vibrate && navigator.vibrate(12); } catch (x) {} }, HOLD - 120); }, 120); }, { passive: true });
   document.addEventListener('touchmove', e => { if (!tm && !st && !ready) return; const t = e.touches[0]; if (Math.abs(t.clientX - x0) > 10 || Math.abs(t.clientY - y0) > 10) { clear(); ready = null; } }, { passive: true });
   document.addEventListener('touchend', e => { if (!ready) { if (tm) { clear(); e.preventDefault(); } else clear(); return; } const r = ready.el; clear(); ready = null; e.preventDefault();
     const d = r.dataset; state.cmp = { league: d.pl, q: [d.pn || '', ''], res: [[], []], sel: [{ id: d.player, name: d.pn || '', league: d.pl }, null], data: [null, null] };
-    state.search = false; state.cmpOn = true; state.lastView = null; $app.innerHTML = ''; render(); loadCmp(0);
+    state.search = false; state.hs = false; state.cmpOn = true; state.lastView = null; $app.innerHTML = ''; render(); loadCmp(0);
     const inp = document.getElementById('cq1'); if (inp) inp.focus(); window._noSnap = 1; location.hash = '#/compare'; }, { passive: false });
 })();
 (() => { let x0 = 0, y0 = 0; document.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
@@ -2143,7 +2148,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.109';
+const APP_V = 'V4.0.111';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2616,12 +2621,14 @@ function segGhostHTML(btn) { const v = state.lv, d = btn.dataset; if (!v) return
     if (d.lvtm) { const v2 = Object.assign({}, v, { tm: d.lvtm }), c = state.lvC[lvKey(v2)]; if (d.lvtm === 'teams') return lteamsHTML(v2); return c && c.cats && !c.loading ? lstatsHTML(v2, c) : msg('Loading…'); } } catch (e) {}
   return msg('Loading…'); }
 function render() {
+  if (state.hs && topView() === 'list' && document.activeElement && document.activeElement.id === 'hsq') return; /* typing in the home search: no live re-render under the keyboard */
   if (window._restoreKey && (window._restoreKey !== location.hash || window._restoreVK !== snapVK())) window._restoreKey = null;
   if (window._restoreKey != null && window._restoreKey === location.hash && window._restoreVK === snapVK()) { window._restoreKey = null; state.lastView = viewKey(); window.scrollTo(0, window._restoreY || 0); window._backPend = false; requestAnimationFrame(() => { try { detLock(); listLock(); } catch (e) {} }); return; }
   const key = viewKey(), same = key === state.lastView, back = window._backH === location.hash && Date.now() - (window._backT || 0) < 10000, y = same ? (back && window._backPend && window.scrollY < window._backY ? window._backY : window.scrollY) : (back ? (window._backPend = true, window._backY || 0) : (window._backPend = false, 0)), v = topView();
   const twSig = x => { const ns = [...x.querySelectorAll('tbody tr')].map(r => (r.cells[0] ? r.cells[0].textContent : '').trim()).sort().join(','); return (x.querySelector('thead') || x).textContent.slice(0, 80) + '|' + ns.slice(0, 400); }, /* same table = same header + same rows in ANY order: a re-sort keeps its sideways scroll, another team's table doesn't */ lvK = state.lv && state.lv.kind === 'leaders' ? state.lv.league + '/' + state.lv.cat + '/' + (state.lv.sy || '') + '/' + (state.lv.tm || '') : '', lvSame = ((PGS.cur && PGS.cur._lvK) || '') === lvK, tws = (same || back) && !window._twReset && lvSame ? [...$app.querySelectorAll('.tw')].map(x => [twSig(x), x.scrollLeft, x.scrollLeft >= x.scrollWidth - x.clientWidth - 2, twCol(x), twHdS(x)]) : null; window._twReset = 0; if (PGS.cur) PGS.cur._lvK = lvK; /* per page: a player page in between no longer makes the kept list 'another table' */ /* another stat page (FG% → 3P%, Tackles → Sacks) starts at its first column; a table keeps its sideways position only if it is the SAME table (other team in the box score → from the start) */
   if (v === 'player') renderPlayer(); else if (v === 'game') renderGame(); else if (v === 'team') renderTeam();
   else if (v === 'lv') renderLV(); else if (v === 'cmp') renderCompare(); else if (v === 'search') renderSearch(); else renderList();
+  if (v === 'list' && state.hs) hsSync();
   state.lastView = key;
   (() => { let c = '', alt = '';
     if (v === 'player') { const bio = state.player && state.player.bio, tm = bio && bio.team, ret = athNoTeam(bio); if (!ret) { c = tm && tm.color; alt = tm && tm.alternateColor; } }
@@ -2698,6 +2705,9 @@ const hColorOn = () => false; /* the top bar is always black (the Colorful top b
 const tbxOn = () => document.documentElement.classList.contains('tbx'); /* Top bar 2.0 (hidden menu): no strip, a calendar button instead; swiping still moves day / week / race */
 const LY_TROPHY = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/></svg>';
 const LY_CHART = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>';
+const LY_REC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14.5" r="5.8"/><path d="M8.6 9.8 6.2 3h3.9l1.9 4.3L13.9 3h3.9l-2.4 6.8"/><path d="m12 12 1 2 2.1.3-1.5 1.5.4 2.1-2-1-1.9 1 .4-2.1-1.6-1.5 2.2-.3z"/></svg>';
+const recIc = lg => `<button class="hic${AT_OK(lg) ? '' : ' off'}" data-recs aria-label="Records">${LY_REC}</button>`; /* F1 / News: grey for now */
+const HSB = () => { const on = state.hs && state.sq; return `<div class="hsb"><input id="hsq" class="hsq" type="search" placeholder="Search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" value="${esc(state.hs ? state.sq || '' : '')}"><button class="hsbi" data-hsbi aria-label="${on ? 'Clear' : 'Search'}">${on ? '×' : LY_SRCH}</button></div>`; };
 const LY_SRCH = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
 const LY_NEWS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h12v14H6a2 2 0 0 1-2-2z"/><path d="M16 9h3a1 1 0 0 1 1 1v7a2 2 0 0 1-4 0"/><path d="M7.5 8.5h5M7.5 12h5M7.5 15.5h3"/></svg>';
 /* bottom bar (hidden menu): '2' = Pill menu (compact capsule, default), '3' = Bar menu (docked tab bar) */
@@ -2837,7 +2847,7 @@ function hTitleSet(btn) { try { const h = $app.querySelector('header .hBt'), sm 
 function hHead(HS, items, onIdx, fav, nseg) { /* fav = the News tab: its sport switch (nseg) where the day strip is, no Table / Stats */
   const lg = state.league, nfl = lg === 'nfl', d = state.date, cur = items[onIdx], quick = !fav && LEAGUES[lg];
   const ic = (a, t, svg) => `<button class="hic" ${a} aria-label="${t}">${svg}</button>`;
-  const icons = (quick && tbxOn() ? ic('data-nwc', 'News', LY_NEWS) : '') + (quick ? ic('data-go2="standings"', 'Table', LY_TROPHY) + ic('data-go2="lstats"', 'Stats', LY_CHART) : '') + ic('data-search', 'Search', LY_SRCH);
+  const icons = (quick && tbxOn() ? ic('data-nwc', 'News', LY_NEWS) : '') + (quick ? ic('data-go2="standings"', 'Table', LY_TROPHY) + ic('data-go2="lstats"', 'Stats', LY_CHART) : '') + recIc(lg);
   const win = (k, f) => items.slice(Math.max(0, onIdx - k), onIdx + k + 1).map(f).join('');
   const dOf = x => { const m = /data-date="(\d{4})(\d{2})(\d{2})"/.exec(x[1]) || /data-date="(\d{4})-(\d{2})-(\d{2})"/.exec(x[1]); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
   /* one header for every style: small line = full date for Yesterday / Today / Tomorrow, otherwise just the date; big line = Today… or the full weekday */
@@ -2849,7 +2859,7 @@ function hHead(HS, items, onIdx, fav, nseg) { /* fav = the News tab: its sport s
   const big = fav ? 'News' : nfl ? wk : isRel ? rel : H_WD[d.getDay()];
   if (!nfl && !fav && items.length) { const d0 = dOf(items[onIdx]), toSun = d0 ? (7 - d0.getDay()) % 7 : 3, ds = items.slice(Math.max(0, onIdx - 3), onIdx + 1 + Math.max(3, toSun)).map(dOf).filter(Boolean); /* the whole week up to Sunday (Monday chosen → dots till Sunday) */ setTimeout(() => hDots(lg, ds), 0); }
   const hA = hColorOn(); /* header colour (hidden menu): Black = the Classic design's header, Colorful = the tinted card — with any design, with or without the day strip */
-  return `<header class="lyc hsh hB${hA ? ' hdA' : ''}"${hA ? ` style="--lc:${HLC[fav ? 'fav' : lg] || 'var(--brand)'}"` : ''}>${hA ? `<i class="hwm wm-${fav ? 'fav' : lg}">${esc(fav ? 'News' : ({ nfl: 'Football', nba: 'Basketball', nhl: 'Hockey' }[lg] || (LEAGUES[lg] ? LEAGUES[lg].name : '')))}</i>` : ''}<div class="hBt"><div><small>${small}</small><b>${big}</b></div><div class="hics">${icons}</div></div>
+  return `<header class="lyc hsh hB${hA ? ' hdA' : ''}"${hA ? ` style="--lc:${HLC[fav ? 'fav' : lg] || 'var(--brand)'}"` : ''}>${hA ? `<i class="hwm wm-${fav ? 'fav' : lg}">${esc(fav ? 'News' : ({ nfl: 'Football', nba: 'Basketball', nhl: 'Hockey' }[lg] || (LEAGUES[lg] ? LEAGUES[lg].name : '')))}</i>` : ''}<div class="hBt"><div><small>${small}</small><b>${big}</b></div><div class="hcol"><div class="hics">${icons}</div>${HSB()}</div></div>
     ${items.length ? `<div class="hwk hsc st${nfl ? ' n3' : ''}" id="strip">${items.map(x => { const dd = dOf(x), m = /<small>(.*?)<\/small>(.*)/.exec(x[2]), ws = /data-wr="([^|"]+)\|/.exec(x[1]), wm = ws ? H_MO[new Date(new Date(ws[1]).getTime() + 12 * 36e5).getUTCMonth()].toUpperCase() : '', past = nfl && curWk >= 0 && items.indexOf(x) < curWk; const hc = dd ? ((HDOT[lg] || {})[ymd(dd)] || [0])[0] : 0; const hl = nfl ? x[2].replace(/<small>(.*?)<\/small>/, (m0, a) => /W$/.test(a) ? a : a + ' ').replace(/<[^>]*>/g, '').trim().replace(/^Playoff W(\d)$/, (m0, n) => ['Wild Card', 'Divisional', 'Conference', 'Super Bowl'][+n - 1] || m0) : ''; return `<button ${x[1]}${hl ? ` data-hl="${esc(hl)}"` : ''} class="dy ${x[0] ? 'on' : ''}${x[3] ? ' tdy' : ''}${hc > 0 || past ? ' hg' : ''}" style="--h:${dd ? Math.min(1, hc / 14).toFixed(2) : past ? .5 : 0}">${dd ? `<small>${DAYS[dd.getDay()].slice(0, 1)}</small><b>${dd.getDate()}</b>` : m ? `<small>${wm || m[1]}</small><b>${m[2]}</b>` : x[2]}</button>`; }).join('')}</div>` : nseg ? `<div class="nwk">${nseg}</div>` : ''}</header>`;
 }
 function lyHead(o) { const lg = state.league, nws = lg === 'news';
@@ -4999,8 +5009,14 @@ function runPlayerSearch() {
 }
 const getRecent = () => { try { return JSON.parse(localStorage.getItem('recent') || '[]'); } catch (e) { return []; } };
 function addRecent(it) { try { const l = getRecent().filter(x => !(x.k === it.k && x.l === it.l && x.id === it.id)); l.unshift(it); localStorage.setItem('recent', JSON.stringify(l.slice(0, 10))); } catch (e) {} }
+/* home search: typing in the header's bar opens a grey panel over the day's games (like the News card); the results are the Search page's */
+function hsSync() { if (topView() !== 'list') return; const main = $app.querySelector('main') || $app, pan = $app.querySelector('#hspan');
+  if (state.hs && !pan) { const d = document.createElement('div'); d.id = 'hspan'; d.className = 'hspan'; d.innerHTML = '<div id="hsres"></div>'; main.prepend(d); main.classList.add('hsm'); }
+  else if (!state.hs && pan) { pan.remove(); main.classList.remove('hsm'); }
+  const b = $app.querySelector('[data-hsbi]'), on = state.hs && state.sq; if (b) { b.innerHTML = on ? '×' : LY_SRCH; b.setAttribute('aria-label', on ? 'Clear' : 'Search'); }
+  if (state.hs) { paintSearch(); Object.keys(LEAGUES).forEach(l => { if (!state.teamList[l]) ensureTeams(l).then(paintSearch, () => {}); }); } }
 function paintSearch() {
-  const res = document.getElementById('sres'); if (!res) return;
+  const res = (topView() === 'list' && state.hs && $app.querySelector('#hsres')) || document.getElementById('sres'); if (!res) return;
   const q = state.sq.trim().toLowerCase(), toks = q.split(/\s+/).filter(Boolean), order = leagueOrder();
   let loaded = 0, failed = 0;
   const rows = [];
@@ -5588,24 +5604,35 @@ async function srLoad(lg) { state.atC = state.atC || {}; const K = lg + '@s'; if
     const Q = SR_PG[lg] ? await srQual(lg, st) : null, TL = state.teamList[lg] || [];
     const WS = {}; if (wikiOn() && WK_S[lg]) (await Promise.all(WK_S[lg].map(sp => wkList(Object.assign({}, sp, { t: 'S ' + sp.t })).then(L => [sp.t, L])))).forEach(([t, L]) => { if (L) WS[t] = L; });
     const cats = C0.cats.map(c => { const t = c.title.toLowerCase(), k = SR_K[lg][t];
-      if (WS[t]) return { key: c.key, title: c.title, src: 'Wikipedia', note: '', L: WS[t].map(x => ({ id: 'w~' + x.nm, v: x.v, yl: String(x.se || '').replace(/\s*-\s*/, '-'), tid: ((TL.find(z => x.tm && (z.name === x.tm || x.tm.indexOf(z.short || '~') >= 0)) || {}).id) || '' })) };
+      if (WS[t]) return { key: c.key, title: c.title, src: 'Wikipedia', note: '', L: WS[t].map(x => ({ id: 'w~' + x.nm, v: x.v, y: /^\d{4}/.test(x.se || '') ? +String(x.se).slice(0, 4) + 1 : 0, yl: String(x.se || '').replace(/\s*-\s*/, '-'), tid: ((TL.find(z => x.tm && (z.name === x.tm || x.tm.indexOf(z.short || '~') >= 0)) || {}).id) || '' })) };
       if (!k || !(st.L[k] || []).length) return { key: c.key, title: c.title, none: 1, L: [] };
       const E = (Q ? Q[k] : st.L[k]).slice(0, 25), from = Math.max(y0, SR_FROM[k] || 0);
       return { key: c.key, title: c.title, sk: k, src: 'ESPN', note: [lg === 'nfl' && k === 'sacks' ? 'Official since 1982' : '', 'Since ' + srLbl(lg, from), SR_PG[lg] ? 'Per game · min. 70% of games' : '', k === 'totalTackles' ? 'Unofficial stat' : ''].filter(Boolean).join(' · '), L: E.map(e => ({ id: e[1], v: e[0], y: e[3], yl: srLbl(lg, e[3]), tid: e[2] })) }; });
     state.atC[K] = { cats, nm: Object.assign({}, C0.nm) }; } catch (e) { state.atC[K] = { err: 'Season records not available.', nm: {} }; }
   if (state.lv && state.lv.league === lg) render(); atNames(lg, K); }
+/* the team of THAT season (ESPN's leader lists carry the player's last team): from the player's career rows, one request a player, kept 90 days */
+async function srTeams(lg, K, L) { const S = (state.atC || {})[K]; if (!S || S.stBusy) return; S.st = S.st || {}; const LK = 'srst1_' + lg; let st = {}; try { st = JSON.parse(localStorage.getItem(LK) || '{}'); } catch (e) {}
+  const eidOf = x => /^w~/.test(x.id) ? ((S.nm[x.id] || {}).eid || '') : x.id, now = Date.now(), need = [];
+  L.forEach(x => { const e = eidOf(x); if (!e) { S.st['~' + x.id] = {}; return; } if (S.st[e]) return; const c = st[e]; if (c && now - c[0] < 90 * 864e5) S.st[e] = c[1]; else if (!need.includes(e)) need.push(e); });
+  if (!need.length) return; S.stBusy = 1; let i = 0;
+  await Promise.all(Array.from({ length: 6 }, async () => { while (i < need.length) { const e = need[i++], m = {}; try { const j = await getJson(WEB + LEAGUES[lg].path + '/athletes/' + e + '/stats?region=us&lang=en&contentorigin=espn'); ((j && j.categories) || []).forEach(c => (c.statistics || []).forEach(r => { const y = +((r.season && r.season.year) || 0), t = String(r.teamId || ''); if (y && t && !m[y]) m[y] = t; })); } catch (er) {} S.st[e] = m; st[e] = [now, m]; } }));
+  try { localStorage.setItem(LK, JSON.stringify(st)); } catch (e) {} S.stBusy = 0; if (state.lv && state.lv.league === lg) render(); }
+const srTid = (S, x) => { const e = /^w~/.test(x.id) ? ((S.nm[x.id] || {}).eid || '') : x.id, m = e && S.st && S.st[e]; return (m && x.y && m[x.y]) || (/^w~/.test(x.id) ? x.tid : '') || ''; }; /* ESPN's own team only as a last resort for Wikipedia rows (their Team column) */
+const srTeamsReady = (S, L) => L.every(x => { const e = /^w~/.test(x.id) ? ((S.nm[x.id] || {}).eid || '') : x.id; return !e || (S.st && S.st[e]); });
 function srHTML(v) { const lg = v.league, K = lg + '@s', S = (state.atC || {})[K]; if (!S || S.loading) { srLoad(lg); atPoll(); return msg('Loading…'); } if (S.err) return msg(S.err);
   if (S.cats.some(c => c.L.length && !S.nm[c.L[0].id])) { atNames(lg, K); atPoll(); return msg('Loading…'); }
+  { const T = S.cats.filter(c => c.L.length).map(c => c.L[0]); if (!srTeamsReady(S, T)) { srTeams(lg, K, T); atPoll(); return msg('Loading…'); } } /* tile colour: that season's team */
   const TM = tid => (state.teamList[lg] || []).find(x => x.id === String(tid)) || {}, N = S.cats.length, wide = i => (i === 0 && AT_WIDE[lg]) || (i === N - 1 && (N - (AT_WIDE[lg] ? 1 : 0)) % 2 === 1);
   return '<div class="ntl">' + S.cats.map((c, i) => { if (c.none) return `<div class="nti nod${wide(i) ? ' wide' : ''}" style="--tc:#3a3a3c"><div class="wm">${psWm(c.title)}</div><div class="lb">${esc(atT(c.title))}</div><b class="v">–</b><b class="nm pn2"><i class="nn">No season data</i></b></div>`;
-    const x = c.L[0], n = S.nm[x.id] || {}, tc = TM(x.tid), col = tc.abbr ? hCol(lg, { abbr: tc.abbr, color: tc.color, alt: tc.alt }) : '#3a3a3c', last = n.last || String(n.n || '').split(' ').slice(-1)[0] || '…';
+    const x = c.L[0], n = S.nm[x.id] || {}, tc = TM(srTid(S, x)), col = tc.abbr ? hCol(lg, { abbr: tc.abbr, color: tc.color, alt: tc.alt }) : '#3a3a3c', last = n.last || String(n.n || '').split(' ').slice(-1)[0] || '…';
     return `<div class="nti${wide(i) ? ' wide' : ''}" data-atcs="${i}" style="--tc:${col}"><div class="wm">${psWm(c.title)}</div><div class="lb">${esc(atT(c.title))}</div><b class="v">${esc(srFmt(lg, x.v))}</b><b class="nm pn2"><i class="nn">${esc(last)}</i> <span>· ${esc(x.yl || '')}</span></b></div>`; }).join('') + '</div>'; }
 function renderATLS() { const v = state.lv, lg = v.league, K = lg + '@s', S = (state.atC || {})[K], c = S && S.cats && S.cats[v.cat];
   let body; if (!S || S.loading) { body = msg('Loading…'); srLoad(lg); atPoll(); } else if (!c || c.none) body = msg(S.err || 'No season data.');
   else if (c.L.some(x => !S.nm[x.id])) { body = msg('Loading…'); atNames(lg, K); atPoll(); }
+  else if (!srTeamsReady(S, c.L)) { body = msg('Loading…'); srTeams(lg, K, c.L); atPoll(); }
   else { const TL = state.teamList[lg] || [], lgo = tid => { const t = TL.find(z => String(z.id) === String(tid)); return t && t.logo ? `<img src="${esc(dk(t.logo))}" alt="" onerror="this.style.display='none'">` : '–'; }, isAct = x => !!(S.nm[x.id] || {}).act, anyAct = c.L.some(isAct);
     body = `<section class="blk"><div class="tw"><table class="nfx sep lbt atl atlt atls"><colgroup><col><col><col><col></colgroup><thead><tr><th class="n">Name</th><th class="tm">Season</th><th class="tm">Team</th><th>${esc(SR_AB[c.sk] || AT_AB[c.title] || c.title.slice(0, 4).toUpperCase())}</th></tr></thead><tbody>${c.L.map((x, i) => { const n = S.nm[x.id] || {}, pid = /^w~/.test(x.id) ? (n.eid || '') : x.id;
-      return `<tr${pid ? ` data-player="${esc(pid)}" data-pl="${lg}" data-pn="${esc(n.n || '')}" data-pp="${esc(n.pos || '')}"` : ''}><td class="n"><div class="tc"><span class="rk">${i + 1}</span><span class="pn">${esc(n.n || '–')}${isAct(x) ? '<sup class="ast">*</sup>' : ''}</span></div></td><td class="tm sub">${esc(x.yl || '')}</td><td class="tm"><span class="atlg">${lgo(x.tid)}</span></td><td>${esc(srFmt(lg, x.v))}</td></tr>`; }).join('')}</tbody></table></div></section>${anyAct ? '<div class="rosnote">* Active player</div>' : ''}<div class="rosnote">${esc(['Source: ' + c.src, c.note].filter(Boolean).join(' · '))}</div>`; }
+      return `<tr${pid ? ` data-player="${esc(pid)}" data-pl="${lg}" data-pn="${esc(n.n || '')}" data-pp="${esc(n.pos || '')}"` : ''}><td class="n"><div class="tc"><span class="rk">${i + 1}</span><span class="pn">${esc(n.n || '–')}${isAct(x) ? '<sup class="ast">*</sup>' : ''}</span></div></td><td class="tm sub">${esc(x.yl || '')}</td><td class="tm"><span class="atlg">${lgo(srTid(S, x))}</span></td><td>${esc(srFmt(lg, x.v))}</td></tr>`; }).join('')}</tbody></table></div></section>${anyAct ? '<div class="rosnote">* Active player</div>' : ''}<div class="rosnote">${esc(['Source: ' + c.src, c.note].filter(Boolean).join(' · '))}</div>`; }
   $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main><div class="lvt">${esc(LEAGUES[lg].name + ' · ' + (c ? atT(c.title) : 'Records') + ' · Season Records')}</div><div class="pane t">${body}</div></main>`; }
 const AT_WIDE = { nba: 1, nhl: 1 }; /* the first tile (Points) spans both columns */
 const atT = t => String(t || '').replace(/Touchdowns/g, 'TD'); /* titles stay on one line */
@@ -5704,9 +5731,9 @@ async function loadChamps(lg) { const S = state.chC || (state.chC = {}); if (S[l
   while (y0 >= 1980 && miss < 3) { const ys = []; for (let y = y0; ys.length < 4 && y >= 1980; y--) if (!(lg === 'nhl' && y === 2005)) ys.push(y); y0 = ys[ys.length - 1] - 1; /* 4 seasons at a time */
     const rs = await Promise.all(ys.map(async y => { let r = keep[y]; if (r === undefined) { try { r = await one(y); } catch (e) { r = null; } if (y < cur && (r || y < cur - 1)) keep[y] = r || 0; } return r || null; }));
     ys.forEach((y, k) => { o.y[y] = rs[k]; if (rs[k]) { miss = 0; o.from = y; } else if (y < cur - 1) miss++; });
-    if (first) { first = false; o.left = 0; if (state.lv && state.lv.kind === 'standings' && state.lv.league === lg && state.lv.sbw) render(); } } /* the newest cards show while older seasons are still read */
+    if (first) { first = false; o.left = 0; if (state.lv && state.lv.league === lg && (state.lv.kind === 'champs' || state.lv.kind === 'records')) render(); } } /* the newest cards show while older seasons are still read */
   lsSet(ck, keep); o.left = 0; o.done = 1;
-  if (state.lv && state.lv.league === lg && (state.lv.kind === 'standings' || state.lv.kind === 'atr' || (state.lv.kind === 'lstats' && state.lv.at))) render(); }
+  if (state.lv && state.lv.league === lg && /^(standings|atr|records|champs)$/.test(state.lv.kind)) render(); }
 /* the finals ESPN doesn't have (or has wrong: NBA 2000 / 2001 end with the conference finals) come from the list above, without a tap */
 function chOld(lg, o) { if (!o.done || o.old) return; o.old = 1; const fr0 = ab => (CH_FR[lg] || {})[ab] || [ab, ab];
   String(CH_OLD[lg] || '').split(';').forEach(x => { const [y, w, l, sc] = x.split('|'), r = o.y[+y], ab = id => String((((state.teamList[lg] || []).find(z => String(z.id) === String(id))) || {}).abbr || '').toUpperCase();
@@ -5782,7 +5809,21 @@ document.addEventListener('click', async ev => { const b = ev.target.closest && 
   b._busy = 0; b.style.opacity = ''; if (!out.length) return; out.sort((a, c) => new Date(a.date) - new Date(c.date));
   const tl = id => (state.teamList[lg] || []).find(z => String(z.id) === String(id)) || {};
   window._brI = [{ a: Object.assign({}, tl(r.w), r.tw || {}, { sw: r.sw[0] }), b: Object.assign({}, tl(r.l), r.tl || {}, { sw: r.sw[1] }), games: out }]; /* the series card's teams, colours included */ window._brL = lg; openBrPop(0); });
+const CH_LONG = { nfl: 'Super Bowl winners', nba: 'NBA champions', nhl: 'Stanley Cup winners' };
+const REC_TABS = () => wikiOn() ? [['players', 'Players'], ['seasonal', 'Seasonal'], ['teams', 'Teams']] : [['players', 'Players'], ['teams', 'Teams']]; /* Seasonal: only with the Wikipedia switch on (on trial) */
+function renderRecords() { const v = state.lv, lg = v.league, T = REC_TABS(); if (!T.some(t => t[0] === v.rt)) v.rt = 'players';
+  let body; if (v.rt === 'seasonal') body = srHTML(v); else if (v.rt === 'teams') { const o = (state.chC || {})[lg], ys = o ? Object.keys(o.y).map(Number).filter(y => o.y[y]).sort((a, b) => b - a) : [], r = ys.length && o.y[ys[0]];
+      const wn = r ? (r.old ? Object.assign({ abbr: r.w }, (state.teamList[lg] || []).find(z => String(z.abbr).toUpperCase() === String(((CH_FR[lg] || {})[r.w] || [r.w, r.w])[1]).toUpperCase()) || {}) : Object.assign({}, (state.teamList[lg] || []).find(z => String(z.id) === String(r.w)) || {}, r.tw || {})) : null;
+      const col = wn && wn.abbr ? hCol(lg, { abbr: wn.abbr, color: wn.color, alt: wn.alt }) : '#3a3a3c', yl = ys.length ? (lg === 'nfl' ? 'Super Bowl ' + roman(ys[0] - 1965) : (ys[0] - 1) + '-' + String(ys[0]).slice(2)) : '';
+      body = (r ? `<div class="ntl rch"><div class="nti wide" data-chopen="1" style="--tc:${col}"><div class="wm">${psWm('Champions')}</div><div class="lb">${esc(CH_LONG[lg])}</div><b class="v">${esc(wn.short || wn.name || wn.abbr || '')}</b><b class="nm pn2"><i class="nn">${esc(yl)}</i> <span>· all winners ›</span></b></div></div>` : (loadChamps(lg), '')) + atTeamHTML(v); }
+  else body = atHTML(v);
+  const top = `<div class="seg pseg lvseg">${T.map(([k, l]) => `<button data-rtab="${k}" class="${k === v.rt ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main><div class="lvt">${esc(LEAGUES[lg].name + ' Records')}</div>${top}<div class="pane t">${body}</div></main>`; }
+function renderChamps() { const v = state.lv, lg = v.league;
+  $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main><div class="lvt">${esc(LEAGUES[lg].name + ' · ' + CH_LONG[lg])}</div><div class="pane t">${champsHTML(v)}</div></main>`; }
 function renderLV() {
+  if (state.lv.kind === 'records') return renderRecords();
+  if (state.lv.kind === 'champs') return renderChamps();
   if (/^f1/.test(state.lv.kind)) return renderF1();
   if (state.lv.kind === 'leaders') return renderLeaders();
   if (state.lv.kind === 'tleaders') return renderTLeaders();
@@ -5796,14 +5837,14 @@ function renderLV() {
   else if (!c || (c.loading && !c.cats)) body = (v.kind === 'standings' ? standingsHTML(v, {}).replace(/<div class="msg[^"]*">[\s\S]*$/, '') : '') + msg('Loading…');
   else if (c.err && !c.cats) body = msg(c.err);
   else body = v.kind === 'standings' ? standingsHTML(v, c) : lstatsHTML(v, c);
-  const atOn = ls && v.at && AT_OK(v.league), sbOn = v.kind === 'standings' && v.sbw;
+  const atOn = false, sbOn = false; /* Records and Champions moved to the home's Records icon */
   if (atOn) body = tm ? atTeamHTML(v) : (v.atm === 's' && wikiOn() ? srHTML(v) : atHTML(v)); /* season records: only with the Wikipedia switch on (still on trial) */ /* All-time: the same tiles, ESPN's career leaders */
   if (sbOn) body = (body.match(/^<div class="seg[\s\S]*?<\/div>/) || [''])[0].replace(/ class="on"/g, ' class=""') + champsHTML(v); /* the Bracket tab's champions list */
   const ysel = (() => { const Y = brYears(v.league), y = (ls ? v.sy : v.brY) || Y[0], op = ls ? v.syOpen : v.brOpen, yl = yy => ls ? seasonLbl2(v.league, yy) : v.league === 'nfl' ? yy + '-' + String(yy + 1).slice(2) : (yy - 1) + '-' + String(yy).slice(2);
       return `<div class="ysel tys"><button class="ybtn" ${ls ? 'data-lsyo' : 'data-bryo'}="1">${esc(yl(y))}<i class="chev ${op ? 'up' : ''}"></i></button>${op ? `<div class="ylist">${Y.map(x => `<button ${ls ? 'data-lsy' : 'data-bry'}="${x}" class="${x === y ? 'on' : ''}">${esc(yl(x))}</button>`).join('')}</div>` : ''}</div>`; })();
   const top = ls ? `<div class="seg pseg lvseg"><button data-lvtm="players" class="${tm ? '' : 'on'}">Players</button><button data-lvtm="teams" class="${tm ? 'on' : ''}">Teams</button></div>` : `<div class="lvt">${esc(title)}</div>`;
   $app.innerHTML = `
-    <header class="d"><div class="tabs">${HDR_BHR}<span class="grow"></span>${ls && AT_OK(v.league) && !wikiOn() ? `<button class="tpo${atOn ? ' on' : ''}" data-lat="1"><span class="pl">Records</span></button>` : ''}${ls && AT_OK(v.league) && wikiOn() ? (atOn ? `<button class="tpo on tpow" data-lat="1"><span class="pl">${v.atm === 's' ? 'Seasonal records' : 'Career records'}</span></button>` : `<div class="ysel tys atsel"><button class="tpo" data-lat="1"><span class="pl">Records</span></button>${v.atOpen ? `<div class="ylist" data-ttl="Records"><button data-latm="c">Career records</button><button data-latm="s">Seasonal records</button></div>` : ''}</div>`) : ''}${v.kind === 'standings' && AT_OK(v.league) ? `<button class="tpo${sbOn ? ' on' : ''}" data-sbw="1"><span class="pl">${CH_LAB[v.league]}</span></button>` : ''}${atOn && wikiOn() ? '' : ysel}</div></header>
+    <header class="d"><div class="tabs">${HDR_BHR}<span class="grow"></span>${false ? (atOn ? `<button class="tpo on tpow" data-lat="1"><span class="pl">${v.atm === 's' ? 'Seasonal records' : 'Career records'}</span></button>` : `<div class="ysel tys atsel"><button class="tpo" data-lat="1"><span class="pl">Records</span></button>${v.atOpen ? `<div class="ylist" data-ttl="Records"><button data-latm="c">Career records</button><button data-latm="s">Seasonal records</button></div>` : ''}</div>`) : ''}${atOn && wikiOn() ? '' : ysel}</div></header>
     <main>${top}<div class="pane t${ls && hNew() ? ' psb' : ''}">${body}</div></main>`;
   const pn = $app.querySelector('main > .pane'), sg = pn && pn.querySelector(':scope > .seg'); if (sg && v.kind === 'standings') { sg.classList.add('lvseg'); pn.before(sg); }
 }
@@ -6386,7 +6427,7 @@ function f1HeadHTML(o) { const sy = f1ShowY(), y = F1.listY || sy || f1Year(), I
   const hA = hColorOn(); /* header colour (hidden menu): Black = the Classic design's header, Colorful = the tinted card — with any design, with or without the day strip */
   return `<header class="lyc hsh hB${hA ? ' hdA hf1' : ''}">${hA ? '<i class="hwm">Formula 1</i>' : ''}<div class="hBt"><div class="f1ys"><div class="f1yb"><small>${esc(line)}</small><b>F1 ${y}</b></div>${(window._f1Ys = [sy || f1Year()].concat(ys), '')}
     </div>
-    <div class="hics">${tbxOn() ? ic('data-nwc', 'News', LY_NEWS) : ''}${(o.quick || []).map(q => ic(q[0], q[1], q[2])).join('')}${ic('data-search', 'Search', LY_SRCH)}</div></div>${o.strip ? `<div class="strip hwk hsc f1wk st" id="strip">${o.strip}</div>` : ''}</header>`; }
+    <div class="hcol"><div class="hics">${tbxOn() ? ic('data-nwc', 'News', LY_NEWS) : ''}${(o.quick || []).map(q => ic(q[0], q[1], q[2])).join('')}${recIc('f1')}</div>${HSB()}</div></div>${o.strip ? `<div class="strip hwk hsc f1wk st" id="strip">${o.strip}</div>` : ''}</header>`; }
 /* race weekend under way: from the start of the first session (FP1) until the race is over */
 const f1WkOn = e => { const ts = (e.competitions || []).map(c => new Date(c.date).getTime()).filter(t => t > 0); return !!ts.length && Date.now() >= Math.min(...ts); };
 /* one session (competition) running right now; null otherwise */
@@ -6903,6 +6944,10 @@ function route() {
     F1.mem[location.hash] = state.lv; render(); if (F1.goTop) { F1.goTop = 0; window._forceY(0); } f1Load(state.lv); return; }
   m = h.match(/^#\/atr\/(\w+)\/(\d+)(?:\/([^/]+))?/);
   if (m && AT_OK(m[1])) { const tk = m[3] ? decodeURIComponent(m[3]) : null; if (!state.lv || state.lv.kind !== 'atr' || state.lv.league !== m[1] || state.lv.cat !== +m[2] || (state.lv.team || null) !== tk) state.lv = { kind: 'atr', league: m[1], cat: +m[2], team: tk }; render(); loadChamps(m[1]); return; }
+  m = h.match(/^#\/records\/(\w+)\/(\w+)/);
+  if (m && AT_OK(m[1])) { if (!state.lv || state.lv.kind !== 'records' || state.lv.league !== m[1]) state.lv = { kind: 'records', league: m[1], rt: m[2], at: true }; else state.lv.rt = m[2]; render(); loadAllTime(m[1]); loadChamps(m[1]); if (m[2] === 'seasonal') srLoad(m[1]); return; }
+  m = h.match(/^#\/champs\/(\w+)/);
+  if (m && AT_OK(m[1])) { if (!state.lv || state.lv.kind !== 'champs' || state.lv.league !== m[1]) state.lv = { kind: 'champs', league: m[1] }; render(); loadChamps(m[1]); return; }
   m = h.match(/^#\/atls\/(\w+)\/(\d+)/);
   if (m && AT_OK(m[1])) { if (!state.lv || state.lv.kind !== 'atl' || !state.lv.sm || state.lv.league !== m[1] || state.lv.cat !== +m[2]) state.lv = { kind: 'atl', sm: 1, league: m[1], cat: +m[2] }; render(); loadAllTime(m[1]); srLoad(m[1]); return; }
   m = h.match(/^#\/atl\/(\w+)\/(\d+)/);
@@ -6993,7 +7038,7 @@ document.getElementById('pages').addEventListener('click', ev => {
 }, true);
 document.getElementById('pages').addEventListener('click', ev => {
   if (window._lpAt && Date.now() - window._lpAt < 900) { const lb = ev.target.closest('[data-league]'); if (lb) { ev.preventDefault(); return; } }
-  const b = ev.target.closest('[data-ssort],[data-tpo],[data-lat],[data-latm],[data-atcs],[data-atr],[data-atrt],[data-atrs],[data-sbw],[data-atc],[data-rclear],[data-go2],[data-home],[data-csort],[data-glm],[data-glyo],[data-cexp],[data-glsort],[data-brpg],[data-cmpclr],[data-spm],[data-l5m],[data-cmpyo],[data-cmpy],[data-scf],[data-bryo],[data-lsyo],[data-lsy],[data-draft],[data-drr],[data-drp],[data-f1],[data-sqx],[data-lvtm],[data-ltx],[data-lyo],[data-ly],[data-tlc],[data-tgrp],[data-tlsort],[data-tyo],[data-ty],[data-bry],[data-cmpgo],[data-cmpl],[data-cmpp],[data-cmpx],[data-gsort],[data-glsrc],[data-ncy],[data-sstat],[data-gly],[data-league],[data-game],[data-date],[data-wk],[data-pst],[data-smode],[data-cl],[data-lsort],[data-drv],[data-lref],[data-ldrv],[data-pm],[data-tab],[data-ptab],[data-pbio],[data-awy],[data-xp],[data-ttab],[data-pvt],[data-sort],[data-fav],[data-team],[data-player],[data-topen],[data-search],[data-month],[data-refresh],[data-back]');
+  const b = ev.target.closest('[data-ssort],[data-tpo],[data-recs],[data-rtab],[data-chopen],[data-lat],[data-latm],[data-atcs],[data-atr],[data-atrt],[data-atrs],[data-sbw],[data-atc],[data-rclear],[data-go2],[data-home],[data-csort],[data-glm],[data-glyo],[data-cexp],[data-glsort],[data-brpg],[data-cmpclr],[data-spm],[data-l5m],[data-cmpyo],[data-cmpy],[data-scf],[data-bryo],[data-lsyo],[data-lsy],[data-draft],[data-drr],[data-drp],[data-f1],[data-sqx],[data-lvtm],[data-ltx],[data-lyo],[data-ly],[data-tlc],[data-tgrp],[data-tlsort],[data-tyo],[data-ty],[data-bry],[data-cmpgo],[data-cmpl],[data-cmpp],[data-cmpx],[data-gsort],[data-glsrc],[data-ncy],[data-sstat],[data-gly],[data-league],[data-game],[data-date],[data-wk],[data-pst],[data-smode],[data-cl],[data-lsort],[data-drv],[data-lref],[data-ldrv],[data-pm],[data-tab],[data-ptab],[data-pbio],[data-awy],[data-xp],[data-ttab],[data-pvt],[data-sort],[data-fav],[data-team],[data-player],[data-topen],[data-search],[data-month],[data-refresh],[data-back]');
   if (!b) return;
   const d = b.dataset;
   if (topView() === 'search' && !ev.target.closest('.fstar')) { if (d.topen) addRecent({ k: 't', l: d.tl, id: d.topen, name: d.tn || '', logo: d.tlogo || '' }); else if (d.player) addRecent({ k: 'p', l: d.pl, id: d.player, name: d.pn || '', sub: d.pt || '' }); }
@@ -7029,6 +7074,12 @@ document.getElementById('pages').addEventListener('click', ev => {
   } else if (d.sstat) {
     state.lv = { kind: 'leaders', league: state.player.league, cat: d.sstat, sk: null, asc: false, title: d.sstl || '', lab: d.sslab || '' };
     window._ldNav = true; location.hash = '#/leaders/' + state.player.league + '/' + d.sstat;
+  } else if (d.recs !== undefined) { /* home: the Records icon */
+    if (AT_OK(state.league)) { state.hs = false; location.hash = '#/records/' + state.league + '/players'; }
+  } else if (d.rtab) { /* Records: Players / Seasonal / Teams — no new history entry */
+    const v = state.lv; v.rt = d.rtab; try { history.replaceState(history.state, '', '#/records/' + v.league + '/' + v.rt); } catch (e) {} if (window._hstack && window._hstack.length) window._hstack[window._hstack.length - 1] = location.hash; window._curH = location.hash; if (v.rt === 'seasonal') srLoad(v.league); render(); window.scrollTo(0, 0);
+  } else if (d.chopen) {
+    location.hash = '#/champs/' + state.lv.league;
   } else if (d.latm) { /* Records → Career / Seasonal */
     const v = state.lv; v.at = true; v.atm = d.latm; v.atOpen = false; (state.lsAt = state.lsAt || {})[v.league] = true; (state.lsAtM = state.lsAtM || {})[v.league] = v.atm; loadAllTime(v.league); loadChamps(v.league); if (v.atm === 's') srLoad(v.league); render(); window.scrollTo(0, 0);
   } else if (d.atcs !== undefined) {
@@ -7208,8 +7259,12 @@ document.getElementById('pages').addEventListener('click', ev => {
     if ((window._hstack || []).length > 1) history.back(); else goHome();
   }
 });
+document.addEventListener('focusin', ev => { if (ev.target.id !== 'hsq') return; state.hs = true; if (!state.hsKeep) state.sq = ev.target.value; hsSync(); }); /* tap into the bar: the panel (recent searches) */
+document.addEventListener('focusout', ev => { if (ev.target.id !== 'hsq') return; setTimeout(() => { const i = $app.querySelector('#hsq'); if (i && document.activeElement !== i && !String(state.sq || '').trim()) { state.hs = false; hsSync(); } }, 200); });
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-hsbi]'); if (!b) return; const i = $app.querySelector('#hsq'); if (state.hs && state.sq) { state.sq = ''; if (i) i.value = ''; runPlayerSearch(); hsSync(); } if (i) i.focus(); });
 document.getElementById('pages').addEventListener('input', ev => {
   if (ev.target.id === 'sq') { state.sq = ev.target.value; runPlayerSearch(); }
+  else if (ev.target.id === 'hsq') { state.sq = ev.target.value; state.hs = true; hsSync(); runPlayerSearch(); }
   else if (/^cq[01]$/.test(ev.target.id)) { const i = +ev.target.id[2], c = state.cmp; c.q[i] = ev.target.value; c.sel[i] = null; c.data[i] = null; clearTimeout(c.t); const q = c.q[i].trim(); if (q.length < 2) { c.res[i] = []; paintCompare(); return; }
     c.t = setTimeout(async () => { const o = c.sel[1 - i], lgs = o ? [o.league] : Object.keys(LEAGUES);
       const rs = await Promise.allSettled(lgs.map(l => searchPlayers(q, l).then(r => r.map(x => Object.assign(x, { league: l })))));
