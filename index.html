@@ -317,7 +317,7 @@ details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .cmps{text-align:center;font-family:var(--wide);font-stretch:112%;font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.5px;margin:22px 0 6px}
 .chl{display:flex;flex-direction:column;gap:0;margin-top:4px}.chl .nA{margin-bottom:10px}.chl .nA.old{filter:grayscale(1);opacity:.72;cursor:default}.chl .nA.dim{filter:grayscale(1);opacity:.45}
 table.atl td.n{width:100%;max-width:0}table.atl td.n .tc{min-width:0;overflow:hidden}table.atl td.n .pn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}table.atl sup.ast{font-size:.8em;margin-left:1px;color:var(--mut);vertical-align:.35em}table.atl .atlg{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto}table.atl th.tm{text-transform:uppercase}table.atl th.tm,table.atl td.tm{text-align:left !important;padding-left:6px !important;padding-right:4px !important}table.atl td.tm .atlg em{min-width:18px}table.atl .atlg img{width:18px;height:18px;object-fit:contain}table.atl .atlg em{font-style:normal;font-size:11px;color:var(--mut);margin-left:1px}
-table.atr4{width:100%}table.atr4 col.c{width:46px}table.atr4 th[data-atrs]{cursor:pointer}table.atr4 td.n{width:100%;max-width:0}table.atr4 td.n .pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}table.atl th:not(.n):not(.tm),table.atl td:not(.n):not(.tm){text-align:left !important}table.atl td.n .pn{line-height:1.35}table.atl th{text-transform:uppercase}table.atl th:not(.n):not(.tm):last-child,table.atl td:not(.n):not(.tm):last-child{padding-right:18px !important}table.atlt td.n{width:58%;max-width:0}table.atlt th.tm,table.atlt td.tm{width:auto;padding-left:10px !important}
+table.atr4{width:100%}table.atr4 col.c{width:46px}table.atr4 th[data-atrs]{cursor:pointer}table.atr4 td.n{width:100%;max-width:0}table.atr4 td.n .pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}table.atl th:not(.n):not(.tm),table.atl td:not(.n):not(.tm){text-align:left !important}table.atl td.n .pn{line-height:1.35}table.atl th{text-transform:uppercase}table.atl th:not(.n):not(.tm):last-child,table.atl td:not(.n):not(.tm):last-child{padding-right:18px !important}table.atlt td.n{width:50%;max-width:0}table.atlt th.tm,table.atlt td.tm{width:auto;padding-left:10px !important}
 table.atl td.n small{margin-left:8px;font-size:11px;font-weight:700;color:#8e8e93;letter-spacing:.3px;text-transform:uppercase}
 table.atl{width:100%;table-layout:auto}table.atl th:not(.n),table.atl td:not(.n){width:1%;white-space:nowrap;text-align:right;padding-left:14px;padding-right:18px;font-variant-numeric:tabular-nums}table.atl td.sub{color:var(--mut)}table.atl th:not(.n) + th,table.atl td:not(.n) + td{padding-left:4px}
 .rosnote{font-size:11px;font-weight:600;color:#8e8e93;text-align:center;margin:12px 0 2px}
@@ -2141,7 +2141,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.104';
+const APP_V = 'V4.0.105';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -5530,6 +5530,8 @@ async function wkId(lg, name, known, ids) { const K = 'wkid3', k = lg + '|' + ar
     const pick = A => A.length === 1 ? A[0][1] : ((A.filter(h => ids && ids.has(h[1]))).length === 1 ? A.filter(h => ids.has(h[1]))[0][1] : ''); /* two of the same name: the one on an ESPN list */
     id = ex.length ? pick(ex) : pick(loose); } catch (e) {}
   if (ok) { o[k] = [id, Date.now()]; try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) {} } return id; }
+/* a records page still on Loading re-renders until its data is in — an async render can be swallowed by a page snapshot restore */
+function atPoll() { clearTimeout(window._atPT); const h = location.hash; let n = 0; const tick = () => { if (location.hash !== h || n++ > 80) return; if ($app.querySelector('.msg.ld')) { render(); window._atPT = setTimeout(tick, 700); } }; window._atPT = setTimeout(tick, 700); }
 const AT_WIDE = { nba: 1, nhl: 1 }; /* the first tile (Points) spans both columns */
 const atT = t => String(t || '').replace(/Touchdowns/g, 'TD'); /* titles stay on one line */
 const AT_OK = lg => lg === 'nfl' || lg === 'nba' || lg === 'nhl';
@@ -5571,21 +5573,22 @@ async function atTeams(lg, ids, act) { const S = (state.atC || {})[lg]; if (!S) 
       l = Object.keys(ys).sort((a, b) => ys[b].size - ys[a].size || Math.min(...ys[a]) - Math.min(...ys[b])); void seen; } catch (e) {}
     S.tm[id] = l; st[eid] = { t: now, l }; } }));
   try { localStorage.setItem(K, JSON.stringify(st)); } catch (e) {}
-  S.tmBusy = 0; if (state.lv && state.lv.kind === 'atl' && state.lv.league === lg) render(); }
+  S.tmBusy = 0; if (state.lv && state.lv.league === lg) render(); }
 function atHTML(v) { const lg = v.league, S = (state.atC || {})[lg]; if (!S || S.loading) return msg('Loading…'); if (S.err || !S.cats.length) return msg(S.err || 'All-time leaders not available.');
-  if (S.cats.some(c => !S.nm[c.L[0].id])) return msg('Loading…'); /* all tiles at once — nothing pops in */
+  if (S.cats.some(c => !S.nm[c.L[0].id])) { atPoll(); return msg('Loading…'); } /* all tiles at once — nothing pops in */
+  { const ks = S.cats.map(c => c.L[0].id); if (ks.some(k => !(S.tm || {})[k])) { atTeams(lg, ks, new Set(ks.filter(k => S.cats.some(c => c.L[0].id === k && (c.L[0].act || (S.nm[k] || {}).act))))); atPoll(); return msg('Loading…'); } } /* the tile's colour: the team of most seasons */
   const TM = tid => (state.teamList[lg] || []).find(x => x.id === String(tid)) || {};
   const N = S.cats.length, wide = i => (i === 0 && AT_WIDE[lg]) || (i === N - 1 && (N - (AT_WIDE[lg] ? 1 : 0)) % 2 === 1);
-  return '<div class="ntl">' + S.cats.map((c, i) => { const x = c.L[0], n = S.nm[x.id] || {}, tm = (x.act || n.act) ? TM(n.tid) : {}, col = tm.abbr ? hCol(lg, { abbr: tm.abbr, color: tm.color, alt: tm.alt }) : '#3a3a3c', last = n.last || String(n.n || '').split(' ').slice(-1)[0] || '…';
+  return '<div class="ntl">' + S.cats.map((c, i) => { const x = c.L[0], n = S.nm[x.id] || {}, tm = (x.act || n.act) ? TM(n.tid) : {}, tc = TM((S.tm[x.id] || [])[0]), col = tc.abbr ? hCol(lg, { abbr: tc.abbr, color: tc.color, alt: tc.alt }) : '#3a3a3c', last = n.last || String(n.n || '').split(' ').slice(-1)[0] || '…';
     return `<div class="nti${wide(i) ? ' wide' : ''}" data-atc="${i}" style="--tc:${col}"><div class="wm">${psWm(c.title)}</div><div class="lb">${esc(atT(c.title))}</div><b class="v">${esc(atFmt(x.v))}</b><b class="nm pn2"><i class="nn">${esc(last)}</i>${tm.name ? ` <span>· ${esc(String(tm.name).split(' ').slice(-1)[0])}</span>` : ''}</b></div>`; }).join('') + '</div>'; }
 function renderATL() { const v = state.lv, lg = v.league, S = (state.atC || {})[lg], c = S && S.cats && S.cats[v.cat];
-  let body; if (!S || S.loading) body = msg('Loading…'); else if (!c) body = msg(S.err || 'Not available.');
-  else if (c.L.some(x => !S.nm[x.id])) { body = msg('Loading…'); atNames(lg); }
-  else if (c.L.some(x => !(S.tm || {})[x.id])) { body = msg('Loading…'); atTeams(lg, c.L.map(x => x.id), new Set(c.L.filter(x => x.act || (S.nm[x.id] || {}).act).map(x => x.id))); } /* names and logos together — nothing pops in */
+  let body; if (!S || S.loading) { body = msg('Loading…'); atPoll(); } else if (!c) body = msg(S.err || 'Not available.');
+  else if (c.L.some(x => !S.nm[x.id])) { body = msg('Loading…'); atNames(lg); atPoll(); }
+  else if (c.L.some(x => !(S.tm || {})[x.id])) { body = msg('Loading…'); atTeams(lg, c.L.map(x => x.id), new Set(c.L.filter(x => x.act || (S.nm[x.id] || {}).act).map(x => x.id))); atPoll(); } /* names and logos together — nothing pops in */
   else { const TL = state.teamList[lg] || [], lgo = tid => { const t = TL.find(z => String(z.id) === String(tid)); return t && t.logo ? `<img src="${esc(dk(t.logo))}" alt="" onerror="this.style.display='none'">` : ''; };
     const isAct = x => x.act || !!(S.nm[x.id] || {}).act, anyAct = c.L.some(isAct);
-    body = `<section class="blk"><div class="tw"><table class="nfx sep lbt atl atlt"><colgroup><col><col><col></colgroup><thead><tr><th class="n">Name</th><th class="tm">Team</th><th>${esc(AT_AB[c.title] || c.title.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 4))}</th></tr></thead><tbody>${c.L.map((x, i) => { const n = S.nm[x.id] || {}, tl = S.tm[x.id] || [], lg2 = tl.slice(0, 2).map(lgo).join(''), pid = /^w~/.test(x.id) ? (n.eid || '') : x.id;
-      return `<tr${pid ? ` data-player="${esc(pid)}" data-pl="${lg}" data-pn="${esc(n.n || '')}" data-pp="${esc(n.pos || '')}"` : ''}><td class="n"><div class="tc"><span class="rk">${i + 1}</span><span class="pn">${esc(n.n || '–')}${isAct(x) ? '<sup class="ast">*</sup>' : ''}</span></div></td><td class="tm"><span class="atlg">${lg2 || '–'}${tl.length > 2 ? `<em>+${tl.length - 2}</em>` : ''}</span></td><td>${esc(atFmt(x.v))}</td></tr>`; }).join('')}</tbody></table></div></section>${anyAct ? '<div class="rosnote">* Active player</div>' : ''}<div class="rosnote">${esc(['Source: ' + (c.src || 'ESPN'), c.note].filter(Boolean).join(' · '))}</div>`; }
+    body = `<section class="blk"><div class="tw"><table class="nfx sep lbt atl atlt"><colgroup><col><col><col></colgroup><thead><tr><th class="n">Name</th><th class="tm">Team</th><th>${esc(AT_AB[c.title] || c.title.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 4))}</th></tr></thead><tbody>${c.L.map((x, i) => { const n = S.nm[x.id] || {}, tl = S.tm[x.id] || [], lg2 = tl.slice(0, 3).map(lgo).join(''), pid = /^w~/.test(x.id) ? (n.eid || '') : x.id;
+      return `<tr${pid ? ` data-player="${esc(pid)}" data-pl="${lg}" data-pn="${esc(n.n || '')}" data-pp="${esc(n.pos || '')}"` : ''}><td class="n"><div class="tc"><span class="rk">${i + 1}</span><span class="pn">${esc(n.n || '–')}${isAct(x) ? '<sup class="ast">*</sup>' : ''}</span></div></td><td class="tm"><span class="atlg">${lg2 || '–'}${tl.length > 3 ? `<em>+${tl.length - 3}</em>` : ''}</span></td><td>${esc(atFmt(x.v))}</td></tr>`; }).join('')}</tbody></table></div></section>${anyAct ? '<div class="rosnote">* Active player</div>' : ''}<div class="rosnote">${esc(['Source: ' + (c.src || 'ESPN'), c.note].filter(Boolean).join(' · '))}</div>`; }
   $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main><div class="lvt">${esc(LEAGUES[lg].name + ' · ' + (c ? atT(c.title) : 'Records') + ' · Records')}</div><div class="pane t">${body}</div></main>`; }
 /* Champions (Standings → Bracket, button by the season): every season's final as a game card — the Super Bowl (tap: the game) or the final series (tap: its games) */
 /* finals before ESPN's archive (Wikipedia's lists of champions): [year, winner, loser, score or series] — NFL keyed by season (Super Bowl I = 1966). Shown without a tap. */
@@ -5666,19 +5669,20 @@ function renderATR() { const v = state.lv, lg = v.league, R0 = teamRecs(lg), c =
     const body = champsHTML({ league: lg }, k => all ? (k.w === v.team || k.l === v.team) : k.w === v.team);
     $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main><div class="lvt">${esc((t.name || t.short || v.team) + ' · ' + (all ? 'Finals' : (R0 ? R0[0].t : 'Titles')))}</div><div class="pane t">${body}</div></main>`; return; }
   if (!trTbl()) { /* default: the list of the tile tapped */
+    if (!R0) atPoll();
     const body = !R0 ? msg('Loading…') : !c ? msg('Not available.') : `<section class="blk"><div class="tw"><table class="nfx sep lbt atl atr"><colgroup><col>${c.h.map(() => '<col>').join('')}</colgroup><thead><tr><th class="n">Team</th>${c.h.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${c.L.map((x, i) => { const t = trTeam(lg, x.k), tap = x.c[0] === 'Never' ? (t.id ? ` data-topen="${esc(t.id)}" data-tl="${lg}"` : '') : ` data-atrt="${esc(x.k)}"`;
       return `<tr${tap}><td class="n"><div class="tc"><span class="rk">${i + 1}</span>${t.logo ? logoImg(dk(t.logo)) : '<span class="ph"></span>'}<span class="pn">${esc(t.name || t.short || x.k)}</span></div></td>${x.c.map((y, j) => `<td class="${j ? 'sub' : ''}">${esc(y)}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div></section>${c.h.length > 1 || c.h[0] !== 'W' ? glo(c.h.map(h => [h, h === 'W' && c.t === 'Longest Streak' ? 'Titles in a row' : TR_G[h]])) : ''}`;
     $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main><div class="lvt">${esc(LEAGUES[lg].name + ' · ' + (c ? c.t : 'Records'))}</div><div class="pane t">${body}</div></main>`; return; }
-  let body = !R0 ? msg('Loading…') : !c ? msg('Not available.') : '';
+  if (!R0) atPoll(); let body = !R0 ? msg('Loading…') : !c ? msg('Not available.') : '';
   if (!body) { /* one table: titles · finals · best streak · drought — sorted by the tile tapped (or the header) */
     const row = {}, G = k => row[k] || (row[k] = { k, w: 0, f: 0, s: 0, d: null, sb: 0, lw: 0, lf: 0 });
     R0[0].L.forEach(x => { G(x.k).w = x.v; }); R0[1].L.forEach(x => { G(x.k).f = x.v; }); R0[2].L.forEach(x => { const r = G(x.k); if (x.v > r.s) { r.s = x.v; r.sb = x.b; } });
     R0[3].L.forEach(x => { const r = G(x.k); r.d = x.c[0] === 'Never' ? null : x.v; r.never = x.c[0] === 'Never'; });
-    const L = Object.values(row), dk2 = r => r.k[0] === '~' ? -2 : r.never || r.d == null ? (r.w ? -1 : 1e4) : r.d; /* clubs that are gone: last */
+    const L = Object.values(row), dk2 = r => r.k[0] === '~' ? -3 : r.never || r.d == null ? -1 : r.d; /* the longest drought first, then the teams without a title (–), clubs that are gone last */ /* clubs that are gone: last */
     const SORT = [(a, b) => b.w - a.w || b.f - a.f, (a, b) => b.f - a.f || b.w - a.w, (a, b) => b.s - a.s || b.sb - a.sb || b.w - a.w, (a, b) => dk2(b) - dk2(a) || a.k.localeCompare(b.k)];
     L.sort(SORT[v.cat] || SORT[0]); const H = ['W', 'F', 'STK', 'DRT'], d0 = x => x ? String(x) : '–';
     body = `<section class="blk"><div class="tw"><table class="nfx sep lbt atr4"><colgroup><col><col class="c"><col class="c"><col class="c"><col class="c"></colgroup><thead><tr><th class="n">Team</th>${H.map((h, j) => `<th data-atrs="${j}" class="${j === v.cat ? 'on' : ''}">${h}</th>`).join('')}</tr></thead><tbody>${L.map((r, i) => { const t = trTeam(lg, r.k), tap = (r.f ? ` data-atrt="${esc(r.k)}"` : (t.id ? ` data-topen="${esc(t.id)}" data-tl="${lg}"` : ''));
-      return `<tr${tap}><td class="n"><div class="tc"><span class="rk">${i + 1}</span>${t.logo ? logoImg(dk(t.logo)) : '<span class="ph"></span>'}<span class="pn">${esc(t.short || t.name || r.k)}</span></div></td><td>${d0(r.w)}</td><td>${d0(r.f)}</td><td>${r.s >= 2 ? r.s : '–'}</td><td>${r.never || r.d == null ? '–' : r.d}</td></tr>`; }).join('')}</tbody></table></div></section>${glo(H.map(h => [h, TR_G[h]]))}`; }
+      return `<tr${tap}><td class="n"><div class="tc"><span class="rk">${i + 1}</span>${t.logo ? logoImg(dk(t.logo)) : '<span class="ph"></span>'}<span class="pn">${esc(t.short || t.name || r.k)}</span></div></td>${[d0(r.w), d0(r.f), r.s >= 2 ? r.s : '–', r.never || r.d == null ? '–' : r.d].map((x, j) => `<td${j === v.cat ? ' class="on"' : ''}>${x}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div></section>${glo(H.map(h => [h, h === 'DRT' ? 'Years since the last title' : TR_G[h]]).concat([['–', 'None yet']]))}`; }
   $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main><div class="lvt">${esc(LEAGUES[lg].name + ' · Team Records')}</div><div class="pane t">${body}</div></main>`; }
 function champsHTML(v, filt) { const lg = v.league, o = (state.chC || {})[lg]; if (!o || o.left > 0 || (filt && !o.done)) { loadChamps(lg); return msg('Loading…'); }
   const tl = id => (state.teamList[lg] || []).find(z => String(z.id) === String(id)) || { id, abbr: '' };
