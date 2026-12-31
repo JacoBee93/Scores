@@ -2156,7 +2156,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.128';
+const APP_V = 'V4.0.129';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2202,7 +2202,7 @@ function ttlFor(u, j) {
   if (/\/schedule/.test(u)) return 10 * MIN;
   if (/\/injuries/.test(u)) return HR;
   if (/\/events\/\d+\/competitions\/\d+\/competitors\/\d+\/roster/.test(u)) return 30 * 24 * HR;
-  if (/sports\.core\.api\.espn\.com\/v2\/sports\/[^/]+\/leagues\/[^/]+\/(seasons\/\d+\/types\/3\/events|events\/\d+\?|leaders\?)/.test(u)) return 24 * HR; /* finals lists / events and the all-time leaders */ /* a played game's roster */
+  if (/sports\.core\.api\.espn\.com\/v2\/sports\/[^/]+\/leagues\/[^/]+\/(seasons\/\d+\/types\/3\/events|events\/\d+\?)/.test(u)) return 24 * HR; if (/sports\.core\.api\.espn\.com\/v2\/sports\/[^/]+\/leagues\/[^/]+\/leaders\?/.test(u)) return 6 * HR; /* finals lists / events and the all-time leaders */ /* a played game's roster */
   if (/\/roster/.test(u)) return 12 * HR;
   if (/\/teams(\?|$)/.test(u)) return 7 * 24 * HR;
   if (/sports\.core\.api\.espn\.com\/v2\/sports\/[^/]+\/leagues\/[^/]+\/athletes\/\d+\?/.test(u)) return 7 * 24 * HR; /* a profile (name, height, birth date) – past rosters ask for many */
@@ -5572,7 +5572,7 @@ function wkParse(html, re, sum, multi) { const d = new DOMParser().parseFromStri
   const seen = new Set(); return out.sort((a, b) => b.v - a.v).filter(x => { const k = artNmK(x.nm) + (multi ? '|' + x.se : ''); if (seen.has(k)) return false; seen.add(k); return true; }); } /* multi: a season list — a player may appear once per season */
 const _wkPg = {};
 async function wkList(sp) { const K = 'wk1_' + sp.pg + '|' + sp.t; let c = null; try { c = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
-  if (c && Date.now() - c.t < 3 * 864e5) return c.L;
+  if (c && Date.now() - c.t < 3 * 864e5 && !forceNow()) return c.L;
   try { const html = await (_wkPg[sp.pg] || (_wkPg[sp.pg] = fetch('https://en.wikipedia.org/w/api.php?action=parse&format=json&formatversion=2&prop=text&redirects=1&origin=*&page=' + encodeURIComponent(sp.pg)).then(r => r.ok ? r.json() : null).then(j => (j && j.parse && j.parse.text) || '')));
     const L = html ? wkParse(html, sp.re, sp.sum, sp.multi).slice(0, 25) : [];
     if (L.length >= 25 && L[0].v > 0 && L.every((x, i) => !i || x.v <= L[i - 1].v)) { try { localStorage.setItem(K, JSON.stringify({ t: Date.now(), L })); } catch (e) {} return L; } } catch (e) {}
@@ -5925,7 +5925,7 @@ function f1rParse(html, nre, vre) { if (!html) return null; const d = new DOMPar
       out.push({ nm, v: +m[0], se: sc >= 0 && row[sc] ? (wkTxt(row[sc]).match(/\d{4}/) || [''])[0] : '', ys: yc >= 0 && row[yc] ? wkTxt(row[yc]) : '' }); });
     if (out.length) return out; } return null; }
 async function f1rList(sp) { const K = 'f1rl2_' + sp.pg + '|' + sp.h + '|' + sp.t; let c = null; try { c = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
-  if (c && Date.now() - c.t < 3 * 864e5) return c.L;
+  if (c && Date.now() - c.t < 3 * 864e5 && !forceNow()) return c.L;
   try { const R0 = f1rParse(await f1rHtml(sp.pg, sp.h), sp.c ? F1R_C : F1R_D, sp.v), n = sp.n || 25;
     const L = R0 ? R0.map((x, i) => [x, i]).sort((a, b) => b[0].v - a[0].v || a[1] - b[1]).map(a => a[0]).slice(0, n) : [];
     if (L.length >= Math.min(n, 8) && L[0].v > 0) { try { localStorage.setItem(K, JSON.stringify({ t: Date.now(), L })); } catch (e) {} return L; } } catch (e) {}
@@ -7265,7 +7265,7 @@ pgClick(ev => {
     state.lv = { kind: 'leaders', league: state.player.league, cat: d.sstat, sk: null, asc: false, title: d.sstl || '', lab: d.sslab || '' };
     window._ldNav = true; location.hash = '#/leaders/' + state.player.league + '/' + d.sstat;
   } else if (d.recs !== undefined) { /* home: the Records icon */
-    if (AT_OK(state.league)) { hsClose(); location.hash = '#/records/' + state.league + '/players'; } else if (state.league === 'f1' && wikiOn()) { hsClose(); location.hash = '#/rf1/seasonal'; }
+    const tg = AT_OK(state.league) ? '#/records/' + state.league + '/players' : state.league === 'f1' && wikiOn() ? '#/rf1/seasonal' : ''; if (tg) { hsClose(); if (location.hash === tg) route(); else location.hash = tg; } /* the address already says Records (left behind by a back step): open it anyway */
   } else if (d.rtab) { /* Records: Players / Seasonal / Teams — no new history entry */
     const v = state.lv; v.rt = d.rtab; try { history.replaceState(history.state, '', v.kind === 'rf1' ? '#/rf1/' + v.rt : '#/records/' + v.league + '/' + v.rt); } catch (e) {} if (window._hstack && window._hstack.length) window._hstack[window._hstack.length - 1] = location.hash; window._curH = location.hash; if (v.rt === 'seasonal' && v.kind !== 'rf1') srLoad(v.league); render(); window.scrollTo(0, 0);
   } else if (d.f1r) { const [tb, i] = d.f1r.split('|'); location.hash = '#/rf1l/' + tb + '/' + i;
@@ -7404,6 +7404,8 @@ pgClick(ev => {
     else if (v === 'game') { const g = state.game; g.ts = null; g.sl = null; g.l5x = null; loadGame(); }
     else if (v === 'team') { const t = state.team; t.done = false; t.ps = null; t.news = null; if (!t.sy) { const K = lgsKey(t.league); delete state.lgs[K]; delete state.std[K]; t.std = null; try { localStorage.removeItem('lgs5_' + t.league); } catch (e) {} } try { localStorage.removeItem('tps11_' + t.league + '_' + t.id); } catch (e) {} render(); loadTeam(); }
     else if (v === 'lv' && /^f1/.test(state.lv.kind)) { render(); if (typeof f1Load === 'function') f1Load(state.lv); }
+    else if (v === 'lv' && (state.lv.kind === 'records' || (state.lv.kind === 'leaders' && state.lv.at))) { const lg = state.lv.league; if (state.atC) { delete state.atC[lg]; delete state.atC[lg + '@s']; } render(); loadAllTime(lg); if (state.lv.rt === 'seasonal') srLoad(lg); } /* records: pull to refresh reads ESPN (and Wikipedia) again */
+    else if (v === 'lv' && (state.lv.kind === 'rf1' || state.lv.kind === 'rf1l')) { state.f1r = null; render(); f1rLoad(); }
     else if (v === 'lv') { const lv = state.lv; if (lv.kind === 'leaders') { lv.data = null; lv.loading = false; render(); loadLeaders(); } else { Object.keys(state.lvC).forEach(k => { if (k.indexOf(lv.kind + lv.league) === 0) delete state.lvC[k]; }); render(); loadLV(); } }
     else if (v === 'list') loadList();
   } else if (d.csort !== undefined) {
@@ -7541,7 +7543,10 @@ document.addEventListener('error', e => { const im = e.target; if (im && im.tagN
     if (nh) { p.querySelector('.cpb').innerHTML = body() + (nh.cur ? '<button class="cpt" data-nwh="1">Back to current</button>' : ''); calH(p); return; }
     const f1Old = state.league === 'f1' && !V.f1Load && F1.listY && F1.listY !== (f1ShowY() || f1Year()); /* an older F1 season: the button brings back the current season and its next race */
     const f1LdOld = state.league === 'f1' && !!V.f1Load; /* loading an older season: its button's place is kept, so the sheet doesn't jump when it arrives */
-    p.querySelector('.cpb').innerHTML = body() + (td ? `<button class="cpt" data-ci="${V.items.indexOf(td)}">Back to current</button>` : f1Old ? '<button class="cpt" data-cf1h="1">Back to current</button>' : f1LdOld ? '<button class="cpt" style="visibility:hidden" tabindex="-1">Back to current</button>' : ''); calH(p); };
+    /* the grid and the bottom button live apart: a redraw replaces only what changed, so the button stays put (no blink) while a season loads */
+    const bh = body(), th = td ? `<button class="cpt" data-ci="${V.items.indexOf(td)}">Back to current</button>` : (f1Old || f1LdOld) ? '<button class="cpt" data-cf1h="1">Back to current</button>' : '', cb = p.querySelector('.cpb');
+    let bb = cb.querySelector('.cpbb'), tw = cb.querySelector('.cptw'); if (!bb || !tw) { cb.innerHTML = '<div class="cpbb"></div><div class="cptw"></div>'; bb = cb.querySelector('.cpbb'); tw = cb.querySelector('.cptw'); }
+    if (bb._h !== bh) { bb.innerHTML = bh; bb._h = bh; } if (tw._h !== th) { const o = tw.querySelector('.cpt'); if (o && th && /data-c(i|f1h)/.test(th)) { const t = document.createElement('div'); t.innerHTML = th; const n = t.firstChild; [...o.attributes].forEach(a => { if (a.name !== 'class') o.removeAttribute(a.name); }); [...n.attributes].forEach(a => o.setAttribute(a.name, a.value)); } else tw.innerHTML = th; tw._h = th; } calH(p); };
   /* a season still loading keeps the grid's height (Loading in its middle): the calendar never shrinks, blinks or shows the page behind */
   const calH = p => { { const l = p.querySelector('.cpy .ylist'), yb = p.querySelector('.cpy .ybtn'), ct = p.querySelector('.cpt'); if (l && yb) { l.style.maxHeight = ''; const lr = l.getBoundingClientRect(), gap = lr.top - yb.getBoundingClientRect().bottom, end = ct ? ct.getBoundingClientRect().top : window.innerHeight - 20; l.style.maxHeight = Math.max(120, end - gap - lr.top) + 'px'; } } /* the season list ends as far above the bottom button as it starts below the year button */
     const g = p.querySelector('.cpg'); if (!g || !V) return; if (g.querySelector('.cpl') || g.classList.contains('cpld')) { if (V.gh) { g.style.minHeight = V.gh + 'px'; g.classList.add('cpld'); } } else V.gh = g.offsetHeight; };
