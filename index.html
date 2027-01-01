@@ -1684,7 +1684,7 @@ tr[data-player]:active td img,tr[data-topen]:active td img,tr[data-game]:active 
 .pane .schw{margin-left:-12px;margin-right:-12px}
 .pane .schw .sch tr > :last-child{padding-right:14px !important}
 .pane .schw .sch tr > :first-child{padding-left:14px !important}
-.pane .tw > table.gst th.n,.pane .tw > table.gst td.n{width:137px;min-width:137px;max-width:137px;box-sizing:border-box}.pane .tw > table.gst th.pmw{min-width:42px}
+.pane .tw > table.gst th.n,.pane .tw > table.gst td.n{width:137px;min-width:137px;max-width:137px;box-sizing:border-box}img.lgone{filter:grayscale(1);opacity:.45}
 /* no scroll indicator on sideways tables (tapping it did odd things) */
 .tw,.f2hm .hmx{scrollbar-width:none}
 .tw::-webkit-scrollbar,.f2hm .hmx::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
@@ -1939,8 +1939,14 @@ function tblAlign(root) {
     N.forEach(tb => { const cs = tb.querySelectorAll('colgroup col'); if (!cs.length || fit(tb) || nw(tb) >= base - 1) return; if (!tb.dataset.aw) tb.dataset.aw = tb.style.width; let sum = 0; [...cs].slice(1).forEach(c => { sum += parseFloat(c.style.width) || 0; }); cs[0].style.width = base + 'px'; tb.style.width = (base + sum) + 'px'; }); });
 }
 /* +/- columns: the digits are centred (1-digit numbers sit in the middle of 2-digit ones), the sign hangs to the left – same look in every league */
+/* the +/- column sits as far from its neighbour as FT from 3PT (box score and gamelog alike) */
+function pmGap(root) { const rg = document.createRange(), tx = el => { rg.selectNodeContents(el); const r = rg.getBoundingClientRect(); return r.width ? r : null; };
+  (root || $app).querySelectorAll('table.gst, table.gl2').forEach(tb => { const hr = tb.tHead && tb.tHead.rows[tb.tHead.rows.length - 1]; if (!hr) return; const C = [...hr.cells], L = C.map(c => c.textContent.trim()), a = L.indexOf('3PT'), b = L.indexOf('FT'), m = L.indexOf('+/-'); if (a < 0 || b < 0 || m < 1) return;
+    const ra = tx(C[a]), rb = tx(C[b]), rp = tx(C[m - 1]), rm = tx(C[m]); if (!ra || !rb || !rp || !rm) return; const d = (rb.left - ra.right) - (rm.left - rp.right); if (Math.abs(d) < .5) return;
+    if (tb.classList.contains('gl2')) { const cols = tb.querySelectorAll('colgroup col'); let ci = 0; for (let k = 0; k < m; k++) ci += C[k].colSpan || 1; const col = cols[ci]; if (col) col.style.width = Math.max(30, parseFloat(col.style.width) + 2 * d) + 'px'; }
+    else { const w = Math.max(30, C[m].getBoundingClientRect().width + 2 * d); C[m].style.width = w + 'px'; C[m].style.minWidth = w + 'px'; } }); }
+try { document.fonts.addEventListener('loadingdone', () => { try { pmGap(); } catch (e) {} }); document.fonts.ready.then(() => { try { pmGap(); } catch (e) {} }); } catch (e) {} /* measured with the real font */
 function pmAlign(root) {
-  (root || $app).querySelectorAll('table.gst > thead > tr > th').forEach(th => { if (th.textContent.trim() === '+/-') th.classList.add('pmw'); });
   (root || $app).querySelectorAll('table').forEach(tb => { const hr = tb.tHead && tb.tHead.rows[tb.tHead.rows.length - 1]; if (!hr || !tb.tBodies[0]) return; let ci = -1, c = 0; [...hr.cells].forEach(x => { if (x.textContent.trim() === '+/-') ci = c; c += x.colSpan || 1; }); if (ci < 0) return;
     [...tb.tBodies[0].rows].forEach(r => { const cell = r.cells[ci]; if (!cell || cell.querySelector('*')) return; const m = cell.textContent.trim().match(/^([+\-−]?)(\d+)$/); if (!m) return; cell.innerHTML = `<span class="pmh">${m[1] ? `<i>${m[1]}</i>` : ''}${m[2]}</span>`; }); });
 }
@@ -2064,7 +2070,7 @@ function tabHTML(k) {
   const ghost = (st, html, off) => { const g = document.createElement('div'); g.className = st.cls + ' ghost'; g._off = off;
     g.style.cssText = `position:absolute;top:${(st.el.getBoundingClientRect().top - st.el.parentNode.getBoundingClientRect().top) + window.scrollY}px;left:${st.el.offsetLeft}px;width:${st.W}px;min-height:${st.mode === 'day' ? Math.max(st.el.offsetHeight, window.innerHeight) : 0}px;margin:0;pointer-events:none;will-change:transform;transform:translate3d(${off * st.P}px,0,0)`;
     g.style.setProperty('margin', '0', 'important'); if (st.mode === 'day') { const cs = getComputedStyle(st.el); g.style.padding = cs.padding; g.style.boxSizing = 'border-box'; }
-    g.innerHTML = html; st.el.parentNode.appendChild(g); /* the ghost gets exactly the same finishing steps, in the same order, as the real page (render) — otherwise its table columns sat a few px elsewhere and jumped when the page landed */ { const F = [() => relabel(g), () => twEdge(g), () => tb2Fix(g), () => alignGrp(g), () => markSort(g), () => zebra(g), () => dashAlign(g), () => pmAlign(g), () => tNudge(g), () => glDash(g), () => stnFit(g), () => tblAlign(g), () => twSnap(g), () => nmFit(g), () => tbcFit(g), () => { if (st.mode !== 'day') addGlossary(topView(), g); }, () => { if (g.querySelector('.f1big')) f1TitleFit(g); }]; F.forEach(f => { try { f(); } catch (e) {} }); } if (st.mode !== 'day' && g.querySelector('.nws') && !g.querySelector('.pnws')) g.classList.add('nwp');
+    g.innerHTML = html; st.el.parentNode.appendChild(g); /* the ghost gets exactly the same finishing steps, in the same order, as the real page (render) — otherwise its table columns sat a few px elsewhere and jumped when the page landed */ { const F = [() => relabel(g), () => twEdge(g), () => tb2Fix(g), () => alignGrp(g), () => markSort(g), () => zebra(g), () => dashAlign(g), () => pmAlign(g), () => tNudge(g), () => glDash(g), () => stnFit(g), () => tblAlign(g), () => pmGap(g), () => twSnap(g), () => nmFit(g), () => tbcFit(g), () => { if (st.mode !== 'day') addGlossary(topView(), g); }, () => { if (g.querySelector('.f1big')) f1TitleFit(g); }]; F.forEach(f => { try { f(); } catch (e) {} }); } if (st.mode !== 'day' && g.querySelector('.nws') && !g.querySelector('.pnws')) g.classList.add('nwp');
     st.gh.push(g);
     if (st.hp) { const c = st.hp.cloneNode(true); c._off = off; c.classList.add('ghost'); const day = st.hpGap == null;
       /* the next page's Home pill stands exactly where that page will put it (the rule of the short-page fit: a page that fits → 36 px above the screen's bottom, a longer one → 36 px under its last card) — it no longer hops when the page lands */
@@ -2157,7 +2163,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.140';
+const APP_V = 'V4.0.141';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2670,6 +2676,7 @@ function render() {
   try { glDash(); } catch (e) {}
   try { stnFit(); } catch (e) {}
   try { tblAlign(); } catch (e) {}
+  try { pmGap(); } catch (e) {} requestAnimationFrame(() => { try { pmGap(); } catch (e) {} }); setTimeout(() => { try { pmGap(); } catch (e) {} }, 350); /* again once the page is really laid out */
   try { twSnap(); } catch (e) {}
   try { nmFit(); } catch (e) {} try { tbcFit(); } catch (e) {}
   try { fwdBtn(); } catch (e) {}
@@ -4161,14 +4168,14 @@ const nhlLab = (labels, names, k) => nhlShotIdx(names) === k ? 'SOG' : dl(labels
 /* NBA +/- per game: ESPN's gamelog hasn't it, the game's player line has (one small request a game, kept for good once the game is over) */
 const PMC = (() => { try { return JSON.parse(localStorage.getItem('pm1') || '{}'); } catch (e) { return {}; } })();
 const pmTxt = (aid, eid) => { const v = PMC[aid + '|' + eid]; return v == null ? '' : (v > 0 ? '+' : '') + v; };
-let pmBusy = 0;
+let pmBusy = 0; const PMF = new Set(); /* asked and not there: shown empty, not waited for again */
 async function pmFill(p, rows) { const need = rows.filter(r => PMC[p.id + '|' + r.id] == null && r.m && r.m.team && r.m.team.id); if (!need.length || pmBusy) return; pmBusy = 1; let got = 0;
-  try { let i = 0; await Promise.all(Array.from({ length: 4 }, async () => { while (i < need.length) { const r = need[i++];
+  try { let i = 0; await Promise.all(Array.from({ length: 6 }, async () => { while (i < need.length) { const r = need[i++];
       try { const j = await fetch('https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/' + r.id + '/competitions/' + r.id + '/competitors/' + r.m.team.id + '/roster/' + p.id + '/statistics/0?lang=en&region=us').then(x => x.ok ? x.json() : null); /* straight fetch: not kept in the response cache, only the number is */
         let v = null; ((j && j.splits && j.splits.categories) || []).forEach(c => (c.stats || []).forEach(x => { if (x.name === 'plusMinus' && x.value != null) v = Math.round(x.value); }));
-        if (v != null) { PMC[p.id + '|' + r.id] = v; got++; } } catch (e) {} } }));
-    if (got) { try { localStorage.setItem('pm1', JSON.stringify(PMC)); } catch (e) {} if (state.player && String(state.player.id) === String(p.id)) render(); }
-  } finally { pmBusy = 0; } }
+        if (v != null) { PMC[p.id + '|' + r.id] = v; got++; } else PMF.add(p.id + '|' + r.id); } catch (e) { PMF.add(p.id + '|' + r.id); } } }));
+    if (got) { try { localStorage.setItem('pm1', JSON.stringify(PMC)); } catch (e) {} }
+  } finally { pmBusy = 0; } if (state.player && String(state.player.id) === String(p.id)) render(); }
 const cell = v => { const t = String(v == null ? '' : v).replace(/,/g, ''); return `<td>${nv(t)}</td>`; };
 function gamelogHTML(p, o) {
   o = o || {};
@@ -4182,7 +4189,8 @@ function gamelogHTML(p, o) {
     (st.categories || []).forEach(cat => (cat.events || []).forEach(e => { if (seen.has(e.eventId) || !e.stats) return; seen.add(e.eventId); rows.push({ id: e.eventId, m: meta[e.eventId] || {}, s: nbaPm ? e.stats.concat([pmTxt(p.id, e.eventId)]) : e.stats }); }));
     if (rows.length) secs.push({ name: String(st.displayName || '').replace(/^(\d{4})(?=\s)/, y => p && p.league === 'nfl' ? y + '-' + String(+y + 1).slice(2) : y), rows }); });
   if (!secs.length) return H + msg('No games played.');
-  if (nbaPm) pmFill(p, secs.flatMap(x => x.rows).slice(0, o.limit ? 12 : 200));
+  if (nbaPm) { const all = secs.flatMap(x => x.rows), show = o.limit ? [...all].sort((a, b) => new Date(b.m.gameDate || 0) - new Date(a.m.gameDate || 0)).slice(0, o.limit) : all; /* +/- first, then the table: Loading rather than a column filling in */
+    const miss = show.filter(r => PMC[p.id + '|' + r.id] == null && !PMF.has(p.id + '|' + r.id) && r.m && r.m.team && r.m.team.id); if (miss.length) { pmFill(p, miss); return H + msg('Loading…'); } }
   const rank = n => /post|playoff/i.test(n) ? 0 : /regular/i.test(n) ? 1 : 2;
   secs.sort((a, b) => rank(a.name) - rank(b.name));
   secs.forEach(x => x.rows.sort((a, b) => new Date(b.m.gameDate || 0) - new Date(a.m.gameDate || 0)));
@@ -5850,7 +5858,7 @@ function chOld(lg, o) { if (!o.done || o.old) return; o.old = 1; const fr0 = ab 
   String(CH_OLD[lg] || '').split(';').forEach(x => { const [y, w, l, sc] = x.split('|'), r = o.y[+y], ab = id => String((((state.teamList[lg] || []).find(z => String(z.id) === String(id))) || {}).abbr || '').toUpperCase();
     if (!r || (fr0(w)[1] && ab(r.w) && ab(r.w) !== fr0(w)[1].toUpperCase()) || (fr0(l)[1] && ab(r.l) && ab(r.l) !== fr0(l)[1].toUpperCase())) o.y[+y] = { old: 1, w, l, sc }; }); }
 /* every final as [year it was played, winner, loser] by today's franchise ('~ABR' for a club that is gone) */
-const CH_GONE = { nba: { CHS: 'Chicago Stags', BAL: 'Baltimore Bullets', WSC: 'Washington Capitols' }, nhl: { OTT: 'Ottawa Senators (1917)', MMR: 'Montreal Maroons' }, nfl: {} };
+const CH_GONE = { nba: { CHS: 'Chicago Stags', BAL: 'Baltimore Bullets', WSC: 'Washington Capitols' }, nhl: { OTT: ['Senators 1917', 'OTT'], MMR: ['Maroons', 'MTL'] }, nfl: {} };
 const chKey = (lg, r) => { const fr0 = ab => (CH_FR[lg] || {})[ab] || [ab, ab], ab = id => String((((state.teamList[lg] || []).find(z => String(z.id) === String(id))) || {}).abbr || '').toUpperCase();
   if (r.old) { const [aw, fw] = fr0(r.w), [al, fl] = fr0(r.l); return { w: fw ? fw.toUpperCase() : '~' + aw, l: fl ? fl.toUpperCase() : '~' + al }; } return { w: ab(r.w), l: ab(r.l) }; };
 function chMerged(lg) { const o = (state.chC || {})[lg]; if (!o || !o.done) { loadChamps(lg); return null; } chOld(lg, o);
@@ -5872,11 +5880,14 @@ function teamRecs(lg) { const F = chMerged(lg); if (!F) return null; const T = s
   const streak = runs.filter(x => x.n >= 2).map(x => ({ k: x.k, v: x.n, b: x.b, c: [String(x.n), x.a + '–' + x.b], tap: 'w' })).sort((a, b) => b.v - a.v || b.b - a.b);
   const drought = T.map(t => String(t.abbr).toUpperCase()).filter(Boolean).map(k => lastW[k] ? { k, v: last - lastW[k], c: [String(last - lastW[k]), String(lastW[k])], tap: 'w' } : { k, v: 1e4, c: ['Never', '–'], tap: 'a' }).sort((a, b) => b.v - a.v || a.k.localeCompare(b.k));
   return [{ t: TR_T[lg], L: titles, h: ['W'] }, { t: 'Most Finals', L: finals, h: ['F', 'W'] }, { t: 'Longest Streak', L: streak, h: ['W', 'Years'] }, { t: 'Longest Drought', L: drought, h: ['Yrs', 'Last'] }]; }
-const trTeam = (lg, k) => { if (k[0] === '~') return { name: (CH_GONE[lg] || {})[k.slice(1)] || k.slice(1), short: (CH_GONE[lg] || {})[k.slice(1)] || k.slice(1), logo: '', gone: 1 }; const t = (state.teamList[lg] || []).find(z => String(z.abbr).toUpperCase() === k) || { abbr: k, name: k }; return t; };
+/* a club that no longer exists: its own name, and where a club of today carries it on (Senators, Canadiens for the Maroons) that club's logo, greyed */
+const trGone = (lg, k) => { const g = (CH_GONE[lg] || {})[k], nm = Array.isArray(g) ? g[0] : g || k, cur = Array.isArray(g) && g[1] ? (state.teamList[lg] || []).find(z => String(z.abbr).toUpperCase() === g[1]) : null; return { name: nm, short: nm, logo: (cur && cur.logo) || '', gone: 1 }; };
+const trLogo = t => t.logo ? logoImg(dk(t.logo)).replace('<img ', t.gone ? '<img class="lgone" ' : '<img ') : '<span class="ph"></span>';
+const trTeam = (lg, k) => { if (k[0] === '~') return trGone(lg, k.slice(1)); const t = (state.teamList[lg] || []).find(z => String(z.abbr).toUpperCase() === k) || { abbr: k, name: k }; return t; };
 function atTeamHTML(v) { const lg = v.league, R0 = teamRecs(lg); if (!R0) return msg('Loading…');
   return '<div class="ntl">' + R0.map((c, i) => { const x = c.L[0]; if (!x) return ''; const x2 = c.t === 'Longest Drought' ? (c.L.find(y => y.c[0] !== 'Never') || x) : x, t = trTeam(lg, x2.k), col = t.gone ? '#3a3a3c' : hCol(lg, { abbr: t.abbr, color: t.color, alt: t.alt });
     const val = c.t === 'Longest Drought' ? x2.v + ' yrs' : String(x2.v), sub = c.t === 'Longest Streak' ? x2.c[1] : c.t === 'Most Finals' ? '' : c.t === 'Longest Drought' ? 'since ' + x2.c[1] : '';
-    return `<div class="nti" data-atr="${i}" style="--tc:${col}"><div class="wm">${psWm(c.t)}</div><div class="lb">${esc(c.t)}</div><b class="v">${esc(val)}</b><b class="nm">${t.logo ? `<img src="${esc(dk(t.logo))}" alt="" onerror="this.remove()">` : ''}${esc(String(t.short || t.name || '').split(' ').slice(-1)[0])}${sub ? ` <span${yy2(sub) !== sub ? ` data-yy="${esc(yy2(sub))}"` : ''}>· ${esc(sub)}</span>` : ''}</b></div>`; }).join('') + '</div>'; }
+    return `<div class="nti" data-atr="${i}" style="--tc:${col}"><div class="wm">${psWm(c.t)}</div><div class="lb">${esc(c.t)}</div><b class="v">${esc(val)}</b><b class="nm">${t.logo ? `<img${t.gone ? ' class="lgone"' : ''} src="${esc(dk(t.logo))}" alt="" onerror="this.remove()">` : ''}${esc(t.gone ? t.name : String(t.short || t.name || '').split(' ').slice(-1)[0])}${sub ? ` <span${yy2(sub) !== sub ? ` data-yy="${esc(yy2(sub))}"` : ''}>· ${esc(sub)}</span>` : ''}</b></div>`; }).join('') + '</div>'; }
 function renderATR() { const v = state.lv, lg = v.league, R0 = teamRecs(lg), c = R0 && R0[v.cat];
   if (v.team) { const t = trTeam(lg, v.team), won = R0 ? (R0[0].L.find(x => x.k === v.team) || {}).v || 0 : 0, all = v.cat === 1 || !won;
     const body = champsHTML({ league: lg }, k => all ? (k.w === v.team || k.l === v.team) : k.w === v.team);
@@ -5884,7 +5895,7 @@ function renderATR() { const v = state.lv, lg = v.league, R0 = teamRecs(lg), c =
   if (!trTbl()) { /* default: the list of the tile tapped */
     if (!R0) atPoll();
     const body = !R0 ? msg('Loading…') : !c ? msg('Not available.') : `<section class="blk"><div class="tw"><table class="nfx sep lbt atl atr"><colgroup><col>${c.h.map(() => '<col>').join('')}</colgroup><thead><tr><th class="n">Team</th>${c.h.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${c.L.map((x, i) => { const t = trTeam(lg, x.k), tap = x.c[0] === 'Never' ? (t.id ? ` data-topen="${esc(t.id)}" data-tl="${lg}"` : '') : ` data-atrt="${esc(x.k)}"`;
-      return `<tr${tap}><td class="n"><div class="tc"><span class="rk">${i + 1}</span>${t.logo ? logoImg(dk(t.logo)) : '<span class="ph"></span>'}<span class="pn">${esc(t.name || t.short || x.k)}</span></div></td>${x.c.map((y, j) => `<td class="${j ? 'sub' : ''}">${esc(y)}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div></section>${c.h.length > 1 || c.h[0] !== 'W' ? glo(c.h.map(h => [h, h === 'W' && c.t === 'Longest Streak' ? 'Titles in a row' : TR_G[h]])) : ''}`;
+      return `<tr${tap}><td class="n"><div class="tc"><span class="rk">${i + 1}</span>${trLogo(t)}<span class="pn">${esc(t.name || t.short || x.k)}</span></div></td>${x.c.map((y, j) => `<td class="${j ? 'sub' : ''}">${esc(y)}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div></section>${c.h.length > 1 || c.h[0] !== 'W' ? glo(c.h.map(h => [h, h === 'W' && c.t === 'Longest Streak' ? 'Titles in a row' : TR_G[h]])) : ''}`;
     $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main><div class="lvt">${esc(LEAGUES[lg].name + ' · ' + (c ? c.t : 'Records'))}</div><div class="pane t">${body}</div></main>`; return; }
   if (!R0) atPoll(); let body = !R0 ? msg('Loading…') : !c ? msg('Not available.') : '';
   if (!body) { /* one table: titles · finals · best streak · drought — sorted by the tile tapped (or the header) */
@@ -5895,7 +5906,7 @@ function renderATR() { const v = state.lv, lg = v.league, R0 = teamRecs(lg), c =
     const SORT = [(a, b) => b.w - a.w || b.f - a.f, (a, b) => b.f - a.f || b.w - a.w, (a, b) => b.s - a.s || b.sb - a.sb || b.w - a.w, (a, b) => dk2(b) - dk2(a) || a.k.localeCompare(b.k)];
     L.sort(SORT[v.cat] || SORT[0]); const H = ['W', 'F', 'STK', 'DRT'], d0 = x => x ? String(x) : '–';
     body = `<section class="blk"><div class="tw"><table class="nfx sep lbt atr4"><colgroup><col><col class="c"><col class="c"><col class="c"><col class="c"></colgroup><thead><tr><th class="n">Team</th>${H.map((h, j) => `<th data-atrs="${j}" class="${j === v.cat ? 'on' : ''}">${h}</th>`).join('')}</tr></thead><tbody>${L.map((r, i) => { const t = trTeam(lg, r.k), tap = (r.f ? ` data-atrt="${esc(r.k)}"` : (t.id ? ` data-topen="${esc(t.id)}" data-tl="${lg}"` : ''));
-      return `<tr${tap}><td class="n"><div class="tc"><span class="rk">${i + 1}</span>${t.logo ? logoImg(dk(t.logo)) : '<span class="ph"></span>'}<span class="pn">${esc(t.short || t.name || r.k)}</span></div></td>${[d0(r.w), d0(r.f), r.s >= 2 ? r.s : '–', r.never || r.d == null ? '–' : r.d].map((x, j) => `<td${j === v.cat ? ' class="on"' : ''}>${x}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div></section>${glo(H.map(h => [h, h === 'DRT' ? 'Years since the last title' : TR_G[h]]).concat([['–', 'None yet']]))}`; }
+      return `<tr${tap}><td class="n"><div class="tc"><span class="rk">${i + 1}</span>${trLogo(t)}<span class="pn">${esc(t.short || t.name || r.k)}</span></div></td>${[d0(r.w), d0(r.f), r.s >= 2 ? r.s : '–', r.never || r.d == null ? '–' : r.d].map((x, j) => `<td${j === v.cat ? ' class="on"' : ''}>${x}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div></section>${glo(H.map(h => [h, h === 'DRT' ? 'Years since the last title' : TR_G[h]]).concat([['–', 'None yet']]))}`; }
   $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main><div class="lvt">${esc(LEAGUES[lg].name + ' · Team Records')}</div><div class="pane t">${body}</div></main>`; }
 function champsHTML(v, filt) { const lg = v.league, o = (state.chC || {})[lg]; if (!o || o.left > 0 || (filt && !o.done)) { loadChamps(lg); return msg('Loading…'); }
   const tl = id => (state.teamList[lg] || []).find(z => String(z.id) === String(id)) || { id, abbr: '' };
