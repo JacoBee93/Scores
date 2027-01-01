@@ -1684,7 +1684,7 @@ tr[data-player]:active td img,tr[data-topen]:active td img,tr[data-game]:active 
 .pane .schw{margin-left:-12px;margin-right:-12px}
 .pane .schw .sch tr > :last-child{padding-right:14px !important}
 .pane .schw .sch tr > :first-child{padding-left:14px !important}
-.pane .tw > table.gst th.n,.pane .tw > table.gst td.n{width:137px;min-width:137px;max-width:137px;box-sizing:border-box}
+.pane .tw > table.gst th.n,.pane .tw > table.gst td.n{width:137px;min-width:137px;max-width:137px;box-sizing:border-box}.pane .tw > table.gst th.pmw{min-width:42px}
 /* no scroll indicator on sideways tables (tapping it did odd things) */
 .tw,.f2hm .hmx{scrollbar-width:none}
 .tw::-webkit-scrollbar,.f2hm .hmx::-webkit-scrollbar{display:none;width:0;height:0;background:transparent}
@@ -1874,7 +1874,7 @@ const NFL_GROUPS = { passing:'Passing', rushing:'Rushing', receiving:'Receiving'
 const NHL_SKATER = [['G',['G']],['A',['A']],['+/-',['+/-']],['PIM',['PIM']],['S',['S','SOG']],['HIT',['HIT','HT']],['BKS',['BKS','BS']],['TOI',['TOI']]];
 const NHL_GOALIE = [['SA',['SA']],['SV',['SV']],['GA',['GA']],['SV%',['SV%']],['TOI',['TOI']]];
 const NBA_COLS = [['MIN',['MIN']],['PTS',['PTS']],['REB',['REB']],['AST',['AST']],['FG',['FG']],['3PT',['3PT']],['FT',['FT']],['STL',['STL']],['BLK',['BLK']],['TO',['TO']],['PF',['PF']],['+/-',['+/-']]];
-const GL_COLS = { nba:['MIN','PTS','REB','AST','STL','BLK','FG','3PT','FT','TO'], nhl:['G','A','PTS','+/-','PIM','SOG','S','TOI'] };
+const GL_COLS = { nba:['MIN','PTS','REB','AST','STL','BLK','FG','3PT','FT','TO','+/-'], nhl:['G','A','PTS','+/-','PIM','SOG','S','TOI'] };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad = n => String(n).padStart(2, '0');
@@ -1940,6 +1940,7 @@ function tblAlign(root) {
 }
 /* +/- columns: the digits are centred (1-digit numbers sit in the middle of 2-digit ones), the sign hangs to the left – same look in every league */
 function pmAlign(root) {
+  (root || $app).querySelectorAll('table.gst > thead > tr > th').forEach(th => { if (th.textContent.trim() === '+/-') th.classList.add('pmw'); });
   (root || $app).querySelectorAll('table').forEach(tb => { const hr = tb.tHead && tb.tHead.rows[tb.tHead.rows.length - 1]; if (!hr || !tb.tBodies[0]) return; let ci = -1, c = 0; [...hr.cells].forEach(x => { if (x.textContent.trim() === '+/-') ci = c; c += x.colSpan || 1; }); if (ci < 0) return;
     [...tb.tBodies[0].rows].forEach(r => { const cell = r.cells[ci]; if (!cell || cell.querySelector('*')) return; const m = cell.textContent.trim().match(/^([+\-−]?)(\d+)$/); if (!m) return; cell.innerHTML = `<span class="pmh">${m[1] ? `<i>${m[1]}</i>` : ''}${m[2]}</span>`; }); });
 }
@@ -2156,7 +2157,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.138';
+const APP_V = 'V4.0.140';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -4157,6 +4158,17 @@ const goalieCols = (labels, spec, names) => { const U = (labels || []).map(x => 
 const nhlShotIdx = names => { const n = names || []; let i = n.findIndex(x => /^shotsTotal$/i.test(x)); if (i < 0) i = n.findIndex(x => /^shots(OnGoal)?$/i.test(x)); return i; };
 const nhlHide = (labels, names, k) => { if (labels[k] === 'PROD') return true; if (names && /^shootout/i.test(names[k] || '')) return true; const si = nhlShotIdx(names); if (si >= 0) return (labels[k] === 'S' || labels[k] === 'SOG') && k !== si; return labels[k] === 'SOG' && labels.includes('S'); };
 const nhlLab = (labels, names, k) => nhlShotIdx(names) === k ? 'SOG' : dl(labels[k], 'nhl');
+/* NBA +/- per game: ESPN's gamelog hasn't it, the game's player line has (one small request a game, kept for good once the game is over) */
+const PMC = (() => { try { return JSON.parse(localStorage.getItem('pm1') || '{}'); } catch (e) { return {}; } })();
+const pmTxt = (aid, eid) => { const v = PMC[aid + '|' + eid]; return v == null ? '' : (v > 0 ? '+' : '') + v; };
+let pmBusy = 0;
+async function pmFill(p, rows) { const need = rows.filter(r => PMC[p.id + '|' + r.id] == null && r.m && r.m.team && r.m.team.id); if (!need.length || pmBusy) return; pmBusy = 1; let got = 0;
+  try { let i = 0; await Promise.all(Array.from({ length: 4 }, async () => { while (i < need.length) { const r = need[i++];
+      try { const j = await fetch('https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events/' + r.id + '/competitions/' + r.id + '/competitors/' + r.m.team.id + '/roster/' + p.id + '/statistics/0?lang=en&region=us').then(x => x.ok ? x.json() : null); /* straight fetch: not kept in the response cache, only the number is */
+        let v = null; ((j && j.splits && j.splits.categories) || []).forEach(c => (c.stats || []).forEach(x => { if (x.name === 'plusMinus' && x.value != null) v = Math.round(x.value); }));
+        if (v != null) { PMC[p.id + '|' + r.id] = v; got++; } } catch (e) {} } }));
+    if (got) { try { localStorage.setItem('pm1', JSON.stringify(PMC)); } catch (e) {} if (state.player && String(state.player.id) === String(p.id)) render(); }
+  } finally { pmBusy = 0; } }
 const cell = v => { const t = String(v == null ? '' : v).replace(/,/g, ''); return `<td>${nv(t)}</td>`; };
 function gamelogHTML(p, o) {
   o = o || {};
@@ -4164,12 +4176,13 @@ function gamelogHTML(p, o) {
   const H = o.head || '';
   if (o.j === undefined && p.glErr) return H + msg('Gamelog data not available.');
   if (!J) return H + msg('Gamelog not available.');
-  const j = J, labels = j.labels || j.names || [], meta = j.events || {};
+  const j = J, nbaPm = p.league === 'nba' && !(j.labels || []).includes('+/-'), labels = (j.labels || j.names || []).concat(nbaPm ? ['+/-'] : []), meta = j.events || {};
   const secs = [], seen = new Set();
   (j.seasonTypes || []).forEach(st => { const rows = [];
-    (st.categories || []).forEach(cat => (cat.events || []).forEach(e => { if (seen.has(e.eventId) || !e.stats) return; seen.add(e.eventId); rows.push({ id: e.eventId, m: meta[e.eventId] || {}, s: e.stats }); }));
+    (st.categories || []).forEach(cat => (cat.events || []).forEach(e => { if (seen.has(e.eventId) || !e.stats) return; seen.add(e.eventId); rows.push({ id: e.eventId, m: meta[e.eventId] || {}, s: nbaPm ? e.stats.concat([pmTxt(p.id, e.eventId)]) : e.stats }); }));
     if (rows.length) secs.push({ name: String(st.displayName || '').replace(/^(\d{4})(?=\s)/, y => p && p.league === 'nfl' ? y + '-' + String(+y + 1).slice(2) : y), rows }); });
   if (!secs.length) return H + msg('No games played.');
+  if (nbaPm) pmFill(p, secs.flatMap(x => x.rows).slice(0, o.limit ? 12 : 200));
   const rank = n => /post|playoff/i.test(n) ? 0 : /regular/i.test(n) ? 1 : 2;
   secs.sort((a, b) => rank(a.name) - rank(b.name));
   secs.forEach(x => x.rows.sort((a, b) => new Date(b.m.gameDate || 0) - new Date(a.m.gameDate || 0)));
@@ -5715,9 +5728,9 @@ function renderATLS() { const v = state.lv, lg = v.league, K = lg + '@s', S = (s
     body = `<section class="blk"><div class="tw"><table class="nfx sep lbt atl atlt atls rect"><colgroup><col><col class="cy"><col class="ct"><col class="cv"></colgroup><thead><tr><th class="n">Name</th><th class="tm">Season</th><th class="tm">Team</th><th>${esc(c.ab || SR_AB[c.sk] || AT_AB[c.title] || c.title.slice(0, 4).toUpperCase())}</th></tr></thead><tbody>${c.L.map((x, i) => { const n = S.nm[x.id] || {}, pid = /^w~/.test(x.id) ? (n.eid || '') : x.id;
       return `<tr${pid ? ` data-player="${esc(pid)}" data-pl="${lg}" data-pn="${esc(n.n || '')}" data-pp="${esc(n.pos || '')}"` : ''}><td class="n"><div class="tc"><span class="rk">${i + 1}</span><span class="pn">${esc(n.n || '–')}${isAct(x) ? '<sup class="ast">*</sup>' : ''}</span></div></td><td class="tm${x.y === seasonYear(lg) ? ' cur' : ' sub'}">${YR2s(x.yl)}</td><td class="tm"><span class="atlg">${lgo(srTid(S, x))}</span></td><td>${esc(srFmtK(lg, c.sk, x.v))}</td></tr>`; }).join('')}</tbody></table></div></section>${recNote(anyAct ? '* Active player' : '', c.src, updTxt(c.up), [c.note])}`; }
   $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}</div></header><main><div class="lvt">${esc(LEAGUES[lg].name + ' · ' + (c ? atT(c.title) : 'Records') + ' · Season Records')}</div><div class="pane t">${body}</div></main>`; }
-/* a record tile's name that just misses (Red Bull Racing · 2023): the name steps down a pixel or two rather than ending in … */
-APPMO.on(() => { $app.querySelectorAll('.nti .nm.pn2:not([data-fz])').forEach(nm => { if (!nm.clientWidth) return; nm.dataset.fz = 1; const nn = nm.querySelector('.nn'); if (!nn) return; let fz = parseFloat(getComputedStyle(nm).fontSize); while (nn.scrollWidth > nn.clientWidth + 0.5 && fz > 14) { fz -= 0.5; nm.style.fontSize = fz + 'px'; } if (nn.scrollWidth > nn.clientWidth + 0.5) nm.style.fontSize = ''; }); });
-APPMO.on(() => { $app.querySelectorAll('.nti .nm span[data-yy]:not([data-yd])').forEach(s => { s.dataset.yd = 1; const nm = s.parentElement; if (!nm.clientWidth) { delete s.dataset.yd; return; } if (nm.scrollWidth > nm.clientWidth + 1) s.textContent = '· ' + s.dataset.yy; }); }); /* 1959–1966 → 59–66 only when the full years don't fit */
+/* one rule for every record tile: when the name and its year don't fit, the year gets short (2015-2016 / 2015-16 → 15-16, 2023 → ’23), never the name smaller */
+const yyS = t => String(t || '').replace(/(\d{4})\s*([–-])\s*(\d{2,4})/g, (m, a, d, b) => a.slice(2) + d + b.slice(-2)).replace(/\b(1[89]|20)(\d{2})\b/g, '’$2');
+APPMO.on(() => { $app.querySelectorAll('.nti .nm:not([data-yd])').forEach(nm => { if (!nm.clientWidth) return; nm.dataset.yd = 1; const sp = [...nm.querySelectorAll(':scope > span')].find(x => /\d{4}/.test(x.textContent)); if (!sp) return; const nn = nm.querySelector('.nn'), over = () => nn ? nn.scrollWidth > nn.clientWidth + 0.5 : nm.scrollWidth > nm.clientWidth + 1; if (over()) sp.textContent = yyS(sp.textContent); }); }); /* 1959–1966 → 59–66 only when the full years don't fit */
 const YR2 = (a, b) => a == null ? '<span class="yr2 na"><b>00</b><i></i><b>00</b></span>' : `<span class="yr2"><b>${String(a).slice(-2)}</b><i></i><b>${String(b).slice(-2)}</b></span>`; /* 03–27: the dash drawn like the schedule's */
 const YR2s = t => { const m = String(t || '').match(/^(\d{4})\s*[-–]\s*(\d{2,4})$/); return m ? YR2(m[1], m[2]) : t ? esc(t) : YR2(); }; /* season 1990-91 → 90–91 */
 const yy2 = t => String(t || '').replace(/(\d{4})\s*([–-])\s*(\d{4})/g, (m, a, d, b) => a.slice(2) + d + b.slice(2)); /* 1959–1966 → 59–66 on the small tiles */
