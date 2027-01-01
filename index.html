@@ -2163,7 +2163,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.142';
+const APP_V = 'V4.0.144';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2530,7 +2530,7 @@ function nflFixGl(j) { if (!j || !j.events) return Promise.resolve(false); const
 const nflGP = (st, y) => { let g = 0; ((st && st.categories) || []).forEach(c => { const i = (c.labels || []).indexOf('GP'); if (i < 0) return; (c.statistics || []).forEach(r => { if (+(r.season && r.season.year) === +y) g = Math.max(g, parseInt(r.stats && r.stats[i], 10) || 0); }); }); return g; };
 async function nflGapFill(p, j, y0) { if (!j || j._gf || !p.st) return; j._gf = 1; j.events = j.events || {};
   const sf = (j.filters || []).find(f => /season$/i.test(f.name || '')), y = +(y0 || (sf && sf.value)); if (!y || y > 2000) return;
-  const reg = (j.seasonTypes || []).find(st => /regular/i.test(st.displayName || '')); if (!reg || !(reg.categories || []).length) { const g = nflGP(p.st, y); if (g > 0) j._nd = g; return; }
+  const reg = (j.seasonTypes || []).find(st => /regular/i.test(st.displayName || '')); if (!reg || !(reg.categories || []).length) return; /* a season without any gamelog isn't offered at all */
   const have = new Set(); reg.categories.forEach(c => (c.events || []).forEach(e => have.add(String(e.eventId))));
   const need = nflGP(p.st, y) - have.size; if (!(need > 0)) return;
   const tids = [...new Set(Object.values(j.events).map(e => e.team && e.team.id).filter(Boolean).map(String))], miss = [];
@@ -4204,7 +4204,7 @@ function gamelogHTML(p, o) {
   (j.seasonTypes || []).forEach(st => { const rows = [];
     (st.categories || []).forEach(cat => (cat.events || []).forEach(e => { if (seen.has(e.eventId) || !e.stats) return; seen.add(e.eventId); rows.push({ id: e.eventId, m: meta[e.eventId] || {}, s: nbaPm ? e.stats.concat([pmTxt(p.id, e.eventId)]) : e.stats }); }));
     if (rows.length) secs.push({ name: String(st.displayName || '').replace(/^(\d{4})(?=\s)/, y => p && p.league === 'nfl' ? y + '-' + String(+y + 1).slice(2) : y), rows }); });
-  if (!secs.length) return H + msg(j._nd ? `${j._nd} game${j._nd > 1 ? 's' : ''} without data` : 'No games played.');
+  if (!secs.length) return H + msg('No games played.');
   if (nbaPm) { const all = secs.flatMap(x => x.rows), show = o.limit ? [...all].sort((a, b) => new Date(b.m.gameDate || 0) - new Date(a.m.gameDate || 0)).slice(0, o.limit) : all; /* +/- first, then the table: Loading rather than a column filling in */
     const miss = show.filter(r => PMC[p.id + '|' + r.id] == null && !PMF.has(p.id + '|' + r.id) && r.m && r.m.team && r.m.team.id); if (miss.length) { pmFill(p, miss); return H + msg('Loading…'); } }
   const rank = n => /post|playoff/i.test(n) ? 0 : /regular/i.test(n) ? 1 : 2;
@@ -4235,7 +4235,7 @@ function gamelogHTML(p, o) {
     const trs = rows.map(r => {
       const m = r.m, opp = (m.opponent && (m.opponent.abbreviation || m.opponent.displayName)) || '', ol = m.opponent ? dk((m.opponent.logo) || teamLogoOf(p.league, { id: m.opponent.id, abbr: m.opponent.abbreviation })) : '';
       const sm = String(m.score || '').match(/^(\S+)\s*(.*)$/) || [], wl = m.gameResult || '', d = m.gameDate ? new Date(m.gameDate) : null;
-      return `<tr data-game="${esc(r.id)}" data-gl="${o.gl || p.league}"><td class="gd">${d ? `<span class="gdd"><small>${DAYS[d.getDay()]}</small><span>${d.getDate()}.${d.getMonth() + 1}.</span></span>` : ''}</td><td class="go"><small>${esc(m.atVs === '@' ? '@' : 'vs')}</small>${ol ? `<img src="${esc(ol)}" alt="" onerror="this.style.visibility='hidden'">` : ''}<span>${esc(opp)}</span></td><td class="gr">${(() => { const pr = String(sm[1] || '').split('-'); return `<span class="glr"><small>${esc(sm[2] || '')}</small><b>${esc(pr[0] || '')}</b><i>${pr.length > 1 ? '-' : ''}</i><b>${esc(pr[1] || '')}</b><span class="${wl === 'W' || wl === 'L' ? wl : 'T'}">${esc(wl)}</span></span>`; })()}</td>${cols.map((c, ci) => `<td class="${so && so.i === ci ? 'on' : ''}">${nv(String(r.s[c[1]] == null ? '' : r.s[c[1]]).replace(/,/g, ''))}</td>`).join('')}</tr>`;
+      return `<tr data-game="${esc(r.id)}" data-gl="${o.gl || p.league}"><td class="gd">${d ? `<span class="gdd"><small>${DAYS[d.getDay()]}</small><span>${d.getDate()}.${d.getMonth() + 1}.</span></span>` : ''}</td><td class="go"><small>${esc(m.atVs === '@' ? '@' : 'vs')}</small>${ol ? `<img src="${esc(ol)}" alt="" onerror="this.style.visibility='hidden'">` : ''}<span>${esc(opp)}</span></td><td class="gr">${(() => { const pr = m.nodata && !wl ? ['', ''] : String(sm[1] || '').split('-'); /* no score: just the dash, where the score's dash stands */ return `<span class="glr"><small>${esc(sm[2] || '')}</small><b>${esc(pr[0] || '')}</b><i>${pr.length > 1 ? '-' : ''}</i><b>${esc(pr[1] || '')}</b><span class="${wl === 'W' || wl === 'L' ? wl : 'T'}">${esc(wl)}</span></span>`; })()}</td>${cols.map((c, ci) => `<td class="${so && so.i === ci ? 'on' : ''}">${nv(String(r.s[c[1]] == null ? '' : r.s[c[1]]).replace(/,/g, ''))}</td>`).join('')}</tr>`;
     }).join('');
     const gh = groups && groups.length > 1 ? groups.map(g => `<th class="grp" colspan="${g[1]}">${esc(g[0])}</th>`).join('') : `<th colspan="${cols.length}"></th>`;
     return `<section class="glsec"><div class="tw"><table class="gl2 ${p.league}" style="width:max(100%, ${tcw(tw)}px)"><colgroup><col style="width:${tcw(DW)}px"><col style="width:${tcw(OW)}px"><col style="width:${tcw(RW)}px">${cols.map(c => `<col style="width:${tcw(w(c[0]))}px">`).join('')}</colgroup>
@@ -4264,12 +4264,12 @@ const YHAS = (() => { try { return JSON.parse(localStorage.getItem('yhas') || '{
 const yhSave = () => { try { localStorage.setItem('yhas', JSON.stringify(YHAS)); } catch (e) {} };
 const yhBusy = key => !!(yhProbe.run || {})[key];
 function yhProbe(key, ys, url, ok, done) { const P = yhProbe.run = yhProbe.run || {}, T = yhProbe.tried = yhProbe.tried || {}; if (P[key] || Date.now() - (T[key] || 0) < 6e4) return; const M = YHAS[key] = YHAS[key] || {}, todo = ys.filter(y => M[y] == null); if (!todo.length) return; P[key] = 1; T[key] = Date.now(); let i = 0, ch = 0;
-  const w = async () => { while (i < todo.length) { const y = todo[i++]; try { const j = await getJson(url(y)); M[y] = ok(j) ? 1 : 0; ch = 1; } catch (e) {} } };
+  const w = async () => { while (i < todo.length) { const y = todo[i++]; try { const j = await getJson(url(y)); M[y] = ok(j) ? 1 : 0; ch = 1; } catch (e) { if (/\b404\b/.test(String((e && e.message) || e))) { M[y] = 0; ch = 1; } } } }; /* 404 'Game log not found' = no gamelog that season */
   Promise.all([w(), w(), w(), w(), w(), w()]).then(() => { delete P[key]; if (ch) yhSave(); done(); }); }
 function glSeasons(p, J) {
   const G = J !== undefined ? J : p.gl;
   const f = ((G && G.filters) || []).find(x => x && /season$/i.test(x.name || '') && Array.isArray(x.options));
-  let L = f ? f.options.map(x => ({ y: String(x.value), t: p.league === 'nfl' ? seasonLbl(p, x.value) : (x.displayValue || seasonLbl(p, x.value)) })).filter(x => /^\d{4}$/.test(x.y)) : [];
+  let L = f ? f.options.map(x => ({ y: String(x.value), t: p.league === 'nfl' || !/-/.test(x.displayValue || '') ? seasonLbl(p, x.value) : x.displayValue })).filter(x => /^\d{4}$/.test(x.y)) : [];
   if (!L.length && J === undefined) L = [...new Set(statCats(p.st, p.league).flatMap(c => c.rows.map(r => r.year)).filter(Boolean))].map(y => ({ y: String(y), t: seasonLbl(p, y) }));
   let cur = f && f.value ? String(f.value) : (L[0] && L[0].y); const real = cur;
   /* NBA/NHL: list only seasons the player actually played (injuries, gaps) – based on his career stats */
