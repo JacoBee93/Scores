@@ -2165,7 +2165,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.146';
+const APP_V = 'V4.0.147';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -6372,7 +6372,7 @@ async function loadLeaders(force) {
     rc.forEach((c, ci) => (c.labels || []).forEach((l, k) => { cols.push({ label: l, name: (c.names || [])[k] || l, ci: c.name, k, dn: (c.displayNames || [])[k] || '' }); })); const cols0 = cols.slice();
     const WANT = {
       nba: ['gamesPlayed', 'avgMinutes', 'avgPoints', 'avgFieldGoalsMade', 'avgFieldGoalsAttempted', 'fieldGoalPct', 'avgThreePointFieldGoalsMade', 'avgThreePointFieldGoalsAttempted', 'threePointFieldGoalPct', 'avgFreeThrowsMade', 'avgFreeThrowsAttempted', 'freeThrowPct', 'avgRebounds', 'avgAssists', 'avgSteals', 'avgBlocks', 'avgTurnovers', 'doubleDouble', 'tripleDouble'],
-      nhl: cg === 'goaltending' ? ['gamesPlayed', 'games', 'wins', 'losses', 'overtimeLosses', 'otLosses', 'goalsAgainstAverage', 'avgGoalsAgainst', 'shotsAgainst', 'goalsAgainst', 'saves', 'savePct', 'shutouts', 'timeOnIcePerGame'] : ['gamesPlayed', 'goals', 'assists', 'points', 'plusMinus', 'penaltyMinutes', 'shotsTotal', 'shootingPct', 'powerPlayGoals', 'powerPlayAssists', 'shortHandedGoals', 'shortHandedAssists', 'gameWinningGoals', 'timeOnIcePerGame']
+      nhl: cg === 'goaltending' ? ['gamesPlayed', 'games', 'wins', 'losses', 'overtimeLosses', 'otLosses', 'goalsAgainstAverage', 'avgGoalsAgainst', 'shotsAgainst', 'goalsAgainst', 'saves', 'savePct', 'shutouts', 'timeOnIcePerGame'] : ['gamesPlayed', 'games', 'goals', 'assists', 'points', 'plusMinus', 'penaltyMinutes', 'shotsTotal', 'shootingPct', 'powerPlayGoals', 'powerPlayAssists', 'shortHandedGoals', 'shortHandedAssists', 'gameWinningGoals', 'timeOnIcePerGame']
     };
     if (WANT[v.league]) { const LB = { powerPlayGoals: 'PPG', powerPlayAssists: 'PPA', shortHandedGoals: 'SHG', shortHandedAssists: 'SHA', gameWinningGoals: 'GWG' }; const f = [...new Set(WANT[v.league].map(n => cols.find(c => c.name === n) || cols.find(c => String(c.name).toLowerCase() === n.toLowerCase()) || (LB[n] && cols.find(c => String(c.label).toUpperCase() === LB[n])) || (/^shortHanded/.test(n) && cols.find(c => new RegExp('^short.?handed' + (/Goals$/.test(n) ? 'Goals' : 'Assists') + '$', 'i').test(c.name)))).filter(Boolean))]; if (f.length >= 3) cols = f; else { const seen = new Set(); cols = cols.filter(c => !seen.has(c.label) && seen.add(c.label)); } }
     else if (v.league === 'nfl' && kq) { const K = cols.filter(c => /kick/i.test(c.ci)), F = (re, lab) => { const c = (re === 'gp' ? cols.find(x => /^gamesPlayed$/i.test(x.name)) : K.find(x => re.test(x.name))); return c ? Object.assign({}, c, { label: lab }) : null; };
@@ -6459,7 +6459,7 @@ function renderLeaders() {
       const pos = (a.position && a.position.abbreviation) || '';
       return `<tr data-player="${esc(a.id || '')}" data-pl="${v.league}" data-pn="${esc(a.displayName || '')}" data-pp="${esc(pos)}" data-pj="${esc(a.jersey || '')}" data-pt="${esc(tm.name || '')}"><td class="n"><div class="tc"><span class="rk">${i + 1}</span>${logoImg(lg)}<span class="pn">${esc(a.shortName || shortNm(a.displayName || ''))}</span>${v.league === 'nhl' && pos ? `<small>${esc(pos)}</small>` : ''}</div></td>${r.vals.map((x, k) => `<td class="${k === v.sk ? 'on' : ''}">${nv(String(x == null || x === '' ? '-' : x).replace(/,/g, ''))}</td>`).join('')}</tr>`;
     }).join('');
-    body = `<section class="blk"><div class="tw"><table class="nfx sep lbt" style="width:max(100%, ${tcw(tw)}px)"><colgroup><col>${D.cols.map(c => `<col style="width:${tcw(w(c.label))}px">`).join('')}</colgroup><thead><tr><th class="n">Name</th>${D.cols.map((c, k) => `<th data-lsort="${k}" class="${k === v.sk ? 'on' : ''}">${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${trs}</tbody></table></div></section>`;
+    body = `<section class="blk"><div class="tw"><table class="nfx sep lbt" style="width:max(100%, ${tcw(tw)}px)"><colgroup><col>${D.cols.map(c => `<col style="width:${tcw(w(c.label))}px">`).join('')}</colgroup><thead><tr><th class="n">Name</th>${D.cols.map((c, k) => /^(gamesPlayed|games)$/.test(c.name || '') && k !== v.sk ? `<th class="nsrt">${esc(c.label)}</th>` : `<th data-lsort="${k}" class="${k === v.sk ? 'on' : ''}">${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${trs}</tbody></table></div></section>`;
   }
   $app.innerHTML = `
     <header class="d"><div class="tabs">${HDR_BHR}${lySel(v)}</div></header>
