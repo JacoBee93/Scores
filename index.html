@@ -1724,7 +1724,7 @@ html.tbx header .hics{flex:none}
 #calpop .cpg i{width:5px;height:5px;border-radius:50%;background:transparent}
 #calpop .cpg .hg i{background:#8e8e93}
 #calpop .cpg .hg.on i{background:var(--brand,#e5484d)}
-#calpop .cph{position:relative}.glrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}.glrow .seg{flex:0 1 auto;width:auto;max-width:none;margin:0}.glrow .seg button{flex:0 0 auto;padding-left:16px;padding-right:16px}.glrow .ysel.glys{margin:0;flex:none}.ysel.glys{width:max-content;margin:0 0 8px auto;position:relative}.glys .ylist{left:auto;right:0}#calpop .cpy{position:relative}#calpop .cpy .ybtn{height:36px;border-radius:12px;background:#2c2c2e;padding:0 12px 0 14px;font-size:15px;font-weight:700;display:inline-flex;align-items:center}#calpop .cpy .ylist{right:0;left:auto;z-index:5;max-height:40vh;background:#2c2c2e;border-radius:12px}#calpop .cpy .ylist button{border-bottom-color:#3a3a3c}#calpop .cpl{grid-column:1/-1;text-align:center;color:#8e8e93;padding:30px 0;font:700 15px var(--num)}
+#calpop .cph{position:relative}.glrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}.glrow .seg{flex:0 1 auto;width:auto;max-width:none;margin:-.75px 0}.glrow .seg button{flex:0 0 auto;padding-left:16px;padding-right:16px}.glrow .ysel.glys{margin:0;flex:none}.ysel.glys{width:max-content;margin:0 0 8px auto;position:relative}.glys .ylist{left:auto;right:0}#calpop .cpy{position:relative}#calpop .cpy .ybtn{height:36px;border-radius:12px;background:#2c2c2e;padding:0 12px 0 14px;font-size:15px;font-weight:700;display:inline-flex;align-items:center}#calpop .cpy .ylist{right:0;left:auto;z-index:5;max-height:40vh;background:#2c2c2e;border-radius:12px}#calpop .cpy .ylist button{border-bottom-color:#3a3a3c}#calpop .cpl{grid-column:1/-1;text-align:center;color:#8e8e93;padding:30px 0;font:700 15px var(--num)}
 #calpop .cpt{display:block;width:100%;margin-top:12px;padding:12px 0;border-radius:999px;border:0;background:var(--brand,#e5484d);color:#fff;font:700 17px/1.2 var(--num)}
 #calpop .cpg .ot b{color:#8e8e93;color:#8e8e93}
 #calpop .cpg .off.ot b{color:#3a3a3c}
@@ -1956,7 +1956,9 @@ function stnFit(root) { (root || $app).querySelectorAll('table.stn td.n .pn').fo
 function glDash(root) { (root || $app).querySelectorAll('table.gl2').forEach(tb => { const rows = [...tb.tBodies[0] ? tb.tBodies[0].rows : []].filter(r => r.querySelector('.glr')); if (!rows.length) return;
   const rg = document.createRange(), tx = el => { rg.selectNodeContents(el); return rg.getBoundingClientRect(); };
   let x1 = -1e9, x2 = 1e9; rows.forEach(r => { const o = r.querySelector('td.go span'); if (o) x1 = Math.max(x1, tx(o).right); const c = r.cells[3]; if (c && c.textContent.trim()) x2 = Math.min(x2, tx(c).left); });
-  if (x1 < -1e8 || x2 > 1e8) return; const g0 = rows[0].querySelector('.glr'), d = g0.querySelector('i'); if (!d) return; const cur = parseFloat(g0.style.marginLeft) || 0, dr = d.getBoundingClientRect(), sh = Math.round(((x1 + x2) / 2 - (dr.left + dr.width / 2)) * 2) / 2 + cur;
+  if (x1 < -1e8 || x2 > 1e8) return; const g0 = rows[0].querySelector('.glr'), d = g0.querySelector('i'); if (!d) return; const cur = parseFloat(g0.style.marginLeft) || 0, dr = d.getBoundingClientRect(), sh0 = Math.round(((x1 + x2) / 2 - (dr.left + dr.width / 2)) * 2) / 2 + cur;
+  /* never push the W/L past its cell (it was cut off in the gamelog) */
+  const ov = Math.max(0, ...rows.map(r => { const w = r.querySelector('.glr > span:last-child'), td = r.querySelector('td.gr'); return w && td && w.textContent.trim() ? w.getBoundingClientRect().right + (sh0 - cur) - (td.getBoundingClientRect().right - 2) : 0; })), sh = sh0 - Math.ceil(ov * 2) / 2;
   rows.forEach(r => { const g = r.querySelector('.glr'); if (g) g.style.marginLeft = sh + 'px'; });
   /* the RESULT header starts exactly where the scores start */
   const h = tb.querySelector('th.grh'); if (h && h.firstChild) { h.style.setProperty('padding-left', (23 + sh) + 'px', 'important'); const sl = Math.min(...rows.map(r => { const b = r.querySelector('.glr b'); return b && b.textContent.trim() ? tx(b).left : 1e9; })), hl = tx(h).left; if (sl < 1e8) h.style.setProperty('padding-left', Math.max(0, 23 + sh + sl - hl) + 'px', 'important'); } }); }
@@ -2163,7 +2165,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.144';
+const APP_V = 'V4.0.146';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2278,6 +2280,8 @@ function poLabel(league, wk, year, e) {
   const kn = [e.away, e.home].filter(x => x && x.abbr && !/^TBD$/i.test(x.abbr)), ac = kn.map(x => AFC.has(String(x.abbr).toUpperCase()));
   const conf = kn.length && ac.every(x => x) ? 'AFC' : kn.length && ac.every(x => !x) ? 'NFC' : ''; /* teams not known yet: no conference to name */
   if ([e.away.abbr, e.home.abbr].some(x => /^(AFC|NFC)$/i.test(String(x || '')))) return 'Pro Bowl';
+  if (e.note && /super bowl|wild card|divisional|championship/i.test(e.note)) return e.note; /* ESPN names the round itself (old seasons come without a week) */
+  if (!wk && kn.length === 2 && conf === '') wk = 4; /* no week given: AFC vs NFC can only be the Super Bowl */
   if (wk >= 4 && (conf === '' || kn.length < 2)) { const n = year - 1965; return 'Super Bowl ' + (n === 50 ? '50' : roman(n)); }
   if (wk === 1) return conf ? conf + ' Wild Card Playoffs' : 'Wild Card Round';
   if (wk === 2) return conf ? conf + ' Divisional Playoffs' : 'Divisional Round';
@@ -3002,7 +3006,7 @@ function renderGame() {
               : e.state === 'pre' ? `<span class="pd">${esc(preDay)}<br>${e.tbd ? 'TBD' : bigT(fmtTime(e.date))}</span>`
               : esc(e.short).replace(' - ', '<br>');
     const hd = (g.sum && g.sum.header) || {}, hc = (hd.competitions && hd.competitions[0]) || {};
-    const wk = e.week || hd.week, st = e.stype || (hd.season && hd.season.type), note0 = e.note || (hc.notes && hc.notes[0] && hc.notes[0].headline) || '', note = g.league === 'nfl' && !g.ncaa && /^TBD$/i.test((e.home && e.home.abbr) || 'TBD') && /^TBD$/i.test((e.away && e.away.abbr) || 'TBD') && /^(AFC|NFC)\s/.test(note0) ? (/wild card/i.test(note0) ? 'Wild Card Round' : /divisional/i.test(note0) ? 'Divisional Round' : /championship/i.test(note0) ? 'Conference Championship' : note0) : note0; /* teams not known yet: AFC or NFC is not either — name just the round */
+    const wk = e.week || hd.week, st = e.stype || (hd.season && hd.season.type), note0 = e.note || (hc.notes && hc.notes[0] && hc.notes[0].headline) || hd.gameNote || '', note = g.league === 'nfl' && !g.ncaa && /^TBD$/i.test((e.home && e.home.abbr) || 'TBD') && /^TBD$/i.test((e.away && e.away.abbr) || 'TBD') && /^(AFC|NFC)\s/.test(note0) ? (/wild card/i.test(note0) ? 'Wild Card Round' : /divisional/i.test(note0) ? 'Divisional Round' : /championship/i.test(note0) ? 'Conference Championship' : note0) : note0; /* teams not known yet: AFC or NFC is not either — name just the round */
     const sn = +st, wlab = g.ncaa ? (note || (sn === 3 ? 'Postseason' : wk ? 'Week ' + wk : '')) : sn === 1 ? (g.league === 'nfl' && wk ? 'Preseason · Week ' + wk : 'Preseason') : sn === 5 ? 'Play-In Tournament' : (g.league !== 'nfl' && sn !== 3) ? '' : note || (sn === 3 && (g.rnd || (hc.series && hc.series.title))) || (sn === 3 ? poLabel(g.league, wk, (hd.season && hd.season.year) || (dd0 => dd0.getMonth() < 7 ? dd0.getFullYear() - 1 : dd0.getFullYear())(new Date(e.date)) - (new Date(e.date).getMonth() < 6 ? 1 : 0), e) : g.league === 'nfl' && wk ? (st === 1 ? 'Preseason · Week ' + wk : 'Week ' + wk) : '');
     const srs = (() => { if (sn !== 3 || g.league === 'nfl') return ''; const L = [].concat(hc.series || []).concat(e.series || []).filter(x => x && typeof x === 'object'), x = L.find(q => q.type === 'playoff') || L.find(q => q.type !== 'season'); if (!x) return '';
       const wOf = t => { const c = (x.competitors || []).find(q => String(q.id) === String(t.id)); return c && c.wins != null ? +c.wins : null; }, wa = wOf(e.away), wh = wOf(e.home);
