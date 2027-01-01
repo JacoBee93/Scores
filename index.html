@@ -726,6 +726,7 @@ html.fbar .sch col:first-child{width:98px !important}
 
 
 td.n .slg{width:20px;height:20px;object-fit:contain;margin-left:6px}
+td.n .cpxw{display:inline-flex;align-items:center;gap:3px;height:20px;margin-left:6px;vertical-align:calc(var(--capc) - 10px);position:relative;top:1.5px}td.n .cpxw .slg{margin:0 !important;top:0 !important;vertical-align:top !important}td.n .cpxw small{font-size:inherit}td.n .cpxw em{font-style:normal;font-size:11px;color:var(--mut);margin-left:1px;line-height:1} /* logo → +X: the records' gap (3 px + 1 px) and size */
 .nfx tr.tot td.n{font-family:var(--num)}
 .nfx th.n,.nfx td.n{overflow:hidden;text-overflow:ellipsis}
 .pseg{margin:2px auto 10px}
@@ -2168,7 +2169,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.151';
+const APP_V = 'V4.0.153';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -4578,7 +4579,8 @@ function careerHTML(p, cats) {
     if (so) { const num = x => { const n = parseFloat(String(x == null ? '' : x).replace(/,/g, '')); return isNaN(n) ? -1e12 : n; }; rows = [...rows].sort((a, b) => (so.asc ? 1 : -1) * (num(a.v[so.i]) - num(b.v[so.i]))); }
     if (cols[0]) cols[0][2] = String(cols[0][1]).length > 3 ? 46 : 36; /* same logo→first column gap as NHL */
     cols.forEach((x, i) => { const L = Math.max(0, ...rows.map(r => String(r.v[i] == null ? '' : r.v[i]).length)), T = tot ? String(tot[i] == null ? '' : tot[i]).length : 0; x[2] = Math.max(x[2], Math.ceil(Math.max(L * 9, T * 10) + 10)); });
-    const hasTot = rows.some((r, i) => !r.tid && !/^[A-Z]{2,4}$/.test(String(r.sub || '')) && rows.some((x, k) => k !== i && x.n === r.n)), fc = 92, /* one width for everyone (the TOT label fits in it) */ tw2 = fc + cols.reduce((a, x) => a + x[2], 0);
+    const CPX = cpxOn() && mode !== 'ncaa'; if (CPX) cols.forEach((x, i) => { if (i && !/^(GP|G)$/.test(String(x[1]))) x[2] -= 1; });
+    const hasTot = rows.some((r, i) => !r.tid && !/^[A-Z]{2,4}$/.test(String(r.sub || '')) && rows.some((x, k) => k !== i && x.n === r.n)), fc = CPX ? 102 : 92, /* one width for everyone (the TOT label fits in it) */ tw2 = fc + cols.reduce((a, x) => a + x[2], 0);
     const TMc = tblMode();
     return `<section class="blk${TMc ? ' tbc' : ''}">${TMc ? `<div class="tbh">${esc(title)}</div>` : ''}<div class="tw"><table class="nfx sep crt" style="width:max(100%, ${tcw(tw2)}px)"><colgroup><col style="width:${tcw(fc)}px">${cols.map(x => `<col style="width:${tcw(x[2])}px">`).join('')}</colgroup><thead><tr><th class="n">${TMc ? 'Year' : esc(title)}</th>${cols.map((x, i) => `<th data-csort="${i}" data-cs="${esc(sk)}" class="${so && so.i === i ? 'on' : ''}">${esc(x[1])}</th>`).join('')}</tr></thead><tbody>${(() => { const RT = (r, cls, extra, logo) => `<tr class="${cls}" ${extra}><td class="n"><span class="pn">${esc(crtYr(r.n, p.league, mode))}</span>${mode === 'ncaa' ? (r.tid ? `<img class="slg" src="https://a.espncdn.com/i/teamlogos/ncaa/500-dark/${esc(r.tid)}.png" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace('500-dark','500')}else this.remove()">` : '') : (logo != null ? logo : seasonLogo(p.league, r))}</td>${r.v.map((v, i) => `<td class="${so && so.i === i ? 'on' : ''}">${nv(clean(v))}</td>`).join('')}</tr>`;
       const isTot = r => !r.tid && !/^[A-Z]{2,4}$/.test(String(r.sub || ''));
@@ -4587,7 +4589,8 @@ function careerHTML(p, cats) {
         const blk = rows.slice(q, z + 1), r = blk.find(isTot), sub = blk.filter(x => !isTot(x)); q = z;
         if (!r || !sub.length) { blk.forEach(x => out.push(RT(x, '', '', null))); continue; }
         const key = mode + r.n, open = !!(p.cexp && p.cexp[key]);
-        const lg2 = `<span class="tot2l"><i class="chev${open ? ' up' : ''}"></i></span>`; /* a season with several teams: the app's ▼ / ▲ where the team logos sit in the other rows */
+        const gi = cols.findIndex(x => /^(GP|G)$/.test(String(x[1]))), gpOf = x => parseFloat(String((x.v || [])[gi < 0 ? 0 : gi] || '').replace(/,/g, '')) || 0, main = CPX ? sub.reduce((a, x) => gpOf(x) > gpOf(a) ? x : a, sub[0]) : null;
+        const lg2 = CPX ? `<span class="cpxw">${seasonLogo(p.league, main).replace(/ data-topen="[^"]*"/, '')}<em>+${sub.length - 1}</em></span>` : `<span class="tot2l"><i class="chev${open ? ' up' : ''}"></i></span>`; /* a season with several teams: the app's ▼ / ▲ where the team logos sit in the other rows */
         out.push(RT(r, 'ctot' + (open ? ' open' : ''), `data-cexp="${esc(key)}"`, lg2)); sub.forEach(x => out.push(RT(x, 'csub' + (open ? '' : ' hid'), '', null))); }
       return out.join(''); })()}${tot ? `<tr class="tot"><td class="n">Career</td>${tot.map(v => `<td>${nv(clean(v))}</td>`).join('')}</tr>` : ''}</tbody></table></div></section>`;
   }).join('');
@@ -4599,7 +4602,7 @@ function crtYr(n, lg, mode) { n = String(n == null ? '' : n).trim(); let m = n.m
 function statsTabHTML(p) {
   const cats = p.stErr && !p.st ? [] : statCats(p.st, p.league);
   if (p.league === 'nfl' && !cats.length && !p.stErr) return careerHTML(p, []);
-  if (p.stErr && !p.st) return msg('Failed to load stats (' + p.stErr + ').');
+  if (p.stErr && !p.st) return msg(/404/.test(p.stErr) ? 'Stats not available.' : 'Failed to load stats (' + p.stErr + ').'); /* 404: ESPN has no stats for him (linemen etc.) */
   if (!cats.length) return msg('Stats not available.');
   return careerHTML(p, cats);
   
@@ -5680,13 +5683,15 @@ async function wkId(lg, name, known, ids, pos) { const K = 'wkid4', k = lg + '|'
 function atPoll() { clearTimeout(window._atPT); const h = location.hash; let n = 0; const tick = () => { if (location.hash !== h || n++ > 80) return; if ($app.querySelector('.msg.ld')) { render(); window._atPT = setTimeout(tick, 700); } }; window._atPT = setTimeout(tick, 700); }
 /* ===== Season records: ESPN's leaders of every season merged (one request a season, past seasons kept), NHL G/P/A from Wikipedia ===== */
 const SR_Y0 = { nfl: 1983, nba: 1985, nhl: 1981 };
-const SR_K = { nfl: { 'passing yards': 'passingYards', 'passing touchdowns': 'passingTouchdowns', 'rushing yards': 'rushingYards', 'rushing touchdowns': 'rushingTouchdowns', 'receiving yards': 'receivingYards', 'receiving touchdowns': 'receivingTouchdowns', receptions: 'receptions', interceptions: 'interceptions', sacks: 'sacks', 'total points': 'totalPoints', 'total touchdowns': 'totalTouchdowns', tackles: 'totalTackles' },
-  nba: { points: 'pointsPerGame', assists: 'assistsPerGame', rebounds: 'reboundsPerGame', steals: 'stealsPerGame', blocks: 'blocksPerGame', '3-pointers made': '3PointsMadePerGame', 'minutes played': 'minutesPerGame' },
+/* season records ESPN / Wikipedia have no list for, but that are settled for good (schedules can't beat them): Games Played – a mid-season trade to a team with more games left */
+const SR_FIX = { nba: { 'games played': { v: 88, nm: 'Bellamy', yl: '1968-69', ab: 'DET' } }, nhl: { 'games played': { v: 86, nm: 'Carson & Kudelski', yl: '' } } };
+const SR_K = { nfl: { 'passing yards': 'passingYards', 'passing touchdowns': 'passingTouchdowns', 'rushing yards': 'rushingYards', 'rushing touchdowns': 'rushingTouchdowns', 'receiving yards': 'receivingYards', 'receiving touchdowns': 'receivingTouchdowns', receptions: 'receptions', interceptions: 'interceptions', sacks: 'sacks', 'total points': 'totalPoints', 'total touchdowns': 'totalTouchdowns', tackles: 'totalTackles', completions: 'completions', 'scrimmage yards': 'scrimmageYards', 'all-purpose yards': 'allPurposeYards' },
+  nba: { points: 'pointsPerGame', assists: 'assistsPerGame', rebounds: 'reboundsPerGame', steals: 'stealsPerGame', blocks: 'blocksPerGame', '3-pointers made': '3PointsMadePerGame', 'minutes played': 'minutesPerGame', 'free throws made': 'freeThrowsMadePerGame' },
   nhl: { points: 'points', goals: 'goals', assists: 'assists', wins: 'wins', shutouts: 'shutouts', 'penalty minutes': 'penaltyMinutes' } };
 const SR_CAP = { passingYards: 6000, passingTouchdowns: 60, rushingYards: 2300, rushingTouchdowns: 30, receivingYards: 2100, receivingTouchdowns: 25, receptions: 160, interceptions: 15, sacks: 25, totalPoints: 200, totalTouchdowns: 33, totalTackles: 230, goals: 100, assists: 170, points: 230, penaltyMinutes: 500, wins: 50, shutouts: 25 }; /* above the records (checked 1981–2026): only the career-total glitches */
-const SR_FROM = { totalTackles: 1994, wins: 1994, shutouts: 1994 }; /* ESPN has these later */
+const SR_FROM = { totalTackles: 1994, wins: 1994, shutouts: 1994, completions: 1993, scrimmageYards: 1993, allPurposeYards: 1993, freeThrowsMadePerGame: 1994 }; /* ESPN has these later */
 const SR_PG = { nba: 1 }; /* NBA: averages, and only qualified seasons */
-const SR_AB = { pointsPerGame: 'PPG', assistsPerGame: 'APG', reboundsPerGame: 'RPG', stealsPerGame: 'SPG', blocksPerGame: 'BPG', '3PointsMadePerGame': '3PM/G', minutesPerGame: 'MPG' };
+const SR_AB = { freeThrowsMadePerGame: 'FTM/G', completions: 'CMP', scrimmageYards: 'YDS', allPurposeYards: 'YDS', pointsPerGame: 'PPG', assistsPerGame: 'APG', reboundsPerGame: 'RPG', stealsPerGame: 'SPG', blocksPerGame: 'BPG', '3PointsMadePerGame': '3PM/G', minutesPerGame: 'MPG' };
 const WK_S = { nhl: [{ t: 'goals', pg: 'List_of_NHL_players_with_50-goal_seasons', re: /^g$/, multi: 1 }, { t: 'points', pg: 'List_of_NHL_players_with_100-point_seasons', re: /^pts\.?$/, multi: 1 }, { t: 'assists', pg: 'List_of_NHL_players_with_100-point_seasons', re: /^a$/, multi: 1 }] };
 const SR_X = { nba: [{ t: 'Double-Doubles', k: 'doubleDouble', from: 2001, ab: 'DD' }], nhl: [{ t: 'Save Percentage', k: 'savePct', from: 1994, ab: 'SV%', at: 'wins' }, { t: 'Goals Against Avg', k: 'avgGoalsAgainst', from: 1994, ab: 'GAA', asc: 1, at: 'wins' }, { t: 'Plus/Minus', k: 'plusMinus', from: 1988, ab: '+/-' }] }; /* from: the first season ESPN's list checks out; at: placed before that tile */
 const SR_XK = lg => (SR_X[lg] || []).reduce((o, x) => (o[x.k] = x, o), {});
@@ -5698,7 +5703,7 @@ async function srQual(lg, st) { const K = 'srgp1'; let G = {}; try { G = JSON.pa
   const SG = { 1999: 50, 2012: 66, 2020: 65, 2021: 72 }, gp = async (y, a) => { const k = y + '|' + a, c = G[k]; if (c && (y < cur || now - c[1] < 864e5)) return c[0];
     try { const j = await getJson(C + '/seasons/' + y + '/types/2/athletes/' + a + '/statistics?lang=en&region=us'); let g = 0; ((j.splits && j.splits.categories) || []).forEach(cg => (cg.stats || []).forEach(x => { if (x.name === 'gamesPlayed' && +x.value > g) g = +x.value; })); G[k] = [g, now]; return g; } catch (e) { return -1; } };
   let curMax = 0;
-  for (const key of Object.keys(st.L)) { if (!Object.values(SR_K[lg]).includes(key)) continue; const L = st.L[key], ok = []; /* the per-game lists only */ for (let i = 0; i < L.length && ok.length < 25; i += 10) { const B = L.slice(i, i + 10), g = await Promise.all(B.map(e => gp(e[3], e[1])));
+  for (const key of Object.keys(st.L)) { if (!Object.values(SR_K[lg]).includes(key) || SR_BYK[key]) continue; /* byathlete lists: already min. 70% */ const L = st.L[key], ok = []; /* the per-game lists only */ for (let i = 0; i < L.length && ok.length < 25; i += 10) { const B = L.slice(i, i + 10), g = await Promise.all(B.map(e => gp(e[3], e[1])));
       B.forEach((e, k) => { if (e[3] === cur && g[k] > curMax) curMax = g[k]; }); B.forEach((e, k) => { const need = e[3] === cur ? Math.max(1, Math.ceil(.7 * (curMax || 1))) : Math.ceil(.7 * (SG[e[3]] || 82)); if (g[k] >= need && ok.length < 25) ok.push(e); }); }
     out[key] = ok; }
   try { localStorage.setItem(K, JSON.stringify(G)); } catch (e) {} return out; }
@@ -5723,6 +5728,23 @@ async function tdSeasonCat(lg) { const K = 'tds2'; let c = null; try { c = JSON.
     const L = E.sort((a, b) => b.v - a.v || a.y - b.y).slice(0, 25); if (L.length < 20) throw 0;
     const cat = { key: 'triple-doubles', title: 'Triple-Doubles', sk: 'tripleDouble', ab: 'TRP', src: 'Wikipedia + ESPN', note: 'Before 1994-95: Wikipedia, then ESPN', L };
     try { localStorage.setItem(K, JSON.stringify({ t: now, cat })); } catch (e) {} return cat; } catch (e) { return c ? c.cat : null; } }
+/* season lists ESPN's leaders don't have: from ESPN's full season stats (byathlete, 1993 on) – NFL completions, scrimmage (rush + rec) and all-purpose yards (+ kick & punt returns), NBA free throws made per game (min. 70% of the games);
+   past seasons once (only the top values are kept), the running one daily; plain fetch – the answers are big and must not land in the disk cache */
+const SR_BY = { nfl: { y0: 1993, q: [['passing.completions', 10], ['rushing.rushingYards', 20], ['receiving.receivingYards', 20], ['returning.kickReturnYards', 15]] }, nba: { y0: 1994, q: [['offensive.avgFreeThrowsMade', 40]] } };
+const SR_BYK = { completions: 1, scrimmageYards: 1, allPurposeYards: 1, freeThrowsMadePerGame: 1 };
+async function srBy(lg, st) { const B = SR_BY[lg]; if (!B) return; const cur = st.cur; st.bd = st.bd || []; const need = []; for (let y = B.y0; y < cur; y++) if (!st.bd.includes(y)) need.push(y); if (need.length || Date.now() - (st.bt || 0) > 864e5) need.push(cur);
+  const sp = lg === 'nfl' ? 'football/nfl' : 'basketball/nba', num = x => parseFloat(String(x == null ? '' : x).replace(/,/g, '')) || 0;
+  const put = (k, y, E) => { const A = (st.L[k] || []).filter(e => e[3] !== y); E.filter(e => e[0] > 0).sort((p, q) => q[0] - p[0]).slice(0, 10).forEach(e => A.push(e)); A.sort((p, q) => q[0] - p[0]); st.L[k] = A.slice(0, 40); };
+  let i = 0; await Promise.all(Array.from({ length: 4 }, async () => { while (i < need.length) { const y = need[i++]; try {
+    const R = await Promise.all(B.q.map(([s, n]) => fetch(WEB + sp + '/statistics/byathlete?region=us&lang=en&contentorigin=espn&season=' + y + '&seasontype=2&sort=' + s + ':desc&limit=' + n).then(r => { if (!r.ok) throw 0; return r.json(); })));
+    const M = {}; R.forEach(j => { const C = j.categories || []; (j.athletes || []).forEach(a => { const id = a.athlete && a.athlete.id; if (!id || M[id]) return; const V = (cat, nm) => { const c = (a.categories || []).find(x => x.name === cat), d = C.find(x => x.name === cat), k = d ? (d.names || []).indexOf(nm) : -1; return c && k >= 0 ? num((c.totals || [])[k]) : 0; }; M[id] = { id: String(id), t: String(a.athlete.teamId || ''), V }; }); });
+    const P = Object.values(M); if (!P.length) { if (y < cur) st.bd.push(y); continue; }
+    if (lg === 'nfl') { const ry = p => p.V('rushing', 'rushingYards') + p.V('receiving', 'receivingYards');
+      put('completions', y, P.map(p => [p.V('passing', 'completions'), p.id, p.t, y])); put('scrimmageYards', y, P.map(p => [ry(p), p.id, p.t, y])); put('allPurposeYards', y, P.map(p => [ry(p) + p.V('returning', 'kickReturnYards') + p.V('returning', 'puntReturnYards'), p.id, p.t, y])); }
+    else { const gm = Math.max(0, ...P.map(p => p.V('general', 'gamesPlayed'))); put('freeThrowsMadePerGame', y, P.filter(p => p.V('general', 'gamesPlayed') >= Math.ceil(.7 * gm)).map(p => [p.V('offensive', 'avgFreeThrowsMade'), p.id, p.t, y])); }
+    if (y < cur && !st.bd.includes(y)) st.bd.push(y); if (y === cur) st.bt = Date.now(); } catch (e) {} } })); }
+/* NBA free throws per game with Wikipedia on: its season leaders before 1993-94 (the record, Jerry West 1965-66) + ESPN since */
+const SR_FTW = { t: 'S free throws made', pg: 'List_of_NBA_annual_free_throw_scoring_leaders', re: /^freethrowsmadepergame$/, multi: 1 };
 async function srLoad(lg) { state.atC = state.atC || {}; const K = lg + '@s'; if (state.atC[K] && (state.atC[K].cats || state.atC[K].loading)) return atNames(lg, K);
   const C0 = state.atC[lg]; if (!C0 || !C0.cats) { loadAllTime(lg); return; } /* the same tiles as the career records */
   state.atC[K] = { loading: 1, nm: {} };
@@ -5734,14 +5756,19 @@ async function srLoad(lg) { state.atC = state.atC || {}; const K = lg + '@s'; if
       const seen = new Set(); L = L.filter(x => !seen.has(x.a) && seen.add(x.a)); if (SR_CAP[c.name]) L = L.filter(x => x.v <= SR_CAP[c.name]); /* ESPN puts the career total on some final seasons (Payton 1987: 110 TD, Riley 1983: 65 INT) — far above any real season */
       const A = (st.L[c.name] || []).filter(e => e[3] !== y); L.forEach(x => A.push([x.v, x.a, x.t, y])); A.sort((p, q) => XK[c.name] && XK[c.name].asc ? p[0] - q[0] : q[0] - p[0]); st.L[c.name] = A.slice(0, SR_PG[lg] ? 150 : 40); });
     let i = 0; await Promise.all(Array.from({ length: 6 }, async () => { while (i < need.length) { const y = need[i++]; try { const r = await fetch(C + '/seasons/' + y + '/types/2/leaders?lang=en&region=us&limit=50'); if (!r.ok) continue; add(y, await r.json()); if (y < cur && !st.done.includes(y)) st.done.push(y); if (y === cur) st.t = Date.now(); } catch (e) {} } }));
+    await srBy(lg, st);
     try { localStorage.setItem('sr4_' + lg, JSON.stringify(st)); } catch (e) {}
+    const FTW = lg === 'nba' && wikiOn() ? await wkList(SR_FTW).catch(() => null) : null;
     const Q = SR_PG[lg] ? await srQual(lg, st) : null, TL = state.teamList[lg] || [];
     const WS = {}; if (wikiOn() && WK_S[lg]) (await Promise.all(WK_S[lg].map(sp => wkList(Object.assign({}, sp, { t: 'S ' + sp.t })).then(L => [sp.t, L])))).forEach(([t, L]) => { if (L) WS[t] = L; });
     const base = wikiOn() ? C0.cats.filter(c => !c.nw && !c.noS) : (ORD => Object.keys(SR_K[lg]).sort((a, b) => { const ia = ORD.indexOf(a), ib = ORD.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); }))(AT_ORD_W[lg] || AT_ORD[lg] || []).map(t => ({ key: t, title: t.replace(/(^|[\s-])\w/g, m => m.toUpperCase()) })); /* Wikipedia off: every season list ESPN has */
-    const cats = base.map(c => { const t = c.title.toLowerCase(), k = SR_K[lg][t];
+    const cats = base.map(c => { const t = c.title.toLowerCase(), k = SR_K[lg][t]; if ((SR_FIX[lg] || {})[t]) return { key: c.key, title: c.title, fx: SR_FIX[lg][t], L: [] };
       if (WS[t]) return { key: c.key, title: c.title, src: 'Wikipedia', up: UPT['wk1_' + (WK_S[lg].find(z => z.t.toLowerCase() === t) || {}).pg + '|S ' + (WK_S[lg].find(z => z.t.toLowerCase() === t) || {}).t], note: '', L: WS[t].map(x => ({ id: 'w~' + x.nm, v: x.v, y: /^\d{4}/.test(x.se || '') ? +String(x.se).slice(0, 4) + 1 : 0, yl: String(x.se || '').replace(/\s*-\s*/, '-'), tid: ((TL.find(z => x.tm && (z.name === x.tm || x.tm.indexOf(z.short || '~') >= 0)) || {}).id) || '' })) };
       if (!k || !(st.L[k] || []).length) return { key: c.key, title: c.title, none: 1, L: [] };
-      const E = (Q ? Q[k] : st.L[k]).slice(0, 25), from = Math.max(y0, SR_FROM[k] || 0);
+      if (k === 'freeThrowsMadePerGame' && FTW && FTW.length) { const W = FTW.map(x => ({ x, y: /^\d{4}/.test(x.se || '') ? +String(x.se).slice(0, 4) + 1 : 0 })).filter(o => o.y && o.y < SR_FROM[k]).map(({ x, y }) => ({ id: 'w~' + x.nm, v: x.v, y, yl: srLbl(lg, y), tid: '' }));
+        const L = W.concat(st.L[k].map(e => ({ id: e[1], v: e[0], y: e[3], yl: srLbl(lg, e[3]), tid: e[2] }))).sort((a, b) => b.v - a.v || a.y - b.y).slice(0, 25);
+        return { key: c.key, title: c.title, sk: k, src: 'Wikipedia & ESPN', up: st.t, note: 'Before ' + srLbl(lg, SR_FROM[k]) + ': Wikipedia season leaders · Per game · min. 70% of games', L }; }
+      const E = ((Q && !SR_BYK[k]) ? Q[k] : st.L[k]).slice(0, 25), from = Math.max(y0, SR_FROM[k] || 0);
       return { key: c.key, title: c.title, sk: k, src: 'ESPN', up: st.t, note: [lg === 'nfl' && k === 'sacks' ? 'Official since 1982' : '', 'Since ' + srLbl(lg, from), SR_PG[lg] ? 'Per game · min. 70% of games' : '', k === 'totalTackles' ? 'Unofficial stat' : ''].filter(Boolean).join(' · '), L: E.map(e => ({ id: e[1], v: e[0], y: e[3], yl: srLbl(lg, e[3]), tid: e[2] })) }; });
     Object.values(XK).forEach(x => { const E = (st.L[x.k] || []).slice(0, 25), c = E.length ? { key: x.k, title: x.t, sk: x.k, ab: x.ab, src: 'ESPN', up: st.t, note: ['Since ' + srLbl(lg, x.from), x.asc ? 'Lowest first' : ''].filter(Boolean).join(' · '), L: E.map(e => ({ id: e[1], v: e[0], y: e[3], yl: srLbl(lg, e[3]), tid: e[2] })) } : { key: x.k, title: x.t, none: 1, L: [] };
       const at = x.at ? cats.findIndex(z => z.key === x.at) : -1; if (at >= 0) cats.splice(at, 0, c); else cats.push(c); });
@@ -5761,7 +5788,9 @@ function srHTML(v) { const lg = v.league, K = lg + '@s', S = (state.atC || {})[K
   if (S.cats.some(c => c.L.length && !S.nm[c.L[0].id])) { atNames(lg, K); atPoll(); return msg('Loading…'); }
   { const T = S.cats.filter(c => c.L.length).map(c => c.L[0]); if (!srTeamsReady(S, T)) { srTeams(lg, K, T); atPoll(); return msg('Loading…'); } } /* tile colour: that season's team */
   const TM = tid => (state.teamList[lg] || []).find(x => x.id === String(tid)) || {};
-  return recGroups(S.cats, lg, (c, i, wd) => { if (c.none) return `<div class="nti nod${wd ? ' wide' : ''}" style="--tc:#3a3a3c"><div class="wm">${psWm(c.title)}</div><div class="lb">${esc(atT(c.title))}</div><b class="v">–</b><b class="nm pn2"><i class="nn">No season data</i></b></div>`;
+  return recGroups(S.cats, lg, (c, i, wd) => { if (c.fx) { const f = c.fx, tc = f.ab ? (state.teamList[lg] || []).find(z => z.abbr === f.ab) || {} : {}, col = tc.abbr ? hCol(lg, { abbr: tc.abbr, color: tc.color, alt: tc.alt }) : '#2c4a7a';
+      return `<div class="nti${wd ? ' wide' : ''}" style="--tc:${col}"><div class="wm">${psWm(c.title)}</div><div class="lb">${esc(atT(c.title))}</div><b class="v">${f.v}</b><b class="nm pn2"><i class="nn">${esc(f.nm)}</i>${f.yl ? ` <span>· ${esc(f.yl)}</span>` : ''}</b></div>`; }
+    if (c.none) return `<div class="nti nod${wd ? ' wide' : ''}" style="--tc:#3a3a3c"><div class="wm">${psWm(c.title)}</div><div class="lb">${esc(atT(c.title))}</div><b class="v">–</b><b class="nm pn2"><i class="nn">No season data</i></b></div>`;
     const x = c.L[0], n = S.nm[x.id] || {}, tc = TM(srTid(S, x)), col = tc.abbr ? hCol(lg, { abbr: tc.abbr, color: tc.color, alt: tc.alt }) : '#3a3a3c', last = n.last || String(n.n || '').split(' ').slice(-1)[0] || '…';
     return `<div class="nti${wd ? ' wide' : ''}" data-atcs="${i}" style="--tc:${col}"><div class="wm">${psWm(c.title)}</div><div class="lb">${esc(atT(c.title))}</div><b class="v">${esc(srFmtK(lg, c.sk, x.v))}</b><b class="nm pn2"><i class="nn">${esc(last)}</i> <span>· ${esc(x.yl || '')}</span></b></div>`; }); }
 function renderATLS() { const v = state.lv, lg = v.league, K = lg + '@s', S = (state.atC || {})[K], c = S && S.cats && S.cats[v.cat];
@@ -5779,7 +5808,7 @@ const YR2 = (a, b) => a == null ? '<span class="yr2 na"><b>00</b><i></i><b>00</b
 const YR2s = t => { const m = String(t || '').match(/^(\d{4})\s*[-–]\s*(\d{2,4})$/); return m ? YR2(m[1], m[2]) : t ? esc(t) : YR2(); }; /* season 1990-91 → 90–91 */
 const yy2 = t => String(t || '').replace(/(\d{4})\s*([–-])\s*(\d{4})/g, (m, a, d, b) => a.slice(2) + d + b.slice(2)); /* 1959–1966 → 59–66 on the small tiles */
 const AT_WIDE = { nba: 1, nhl: 1 }; /* the first tile (Points) spans both columns */
-const atT = t => String(t || '').replace(/Touchdowns/g, 'TD'); /* titles stay on one line */
+const atT = t => String(t || ''); /* full names (Passing Touchdowns) – the tiles have room */
 const AT_OK = lg => lg === 'nfl' || lg === 'nba' || lg === 'nhl';
 const AT_ACT = { nba: ['1966', '3202', '3975', '3992', '3468', '2779', '3978', '3032977', '3112335', '3012', '3213', '3195', '3032976', '3448', '6585', '6589', '6442'] }; /* active NBA players near the all-time lists (a wrong id only adds a player who doesn't make the top 25) */
 const atCore = lg => { const [sp, l] = LEAGUES[lg].path.split('/'); return 'https://sports.core.api.espn.com/v2/sports/' + sp + '/leagues/' + l; };
@@ -5903,6 +5932,8 @@ function chMerged(lg) { const o = (state.chC || {})[lg]; if (!o || !o.done) { lo
     if (r.old) { const [aw, fw] = fr0(r.w), [al, fl] = fr0(r.l); out.push({ fy, w: fw ? fw.toUpperCase() : '~' + aw, l: fl ? fl.toUpperCase() : '~' + al }); } else out.push({ fy, w: ab(r.w), l: ab(r.l) }); });
   return out.filter(x => x.w && x.l).sort((a, b) => a.fy - b.fy); }
 /* Records → Teams: titles, finals, the longest run of titles, the longest wait */
+/* test (hidden menu): career tables – a season with several teams shows the main team's logo +X (most games, a tie: the earlier) instead of ▼; the stat columns 1 px closer (not GP) give the first column the room */
+const cpxOn = () => { try { return localStorage.getItem('cpx') === '1'; } catch (e) { return false; } };
 const trTbl = () => { try { return localStorage.getItem('trtbl') === '1'; } catch (e) { return false; } };
 const glo = L => `<section class="gloss"><h4>Glossary</h4><div class="gg">${L.map(([k, d]) => `<div><b>${esc(k)}:</b> ${esc(d)}</div>`).join('')}</div></section>`;
 const TR_G = { W: 'Titles won', F: 'Finals played', Years: 'Seasons of the streak', Yrs: 'Years since the last title', Last: 'Last title', STK: 'Longest title streak', DRT: 'Years since the last title (– none yet)' };
@@ -5975,12 +6006,12 @@ const F1R = {
   drivers: [{ t: 'World Championships', ab: 'WDC', pg: 'WDC', h: 'By driver', v: /^titles$/, n: 99 }, { t: 'Wins', ab: 'W', pg: 'W', h: 'By driver', v: /^wins$/, n: 25 }, { t: 'Pole Positions', ab: 'POLE', pg: 'P', h: 'By driver', v: /^poles$/, n: 25 },
     { t: 'Podiums', ab: 'POD', pg: 'D', h: 'Total podium finishes', v: /^podiums$/ }, { t: 'Fastest Laps', ab: 'FL', pg: 'F', h: 'By driver', v: /^fastestlaps$/, n: 25 }, { t: 'Points', ab: 'PTS', pg: 'D', h: 'Total career points', v: /^points$/ },
     { t: 'Starts', ab: 'GP', pg: 'D', h: 'Total starts', v: /^starts$/ }, { t: 'Points Finishes', ab: 'PF', pg: 'D', h: 'Total points-scoring races', v: /^pointsfinishes$/ }, { t: 'Laps Led', ab: 'LAPS', pg: 'D', h: 'Total laps led', v: /^laps$/ },
-    { t: 'Wins from Pole', ab: 'W', pg: 'D', h: 'Wins from pole position', v: /^races$/ }],
+    { t: 'Wins from Pole', lb: 'Wins from Pole Positions', ab: 'W', pg: 'D', h: 'Wins from pole position', v: /^races$/ }],
   seasonal: [{ t: 'Wins', ab: 'W', pg: 'D', h: 'Most wins in a season', v: /^wins$/, s: 1 }, { t: 'Pole Positions', ab: 'POLE', pg: 'D', h: 'Most pole positions in a season', v: /^poles$/, s: 1 }, { t: 'Podiums', ab: 'POD', pg: 'D', h: 'Most podium finishes in a season', v: /^podiums$/, s: 1 },
     { t: 'Points', ab: 'PTS', pg: 'D', h: 'Most championship points in a season', v: /^points$/, s: 1 }, { t: 'Fastest Laps', ab: 'FL', pg: 'D', h: 'Most fastest laps in a season', v: /^fastestlaps$/, s: 1 },
     { t: 'Wins', ab: 'W', pg: 'C', h: 'Most wins in a season', v: /^wins$/, s: 1, c: 1 }, { t: 'Pole Positions', ab: 'POLE', pg: 'C', h: 'Most pole positions in a season', v: /^poles$/, s: 1, c: 1 }, { t: 'Podiums', ab: 'POD', pg: 'C', h: 'Most podiums in a season', v: /^podiums$/, s: 1, c: 1 },
     { t: 'Points', ab: 'PTS', pg: 'C', h: 'Most championship points in a season', v: /^points$/, s: 1, c: 1 }],
-  constructors: [{ t: "Constructors' Titles", ab: 'WCC', pg: 'WCC', h: 'By chassis constructor', v: /^titles$/, c: 1, n: 99 }, { t: 'Wins', ab: 'W', pg: 'C', h: 'Total wins', v: /^wins$/, c: 1 }, { t: 'Pole Positions', ab: 'POLE', pg: 'C', h: 'Total pole positions', v: /^poles$/, c: 1 },
+  constructors: [{ t: "Constructors' Titles", lb: 'Constructors Titles', ab: 'WCC', pg: 'WCC', h: 'By chassis constructor', v: /^titles$/, c: 1, n: 99 }, { t: 'Wins', ab: 'W', pg: 'C', h: 'Total wins', v: /^wins$/, c: 1 }, { t: 'Pole Positions', ab: 'POLE', pg: 'C', h: 'Total pole positions', v: /^poles$/, c: 1 },
     { t: 'Podiums', ab: 'POD', pg: 'C', h: 'Total podiums', v: /^podiums$/, c: 1 }, { t: 'Points', ab: 'PTS', pg: 'C', h: 'Total points', v: /^wccpoints$/, c: 1 }, { t: 'Fastest Laps', ab: 'FL', pg: 'C', h: 'Total fastest laps', v: /^fastestlaps$/, c: 1 },
     { t: '1–2 Finishes', ab: '1–2', pg: 'C', h: 'Total 1–2 finishes', v: /^1[–-]2s$/, c: 1 }]
 };
@@ -6067,8 +6098,8 @@ async function f1rLoad() { if (state.f1r && (state.f1r.tabs || state.f1r.loading
     const YM = {}; Object.entries(F1R).forEach(([tb, specs]) => specs.forEach((sp, i) => { if (sp.s || /^W[DC]C$/.test(sp.pg)) return; (LS[tb][i] || []).forEach(x => { const r = f1rYrs(x.ys, cy), k = (sp.c ? 'c|' : 'd|') + artNmK(x.nm); if (r && !YM[k]) YM[k] = r; }); })); Object.entries(SPN || {}).forEach(([k, r]) => { if (r && k[0] !== '#' && k[0] !== '@') YM['d|' + k] = r; }); const spY = nm => { const k = artNmK(nm); return YM['d|' + k] || (SPN || {})['#' + k.split(' ').pop()] || null; }; /* drivers: the full list of seasons wins */ /* active span: from any list with a Seasons column (titles lists show title years — not used) */
     { const K = new Set(); Object.entries(F1R).forEach(([tb, specs]) => specs.forEach((sp, i) => { if (sp.c) return; (LS[tb][i] || []).forEach(x => { const y0 = sp.s ? +x.se : ((spY(x.nm) || f1rYrs(x.ys, cy) || [])[0]); if (y0 && y0 < 2002) K.add(artNmK(x.nm)); }); })); await f1rDrvTeams([...K], SPN); } /* Loading waits for them: no team popping in */
     const tabs = {}; Object.entries(F1R).forEach(([tb, specs]) => { tabs[tb] = specs.map((sp, i) => { const L = LS[tb][i];
-      if (!L || !L.length) return { t: sp.t, ab: sp.ab, c: sp.c, s: sp.s, none: 1, L: [] };
-      return { t: sp.t, ab: sp.ab, c: sp.c, s: sp.s, up: UPT['f1rl2_' + sp.pg + '|' + sp.h + '|' + sp.t], L: L.map(x => ({ nm: x.nm, v: x.v, se: x.se, yr: sp.s ? null : ((sp.c ? YM['c|' + artNmK(x.nm)] : spY(x.nm)) || f1rYrs(x.ys, cy)), ...(sp.c ? { tm: x.nm } : sp.s ? { tm: (TS[x.se] && TS[x.se][f1rK(x.nm)]) || (+x.se < 2002 && f1dtOf(x.nm, x.se)) || f1rTeam(M, x.nm, x.se) } : (T => T ? { tm: T.tm, tx: T.x, tl: T.l } : { tm: f1rTeam(M, x.nm, '') })(f1rTeams(M, TS, x.nm))), act: !sp.c && act.has(artNmK(x.nm)) })) }; }); });
+      if (!L || !L.length) return { t: sp.lb || sp.t, ab: sp.ab, c: sp.c, s: sp.s, none: 1, L: [] };
+      return { t: sp.lb || sp.t, ab: sp.ab, c: sp.c, s: sp.s, up: UPT['f1rl2_' + sp.pg + '|' + sp.h + '|' + sp.t], L: L.map(x => ({ nm: x.nm, v: x.v, se: x.se, yr: sp.s ? null : ((sp.c ? YM['c|' + artNmK(x.nm)] : spY(x.nm)) || f1rYrs(x.ys, cy)), ...(sp.c ? { tm: x.nm } : sp.s ? { tm: (TS[x.se] && TS[x.se][f1rK(x.nm)]) || (+x.se < 2002 && f1dtOf(x.nm, x.se)) || f1rTeam(M, x.nm, x.se) } : (T => T ? { tm: T.tm, tx: T.x, tl: T.l } : { tm: f1rTeam(M, x.nm, '') })(f1rTeams(M, TS, x.nm))), act: !sp.c && act.has(artNmK(x.nm)) })) }; }); });
     state.f1r = { tabs }; } catch (e) { state.f1r = { err: "F1 records not available." }; }
   if (state.lv && /^rf1/.test(state.lv.kind)) render(); }
 const f1rLast = n => String(n || '').replace(/\s+(Jr\.?|Sr\.?)$/i, '').split(' ').slice(-1)[0];
@@ -6088,7 +6119,7 @@ function renderF1RL() { const v = state.lv, S = state.f1r, c = S && S.tabs && (S
   if (!S || S.loading) { body = msg('Loading…'); f1rLoad(); atPoll(); } else if (!c || c.none) body = msg((S && S.err) || 'Not available.');
   else { const anyAct = c.L.some(x => x.act), tmc = x => x.tm ? `<span class="f1rt"${x.tx && x.tl ? ` data-tmf="${esc(x.tl.join(', '))}" data-tmn="${esc(x.nm)}"` : ''}><i style="background:${f1rCol(x.tm)}"></i><u>${esc(f1rAb(x.tm))}</u>${x.tx ? `<em>+${x.tx}</em>` : ''}</span>` : '<span class="atlg"><i class="tna">–</i></span>';
     body = `<section class="blk"><div class="tw"><table class="nfx sep lbt atl atlt rect"><thead><tr><th class="n">${c.c ? 'Constructor' : 'Name'}</th><th class="tm">${c.s ? 'Season' : 'Years'}</th>${c.c ? '' : '<th class="tm">Team</th>'}<th>${esc(c.ab)}</th></tr></thead><tbody>${c.L.map((x, i) => { const D = !c.c && (F1.rid || {})[f1rK(x.nm)], dy = D && (c.s ? (+x.se >= 2002 ? +x.se : 0) : D[1]); return `<tr${D && dy ? ` data-f1drv="${esc(D[0])}" data-f1dy="${dy}"` : ''}><td class="n"><div class="tc"><span class="rk">${i + 1}</span><span class="pn">${esc(x.nm)}${x.act ? '<sup class="ast">*</sup>' : ''}</span></div></td><td class="tm${c.s && +x.se === f1CurY() ? ' cur' : ' sub'}">${c.s ? esc(x.se || '–') : (x.yr ? YR2(x.yr[0], x.yr[1]) : YR2())}</td>${c.c ? '' : `<td class="tm">${tmc(x)}</td>`}<td>${esc(atFmt(x.v))}</td></tr>`; }).join('')}</tbody></table></div></section>${recNote(anyAct ? '* Active driver' : '', 'Wikipedia', updTxt(c.up), [])}`; }
-  $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}${recSel('f1')}</div></header><main><div class="lvt">${esc(c ? (c.c ? 'Constructors · ' : '') + c.t : 'Records')}</div><div class="pane t">${body}</div></main>`; }
+  $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}${recSel('f1')}</div></header><main><div class="lvt">${esc(c ? (c.c ? 'Constructors · ' + c.t.replace(/^Constructors['’]?\s+/i, '') : c.t) : 'Records')}</div><div class="pane t">${body}</div></main>`; }
 /* every Records page: the league switch top right (NFL / NBA / NHL Records, F1 with the Wikipedia switch on); a pick opens that league's Records home */
 const recLgs = () => ['nfl', 'nba', 'nhl'].filter(AT_OK).concat(wikiOn() ? ['f1'] : []);
 const recSel = lg => { const L = recLgs(), nm = x => (x === 'f1' ? 'F1' : LEAGUES[x].name) + ' Records'; if (L.length < 2) return '';
@@ -6518,13 +6549,14 @@ function renderLeaders() {
     const o = document.createElement('div'); o.className = 'lpo';
     const m = document.createElement('div'); m.className = 'lpm';
     m.style.top = (r.bottom + 8) + 'px'; m.style.left = Math.min(r.left, window.innerWidth - 216) + 'px';
-    const fill = () => { m.innerHTML = `<div class="appv">${APP_V}</div><button data-cc>Clear cache</button><button data-lglsw class="lyf on">Liquid glass: ${document.documentElement.classList.contains('lgl') ? 'On' : 'Off'}<span class="lpsw">⇄</span></button><button data-tblsw class="on">New table: ${tblMode() ? 'On' : 'Off'}<span class="lpsw">⇄</span></button><button data-trtsw class="on">Records table: ${trTbl() ? 'On' : 'Off'}<span class="lpsw">⇄</span></button><button data-wksw class="on">Wikipedia: ${wikiOn() ? 'On' : 'Off'}<span class="lpsw">⇄</span></button>${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`; }; fill();
+    const fill = () => { m.innerHTML = `<div class="appv">${APP_V}</div><button data-cc>Clear cache</button><button data-lglsw class="lyf on">Liquid glass: ${document.documentElement.classList.contains('lgl') ? 'On' : 'Off'}<span class="lpsw">⇄</span></button><button data-tblsw class="on">New table: ${tblMode() ? 'On' : 'Off'}<span class="lpsw">⇄</span></button><button data-trtsw class="on">Records table: ${trTbl() ? 'On' : 'Off'}<span class="lpsw">⇄</span></button><button data-cpxsw class="on">Career +X: ${cpxOn() ? 'On' : 'Off'}<span class="lpsw">⇄</span></button><button data-wksw class="on">Wikipedia: ${wikiOn() ? 'On' : 'Off'}<span class="lpsw">⇄</span></button>${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`; }; fill();
     /* show how much the cache takes (IndexedDB + localStorage) */
     const sz = async () => { let b = 0; try { const e = navigator.storage && navigator.storage.estimate && await navigator.storage.estimate(); b = (e && e.usage) || 0; } catch (er) {} try { Object.keys(localStorage).forEach(k => { b += (k.length + String(localStorage.getItem(k) || '').length) * 2; }); } catch (er) {} const cb = m.querySelector('[data-cc]'); if (cb && b) cb.textContent = 'Clear cache · ' + (b > 1e6 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB'); }; sz();
     o.addEventListener('click', close);
     m.addEventListener('click', ev => {
       if (ev.target.closest('[data-lglsw]')) { const on = !document.documentElement.classList.contains('lgl'); document.documentElement.classList.toggle('lgl', on); try { localStorage.setItem('lglass', on ? '1' : '0'); } catch (er) {} fill(); sz(); return; } /* the menu stays open */
       if (ev.target.closest('[data-wksw]')) { try { localStorage.setItem('wiki', wikiOn() ? '0' : '1'); } catch (er) {} state.atC = {}; render(); fill(); sz(); return; } /* records: ESPN only ↔ ESPN + Wikipedia */
+      if (ev.target.closest('[data-cpxsw]')) { try { localStorage.setItem('cpx', cpxOn() ? '0' : '1'); } catch (er) {} render(); fill(); sz(); return; }
       if (ev.target.closest('[data-trtsw]')) { try { localStorage.setItem('trtbl', trTbl() ? '0' : '1'); } catch (er) {} render(); fill(); sz(); return; } /* team records: one stat per list (default) ↔ one table with all four */
       if (ev.target.closest('[data-tblsw]')) { const nx = tblMode() ? '' : 'C'; try { localStorage.setItem('tblv', nx); } catch (er) {} render(); fill(); sz(); return; } /* test: stats tables Off ↔ C */
       { const hb = ev.target.closest('[data-hsw]'); if (hb) { try { localStorage.setItem('hstyle', hb.dataset.hsw); } catch (er) {} render(); fill(); sz(); return; } }
