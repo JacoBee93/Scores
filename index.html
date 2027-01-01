@@ -2163,7 +2163,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.141';
+const APP_V = 'V4.0.142';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2498,6 +2498,7 @@ async function loadPlayer() {
   p.gl = res[0].status === 'fulfilled' ? res[0].value : null; p.glErr = err(res[0]);
   if (p.league === 'nfl' && p.gl) try { await nflFixGl(p.gl); } catch (e) {}
   p.st = res[1].status === 'fulfilled' ? res[1].value : null; p.stErr = err(res[1]);
+  if (p.league === 'nfl' && p.gl) try { await nflGapFill(p, p.gl); } catch (e) {}
   /* no career rows (a failed or empty answer – ESPN has them, e.g. retired NFL players): ask once more, fresh, the way ESPN's own site asks */
   if (!statCats(p.st, p.league).length) { try { const j2 = await getJson(base + '/stats?region=us&lang=en&contentorigin=espn', true); if (statCats(j2, p.league).length) { p.st = j2; p.stErr = null; } } catch (e) { p.stErr = p.stErr || String((e && e.message) || e); } }
   if (p.league === 'nhl' && p.gl && p.st) try { const N = p.gl.names || [], k = N.findIndex(n => /^shotsTotal$|^shots$/i.test(n)); if (k >= 0) { let sum = 0, any = false, last = 0;
@@ -2525,6 +2526,21 @@ function nflFixSched(j) { if (!j || !Array.isArray(j.events)) return Promise.res
 function nflFixGl(j) { if (!j || !j.events) return Promise.resolve(false); const sf = (j.filters || []).find(f => /season$/i.test(f.name || '')), y = sf && sf.value, tp = {};
   (j.seasonTypes || []).forEach(st => { const t = /post/i.test(st.displayName || '') ? 3 : /pre/i.test(st.displayName || '') ? 1 : 2; (st.categories || []).forEach(c => (c.events || []).forEach(e => { tp[e.eventId] = t; })); });
   return nflFixDates(Object.entries(j.events).map(([id, ev]) => ({ id, week: ev.week, type: tp[id] || 2, year: y, get: () => ev.gameDate, set: d => { ev.gameDate = d; } }))); }
+/* NFL before 2001: ESPN lacks some games completely (no box score, no score). The team's schedule shows which ones; when their number matches the games the player is credited with, they go in as rows of dashes, otherwise a note says how many are missing */
+const nflGP = (st, y) => { let g = 0; ((st && st.categories) || []).forEach(c => { const i = (c.labels || []).indexOf('GP'); if (i < 0) return; (c.statistics || []).forEach(r => { if (+(r.season && r.season.year) === +y) g = Math.max(g, parseInt(r.stats && r.stats[i], 10) || 0); }); }); return g; };
+async function nflGapFill(p, j, y0) { if (!j || j._gf || !p.st) return; j._gf = 1; j.events = j.events || {};
+  const sf = (j.filters || []).find(f => /season$/i.test(f.name || '')), y = +(y0 || (sf && sf.value)); if (!y || y > 2000) return;
+  const reg = (j.seasonTypes || []).find(st => /regular/i.test(st.displayName || '')); if (!reg || !(reg.categories || []).length) { const g = nflGP(p.st, y); if (g > 0) j._nd = g; return; }
+  const have = new Set(); reg.categories.forEach(c => (c.events || []).forEach(e => have.add(String(e.eventId))));
+  const need = nflGP(p.st, y) - have.size; if (!(need > 0)) return;
+  const tids = [...new Set(Object.values(j.events).map(e => e.team && e.team.id).filter(Boolean).map(String))], miss = [];
+  for (const tid of tids) { try { const sc = await getJson(API + 'football/nfl/teams/' + tid + '/schedule?season=' + y);
+      ((sc && sc.events) || []).forEach(e => { if (have.has(String(e.id)) || (e.seasonType && +e.seasonType.type !== 2)) return; const c = e.competitions && e.competitions[0]; if (!c || !(c.status && c.status.type && c.status.type.completed)) return;
+        const me = (c.competitors || []).find(x => String(x.team && x.team.id) === tid), op = (c.competitors || []).find(x => x !== me); if (!me || !op) return;
+        const ms = +(me.score && me.score.value), os = +(op.score && op.score.value), known = ms + os > 0;
+        miss.push({ id: String(e.id), ev: { id: String(e.id), gameDate: e.date, atVs: me.homeAway === 'home' ? 'vs' : '@', opponent: { id: op.team.id, abbreviation: op.team.abbreviation, logo: (op.team.logos && op.team.logos[0] && op.team.logos[0].href) || '' }, team: { id: tid, abbreviation: me.team.abbreviation }, score: known ? Math.max(ms, os) + '-' + Math.min(ms, os) : '–', gameResult: known ? (ms > os ? 'W' : ms < os ? 'L' : 'T') : '', week: e.week && e.week.number, nodata: 1 } }); }); } catch (e) {} }
+  if (miss.length === need) { const n = (j.labels || []).length, c0 = reg.categories[0]; c0.events = c0.events || []; miss.forEach(m => { j.events[m.id] = m.ev; c0.events.push({ eventId: m.id, stats: Array(n).fill('–') }); }); }
+  else j._nd = need; }
 async function loadInj(p) {
   const a = p.bio; if (!a) return;
   const has = x => Array.isArray(x) && x.some(i => i && (i.status || i.type));
@@ -4188,7 +4204,7 @@ function gamelogHTML(p, o) {
   (j.seasonTypes || []).forEach(st => { const rows = [];
     (st.categories || []).forEach(cat => (cat.events || []).forEach(e => { if (seen.has(e.eventId) || !e.stats) return; seen.add(e.eventId); rows.push({ id: e.eventId, m: meta[e.eventId] || {}, s: nbaPm ? e.stats.concat([pmTxt(p.id, e.eventId)]) : e.stats }); }));
     if (rows.length) secs.push({ name: String(st.displayName || '').replace(/^(\d{4})(?=\s)/, y => p && p.league === 'nfl' ? y + '-' + String(+y + 1).slice(2) : y), rows }); });
-  if (!secs.length) return H + msg('No games played.');
+  if (!secs.length) return H + msg(j._nd ? `${j._nd} game${j._nd > 1 ? 's' : ''} without data` : 'No games played.');
   if (nbaPm) { const all = secs.flatMap(x => x.rows), show = o.limit ? [...all].sort((a, b) => new Date(b.m.gameDate || 0) - new Date(a.m.gameDate || 0)).slice(0, o.limit) : all; /* +/- first, then the table: Loading rather than a column filling in */
     const miss = show.filter(r => PMC[p.id + '|' + r.id] == null && !PMF.has(p.id + '|' + r.id) && r.m && r.m.team && r.m.team.id); if (miss.length) { pmFill(p, miss); return H + msg('Loading…'); } }
   const rank = n => /post|playoff/i.test(n) ? 0 : /regular/i.test(n) ? 1 : 2;
@@ -4234,7 +4250,7 @@ function gamelogHTML(p, o) {
       if (rs.length) return rs; }
     return !o.j && tAbbr ? [tAbbr] : [];
   };
-  return H + secs.map(x => { const tl = o.limit ? [] : secTeams(x); return table((x.name || 'Games') + (tl.length ? ' (' + tl.join(', ') + ')' : ''), x.rows, x.name); }).join('');
+  return H + secs.map(x => { const tl = o.limit ? [] : secTeams(x); return table((x.name || 'Games') + (tl.length ? ' (' + tl.join(', ') + ')' : ''), x.rows, x.name); }).join('') + (j._nd ? `<div class="rosnote">${j._nd} game${j._nd > 1 ? 's' : ''} without data</div>` : '');
 }
 function seasonLbl(p, y) { y = +y; return p.league === 'nfl' ? y + '-' + String(y + 1).slice(2) : (y - 1) + '-' + String(y).slice(2); }
 /* re-render without losing the scroll position of an open year list */
@@ -4267,7 +4283,7 @@ async function loadGlSeason(p, y) {
   p.glBy = p.glBy || {};
   if (p.glBy[y]) return;
   p.glBy[y] = { loading: true };
-  try { const gj = await getJson(WEB + LEAGUES[p.league].path + '/athletes/' + p.id + '/gamelog?season=' + y); if (p.league === 'nfl') try { await nflFixGl(gj); } catch (e) {} p.glBy[y] = { j: gj }; }
+  try { const gj = await getJson(WEB + LEAGUES[p.league].path + '/athletes/' + p.id + '/gamelog?season=' + y); if (p.league === 'nfl') { try { await nflFixGl(gj); } catch (e) {} try { await nflGapFill(p, gj, y); } catch (e) {} } p.glBy[y] = { j: gj }; }
   catch (e) { p.glBy[y] = { err: String((e && e.message) || e) }; }
   if (state.player === p && topView() === 'player') render();
 }
