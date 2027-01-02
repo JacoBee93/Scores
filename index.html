@@ -2181,7 +2181,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.166';
+const APP_V = 'V4.0.167';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2198,19 +2198,7 @@ const IDB = (() => { let pr = null; const open = () => pr || (pr = new Promise(r
     nuke: () => new Promise(async res => { try { const db = await open(); if (db) db.close(); } catch (e) {} pr = null; try { const q = indexedDB.deleteDatabase('scorecache'); q.onsuccess = q.onerror = q.onblocked = () => res(); } catch (e) { res(); } setTimeout(res, 3000); }),
     prune: () => tx('readwrite', st => { const all = []; const c = st.openCursor(); c.onsuccess = () => { const cu = c.result; if (cu) { const v = cu.value || {}; if (!v.t || Date.now() - v.t > Math.max(v.ttl * 4, 2 * 864e5)) cu.delete(); else if (!(v.ttl >= 1e12)) all.push([cu.key, v.t, v.sz || 0]); cu.continue(); } else { all.sort((a, b) => b[1] - a[1]); let sum = 0; all.forEach((x, i) => { sum += x[2] || 60e3; if (i >= 800 || sum > 50e6) st.delete(x[0]); }); } }; return null; }) };
 })();
-/* a tall narrow logo (Illinois' 'I') fills the whole square box and looks bigger than a wide one next to it: its drawn part is measured once (kept for good) and it is shown a bit smaller – in every table, app-wide; no list of logos to keep up */
-const LGT = (() => { try { return JSON.parse(localStorage.getItem('lgt1') || '{}'); } catch (e) { return {}; } })(), lgtK = s => String(s || '').replace(/^https?:\/\/[^/]+/, '').replace(/[?&]lgm=1$/, '');
-const lgtSet = (im, r) => { if (r > 1.2) im.style.scale = Math.max(.72, 1.12 / r).toFixed(2); };
-const lgtSmall = im => /\/teamlogos\//.test(im.getAttribute('src') || '') && !!(im.classList.contains('slg') || im.closest('td,.tsl,.pbs')); /* the small logos in rows (tables, lists) */
-function lgtMeasure(src) { const k = lgtK(src); if (k in LGT) return; LGT[k] = 0; const x = new Image(); x.crossOrigin = 'anonymous';
-  x.onload = () => { let r = -1; try { const W = 64, c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'), sc = W / Math.max(x.naturalWidth, x.naturalHeight), w = x.naturalWidth * sc, h = x.naturalHeight * sc; g.drawImage(x, (W - w) / 2, (W - h) / 2, w, h); const d = g.getImageData(0, 0, W, W).data; let x0 = W, x1 = -1, y0 = W, y1 = -1;
-      for (let y = 0; y < W; y++) for (let q = 0; q < W; q++) if (d[(y * W + q) * 4 + 3] > 60) { if (q < x0) x0 = q; if (q > x1) x1 = q; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-      if (x1 >= 0) r = +((y1 - y0 + 1) / (x1 - x0 + 1)).toFixed(2); } catch (e) { r = -1; } /* the logo server doesn't allow reading it: left as it is */
-    LGT[k] = r; try { localStorage.setItem('lgt1', JSON.stringify(LGT)); } catch (e) {} if (r > 1.2) document.querySelectorAll('img').forEach(im => { if (lgtK(im.getAttribute('src')) === k && lgtSmall(im)) lgtSet(im, r); }); };
-  x.onerror = () => { LGT[k] = -1; try { localStorage.setItem('lgt1', JSON.stringify(LGT)); } catch (e) {} }; x.src = src + (src.includes('?') ? '&' : '?') + 'lgm=1'; }
-/* known logos get their size before they are drawn (no shrinking on screen); a new one is measured after it loads */
-try { new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType !== 1) continue; const L = n.tagName === 'IMG' ? [n] : n.getElementsByTagName ? n.getElementsByTagName('img') : []; for (const im of L) { const r = LGT[lgtK(im.getAttribute('src'))]; if (r > 1.2 && lgtSmall(im)) lgtSet(im, r); } } }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
-document.addEventListener('load', e => { const im = e.target; if (!im || im.tagName !== 'IMG' || !/\/teamlogos\//.test(im.getAttribute('src') || '')) return; const k = lgtK(im.getAttribute('src')); if (k in LGT) return; if (lgtSmall(im)) lgtMeasure(im.currentSrc || im.src); }, true);
+try { localStorage.removeItem('lgt1'); } catch (e) {} /* the tall-logo sizing is gone: the logo server doesn't let a page read its images, so it never measured anything */
 /* tidy the disk cache once a day (the pass reads every entry, so not on every launch) */
 setTimeout(() => { IDB.del('f1persist9'); try { if (Date.now() - (+localStorage.getItem('idbPr') || 0) < 864e5) return; localStorage.setItem('idbPr', Date.now()); } catch (e) {} (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => IDB.prune()); }, 25000); /* well after the start: the tidy-up reads every entry */
 document.addEventListener('touchstart', e => { const t = e.target && e.target.closest && e.target.closest('[data-player],[data-game],[data-topen]'); if (!t) return; const d = t.dataset, pre = u => getJson(u).catch(() => null);
@@ -4453,7 +4441,7 @@ function statCat0(c, league) {
 const NOSUM0 = /%|AVG|AVE|GAA|LNG|RTG|QBR|^NET$|PCT|TOI|^Y\/|\//i; /* QBR is a rating (an average), never a sum (Foles playoffs showed 237.4) */
 const NOSUM = { test: l => l !== '+/-' && NOSUM0.test(l) };
 async function loadPost(p) {
-  p.post = {}; p.postDone = false;
+  p.post = {}; p.postDone = false; p.postX = {}; /* postX[y]: { c: {category: {name: display}}, r: {category: {name: raw number}} } – the career row is worked out from the raw numbers */
   const cats = statCats(p.st, p.league);
   const years = [...new Set(cats.flatMap(c => c.rows.map(r => r.year)).filter(Boolean))].sort((a, b) => b - a).slice(0, 25);
   const parts = LEAGUES[p.league].path.split('/');
@@ -4464,8 +4452,9 @@ async function loadPost(p) {
       try {
         const j = await getJson('https://sports.core.api.espn.com/v2/sports/' + parts[0] + '/leagues/' + parts[1] + '/seasons/' + y + '/types/3/athletes/' + p.id + '/statistics/0?lang=en&region=us');
         const m = {};
-        ((j.splits && j.splits.categories) || []).forEach(c => (c.stats || []).forEach(x => { if (m[x.name] === undefined) m[x.name] = x.displayValue != null ? x.displayValue : x.value; }));
-        if (Object.keys(m).length) p.post[y] = m;
+        const X = { c: {}, r: {} };
+        ((j.splits && j.splits.categories) || []).forEach(c => { const dc = X.c[c.name] = {}, rc = X.r[c.name] = {}; (c.stats || []).forEach(x => { const dv = x.displayValue != null ? x.displayValue : x.value; dc[x.name] = dv; rc[x.name] = typeof x.value === 'number' ? x.value : parseFloat(x.value); if (m[x.name] === undefined) m[x.name] = dv; }); });
+        if (Object.keys(m).length) { p.post[y] = m; p.postX[y] = X; }
       } catch (e) {}
     }
   };
@@ -4473,6 +4462,41 @@ async function loadPost(p) {
   p.postDone = true;
   if (state.player === p && topView() === 'player') render();
 }
+/* the ESPN category a table's column belongs to (a QB's SACK is sacks taken – passing, not defensive; a defender's INT – defensive) */
+function postCats(lg, c) { if (lg !== 'nfl') return []; const k = nflKind(c.title), t = String(c.title || '').toLowerCase(); return k === 'pass' ? ['passing'] : k === 'rush' ? ['rushing'] : k === 'rec' ? ['receiving'] : k === 'def' || k === 'int' ? ['defensive', 'defensiveInterceptions'] : k === 'ret' ? ['returning'] : /punt/.test(t) ? ['punting'] : /kick/.test(t) ? ['kicking'] : []; }
+function postMap(p, c, y, raw) { const X = (p.postX || {})[y], base = raw ? {} : Object.assign({}, (p.post || {})[y] || {}); if (!X) return raw ? null : (p.post || {})[y]; const S = raw ? X.r : X.c;
+  if (raw) Object.values(S).forEach(o => Object.keys(o).forEach(n => { if (base[n] === undefined) base[n] = o[n]; }));
+  postCats(p.league, c).forEach(cn => Object.assign(base, S[cn] || {})); return base; }
+/* a playoff career row from the raw numbers of the seasons shown: counts summed, longest = max, rates worked out again from the sums
+   (average = yards / attempts, % = made / tried, passer rating by the NFL formula, GAA = goals × 60 min / time on ice, per game = total / games);
+   ESPN's own indices (QBR, net punt average) weighted by attempts / punts. Never an average of the seasons' averages (Hekker's net 170.2, avg 5.2 instead of 6.6) */
+const POST_R = { completionPct: ['completions', 'passingAttempts', 100], yardsPerPassAttempt: ['passingYards', 'passingAttempts', 1], yardsPerRushAttempt: ['rushingYards', 'rushingAttempts', 1], yardsPerReception: ['receivingYards', 'receptions', 1],
+  avgInterceptionYards: ['interceptionYards', 'interceptions', 1], grossAvgPuntYards: ['puntYards', 'punts', 1], touchbackPct: ['touchbacks', 'punts', 100], puntsInside20Pct: ['puntsInside20', 'punts', 100], avgPuntReturnYards: ['puntReturnYards', 'puntReturns', 1],
+  yardsPerKickReturn: ['kickReturnYards', 'kickReturns', 1], yardsPerPuntReturn: ['puntReturnYards', 'puntReturns', 1],
+  savePct: ['saves', 'shotsAgainst', 1], shootingPct: ['goals', 'shotsTotal', 100], faceoffPercent: ['faceoffsWon', 'totalFaceOffs', 100] };
+const POST_W = { adjQBR: 'passingAttempts', QBR: 'passingAttempts', netAvgPuntYards: 'punts', ESPNWRRating: 'receptions', ESPNRBRating: 'rushingAttempts', ESPNQBRating: 'passingAttempts' };
+function postCareer(p, c, cols, rows) { const lg = p.league, ys = rows.map(r => r.y).filter(y => y != null), maps = ys.map(y => postMap(p, c, y, true)).filter(Boolean); if (!maps.length) return null;
+  const S = n => maps.reduce((a, m) => a + (isFinite(m[n]) ? +m[n] : 0), 0), has = n => maps.some(m => m[n] != null && isFinite(m[n]));
+  const decOf = i => { const v = rows.map(r => String(r.v[i] == null ? '' : r.v[i])).find(x => /\d/.test(x)) || ''; return { d: (v.split('.')[1] || '').replace(/\D.*$/, '').length, lead: /^-?\./.test(v), mmss: /^\d+:\d\d$/.test(v) }; };
+  const out = (v, i, d0) => { if (v == null || !isFinite(v)) return '-'; const f = decOf(i), d = f.d || d0 || 0; if (f.mmss) { const t = Math.round(v); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); } let s = v.toFixed(d); if (f.lead) s = s.replace(/^(-?)0\./, '$1.'); return s; };
+  const one = (nm, i, lab) => {
+    if (!nm) return '-';
+    if (/^calcAvg:/.test(nm)) { const [, yn, an] = nm.split(':'), a = S(an); return a > 0 ? out(S(yn) / a, i, 1) : '-'; }
+    if (/-/.test(nm)) { const q = nm.split('-'); if (/^avg/.test(q[0])) { const a = one(q[0], i, ''), b = one(q[1], i, ''); return a === '-' || b === '-' ? '-' : (+a).toFixed(1) + '-' + (+b).toFixed(1); } if (has(q[0]) && has(q[1])) return Math.round(S(q[0])) + '-' + Math.round(S(q[1])); return '-'; }
+    if (/^long/i.test(nm) || /^(LNG|LONG)$/i.test(lab)) { const v = maps.map(m => +m[nm]).filter(isFinite); return v.length ? String(Math.max(...v)) : '-'; }
+    if (POST_R[nm]) { const [a, b, k] = POST_R[nm], d = S(b); return d > 0 && has(a) ? out(S(a) / d * k, i, k === 100 ? 1 : 1) : '-'; }
+    if (nm === 'QBRating') { const at = S('passingAttempts'); if (!(at > 0)) return '-'; const cl = x => Math.max(0, Math.min(2.375, x)), A = cl((S('completions') / at - .3) * 5), B = cl((S('passingYards') / at - 3) * .25), C = cl(S('passingTouchdowns') / at * 20), D = cl(2.375 - S('interceptions') / at * 25); return out((A + B + C + D) / 6 * 100, i, 1); }
+    if (nm === 'avgGoalsAgainst') { const t = S('timeOnIce'); return t > 0 ? out(S('goalsAgainst') * 3600 / t, i, 2) : '-'; }
+    if (nm === 'timeOnIcePerGame') { const g = S('games') || S('gamesPlayed'); return g > 0 && has('timeOnIce') ? out(S('timeOnIce') / g, i) : '-'; }
+    if (POST_W[nm]) { const w = POST_W[nm], W = maps.reduce((a, m) => a + (isFinite(m[nm]) && isFinite(m[w]) ? +m[w] : 0), 0); if (!(W > 0)) return '-'; return out(maps.reduce((a, m) => a + (isFinite(m[nm]) && isFinite(m[w]) ? m[nm] * m[w] : 0), 0) / W, i, 1); }
+    if (/^avg/.test(nm)) { const b = nm.slice(3), cand = [b.charAt(0).toLowerCase() + b.slice(1), 'total' + b], bn = cand.find(has), g = S('gamesPlayed') || S('games'); return bn && g > 0 ? out(S(bn) / g, i, 1) : '-'; }
+    if (/Pct$/.test(nm)) { const b = nm.replace(/Pct$/, ''), mk = [b + 'sMade', b + 'Made'].find(has), at = [b + 'sAttempted', b + 'Attempts', b + 'Attempted'].find(has); return mk && at && S(at) > 0 ? out(S(mk) / S(at) * 100, i, 1) : '-'; }
+    if (/Ratio$|Rating$|Efficiency$|PerGame$|^production$/.test(nm)) { const w = has('gamesPlayed') ? 'gamesPlayed' : 'games', W = S(w); return W > 0 ? out(maps.reduce((a, m) => a + (isFinite(m[nm]) ? m[nm] * (+m[w] || 0) : 0), 0) / W, i, 1) : '-'; }
+    if (!has(nm)) return '-'; const v = S(nm); return String(Math.round(v * 10) / 10); };
+  return cols.map((x, i) => one(c.names && c.names[x[0]], i, c.labels[x[0]])); }
+/* ESPN gives no career QBR: the seasons' QBR weighted by their pass attempts (one row a season – the season's total row when he was traded), not a plain average */
+function qbrW(lab, c, src, k) { if (lab !== 'QBR') return null; const ai = (c.labels || []).indexOf('ATT'); if (ai < 0) return null; const by = {}; (src || []).forEach(r => (by[r.year] = by[r.year] || []).push(r));
+  let W = 0, S = 0; Object.values(by).forEach(rs => { const r = rs.length > 1 ? (rs.find(x => !x.tid) || rs[rs.length - 1]) : rs[0], q = fnum(r.vals[k]), a = fnum(r.vals[ai]); if (q != null && a > 0) { W += a; S += q * a; } }); return W > 0 ? (S / W).toFixed(1) : null; }
 const fnum = v => { const n = parseFloat(String(v).replace(/,/g, '')); return isNaN(n) ? null : n; };
 /* two-way players (Deion Sanders, Travis Hunter): a table from the other side of the ball is shown too, when there's something in it over the career –
    receiving / rushing / passing: 1+ yard or a TD, defense: an interception, a sack or 3+ passes defended, passing: any yards; defenders in the order Defense → Receiving → Rushing → Returns → Passing; a player with a lot on both sides
@@ -4630,6 +4654,7 @@ function careerHTML(p, cats) {
       if (c.totals) tot = cols.map((x, i) => {
         const v = c.totals[x[0]];
         if (v != null && v !== '' && v !== '-') return v;
+        { const w = qbrW(c.labels[x[0]], c, src, x[0]); if (w != null) return w; }
         const ns = rows.map(r => fnum(r.v[i])).filter(n => n != null);
         if (!ns.length) return v;
         const dec = (String(rows.find(r => fnum(r.v[i]) != null).v[i]).split('.')[1] || '').length;
@@ -4639,9 +4664,10 @@ function careerHTML(p, cats) {
       /* every playoff season he has (not only the seasons this table has in the regular season: Foles' Super Bowl catch, 2017), one row a season, the team he finished it with */
       const pys = p.league === 'nfl' ? Object.keys(p.post || {}).map(Number).sort((a, b) => a - b) : null, allR = p.league === 'nfl' ? cats.flatMap(q => q.rows || []) : null;
       const base = pys ? pys.map(y => { const own = c.rows.filter(r => r.year === y && r.tid), any = allR.filter(r => r.year === y && r.tid); return own[own.length - 1] || any[any.length - 1] || null; }).filter(Boolean) : [...c.rows].filter(r => p.post && r.year && p.post[r.year]);
-      rows = base.reverse().map(r => ({ n: r.n, sub: r.sub, tid: r.tid, v: cols.map(x => pv(c, p.post[r.year], x[0])) })).filter(r => r.v.some(v => v != null && v !== ''));
+      rows = base.reverse().map(r => ({ y: r.year, n: r.n, sub: r.sub, tid: r.tid, v: cols.map(x => pv(c, postMap(p, c, r.year), x[0])) })).filter(r => r.v.some(v => v != null && v !== ''));
       if (p.league === 'nfl') rows = rows.filter(r => nflRowLive(c, cols, r.v));
-      if (rows.length > 1) tot = cols.map((x, i) => {
+      if (rows.length > 1) tot = postCareer(p, c, cols, rows);
+      if (rows.length > 1 && !tot) tot = cols.map((x, i) => {
         const lab = c.labels[x[0]], ns = rows.map(r => fnum(r.v[i])).filter(n => n != null);
         if (!ns.length) return '-';
         if (/^(LNG|LONG)$/i.test(lab)) return String(Math.max(...ns));
@@ -5723,7 +5749,7 @@ function paintCompare() {
     if (lg === 'nhl') rows = rows.map(r => [dl(r[0], 'nhl'), r[1], r[2]]); const ct = common.length > 1 ? (lg === 'nba' ? String(x.title).replace(/regular season\s*/i, '').trim() : catName(x.title, x.labels, lg)) : ''; return rows.length ? `${side ? `<div class="cmpc cmpcs"><span>${esc(side[0])}</span><b>${esc(ct)}</b><span>${esc(side[1])}</span></div>` : ct ? `<div class="cmpc">${esc(ct)}</div>` : ''}<div class="cmpb">${cmpRows(rows, CC)}</div>` : ''; };
   let car = '';
   const fill = cat => { const T = cat.totals ? [...cat.totals] : cat.labels.map(() => null);
-    return T.map((v, k) => { if (v != null && v !== '' && v !== '-') return v; const ns = cat.rows.map(r => fnum(r.vals[k])).filter(n => n != null); if (!ns.length) return v;
+    return T.map((v, k) => { if (v != null && v !== '' && v !== '-') return v; { const w = qbrW(cat.labels[k], cat, cat.rows, k); if (w != null) return w; } const ns = cat.rows.map(r => fnum(r.vals[k])).filter(n => n != null); if (!ns.length) return v;
       const lab = cat.labels[k]; if (NOSUM.test(lab)) { const s0 = String(cat.rows.find(r => fnum(r.vals[k]) != null).vals[k]), dec = (s0.split('.')[1] || '').length; return (ns.reduce((a, b) => a + b, 0) / ns.length).toFixed(dec || 1); }
       return String(Math.round(ns.reduce((a, b) => a + b, 0) * 10) / 10); }); };
   common.forEach(([x, y], i) => { car += tab(x, y, fill(x), fill(y), i === 0 ? [ya.size + ' seasons', yb.size + ' seasons'] : null); });
