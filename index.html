@@ -2181,7 +2181,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.162';
+const APP_V = 'V4.0.163';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -4287,8 +4287,8 @@ function gamelogHTML(p, o) {
     let o = 0;
     groups = [];
     const isDef = /^(DE|DT|NT|DL|LB|OLB|ILB|MLB|CB|S|FS|SS|DB|EDGE)$/i.test(p.pos || '');
-    const gOk = new Set(nflPick(p, gc, c => c.displayName || c.name)); const gOrd = p.pos ? [...gOk, ...gc.filter(c => !gOk.has(c))] : gc, gOff = new Map(); { let q = 0; gc.forEach(c => { gOff.set(c, q); q += c.count; }); }
-    gOrd.forEach(c => { o = gOff.get(c); const ok = gOk.has(c), fum = /fumble/i.test(c.displayName || c.name || ''); const ks = []; for (let k = o; k < o + c.count; k++) if (ok && !/^(STF|KB$)/i.test(labels[k]) && !(isDef && fum && !/^(FF|FR|REC|TD)$/i.test(labels[k]))) ks.push(k); o += c.count; if (ks.length) { groups.push([c.displayName || c.name, ks.length]); idx.push(...ks); } });
+    /* the gamelog keeps ESPN's categories by position (as before); the other side of the ball shows only in the career tables */
+    gc.forEach(c => { const ok = nflRelevant(p.pos, c.displayName || c.name), fum = /fumble/i.test(c.displayName || c.name || ''); const ks = []; for (let k = o; k < o + c.count; k++) if (ok && !/^(STF|KB$)/i.test(labels[k]) && !(isDef && fum && !/^(FF|FR|REC|TD)$/i.test(labels[k]))) ks.push(k); o += c.count; if (ks.length) { groups.push([c.displayName || c.name, ks.length]); idx.push(...ks); } });
     if (!idx.length) { labels.forEach((_, k) => idx.push(k)); groups = null; }
     cols = idx.map(k => [labels[k], k]);
   } else {
@@ -4745,12 +4745,14 @@ function liveOf(t, e) {
 function teamHead(t) {
   const meta = (state.teamList[t.league] || []).find(x => x.id === t.id) || {};
   const pre = t.pre || {};
-  const objs = [t.info && t.info.team, t.roster && t.roster.team, t.sched && t.sched.team].filter(Boolean);
+  const objs = [t.info && t.info.team, t.roster && t.roster.team, t.sched && t.sched.team].filter(Boolean), ro = t.roster && t.roster.team;
+  const recO = t.sy ? (ro ? [ro] : []) : objs; /* a past season: only the roster answer carries that season's record (the team's and the schedule's are today's – 2007 Patriots showed 8-7) */
   const pick = f => { for (const o of objs) { const v = f(o); if (v) return v; } return ''; };
   const name = pick(o => o.displayName) || meta.name || pre.name || '';
   const logo = pick(o => o.logo || (o.logos && o.logos[0] && o.logos[0].href)) || meta.logo || pre.logo || '';
-  const rec = pick(o => o.recordSummary || (o.record && o.record.items && o.record.items[0] && o.record.items[0].summary) || (typeof o.record === 'string' ? o.record : ''));
-  const stand = String(pick(o => o.standingSummary) || '').replace(t.league === 'nhl' || t.league === 'nba' ? / Division$/ : /$^/, '');
+  const pickR = f => { for (const o of recO) { const v = f(o); if (v) return v; } return ''; };
+  const rec = pickR(o => o.recordSummary || (o.record && o.record.items && o.record.items[0] && o.record.items[0].summary) || (typeof o.record === 'string' ? o.record : ''));
+  const stand = String(pickR(o => o.standingSummary) || '').replace(t.league === 'nhl' || t.league === 'nba' ? / Division$/ : /$^/, '');
   const ck = t.league + '/' + t.id, cc = THC[ck] || {}, sub = [rec, stand].filter(Boolean).join(' · ');
   if (!t.sy && objs.length) thcPut(ck, { name, logo, sub, color: pick(o => o.color) || meta.color, alt: pick(o => o.alternateColor) || meta.alt, abbr: pick(o => o.abbreviation) || meta.abbr });
   return { name: name || cc.name || '', logo: logo || cc.logo || '', sub: (t.swap && t.swapSub) || sub || cc.sub || '' }; /* while the season is swapped the old record stays (half-loaded data would show the current season's) */
@@ -6119,15 +6121,15 @@ async function tsrLoad() { if (state.tsr && (state.tsr.L || state.tsr.busy)) ret
   const L = TSR.map(c => { const E = []; Object.entries(st.y).forEach(([y, R]) => { if ((c.fin && +y >= cur) || +y < c.from) return; R.forEach(r => { if (r[c.k] != null && r[c.k] > 0) E.push({ tid: r[0], y: +y, v: r[c.k] }); }); });
     E.sort((a, b) => c.asc ? a.v - b.v || a.y - b.y : b.v - a.v || a.y - b.y); return Object.assign({}, c, { L: E.slice(0, 25) }); }).filter(c => c.L.length);
   state.tsr = L.length ? { L, up: st.t || Date.now() } : { err: 1 }; if (state.lv && state.lv.league === 'nfl') render(); }
-function tsrHTML(lg) { if (lg !== 'nfl') return ''; const S = state.tsr; if (S && S.err) return ''; if (!S || !S.L) { tsrLoad(); atPoll(); return '<div class="rsep">On trial</div>' + msg('Loading…'); }
+function tsrHTML(lg) { if (lg !== 'nfl') return ''; if (!(state.teamList.nfl || []).length && !state._tsrTL) { state._tsrTL = 1; ensureTeams('nfl').then(() => { if (state.lv && state.lv.league === 'nfl' && /tsr|records/.test(state.lv.kind)) render(); }).catch(() => {}); } const S = state.tsr; if (S && S.err) return ''; if (!S || !S.L) { tsrLoad(); atPoll(); return '<div class="rsep">On trial</div>' + msg('Loading…'); }
   const T = id => (state.teamList.nfl || []).find(z => String(z.id) === String(id)) || {};
   return '<div class="rsep">On trial</div><div class="ntl">' + S.L.map((c, i) => { const x = c.L[0], t = T(x.tid), col = t.abbr ? hCol('nfl', { abbr: t.abbr, color: t.color, alt: t.alt }) : '#3a3a3c';
     return `<div class="nti${i === S.L.length - 1 && S.L.length % 2 ? ' wide' : ''}" data-tsr="${i}" style="--tc:${col}"><div class="wm">${psWm(c.t)}</div><div class="lb">${esc(c.t)}</div><b class="v">${esc(atFmt(x.v))}</b><b class="nm">${t.logo ? `<img src="${esc(dk(t.logo))}" alt="" onerror="this.remove()">` : ''}${esc(String(t.short || t.name || '').split(' ').slice(-1)[0])} <span>· ${x.y}</span></b></div>`; }).join('') + '</div>'; }
-function renderTSR() { const v = state.lv, S = state.tsr, c = S && S.L && S.L[v.cat]; let body;
+function renderTSR() { const v = state.lv, S = state.tsr, c = S && S.L && S.L[v.cat]; let body; if (!(state.teamList.nfl || []).length && !state._tsrTL) { state._tsrTL = 1; ensureTeams('nfl').then(() => { if (state.lv && state.lv.league === 'nfl' && /tsr|records/.test(state.lv.kind)) render(); }).catch(() => {}); } /* opened straight (a link, a reload): the team names and links */
   if (!S || (!S.L && !S.err)) { tsrLoad(); atPoll(); body = msg('Loading…'); } else if (!c) body = msg('Not available.');
   else { const TL = state.teamList.nfl || [], T = id => TL.find(z => String(z.id) === String(id)) || {}, cur = seasonYear('nfl');
     body = `<section class="blk"><div class="tw"><table class="nfx sep lbt atl atlt rect"><colgroup><col><col class="cy"><col class="cv"></colgroup><thead><tr><th class="n">Team</th><th class="tm">Season</th><th>${esc(c.ab)}</th></tr></thead><tbody>${c.L.map((x, i) => { const t = T(x.tid);
-      return `<tr${t.id ? ` data-topen="${esc(t.id)}" data-tl="nfl"` : ''}><td class="n"><div class="tc"><span class="rk">${i + 1}</span>${trLogo(t)}<span class="pn">${esc(t.short || t.name || '–')}</span></div></td><td class="tm${x.y === cur ? ' cur' : ' sub'}">${x.y}</td><td>${esc(atFmt(x.v))}</td></tr>`; }).join('')}</tbody></table></div></section>${recNote('', 'ESPN', updTxt(S.up), ['Since ' + c.from + (c.asc ? ' · lowest first · finished seasons' : '') + (c.k === 3 || c.k === 4 ? ' · net yards' : '')])}`; }
+      return `<tr${t.id ? ` data-topen="${esc(t.id)}" data-tl="nfl" data-tsy="${x.y}"` : ''}><td class="n"><div class="tc"><span class="rk">${i + 1}</span>${trLogo(t)}<span class="pn">${esc(t.short || t.name || '–')}</span></div></td><td class="tm${x.y === cur ? ' cur' : ' sub'}">${x.y}</td><td>${esc(atFmt(x.v))}</td></tr>`; }).join('')}</tbody></table></div></section>${recNote('', 'ESPN', updTxt(S.up), ['Since ' + c.from + (c.asc ? ' · lowest first · finished seasons' : '') + (c.k === 3 || c.k === 4 ? ' · net yards' : '')])}`; }
   $app.innerHTML = `<header class="d"><div class="tabs">${HDR_BHR}${recSel('nfl')}</div></header><main><div class="lvt">${esc(c ? c.t : 'Team Records')}</div><div class="pane t">${body}</div></main>`; }
 function atTeamHTML(v) { const lg = v.league, R0 = teamRecs(lg); if (!R0) return msg('Loading…');
   return '<div class="ntl">' + R0.map((c, i) => { const x = c.L[0]; if (!x) return ''; const x2 = c.t === 'Longest Drought' ? (c.L.find(y => y.c[0] !== 'Never') || x) : x, t = trTeam(lg, x2.k), col = t.gone ? '#3a3a3c' : hCol(lg, { abbr: t.abbr, color: t.color, alt: t.alt });
@@ -6767,9 +6769,9 @@ function openGame(league, id, ncaa) {
   state.open.clear(); state.closed.clear();
   render(); loadGame();
 }
-function openTeam(league, id) {
-  if (state.team && state.team.id === id && state.team.league === league) { render(); return; }
-  state.team = { league, id, tab: 'sched', done: false, pre: (state.tmeta && state.tmeta.id === id) ? state.tmeta : null };
+function openTeam(league, id, sy) {
+  if (state.team && state.team.id === id && state.team.league === league && (sy === undefined || (state.team.sy || null) === sy)) { render(); return; }
+  state.team = { league, id, tab: 'sched', done: false, sy: sy || null, pre: (state.tmeta && state.tmeta.id === id) ? state.tmeta : null };
   render(); loadTeam();
 }
 function playerNav(d) {
@@ -7430,8 +7432,8 @@ function route() {
     if (!fromGame) window._GM = {};
     openGame(m[1], m[2]); window.scrollTo(0, 0); return; }
   state.game = null;
-  m = h.match(/^#\/team\/(\w+)\/(\d+)/);
-  if (m && LEAGUES[m[1]]) { openTeam(m[1], m[2]); return; }
+  m = h.match(/^#\/team\/(\w+)\/(\d+)(?:\/(\d{4}))?/);
+  if (m && LEAGUES[m[1]]) { openTeam(m[1], m[2], m[3] ? +m[3] : undefined); return; }
   state.team = null;
   m = h.match(/^#\/draft\/(\w+)\/(\d{4})(?:\/(\d+)(?:\/(\d+))?)?/);
   if (m && LEAGUES[m[1]]) { if (!state.lv || state.lv.kind !== 'draft' || state.lv.league !== m[1] || state.lv.y !== +m[2]) state.lv = { kind: 'draft', league: m[1], y: +m[2], rd: 1 };
@@ -7572,8 +7574,10 @@ pgClick(ev => {
   } else if (d.player) {
     playerNav(d);
   } else if (d.topen) {
+    /* a row tied to a season (a team-season record, a past season's league stats / standings): the team opens on that season */
+    let sy = d.tsy ? +d.tsy : (topView() === 'lv' && state.lv && state.lv.sy && state.lv.league === d.tl ? +state.lv.sy : null); if (sy && sy >= seasonYear(d.tl)) sy = null;
     state.tmeta = { league: d.tl, id: d.topen, name: d.tn || '', logo: d.tlogo || '' };
-    location.hash = '#/team/' + d.tl + '/' + d.topen;
+    location.hash = '#/team/' + d.tl + '/' + d.topen + (sy ? '/' + sy : '');
   } else if (d.search !== undefined) {
     state.sleague = state.league; state.search = true; clearTimeout(sTimer); state.sq = ''; state.sp = null; render(); /* opened from the Search button: always an empty field (back from a player keeps the results) */ const sq = document.getElementById('sq'); if (sq) sq.focus(); window._noSnap = 1; location.hash = '#/search';
   } else if (d.month) {
