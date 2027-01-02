@@ -2181,7 +2181,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.163';
+const APP_V = 'V4.0.164';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -4475,11 +4475,11 @@ async function loadPost(p) {
 }
 const fnum = v => { const n = parseFloat(String(v).replace(/,/g, '')); return isNaN(n) ? null : n; };
 /* two-way players (Deion Sanders, Travis Hunter): a table from the other side of the ball is shown too, when there's something in it over the career –
-   5+ catches / carries, defense: an interception, a sack or 3+ passes defended, passing: any yards; defenders in the order Defense → Receiving → Rushing → Returns → Passing; a player with a lot on both sides
+   receiving / rushing / passing: 1+ yard or a TD, defense: an interception, a sack or 3+ passes defended, passing: any yards; defenders in the order Defense → Receiving → Rushing → Returns → Passing; a player with a lot on both sides
    (20+ tackles and 20+ catches) starts with the side he has more of */
 const nflKind = t => { t = String(t || '').toLowerCase(); return /scor/.test(t) ? 'x' : /return/.test(t) ? 'ret' : /defens|tackl/.test(t) ? 'def' : /intercep/.test(t) ? 'int' : /fumbl/.test(t) ? 'fum' : /receiv/.test(t) ? 'rec' : /rush/.test(t) ? 'rush' : /pass/.test(t) ? 'pass' : /kick|punt/.test(t) ? 'k' : 'x'; };
 function nflShow(p) { if (p._nsh && p._nsh.st === p.st) return p._nsh.r; const cats = p.st ? statCats(p.st, 'nfl') : [], tot = k => { const c = cats.find(x => nflKind(x.title) === k); return c || null; }, val = (k, l) => { const c = tot(k); if (!c || !c.totals) return 0; const i = (c.labels || []).indexOf(l); return i < 0 ? 0 : parseFloat(String(c.totals[i] || '0').replace(/,/g, '')) || 0; };
-  const X = new Set(); if (val('pass', 'YDS') > 0) X.add('pass'); if (val('rush', 'CAR') >= 5) X.add('rush'); if (val('rec', 'REC') >= 5) X.add('rec'); if (val('def', 'INT') >= 1 || val('def', 'PD') >= 3 || val('def', 'SACK') >= 1) { X.add('def'); X.add('int'); X.add('fum'); } /* the other side's tackles alone (a receiver tackling after a turnover: Chase 24) aren't defense played */
+  const X = new Set(); ['pass', 'rush', 'rec'].forEach(k => { if (val(k, 'YDS') >= 1 || val(k, 'TD') >= 1) X.add(k); }); /* one rule: 1+ yard or a touchdown over the career (Brady's 3 catches for 65, Champ Bailey's rushing TD) */ if (val('def', 'INT') >= 1 || val('def', 'PD') >= 3 || val('def', 'SACK') >= 1) { X.add('def'); X.add('int'); X.add('fum'); } /* the other side's tackles alone (a receiver tackling after a turnover: Chase 24) aren't defense played */
   const isD = /^(DE|DT|NT|DL|LB|OLB|ILB|MLB|CB|S|FS|SS|DB|EDGE)$/i.test(p.pos || ''), defFirst = isD || (X.has('def') && val('def', 'TOT') >= 20 && val('rec', 'REC') >= 20 && val('def', 'TOT') > val('rec', 'REC'));
   const r = { X, defFirst }; p._nsh = { st: p.st, r }; return r; }
 const NFL_DORD = { def: 0, int: 1, rec: 3, rush: 4, fum: 5, ret: 6, pass: 7 };
