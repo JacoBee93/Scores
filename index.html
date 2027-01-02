@@ -2181,7 +2181,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.161';
+const APP_V = 'V4.0.162';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -4287,7 +4287,8 @@ function gamelogHTML(p, o) {
     let o = 0;
     groups = [];
     const isDef = /^(DE|DT|NT|DL|LB|OLB|ILB|MLB|CB|S|FS|SS|DB|EDGE)$/i.test(p.pos || '');
-    gc.forEach(c => { const ok = nflRelevant(p.pos, c.displayName || c.name), fum = /fumble/i.test(c.displayName || c.name || ''); const ks = []; for (let k = o; k < o + c.count; k++) if (ok && !/^(STF|KB$)/i.test(labels[k]) && !(isDef && fum && !/^(FF|FR|REC|TD)$/i.test(labels[k]))) ks.push(k); o += c.count; if (ks.length) { groups.push([c.displayName || c.name, ks.length]); idx.push(...ks); } });
+    const gOk = new Set(nflPick(p, gc, c => c.displayName || c.name)); const gOrd = p.pos ? [...gOk, ...gc.filter(c => !gOk.has(c))] : gc, gOff = new Map(); { let q = 0; gc.forEach(c => { gOff.set(c, q); q += c.count; }); }
+    gOrd.forEach(c => { o = gOff.get(c); const ok = gOk.has(c), fum = /fumble/i.test(c.displayName || c.name || ''); const ks = []; for (let k = o; k < o + c.count; k++) if (ok && !/^(STF|KB$)/i.test(labels[k]) && !(isDef && fum && !/^(FF|FR|REC|TD)$/i.test(labels[k]))) ks.push(k); o += c.count; if (ks.length) { groups.push([c.displayName || c.name, ks.length]); idx.push(...ks); } });
     if (!idx.length) { labels.forEach((_, k) => idx.push(k)); groups = null; }
     cols = idx.map(k => [labels[k], k]);
   } else {
@@ -4473,6 +4474,17 @@ async function loadPost(p) {
   if (state.player === p && topView() === 'player') render();
 }
 const fnum = v => { const n = parseFloat(String(v).replace(/,/g, '')); return isNaN(n) ? null : n; };
+/* two-way players (Deion Sanders, Travis Hunter): a table from the other side of the ball is shown too, when there's something in it over the career –
+   5+ catches / carries, defense: an interception, a sack or 3+ passes defended, passing: any yards; defenders in the order Defense → Receiving → Rushing → Returns → Passing; a player with a lot on both sides
+   (20+ tackles and 20+ catches) starts with the side he has more of */
+const nflKind = t => { t = String(t || '').toLowerCase(); return /scor/.test(t) ? 'x' : /return/.test(t) ? 'ret' : /defens|tackl/.test(t) ? 'def' : /intercep/.test(t) ? 'int' : /fumbl/.test(t) ? 'fum' : /receiv/.test(t) ? 'rec' : /rush/.test(t) ? 'rush' : /pass/.test(t) ? 'pass' : /kick|punt/.test(t) ? 'k' : 'x'; };
+function nflShow(p) { if (p._nsh && p._nsh.st === p.st) return p._nsh.r; const cats = p.st ? statCats(p.st, 'nfl') : [], tot = k => { const c = cats.find(x => nflKind(x.title) === k); return c || null; }, val = (k, l) => { const c = tot(k); if (!c || !c.totals) return 0; const i = (c.labels || []).indexOf(l); return i < 0 ? 0 : parseFloat(String(c.totals[i] || '0').replace(/,/g, '')) || 0; };
+  const X = new Set(); if (val('pass', 'YDS') > 0) X.add('pass'); if (val('rush', 'CAR') >= 5) X.add('rush'); if (val('rec', 'REC') >= 5) X.add('rec'); if (val('def', 'INT') >= 1 || val('def', 'PD') >= 3 || val('def', 'SACK') >= 1) { X.add('def'); X.add('int'); X.add('fum'); } /* the other side's tackles alone (a receiver tackling after a turnover: Chase 24) aren't defense played */
+  const isD = /^(DE|DT|NT|DL|LB|OLB|ILB|MLB|CB|S|FS|SS|DB|EDGE)$/i.test(p.pos || ''), defFirst = isD || (X.has('def') && val('def', 'TOT') >= 20 && val('rec', 'REC') >= 20 && val('def', 'TOT') > val('rec', 'REC'));
+  const r = { X, defFirst }; p._nsh = { st: p.st, r }; return r; }
+const NFL_DORD = { def: 0, int: 1, rec: 3, rush: 4, fum: 5, ret: 6, pass: 7 };
+function nflPick(p, list, title) { const S = nflShow(p), ok = x => { const t = title(x), k = nflKind(t); return nflRelevant(p.pos, t) || (k !== 'x' && k !== 'k' && S.X.has(k)); }; const f = list.filter(ok);
+  if (S.defFirst) f.sort((a, b) => (NFL_DORD[nflKind(title(a))] ?? 9) - (NFL_DORD[nflKind(title(b))] ?? 9)); return f; }
 function nflRelevant(pos, title) {
   const t = String(title || '').toLowerCase(), P = String(pos || '').toUpperCase();
   if (/scor/.test(t)) return false;
@@ -4588,7 +4600,7 @@ function careerHTML(p, cats) {
     if (!cats.length) return seg + msg('NCAA stats not available.');
   }
   let list = cats;
-  if (p.league === 'nfl' && p.pos) { const f = cats.filter(c => nflRelevant(p.pos, c.title)); if (f.length) list = f; }
+  if (p.league === 'nfl' && p.pos) { const f = mode === 'ncaa' ? cats.filter(c => nflRelevant(p.pos, c.title)) : nflPick(p, cats, c => c.title); if (f.length) list = f; }
   if (p.league === 'nfl') { const gc = cats.find(x => (x.names || []).some(n => /^gamesPlayed$/i.test(n))), gi = gc ? gc.names.findIndex(n => /^gamesPlayed$/i.test(n)) : -1; const gpOf = r => { if (!gc || gi < 0) return null; if (!r) return gc.totals ? gc.totals[gi] : null; const m = gc.rows.find(x => x.year === r.year && x.n === r.n && String(x.sub || '') === String(r.sub || '')) || gc.rows.find(x => x.year === r.year && x.n === r.n); return m ? m.vals[gi] : null; }; list = list.flatMap(c => splitReturns(c, gc ? gpOf : null)); }
   if (p.league === 'nba') { let c = cats.find(x => /averag/i.test(x.title) && x.labels.includes('PTS')) || cats.find(x => x.labels.includes('PTS') && x.labels.includes('MIN')) || cats[0];
     /* double-doubles / triple-doubles: ESPN keeps them in a separate list (miscellaneous) — joined to the same season + team rows; the career row is their sum */
