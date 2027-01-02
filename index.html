@@ -2181,7 +2181,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.164';
+const APP_V = 'V4.0.165';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -4450,7 +4450,7 @@ function statCat0(c, league) {
     rows: c.statistics.map(r => ({ year: r.season && r.season.year, n: (r.season && (r.season.displayName || r.season.year)) || '', sub: (r.team && r.team.abbreviation) || teamAbbr(league, r.teamId, r.teamSlug), tid: r.teamId || (r.team && r.team.id) || '', vals: r.stats || [] })),
     totals: c.totals && c.totals.length ? c.totals : null });
 }
-const NOSUM0 = /%|AVG|AVE|GAA|LNG|RTG|PCT|TOI|^Y\/|\//i;
+const NOSUM0 = /%|AVG|AVE|GAA|LNG|RTG|QBR|PCT|TOI|^Y\/|\//i; /* QBR is a rating (an average), never a sum (Foles playoffs showed 237.4) */
 const NOSUM = { test: l => l !== '+/-' && NOSUM0.test(l) };
 async function loadPost(p) {
   p.post = {}; p.postDone = false;
@@ -4482,6 +4482,9 @@ function nflShow(p) { if (p._nsh && p._nsh.st === p.st) return p._nsh.r; const c
   const X = new Set(); ['pass', 'rush', 'rec'].forEach(k => { if (val(k, 'YDS') >= 1 || val(k, 'TD') >= 1) X.add(k); }); /* one rule: 1+ yard or a touchdown over the career (Brady's 3 catches for 65, Champ Bailey's rushing TD) */ if (val('def', 'INT') >= 1 || val('def', 'PD') >= 3 || val('def', 'SACK') >= 1) { X.add('def'); X.add('int'); X.add('fum'); } /* the other side's tackles alone (a receiver tackling after a turnover: Chase 24) aren't defense played */
   const isD = /^(DE|DT|NT|DL|LB|OLB|ILB|MLB|CB|S|FS|SS|DB|EDGE)$/i.test(p.pos || ''), defFirst = isD || (X.has('def') && val('def', 'TOT') >= 20 && val('rec', 'REC') >= 20 && val('def', 'TOT') > val('rec', 'REC'));
   const r = { X, defFirst }; p._nsh = { st: p.st, r }; return r; }
+/* a season row with nothing done in it (Edelman's passing with 0 attempts, a playoff game played without a catch): left out, no rows of dashes / zeros */
+function nflRowLive(c, cols, v) { const k = nflKind(c.title), L = { pass: /^(CMP|ATT|YDS|TD|INT)$/, rush: /^(CAR|YDS|TD)$/, rec: /^(REC|YDS|TD)$/, def: /^(TOT|SOLO|AST|SACK|FF|FR|INT|PD|TD)$/ }[k]; if (!L) return true;
+  let seen = false; for (let i = 0; i < cols.length; i++) { const lab = c.labels[cols[i][0]]; if (!L.test(lab)) continue; seen = true; const n = parseFloat(String(v[i] == null ? '' : v[i]).replace(/,/g, '')); if (!isNaN(n) && n !== 0) return true; } return !seen; }
 const NFL_DORD = { def: 0, int: 1, rec: 3, rush: 4, fum: 5, ret: 6, pass: 7 };
 function nflPick(p, list, title) { const S = nflShow(p), ok = x => { const t = title(x), k = nflKind(t); return nflRelevant(p.pos, t) || (k !== 'x' && k !== 'k' && S.X.has(k)); }; const f = list.filter(ok);
   if (S.defFirst) f.sort((a, b) => (NFL_DORD[nflKind(title(a))] ?? 9) - (NFL_DORD[nflKind(title(b))] ?? 9)); return f; }
@@ -4623,6 +4626,7 @@ function careerHTML(p, cats) {
         const live = src.filter(r => (r.vals || []).some(v => v != null && v !== '' && v !== '-')), by = {}; live.forEach(r => (by[r.year] = by[r.year] || []).push(r));
         src = live.filter(r => !(!r.tid && by[r.year].length === 2 && by[r.year].some(x => x !== r && x.tid))); }
       rows = [...src].reverse().map(r => ({ n: r.n, sub: r.sub, tid: r.tid, v: cols.map(x => r.vals[x[0]]) }));
+      if (p.league === 'nfl') rows = rows.filter(r => nflRowLive(c, cols, r.v));
       if (c.totals) tot = cols.map((x, i) => {
         const v = c.totals[x[0]];
         if (v != null && v !== '' && v !== '-') return v;
@@ -4632,7 +4636,11 @@ function careerHTML(p, cats) {
         return (ns.reduce((a, b) => a + b, 0) / ns.length).toFixed(dec || 1);
       });
     } else {
-      rows = [...c.rows].reverse().filter(r => p.post && r.year && p.post[r.year]).map(r => ({ n: r.n, sub: r.sub, tid: r.tid, v: cols.map(x => pv(c, p.post[r.year], x[0])) })).filter(r => r.v.some(v => v != null && v !== ''));
+      /* every playoff season he has (not only the seasons this table has in the regular season: Foles' Super Bowl catch, 2017), one row a season, the team he finished it with */
+      const pys = p.league === 'nfl' ? Object.keys(p.post || {}).map(Number).sort((a, b) => a - b) : null, allR = p.league === 'nfl' ? cats.flatMap(q => q.rows || []) : null;
+      const base = pys ? pys.map(y => { const own = c.rows.filter(r => r.year === y && r.tid), any = allR.filter(r => r.year === y && r.tid); return own[own.length - 1] || any[any.length - 1] || null; }).filter(Boolean) : [...c.rows].filter(r => p.post && r.year && p.post[r.year]);
+      rows = base.reverse().map(r => ({ n: r.n, sub: r.sub, tid: r.tid, v: cols.map(x => pv(c, p.post[r.year], x[0])) })).filter(r => r.v.some(v => v != null && v !== ''));
+      if (p.league === 'nfl') rows = rows.filter(r => nflRowLive(c, cols, r.v));
       if (rows.length > 1) tot = cols.map((x, i) => {
         const lab = c.labels[x[0]], ns = rows.map(r => fnum(r.v[i])).filter(n => n != null);
         if (!ns.length) return '-';
