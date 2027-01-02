@@ -329,7 +329,11 @@ table.atl td.n{width:100%;max-width:0}table.atl td.n .tc{min-width:0;overflow:hi
 .rsep{margin:18px 4px 10px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);font:700 12px/1 var(--num);letter-spacing:1.4px;text-transform:uppercase;color:var(--mut)}table.atl.rect .f1rt{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--mut)}table.atl.rect .f1rt i{display:block;width:10px;height:10px;border-radius:50%}table.atl.rect .f1rt u{text-decoration:none;min-width:22px}table.atl.rect .f1rt em{font-style:normal;font-size:11px;color:var(--mut);margin-left:-2px}
 .yr2{display:inline-flex;align-items:center;position:relative;font-weight:500}.yr2 b{font-weight:500}.yr2 i{display:block;width:4.5px;height:1.6px;border-radius:.8px;background:currentColor;margin:0 3px;transform:translateY(.9px)}.yr2.na b,.yr2.na i{visibility:hidden}.yr2.na i{visibility:visible} /* no years: just the dash, where the years' dash sits *//* the app's one dash (no data): the bar of the schedule / the years' dash, same size, same height */
 .ndb{display:inline-block;width:4.5px;height:1.6px;border-radius:.8px;background:currentColor;vertical-align:middle;font-style:normal}.dsh > i,.glr > i:not(:empty){font-size:0 !important;align-self:center;display:flex;align-items:center;justify-content:center}.dsh > i::before,.glr > i:not(:empty)::before{content:'';display:block;width:4.5px;height:1.6px;border-radius:.8px;background:currentColor} /* the scores' dash: the same bar */i.tna{display:inline-flex !important;align-items:center;justify-content:center;height:20px}i.tna > .ndb{transform:translateY(-.5px)}td[data-nd] > .ndb{position:relative;top:-.1em}
-.seg.pseg.s2seg{max-width:320px !important;margin-bottom:14px !important}.seg.pseg.s2seg > button.s2ic{display:inline-flex;align-items:center;justify-content:center;gap:5px}.seg.pseg.s2seg > button.s2ic svg{display:block;width:17px;height:17px;flex:none}
+.seg.pseg.s2seg{max-width:320px !important;margin-bottom:14px !important}.seg.pseg.s2seg > button.s2ic{display:inline-flex;align-items:center;justify-content:center;gap:5px}.seg.pseg.s2seg > button.s2ic svg{display:block;width:17px;height:17px;flex:none;transform:translateY(2px)}
+.sstw .ssb{background:color-mix(in srgb,var(--pbg,#444) 70%,#000);margin:0 -12px 6px;padding:10px 14px 9px;display:flex;justify-content:space-between;align-items:center;gap:10px}.sstw .ssb b{font-family:var(--num);font-weight:800;font-size:17px;display:flex;align-items:center;gap:7px;white-space:nowrap}.sstw .ssb span{font-family:var(--num);font-weight:600;font-size:14px;color:rgba(255,255,255,.8);white-space:nowrap}.sstw .ssb .bdot{margin:0}
+.sst td.sbar{width:auto;padding:0 10px}.sst .sbr{display:block;height:6px;border-radius:3px;background:#2c2c2e;position:relative;overflow:hidden}.sst .sbr i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:color-mix(in srgb,var(--pbg,#0a84ff) 85%,#fff)}.sst td.sgp{text-align:right;padding-right:12px;white-space:nowrap}.sst td.sgp span{color:var(--mut);font-size:.82em}
+.avst{font-family:var(--num);font-weight:800;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);margin:18px 4px 8px}
+.pc .pd.rz{display:inline-block;background:#e5484d;color:#fff;border-radius:8px;padding:1px 8px;align-self:flex-start}
 .artin .artbox.artinb{padding:0 6px 6px !important;background:none !important;box-shadow:none !important;border:0 !important;border-radius:0 !important;max-height:none !important;overflow:visible !important;height:auto !important;margin:0 !important;width:auto !important}.artin .artbox.artinb h2{margin-right:0}.artin a.alk{color:#8ab4ff;text-decoration:none;cursor:pointer}
 html.tbv2 .pane.t.ppn > .seg.pseg:first-child{background:color-mix(in srgb,var(--pbg,#444) 70%,#000) !important;width:auto !important;max-width:none !important;margin:-12px -12px 10px !important;padding:14px 16.5px 0 !important;border-radius:22px 22px 0 0 !important;box-sizing:border-box}html.tbv2 .pane.t.ppn > .glrow:first-child{background:color-mix(in srgb,var(--pbg,#444) 70%,#000) !important;margin:-12px -12px 10px !important;padding:12px 12px 0 !important;border-radius:22px 22px 0 0 !important}
 html.tbv2 .pane.t.ppn > .seg.pseg:first-child > button:not(.on),html.tbv2 .pane.t.ppn > .glrow:first-child .seg button:not(.on){color:rgba(255,255,255,.62) !important}
@@ -704,7 +708,7 @@ html.fbar .sch col:first-child{width:98px !important}
 .bdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#8e8e93;margin-right:6px;vertical-align:var(--bdv,1px)}
 .bdot.on{background:#30d158}
 .bdot.out{background:#e5484d}
-.bdot.dtd{background:#ff9f0a}
+.bdot.dtd{background:#ff9f0a}.bdot.off{background:#636366}
 .bh{display:flex;align-items:center;gap:10px;padding:5px 0}
 .bh img{width:28px;height:28px;object-fit:contain}
 .bh .bt{font-weight:600;font-size:15px}
@@ -2178,7 +2182,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.155';
+const APP_V = 'V4.0.156';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2524,7 +2528,7 @@ async function loadPlayer() {
     (p.gl.seasonTypes || []).filter(st => /regular/i.test(st.displayName || '')).forEach(st => (st.categories || []).forEach(c => (c.events || []).forEach(ev => { const v = parseFloat((ev.stats || [])[k]); if (!isNaN(v)) { sum += v; any = true; } const d = p.gl.events && p.gl.events[ev.eventId] && new Date(p.gl.events[ev.eventId].gameDate); if (d && d > last) last = d; })));
     if (any && last) { const y = last.getMonth() >= 6 ? last.getFullYear() + 1 : last.getFullYear(); p.st._glShots = { [y]: String(sum) }; } } } catch (e) {}
   /* the injury status sits in the header line: wait for it (max 1.5 s) so it doesn't pop in after the page shows */
-  try { await Promise.race([loadInj(p), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
+  try { await Promise.race([Promise.all([loadInj(p), rosterCheck(p)]), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
   p.done = true;
   if (state.player === p) render();
   if (p.st) loadPost(p);
@@ -2560,6 +2564,10 @@ async function nflGapFill(p, j, y0) { if (!j || j._gf || !p.st) return; j._gf = 
         miss.push({ id: String(e.id), ev: { id: String(e.id), gameDate: e.date, atVs: me.homeAway === 'home' ? 'vs' : '@', opponent: { id: op.team.id, abbreviation: op.team.abbreviation, logo: (op.team.logos && op.team.logos[0] && op.team.logos[0].href) || '' }, team: { id: tid, abbreviation: me.team.abbreviation }, score: known ? Math.max(ms, os) + '-' + Math.min(ms, os) : '–', gameResult: known ? (ms > os ? 'W' : ms < os ? 'L' : 'T') : '', week: e.week && e.week.number, nodata: 1 } }); }); } catch (e) {} }
   if (miss.length === need) { const n = (j.labels || []).length, c0 = reg.categories[0]; c0.events = c0.events || []; miss.forEach(m => { j.events[m.id] = m.ev; c0.events.push({ eventId: m.id, stats: Array(n).fill('–') }); }); }
   else j._nd = need; }
+/* is he on his team's roster right now? (true / false; null: no team or no answer) – the key for 'current' and the Bio status (ESPN's status / history alone is sometimes wrong: Petrula 'current', not on the roster) */
+async function rosterCheck(p) { const a = p.bio, tid = a && a.team && a.team.id; if (!tid) { p.onRoster = null; return; }
+  try { const r = await getJson(API + LEAGUES[p.league].path + '/teams/' + tid + '/roster'), list = []; (r.athletes || []).forEach(x => x && Array.isArray(x.items) ? list.push(...x.items) : list.push(x)); p.onRoster = list.length ? list.some(x => x && String(x.id) === String(p.id)) : null; } catch (e) { p.onRoster = null; } }
+const rosAb = p => { const a = p.bio, t = a && a.team; return (t && (t.abbreviation || teamAbbr(p.league, t.id))) || ''; };
 async function loadInj(p) {
   const a = p.bio; if (!a) return;
   const has = x => Array.isArray(x) && x.some(i => i && (i.status || i.type));
@@ -3379,7 +3387,7 @@ function drivePopInner(g) {
   const cur = dr.current || (dr.previous || [])[(dr.previous || []).length - 1]; if (!cur) return '';
   const pl = (cur.plays || []).filter(nflRealPlay), GC = gameCols(g), t = cur.team || {}, col = String(t.id) === String(e.home.id) ? GC[1] : String(t.id) === String(e.away.id) ? GC[0] : '#3e3e3e';
   const ab = String(t.id) === String(e.home.id) ? e.home.abbr : String(t.id) === String(e.away.id) ? e.away.abbr : (t.abbreviation || '');
-  const card = p => `<div class="pc tb" style="--tc:${esc(col)}"><div class="pt">${esc(nflPlayTitle(p))}</div><div class="pk">${esc(((p.clock && p.clock.displayValue) || '') + (p.period && p.period.number ? ' · ' + perShort(p.period.number) : ''))}</div><div class="px">${esc(fgText(p))}</div>${p.start && p.start.downDistanceText ? `<div class="pd">${esc(p.start.downDistanceText)}</div>` : ''}</div>`;
+  const card = p => `<div class="pc tb" style="--tc:${esc(col)}"><div class="pt">${esc(nflPlayTitle(p))}</div><div class="pk">${esc(((p.clock && p.clock.displayValue) || '') + (p.period && p.period.number ? ' · ' + perShort(p.period.number) : ''))}</div><div class="px">${esc(fgText(p))}</div>${p.start && p.start.downDistanceText ? `<div class="pd${nflRZ(p) ? ' rz' : ''}">${esc(p.start.downDistanceText)}</div>` : ''}</div>`;
   const cc = ((g.sum.header && g.sum.header.competitions && g.sum.header.competitions[0] && g.sum.header.competitions[0].competitors) || []).find(c => c.team && String(c.team.id) === String(t.id)), fn = (cc && cc.team && (cc.team.displayName || cc.team.name)) || t.displayName || ab;
   return `<h2>${esc(fn ? fn + ' drive' : 'Drive')}</h2><div class="artby">${esc(cur.description || '')}</div>${pl.map(card).join('')}`;
 }
@@ -3396,6 +3404,8 @@ function drivePopRefresh(g) {
   const ov = document.getElementById('artpop'); if (!ov || !ov.dataset.dp) return; const bx = ov.querySelector('.artbox'), b = ov.querySelector('.dpb'); if (!bx || !b) return;
   const keep = bx.scrollTop; b.innerHTML = drivePopInner(g); bx.scrollTop = keep;
 }
+/* the offense inside the opponent's 20 (or & Goal): its down & distance in red */
+const nflRZ = p => { const s = p.start || {}, y = +s.yardsToEndzone; return +s.down > 0 && ((y > 0 && y <= 20) || /&\s*goal/i.test(s.downDistanceText || '')); }; /* no down (kickoff, PAT): never */
 function lastPlayHTML(g) {
   const e = g.ev, sum = g.sum; if (g.league !== 'nfl' || !e || e.state !== 'in' || !sum || !sum.drives) return '';
   const cur = sum.drives.current || (sum.drives.previous || [])[(sum.drives.previous || []).length - 1]; if (!cur || !cur.plays || !cur.plays.length) return '';
@@ -4135,7 +4145,7 @@ function drivesHTML(g) {
   const lg = t => { const u = (t && (logos[t.id] || t.logo || (t.logos && t.logos[0] && t.logos[0].href))) || ''; return u ? `<img src="${esc(u)}" alt="" onerror="this.style.visibility='hidden'">` : '<span style="width:34px"></span>'; };
   const scoreOf = (pl, d) => { const x = [...pl].reverse().find(p => p.awayScore != null) || {}; return [x.awayScore != null ? x.awayScore : '', x.homeScore != null ? x.homeScore : '']; };
   const dsc = sc => `<div class="dsc"><b>${esc(sc[0])}</b><b>${esc(sc[1])}</b><small>${esc(A)}</small><small>${esc(H)}</small></div>`;
-  const card = p => `<div class="pc ${p.scoringPlay ? 'scr' : ''}"><div class="pt">${esc(nflPlayTitle(p))}</div><div class="pk">${esc(((p.clock && p.clock.displayValue) || '') + (p.period && p.period.number ? ' · ' + perShort(p.period.number) : ''))}</div><div class="px">${esc(fgText(p))}</div>${p.start && p.start.downDistanceText ? `<div class="pd">${esc(p.start.downDistanceText)}</div>` : ''}</div>`;
+  const card = p => `<div class="pc ${p.scoringPlay ? 'scr' : ''}"><div class="pt">${esc(nflPlayTitle(p))}</div><div class="pk">${esc(((p.clock && p.clock.displayValue) || '') + (p.period && p.period.number ? ' · ' + perShort(p.period.number) : ''))}</div><div class="px">${esc(fgText(p))}</div>${p.start && p.start.downDistanceText ? `<div class="pd${nflRZ(p) ? ' rz' : ''}">${esc(p.start.downDistanceText)}</div>` : ''}</div>`;
   const GCd = gameCols(g), tcOf = t => String(t && t.id) === String(e.home.id) ? GCd[1] : String(t && t.id) === String(e.away.id) ? GCd[0] : '#3e3e3e';
   const mode = g.pmode || 'all';
   const seg = `<div class="seg pseg"><button data-pm="all" class="${mode === 'all' ? 'on' : ''}">All Plays</button><button data-pm="scoring" class="${mode === 'scoring' ? 'on' : ''}">Scoring Plays</button></div>`;
@@ -4475,7 +4485,7 @@ function bioHTML(p) {
   const ijd = ij ? ((ij.details && (ij.details.type || ij.details.detail)) || '') : '';
   const st = ijs && !/^active$/i.test(ijs) ? ijs + (ijd ? ' (' + ijd + ')' : '') : st0;
   const draft = a.displayDraft || (a.draft && (a.draft.displayText || [a.draft.year, a.draft.round ? 'Rd ' + a.draft.round : '', a.draft.selection ? 'Pk ' + a.draft.selection : ''].filter(Boolean).join(', '))) || '';
-  const rows = [['Team', athNoTeam(a) && a.active !== false && !/retired/i.test(String((a.status && (a.status.type || a.status.name)) || '')) ? 'Free Agent' : (a.team && a.team.displayName) || p.team], ['Position', (a.position && (a.position.displayName || a.position.name)) || p.pos], ['HT/WT', hw], ['Birthdate', dob + (a.age ? ' (' + a.age + ')' : '')], ['College', (a.college && (a.college.name || a.college.shortName)) || ''], ['Draft Info', draft], ['Status', st ? `<span class="bdot ${/^active/i.test(st) ? 'on' : /out|^ir|injured|suspen/i.test(st) ? 'out' : 'dtd'}"></span>${esc(st)}` : ''], ['Experience', exp], ['Birthplace', place]].filter(r => r[1]);
+  const rows = [['Team', athNoTeam(a) && a.active !== false && !/retired/i.test(String((a.status && (a.status.type || a.status.name)) || '')) ? 'Free Agent' : (a.team && a.team.displayName) || p.team], ['Position', (a.position && (a.position.displayName || a.position.name)) || p.pos], ['HT/WT', hw], ['Birthdate', dob + (a.age ? ' (' + a.age + ')' : '')], ['College', (a.college && (a.college.name || a.college.shortName)) || ''], ['Draft Info', draft], ['Status', st ? `<span class="bdot ${/^active/i.test(st) && p.onRoster !== false ? 'on' : /out|^ir|injured|suspen/i.test(st) ? 'out' : 'dtd'}"></span>${esc(st)}${p.onRoster === true ? ` · ${esc(rosAb(p))} roster` : p.onRoster === false && !/free|retire|inactive|released|waived/i.test(st) ? ` · not on ${esc(rosAb(p))} roster` : ''}` : ''], ['Experience', exp], ['Birthplace', place]].filter(r => r[1]);
   const teams = [];
   { const E = [], sk = new Set(); logYrs(p).forEach(y => (p.log[y] || []).forEach(t => { const ab = teamAbbr(p.league, t) || '#' + t, k = y + ab; if (sk.has(k)) return; sk.add(k); E.push({ y, ab, tid: t }); })); /* the seasons log: every season and team (stat rows miss seasons without a stat – Karras) */
     if (!E.length) (statCats(p.st, p.league)[0] ? [statCats(p.st, p.league)[0]] : []).forEach(c => c.rows.forEach((r, i) => { if (!r.year || !r.sub || !/^[A-Z]{2,4}$/.test(r.sub)) return; const k = r.year + r.sub; if (sk.has(k)) return; sk.add(k); E.push({ y: +r.year, ab: r.sub, tid: r.tid, i }); }));
@@ -4489,7 +4499,7 @@ function bioHTML(p) {
   teams.sort((x, y) => y.y1 - x.y1 || y.y0 - x.y0); /* same last season (traded mid-year) → the team he joined later goes first */
   const tname = t => { const x = (state.teamList[p.league] || []).find(z => z.abbr === t.ab || z.id === String(t.tid)); return x ? x.name : t.ab; };
   const yr = y => p.league === 'nfl' ? String(y) : (y - 1) + '-' + String(y).slice(2);
-  const lastY = Math.max(0, ...logYrs(p)), curTid = String((p.bio && p.bio.team && (p.bio.team.id || (String(p.bio.team.$ref || '').match(/teams\/(\d+)/) || [])[1])) || ''), isCur = t => lastY && t.y1 === lastY && lastY >= seasonYear(p.league) && !athNoTeam(p.bio) && (!curTid || String(t.tid) === curTid); /* still on that team: 2022 – current */
+  const lastY = Math.max(0, ...logYrs(p)), curTid = String((p.bio && p.bio.team && (p.bio.team.id || (String(p.bio.team.$ref || '').match(/teams\/(\d+)/) || [])[1])) || ''), isCur = t => p.onRoster != null ? (p.onRoster && lastY && t.y1 === lastY && (!curTid || String(t.tid) === curTid)) : (lastY && t.y1 === lastY && lastY >= seasonYear(p.league) && !athNoTeam(p.bio) && (!curTid || String(t.tid) === curTid)); /* on the roster: current (Ekwonu, no game yet this season); not on it: never (Petrula) */ /* still on that team: 2022 – current */
   const hist = teams.length ? `<section class="blk"><div class="sec" style="margin-left:0">Career history</div>${teams.map(t => `<div class="bh">${logoImg(teamLogoOf(p.league, { id: t.tid, abbr: t.ab }))}<div><div class="bt">${esc(tname(t))}</div><div class="bs">${esc(isCur(t) ? (p.league === 'nfl' ? t.y0 : (t.trd ? t.y0 : t.y0 - 1)) + ' – current' : p.league === 'nfl' ? (t.y0 === t.y1 ? String(t.y0) : t.y0 + ' – ' + t.y1) : (t.trd ? t.y0 : t.y0 - 1) + ' – ' + t.y1)}</div></div></div>`).join('')}</section>` : '';
   if (!rows.length && !hist) return msg('Bio not available.');
   const dy = (a.draft && a.draft.year) || ((String(draft).match(/(19|20)\d{2}/) || [])[0]);
@@ -4632,18 +4642,26 @@ const seasLab = (p, y) => p.league === 'nfl' ? String(y) : (y - 1) + '-' + Strin
 function logFill(p, cats) { const ys = logYrs(p); if (!ys.length) return cats;
   const mk = (labels, y) => ((p.log[y] || []).length ? p.log[y] : ['']).map(t => ({ year: y, n: seasLab(p, y), sub: t ? teamAbbr(p.league, t) : '', tid: t, vals: labels.map(() => '-'), fill: 1 }));
   if (!cats.length) return [{ title: 'Seasons', labels: ['GP'], names: ['gamesPlayed'], rows: ys.flatMap(y => mk(['GP'], y)), totals: null }];
-  return cats.map(c => { const have = new Set(c.rows.map(r => +r.year)), add = ys.filter(y => !have.has(y)).flatMap(y => mk(c.labels || [], y)); return add.length ? Object.assign({}, c, { rows: c.rows.concat(add).sort((a, b) => +a.year - +b.year) }) : c; }); }
+  const have = new Set(cats.flatMap(c => c.rows.map(r => +r.year))), miss = ys.filter(y => !have.has(y)); if (!miss.length) return cats; /* only seasons in none of his tables, in his main table (a receiver's rushing table isn't filled up) */
+  const rel = p.league === 'nfl' && p.pos ? cats.filter(c => nflRelevant(p.pos, c.title)) : cats, main = (rel[0] || cats[0]);
+  return cats.map(c => c !== main ? c : Object.assign({}, c, { rows: c.rows.concat(miss.flatMap(y => mk(c.labels || [], y))).sort((a, b) => +a.year - +b.year) })); }
+const logMiss = (p, cats) => { const have = new Set(cats.flatMap(c => c.rows.map(r => +r.year))); return logYrs(p).filter(y => !have.has(y)); };
+const teamGames = (lg, y) => lg === 'nfl' ? (y >= 2021 ? 17 : y === 1982 ? 9 : y === 1987 ? 15 : 16) : lg === 'nba' ? ({ 1999: 50, 2012: 66, 2020: 72, 2021: 72 }[y] || 82) : ({ 1995: 48, 2005: 0, 2013: 48, 2020: 70, 2021: 56 }[y] || (y >= 2022 ? 82 : y >= 1993 ? 84 : 80)); /* season length (the running season too) */
 function seasonsTblHTML(p) { const ys = logYrs(p).reverse(); if (!ys.length) return '';
   if (!p.sgp) { loadSeasGp(p); return `<section class="blk">${msg('Loading…')}</section>`; }
-  const rows = ys.map(y => `<tr><td class="n"><span class="pn">${esc(crtYr(seasLab(p, y), p.league, 'reg'))}</span>${(p.log[y] || []).map(t => seasonLogo(p.league, { tid: t, sub: teamAbbr(p.league, t) })).join('')}</td><td>${p.sgp[y] != null ? esc(String(p.sgp[y])) : '-'}</td></tr>`).join('');
-  return `<section class="blk"><div class="tw"><table class="nfx sep lbt sst" style="width:100%"><colgroup><col><col style="width:60px"></colgroup><thead><tr><th class="n">Seasons</th><th>GP</th></tr></thead><tbody>${rows}</tbody></table></div></section>`; }
+  const a = p.bio || {}, st0 = (a.status && (a.status.name || a.status.type)) || '', on = p.onRoster === true, tot = ys.reduce((s, y) => s + (+p.sgp[y] || 0), 0);
+  const lab = on ? 'Active · ' + rosAb(p) + ' roster' : p.onRoster === false ? (/active/i.test(st0) ? 'Not on ' + rosAb(p) + ' roster' : st0 || 'Not on roster') : st0, dc = on ? 'on' : p.onRoster === false || /free|retire|inactive/i.test(st0) ? 'off' : 'dtd';
+  const rows = ys.map(y => { const g = p.sgp[y], n = teamGames(p.league, y), w = g != null && n ? Math.min(100, 100 * g / n) : 0; return `<tr><td class="n"><span class="pn">${esc(crtYr(seasLab(p, y), p.league, 'reg'))}</span>${(p.log[y] || []).map(t => seasonLogo(p.league, { tid: t, sub: teamAbbr(p.league, t) })).join('')}</td><td class="sbar"><span class="sbr"><i style="width:${w.toFixed(1)}%"></i></span></td><td class="sgp">${g != null ? esc(String(g)) : '-'}${n && g != null ? `<span> / ${n}</span>` : ''}</td></tr>`; }).join('');
+  return `<section class="blk sstw"><div class="ssb">${lab ? `<b><i class="bdot ${dc}"></i>${esc(lab)}</b>` : '<b></b>'}<span>${ys.length} season${ys.length > 1 ? 's' : ''} · ${tot} GP</span></div><div class="tw"><table class="nfx sep lbt sst" style="width:100%"><colgroup><col><col><col style="width:78px"></colgroup><tbody>${rows}</tbody></table></div></section>`; }
 async function loadSeasGp(p) { if (p.sgpBusy) return; p.sgpBusy = 1; const K = 'sgp1', cur = seasonYear(p.league), m = {}; let o = {}; try { o = JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) {}
   const ys = logYrs(p); let i = 0; await Promise.all(Array.from({ length: 4 }, async () => { while (i < ys.length) { const y = ys[i++], k = p.league + ':' + p.id + ':' + y; if (o[k] && (y < cur || Date.now() - o[k][1] < 6 * 36e5)) { m[y] = o[k][0]; continue; }
     try { const j = await getJson(atCore(p.league) + '/seasons/' + y + '/types/2/athletes/' + p.id + '/statistics?lang=en&region=us'); let g = null; ((j.splits && j.splits.categories) || []).forEach(c => (c.stats || []).forEach(x => { if (x.name === 'gamesPlayed' && (g == null || +x.value > g)) g = +x.value; })); m[y] = g; o[k] = [g, Date.now()]; } catch (e) { m[y] = null; } } }));
   try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) {} p.sgp = m; p.sgpBusy = 0; if (state.player === p) render(); }
 function statsTabHTML(p) {
   let cats = p.stErr && !p.st ? [] : statCats(p.st, p.league);
-  if (logYrs(p).length) { if (seasTbl()) { const sT = seasonsTblHTML(p), out = cats.length ? careerHTML(p, cats) : careerHTML(p, []); const mode = p.pst || 'reg'; return mode === 'reg' ? out.replace('<span style="display:none"></span></div>', '<span style="display:none"></span></div>' + sT) : out; }
+  if (logYrs(p).length) { if (seasTbl() && (!cats.length || logMiss(p, cats).length)) { const sT = seasonsTblHTML(p), mode = p.pst || 'reg'; /* only for players the stat tables leave seasons out for (linemen) */
+      if (mode !== 'reg') return careerHTML(p, cats); if (!cats.length) { const o = careerHTML(p, []), k = o.indexOf('<span style="display:none"></span></div>'); return (k >= 0 ? o.slice(0, k + 40) : '') + sT; }
+      return careerHTML(p, cats).replace('<span style="display:none"></span></div>', '<span style="display:none"></span></div>' + sT + '<div class="avst">Available stats</div>'); }
     if ((p.pst || 'reg') === 'reg') cats = logFill(p, cats); }
   if (p.league === 'nfl' && !cats.length && !p.stErr) return careerHTML(p, []);
   if (p.stErr && !p.st && !cats.length) return msg(/404/.test(p.stErr) ? 'Stats not available.' : 'Failed to load stats (' + p.stErr + ').'); /* 404: ESPN has no stats for him (linemen etc.) */
@@ -7564,6 +7582,7 @@ pgClick(ev => {
     loadList();
   } else if (d.tab) {
     window._twReset = 1;
+    if (b.closest('.dtabs') && state.game.tab === d.tab && window.scrollY > 0) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; } /* the tab already open, tapped again: back to its top (long stories, stats) */
     if (b.closest('.dtabs')) state.game.gsort = {}; const tch = state.game.tab !== d.tab; state.game.tab = d.tab; state.game.tabSet = true; render(); if (b.closest('.dtabs') && tch) window.scrollTo(0, 0); /* a tab opens at its top straight away (no visible roll up); the one left is reset too */
   } else if (d.xp !== undefined) {
     const e = state.player.exp = state.player.exp || new Set(); if (e.has(d.xp)) e.delete(d.xp); else e.add(d.xp); render();
