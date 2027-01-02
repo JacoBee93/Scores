@@ -337,9 +337,6 @@ table.atl td.n{width:100%;max-width:0}table.atl td.n .tc{min-width:0;overflow:hi
 .avst{font-family:var(--num);font-weight:800;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);margin:18px 4px 8px}
 .pc .pd.rz{color:#ff453a !important;font-weight:700}
 .artin .artbox.artinb{padding:0 6px 6px !important;background:none !important;box-shadow:none !important;border:0 !important;border-radius:0 !important;max-height:none !important;overflow:visible !important;height:auto !important;margin:0 !important;width:auto !important}.artin .artbox.artinb h2{margin-right:0}.artin a.alk{color:#8ab4ff;text-decoration:none;cursor:pointer}
-html.tbv2 .pane.t.ppn > .seg.pseg:first-child{background:color-mix(in srgb,var(--pbg,#444) 70%,#000) !important;width:auto !important;max-width:none !important;margin:-12px -12px 10px !important;padding:14px 16.5px 0 !important;border-radius:22px 22px 0 0 !important;box-sizing:border-box}html.tbv2 .pane.t.ppn > .glrow:first-child{background:color-mix(in srgb,var(--pbg,#444) 70%,#000) !important;margin:-12px -12px 10px !important;padding:12px 12px 0 !important;border-radius:22px 22px 0 0 !important}
-html.tbv2 .pane.t.ppn > .seg.pseg:first-child > button:not(.on),html.tbv2 .pane.t.ppn > .glrow:first-child .seg button:not(.on){color:rgba(255,255,255,.62) !important}
-html.tbv2 .pane.t.ppn > .seg.pseg:first-child > button.on::after,html.tbv2 .pane.t.ppn > .glrow:first-child .seg button.on::after{background:#fff !important}
 table.atl.rect .atlg .tna{display:inline-block;width:20px;text-align:center;font-style:normal;font-weight:500;color:var(--mut)}table.atl.rect td.tm:nth-child(2),table.atl.rect th.tm:nth-child(2){padding-right:12px !important} /* years → logo = team → value */table.atl.rect td.tm,table.atl.rect th.tm{padding-left:4px !important;padding-right:4px !important;white-space:nowrap;vertical-align:middle}table.atl.rect td.cur{color:#fff}table.atl.rect .atlg{display:inline-flex;align-items:center;height:20px;vertical-align:middle;gap:3px}table.atl.rect .atlg img{display:block;width:20px;height:20px;object-fit:contain}table.atl.rect td:last-child,table.atl.rect th:last-child{padding-right:14px !important;overflow:hidden}
 table.atl sup.ast{font-size:.8em;margin-left:1px;color:var(--mut);vertical-align:.35em}table.atl .atlg{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto}table.atl th.tm{text-transform:uppercase}table.atl th.tm,table.atl td.tm{text-align:left !important;padding-left:6px !important;padding-right:4px !important}table.atl td.tm .atlg em{min-width:18px}table.atl .atlg img{width:18px;height:18px;object-fit:contain}table.atl .atlg em{font-style:normal;font-size:11px;color:var(--mut);margin-left:1px}
 table.atr4{width:100%}table.atr4 col.c{width:46px}table.atr4 th[data-atrs]{cursor:pointer}table.atr4 td.n{width:100%;max-width:0}table.atr4 td.n .pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}table.atl th:not(.n):not(.tm),table.atl td:not(.n):not(.tm){text-align:left !important}table.atl td.n .pn{line-height:1.35}table.atl th{text-transform:uppercase}table.atl th:not(.n):not(.tm):last-child,table.atl td:not(.n):not(.tm):last-child{padding-right:18px !important}table.atlt td.n{width:50%;max-width:0}table.atlt th.tm,table.atlt td.tm{width:auto;padding-left:10px !important}
@@ -2184,7 +2181,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.159';
+const APP_V = 'V4.0.160';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -4233,7 +4230,7 @@ function renderPlayer() {
     <main><div class="phero pp${p.bio || p.done ? '' : ' ld'}">${plogo ? d2Html(plogo, ` data-topen="${esc(ptm.id)}" data-tl="${p.league}" data-tn="${esc(ptm.displayName || '')}" data-tlogo="${esc(plogo)}"`) : p.bio ? d2Html(dk('https://a.espncdn.com/i/teamlogos/leagues/500/' + p.league + '.png'), ' data-lglogo="1"') : ''}${(k => `<span class="phw${HSK[k] === 1 ? ' ld' : ''}"><img class="hs" src="${HSK[k] === 0 ? SIL : `https://a.espncdn.com/i/headshots/${p.league}/players/full/${esc(p.id)}.png`}" alt="" data-hsk="${k}" onload="if(this.src!==SIL){HSK[this.dataset.hsk]=1;this.parentNode.classList.add('ld')}" onerror="this.onerror=null;HSK[this.dataset.hsk]=0;this.src=SIL"></span>`)(p.league + ':' + p.id)}
       <div><div class="pname">${esc(p.name || 'Player').replace(/ (Jr\.?|Sr\.?|II|III|IV|V)$/, '\u00a0$1').split(' ').map(w => /-|\u00a0/.test(w) ? `<span style="white-space:nowrap">${w}</span>` : w).join(' ')}</div><div class="psub">${esc(sub)}${pInj ? ` · <span class="pinj"><i class="rinj"></i>${esc(pInj)}</span>` : ''}</div></div></div>
       <div class="dtabs sm even"><button data-ptab="ov" class="${p.tab === 'ov' || p.tab === 'news' ? 'on' : ''}">Info</button>${tab('stats', 'Career')}${tab('gl', 'Gamelog')}${tab('bio', 'Bio')}</div>
-      <div class="pane t ppn">${body}</div></main>`;
+      <div class="pane t">${body}</div></main>`;
   if (!p._shown && imgGate(p, $app.innerHTML, () => state.player === p && topView() === 'player')) { pgLoading(); return; } p._shown = 1; /* (not painted yet) the photo, team logo and gamelog logos first */
   const gs = document.getElementById('glstrip'), go = gs && gs.querySelector('.on');
   if (go) gs.scrollLeft = go.offsetLeft - (gs.clientWidth - go.offsetWidth) / 2;
@@ -4657,8 +4654,8 @@ function careerHTML(p, cats) {
 }
 /* career season label: always short 'YY-YY' (NFL/NCAA '2026' → '26-27', NBA '2026-27' → '26-27') */
 function crtYr(n, lg, mode) { n = String(n == null ? '' : n).trim(); let m = n.match(/^(\d{4})-(\d{2})$/); if (m) return m[1].slice(2) + '-' + m[2]; m = n.match(/^(\d{4})$/); if (m && (lg === 'nfl' || mode === 'ncaa')) return m[1].slice(2) + '-' + String(+m[1] + 1).slice(2); return n; }
-/* seasons ESPN's stat lists leave out (linemen, a season without a stat): a row with dashes (team logo, every column –); test switch: one Seasons table (year, team, games) on top instead */
-const seasTbl = () => { try { return localStorage.getItem('seastbl') === '1'; } catch (e) { return false; } };
+/* seasons ESPN's stat lists leave out: offensive linemen and long snappers get one Seasons table (year, team, games) on top; anyone else: a season without a stat line isn't shown (as ESPN and the other apps do) */
+const seasTbl = () => true; /* the Seasons table (offensive linemen, long snappers) is the default; the test switch is gone */
 const olLs = p => p.league === 'nfl' && /^(C|G|OG|OT|T|OL|LS)$/i.test(p.pos || ''); /* the Seasons table: offensive linemen and long snappers only (no stats by the nature of the job); anyone else: a season without a line is a row of dashes */
 const logYrs = p => p.log ? Object.keys(p.log).map(Number).filter(Boolean).sort((a, b) => a - b) : [];
 const seasLab = (p, y) => p.league === 'nfl' ? String(y) : (y - 1) + '-' + String(y).slice(2);
@@ -4675,12 +4672,6 @@ async function loadLogFill(p, miss) { if (p.lgfBusy) return; p.lgfBusy = 1; cons
         if (!real) return; c.statistics.push({ season: { year: y, displayName: String(seasLab(p, y)) }, teamId: tid, stats: vals, _fill: 1 }); c.statistics.sort((a, b) => +((a.season || {}).year || 0) - +((b.season || {}).year || 0)); add++; });
     } catch (e) {} } }));
   p.lgfDone = 1; p.lgfBusy = 0; if (add && p.postDone) { p.postDone = false; loadPost(p); } if (state.player === p && topView() === 'player') render(); }
-function logFill(p, cats) { const ys = logYrs(p); if (!ys.length) return cats;
-  const mk = (labels, y) => ((p.log[y] || []).length ? p.log[y] : ['']).map(t => ({ year: y, n: seasLab(p, y), sub: t ? teamAbbr(p.league, t) : '', tid: t, vals: labels.map(() => '-'), fill: 1 }));
-  if (!cats.length) return [{ title: 'Seasons', labels: ['GP'], names: ['gamesPlayed'], rows: ys.flatMap(y => mk(['GP'], y)), totals: null }];
-  const have = new Set(cats.flatMap(c => c.rows.map(r => +r.year))), miss = ys.filter(y => !have.has(y)); if (!miss.length) return cats; /* only seasons in none of his tables, in his main table (a receiver's rushing table isn't filled up) */
-  const rel = p.league === 'nfl' && p.pos ? cats.filter(c => nflRelevant(p.pos, c.title)) : cats, main = (rel[0] || cats[0]);
-  return cats.map(c => c !== main ? c : Object.assign({}, c, { rows: c.rows.concat(miss.flatMap(y => mk(c.labels || [], y))).sort((a, b) => +a.year - +b.year) })); }
 const logMiss = (p, cats) => { const have = new Set(cats.flatMap(c => c.rows.map(r => +r.year))); return logYrs(p).filter(y => !have.has(y)); };
 const teamGames = (lg, y) => lg === 'nfl' ? (y >= 2021 ? 17 : y === 1982 ? 9 : y === 1987 ? 15 : 16) : lg === 'nba' ? ({ 1999: 50, 2012: 66, 2020: 72, 2021: 72 }[y] || 82) : ({ 1995: 48, 2005: 0, 2013: 48, 2020: 70, 2021: 56 }[y] || (y >= 2022 ? 82 : y >= 1993 ? 84 : 80)); /* season length (the running season too) */
 /* college seasons: ESPN's team history ('2019-2022' = seasons 2019–2021, academic years) + the seasons with a stat line (their school); a season has one school – a transfer goes between seasons */
@@ -4720,7 +4711,7 @@ function statsTabHTML(p) {
       if (mode === 'ncaa') { const out = careerHTML(p, cats), k = out.indexOf(SEG); if (k < 0 || !p.ncaa) return out; const nT = ncaaSeasHTML(p), rest = out.slice(k + SEG.length); return out.slice(0, k + SEG.length) + nT + (nT && /<table/.test(rest) ? '<div class="avst">Available stats</div>' : '') + rest; }
       const post = mode === 'post', sT = seasonsTblHTML(p, post), out = cats.length || post ? careerHTML(p, cats) : careerHTML(p, []), k = out.indexOf(SEG), head = k >= 0 ? out.slice(0, k + SEG.length) : '', rest = k >= 0 ? out.slice(k + SEG.length) : out;
       const has = /<table/.test(rest) && (cats.length || post); return head + sT + (has ? (sT ? '<div class="avst">Available stats</div>' : '') + rest : (sT ? '' : rest)); }
-    if ((p.pst || 'reg') === 'reg') { if (cats.length && logMiss(p, cats).length && !p.lgfDone) { loadLogFill(p, logMiss(p, cats)); return msg('Loading…'); } cats = logFill(p, cats); } }
+    if ((p.pst || 'reg') === 'reg') { if (cats.length && logMiss(p, cats).length && !p.lgfDone) { loadLogFill(p, logMiss(p, cats)); return msg('Loading…'); } } }
   if (p.league === 'nfl' && !cats.length && !p.stErr) return careerHTML(p, []);
   if (p.stErr && !p.st && !cats.length) return msg(/404/.test(p.stErr) ? 'Stats not available.' : 'Failed to load stats (' + p.stErr + ').'); /* 404: ESPN has no stats for him (linemen etc.) */
   if (!cats.length) return msg('Stats not available.');
@@ -5111,8 +5102,8 @@ function nbaPlayersHTML(t, tn) {
   return `<section class="blk${tblMode() ? ' tbc' : ''}">${tblMode() ? `<div class="tbh">${esc(short)}</div>` : ''}<div class="tw"><table class="nfx sep" style="width:max(100%, ${tcw(tw)}px)"><colgroup><col>${cols.map(x => `<col style="width:${tcw(x[2])}px">`).join('')}</colgroup><thead><tr><th class="n">${tblMode() ? 'Name' : esc(short)}</th>${cols.map(x => `<th data-sort="${x[0]}" data-sg="${gk}" class="${man && x[0] === sk ? 'on' + (asc ? ' asc' : '') : ''}${!man && x[0] === sk ? ' dflt' : ''}">${esc(x[1])}</th>`).join('')}</tr></thead><tbody>${trs}</tbody></table></div></section>`;
 }
 /* test switch: stats tables as Off (today) / C (each category its own card with a thin team-colour bar; team: Name, player career: Year above the first column) */
-function tblMode() { let v = ''; try { v = localStorage.getItem('tblv') || ''; } catch (e) {} return v === 'C' || v === 'V2' ? v : ''; } /* V2 = C + the player card's top (season tabs / gamelog picker) in the team colour */
-try { document.documentElement.classList.toggle('tbv2', tblMode() === 'V2'); } catch (e) {}
+function tblMode() { return 'C'; } /* the coloured table bands are the default; the test switch (and its v2) is gone */
+try { ['tblv', 'seastbl'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
 function teamStatsHTML(t) {
   if (!t.ps) return msg('Loading…');
   if (t.ps.loading) return msg('Loading player stats…');
@@ -6677,16 +6668,14 @@ function renderLeaders() {
     const o = document.createElement('div'); o.className = 'lpo';
     const m = document.createElement('div'); m.className = 'lpm';
     m.style.top = (r.bottom + 8) + 'px'; m.style.left = Math.min(r.left, window.innerWidth - 216) + 'px';
-    const fill = () => { m.innerHTML = `<div class="appv">${APP_V}</div><button data-cc>Clear cache</button><button data-lglsw class="lyf on">Liquid glass: ${document.documentElement.classList.contains('lgl') ? 'On' : 'Off'}<span class="lpsw">⇄</span></button><button data-tblsw class="on">New table: ${tblMode() === 'V2' ? 'v2' : tblMode() ? 'On' : 'Off'}<span class="lpsw">⇄</span></button><button data-sstsw class="on">Seasons table: ${seasTbl() ? 'On' : 'Off'}<span class="lpsw">⇄</span></button><button data-s2sw class="on">Summary 2.0: ${sum2On() ? 'On' : 'Off'}<span class="lpsw">⇄</span></button><button data-wksw class="on">Wikipedia: ${wikiOn() ? 'On' : 'Off'}<span class="lpsw">⇄</span></button>${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`; }; fill();
+    const fill = () => { m.innerHTML = `<div class="appv">${APP_V}</div><button data-cc>Clear cache</button><button data-lglsw class="lyf on">Liquid glass: ${document.documentElement.classList.contains('lgl') ? 'On' : 'Off'}<span class="lpsw">⇄</span></button><button data-s2sw class="on">Summary 2.0: ${sum2On() ? 'On' : 'Off'}<span class="lpsw">⇄</span></button><button data-wksw class="on">Wikipedia: ${wikiOn() ? 'On' : 'Off'}<span class="lpsw">⇄</span></button>${HSTY.map(([k, t], i) => `<button data-hsw="${k}" class="${i ? '' : 'lyf '}${hStyleRaw() === k ? 'on' : ''}">${t}${hStyleRaw() === k ? '<span class="lpck">✓</span>' : ''}</button>`).join('')}`; }; fill();
     /* show how much the cache takes (IndexedDB + localStorage) */
     const sz = async () => { let b = 0; try { const e = navigator.storage && navigator.storage.estimate && await navigator.storage.estimate(); b = (e && e.usage) || 0; } catch (er) {} try { Object.keys(localStorage).forEach(k => { b += (k.length + String(localStorage.getItem(k) || '').length) * 2; }); } catch (er) {} const cb = m.querySelector('[data-cc]'); if (cb && b) cb.textContent = 'Clear cache · ' + (b > 1e6 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB'); }; sz();
     o.addEventListener('click', close);
     m.addEventListener('click', ev => {
       if (ev.target.closest('[data-lglsw]')) { const on = !document.documentElement.classList.contains('lgl'); document.documentElement.classList.toggle('lgl', on); try { localStorage.setItem('lglass', on ? '1' : '0'); } catch (er) {} fill(); sz(); return; } /* the menu stays open */
-      if (ev.target.closest('[data-sstsw]')) { try { localStorage.setItem('seastbl', seasTbl() ? '0' : '1'); } catch (er) {} render(); fill(); sz(); return; }
       if (ev.target.closest('[data-s2sw]')) { try { localStorage.setItem('sum2', sum2On() ? '0' : '1'); } catch (er) {} if (state.game && state.game.tab === 'article' && !sum2On()) state.game.tab = 'summary'; render(); fill(); sz(); return; }
       if (ev.target.closest('[data-wksw]')) { try { localStorage.setItem('wiki', wikiOn() ? '0' : '1'); } catch (er) {} state.atC = {}; render(); fill(); sz(); return; } /* records: ESPN only ↔ ESPN + Wikipedia */
-      if (ev.target.closest('[data-tblsw]')) { const nx = tblMode() === 'C' ? 'V2' : tblMode() ? '' : 'C'; try { localStorage.setItem('tblv', nx); } catch (er) {} document.documentElement.classList.toggle('tbv2', nx === 'V2'); /* Off → On → v2 → Off */ render(); fill(); sz(); return; } /* test: stats tables Off ↔ C */
       { const hb = ev.target.closest('[data-hsw]'); if (hb) { try { localStorage.setItem('hstyle', hb.dataset.hsw); } catch (er) {} render(); fill(); sz(); return; } }
       
       if (!ev.target.closest('[data-cc]')) return;
