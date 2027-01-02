@@ -333,7 +333,7 @@ table.atl td.n{width:100%;max-width:0}table.atl td.n .tc{min-width:0;overflow:hi
 .sst td.sgs{text-align:center;color:var(--mut)}.sst tr.tot td.sgp{font-weight:700}.sst td.ncs{color:var(--mut);font-size:15px}.sst td.ncs span{opacity:.6}
 .sstw .tbh.ssth{display:flex;justify-content:space-between;align-items:center;gap:10px}.sstw .tbh.ssth span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.sstw .tbh.ssth span:last-child{color:rgba(255,255,255,.8)}.sstw .tbh.ssth .bdot{width:7px;height:7px;margin:0}
 .sstw .ssb{background:color-mix(in srgb,var(--pbg,#444) 70%,#000);margin:0 -12px 6px;padding:10px 14px 9px;display:flex;justify-content:space-between;align-items:center;gap:10px}.sstw .ssb b{font-family:var(--num);font-weight:800;font-size:17px;display:flex;align-items:center;gap:7px;white-space:nowrap}.sstw .ssb span{font-family:var(--num);font-weight:600;font-size:14px;color:rgba(255,255,255,.8);white-space:nowrap}.sstw .ssb .bdot{margin:0}
-.sst td.sbar{width:auto;padding:0 10px}.sst .sbr{display:block;height:6px;border-radius:3px;background:#2c2c2e;position:relative;overflow:hidden}.sst .sbr i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:color-mix(in srgb,var(--pbg,#0a84ff) 85%,#fff)}.sst td.sgp{text-align:right;padding-right:12px;white-space:nowrap}.sst td.sgp span{color:var(--mut);font-size:.82em}
+.sst td.sbar{width:auto;padding:0 10px}.sst .sbr{display:block;height:6px;border-radius:3px;background:#2c2c2e;position:relative;overflow:hidden}.sst .sbr i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--pbar,color-mix(in srgb,var(--pbg,#0a84ff) 85%,#fff))}.sst td.sgp{text-align:right;padding-right:12px;white-space:nowrap}.sst td.sgp span{color:var(--mut);font-size:.82em}
 .avst{font-family:var(--num);font-weight:800;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);margin:18px 4px 8px}
 .pc .pd.rz{color:#ff453a !important;font-weight:700}
 .artin .artbox.artinb{padding:0 6px 6px !important;background:none !important;box-shadow:none !important;border:0 !important;border-radius:0 !important;max-height:none !important;overflow:visible !important;height:auto !important;margin:0 !important;width:auto !important}.artin .artbox.artinb h2{margin-right:0}.artin a.alk{color:#8ab4ff;text-decoration:none;cursor:pointer}
@@ -2184,7 +2184,7 @@ const LGC = (() => { const M = new Map(), Q = new Set(), RX = /src="(https:\/\/a
 const STAR_SVG = '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 const nv = v => /^-\d/.test(String(v)) ? `<span class="neg">-</span>${esc(String(v).slice(1))}` : esc(v);
-const APP_V = 'V4.0.158';
+const APP_V = 'V4.0.159';
 const msg = t => `<div class="msg${/^Loading/.test(t) ? ' ld' : ''}">${esc(t)}</div>`;
 /* ---- cache: pamet + IndexedDB, TTL podle typu dat; pull-to-refresh = vynucene stazeni ---- */
 const JC = new Map(), JIN = new Map(), MIN = 6e4, HR = 36e5;
@@ -2201,6 +2201,19 @@ const IDB = (() => { let pr = null; const open = () => pr || (pr = new Promise(r
     nuke: () => new Promise(async res => { try { const db = await open(); if (db) db.close(); } catch (e) {} pr = null; try { const q = indexedDB.deleteDatabase('scorecache'); q.onsuccess = q.onerror = q.onblocked = () => res(); } catch (e) { res(); } setTimeout(res, 3000); }),
     prune: () => tx('readwrite', st => { const all = []; const c = st.openCursor(); c.onsuccess = () => { const cu = c.result; if (cu) { const v = cu.value || {}; if (!v.t || Date.now() - v.t > Math.max(v.ttl * 4, 2 * 864e5)) cu.delete(); else if (!(v.ttl >= 1e12)) all.push([cu.key, v.t, v.sz || 0]); cu.continue(); } else { all.sort((a, b) => b[1] - a[1]); let sum = 0; all.forEach((x, i) => { sum += x[2] || 60e3; if (i >= 800 || sum > 50e6) st.delete(x[0]); }); } }; return null; }) };
 })();
+/* a tall narrow logo (Illinois' 'I') fills the whole square box and looks bigger than a wide one next to it: its drawn part is measured once (kept for good) and it is shown a bit smaller – in every table, app-wide; no list of logos to keep up */
+const LGT = (() => { try { return JSON.parse(localStorage.getItem('lgt1') || '{}'); } catch (e) { return {}; } })(), lgtK = s => String(s || '').replace(/^https?:\/\/[^/]+/, '').replace(/[?&]lgm=1$/, '');
+const lgtSet = (im, r) => { if (r > 1.2) im.style.scale = Math.max(.72, 1.12 / r).toFixed(2); };
+const lgtSmall = im => /\/teamlogos\//.test(im.getAttribute('src') || '') && !!(im.classList.contains('slg') || im.closest('td,.tsl,.pbs')); /* the small logos in rows (tables, lists) */
+function lgtMeasure(src) { const k = lgtK(src); if (k in LGT) return; LGT[k] = 0; const x = new Image(); x.crossOrigin = 'anonymous';
+  x.onload = () => { let r = -1; try { const W = 64, c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'), sc = W / Math.max(x.naturalWidth, x.naturalHeight), w = x.naturalWidth * sc, h = x.naturalHeight * sc; g.drawImage(x, (W - w) / 2, (W - h) / 2, w, h); const d = g.getImageData(0, 0, W, W).data; let x0 = W, x1 = -1, y0 = W, y1 = -1;
+      for (let y = 0; y < W; y++) for (let q = 0; q < W; q++) if (d[(y * W + q) * 4 + 3] > 60) { if (q < x0) x0 = q; if (q > x1) x1 = q; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 >= 0) r = +((y1 - y0 + 1) / (x1 - x0 + 1)).toFixed(2); } catch (e) { r = -1; } /* the logo server doesn't allow reading it: left as it is */
+    LGT[k] = r; try { localStorage.setItem('lgt1', JSON.stringify(LGT)); } catch (e) {} if (r > 1.2) document.querySelectorAll('img').forEach(im => { if (lgtK(im.getAttribute('src')) === k && lgtSmall(im)) lgtSet(im, r); }); };
+  x.onerror = () => { LGT[k] = -1; try { localStorage.setItem('lgt1', JSON.stringify(LGT)); } catch (e) {} }; x.src = src + (src.includes('?') ? '&' : '?') + 'lgm=1'; }
+/* known logos get their size before they are drawn (no shrinking on screen); a new one is measured after it loads */
+try { new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType !== 1) continue; const L = n.tagName === 'IMG' ? [n] : n.getElementsByTagName ? n.getElementsByTagName('img') : []; for (const im of L) { const r = LGT[lgtK(im.getAttribute('src'))]; if (r > 1.2 && lgtSmall(im)) lgtSet(im, r); } } }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+document.addEventListener('load', e => { const im = e.target; if (!im || im.tagName !== 'IMG' || !/\/teamlogos\//.test(im.getAttribute('src') || '')) return; const k = lgtK(im.getAttribute('src')); if (k in LGT) return; if (lgtSmall(im)) lgtMeasure(im.currentSrc || im.src); }, true);
 /* tidy the disk cache once a day (the pass reads every entry, so not on every launch) */
 setTimeout(() => { IDB.del('f1persist9'); try { if (Date.now() - (+localStorage.getItem('idbPr') || 0) < 864e5) return; localStorage.setItem('idbPr', Date.now()); } catch (e) {} (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => IDB.prune()); }, 25000); /* well after the start: the tidy-up reads every entry */
 document.addEventListener('touchstart', e => { const t = e.target && e.target.closest && e.target.closest('[data-player],[data-game],[data-topen]'); if (!t) return; const d = t.dataset, pre = u => getJson(u).catch(() => null);
@@ -2213,10 +2226,15 @@ const stOf = e => (e && e.status && e.status.type && e.status.type.state) || (e 
 /* F1 driver stats with no time at all yet (live / just finished) → re-read soon instead of keeping them for days */
 const F1TK = /^(fastestLap|totalTime|behindTime|qual[123]TimeMS)$/;
 function f1StNoTime(j) { try { const cs = (j && j.splits && j.splits.categories) || []; return !cs.some(c => (c.stats || []).some(x => F1TK.test(x.name) && +x.value > 0)); } catch (e) { return false; } }
+function athDone(u, j) { try { const lg = /basketball\/(leagues\/)?nba/.test(u) ? 'nba' : /hockey\/(leagues\/)?nhl/.test(u) ? 'nhl' : /football\/(leagues\/)?nfl/.test(u) ? 'nfl' : ''; if (!lg) return false; let last = 0;
+  ((j && j.categories) || []).forEach(c => (c.statistics || []).forEach(r => { const y = +((r.season || {}).year || 0); if (y > last) last = y; }));
+  ((j && j.entries) || []).forEach(e => { const y = +((String((e.season || {}).$ref || '').match(/seasons\/(\d{4})/) || [])[1] || 0); if (y > last) last = y; });
+  return last > 0 && last < seasonYear(lg) - 1; } catch (e) { return false; } }
 function ttlFor(u, j) {
-  const sm = u.match(/[?&]season=(\d{4})/) || u.match(/\/seasons\/(\d{4})\//); if (sm && +sm[1] < new Date().getFullYear() - 1) return 30 * 24 * HR;
+  const sm = u.match(/[?&]season=(\d{4})/) || u.match(/\/seasons\/(\d{4})\//); if (sm && +sm[1] < new Date().getFullYear() - 1) return 365 * 24 * HR;
   /* any finished season of NBA / NHL / NFL (older than the league's current one) never changes */
-  if (sm) { const lg = /basketball\/(leagues\/)?nba/.test(u) ? 'nba' : /hockey\/(leagues\/)?nhl/.test(u) ? 'nhl' : /football\/(leagues\/)?nfl/.test(u) ? 'nfl' : ''; if (lg && +sm[1] < seasonYear(lg)) return 30 * 24 * HR; }
+  if (sm) { const lg = /basketball\/(leagues\/)?nba/.test(u) ? 'nba' : /hockey\/(leagues\/)?nhl/.test(u) ? 'nhl' : /football\/(leagues\/)?nfl/.test(u) ? 'nfl' : ''; if (lg && +sm[1] < seasonYear(lg)) return 365 * 24 * HR; }
+  if (/\/athletes\/\d+\/(stats|statisticslog)(\?|$)/.test(u) && athDone(u, j)) return 30 * 24 * HR; /* a player whose last season is over a year back (Jordan): his numbers don't move */
   if (/\/summary\?event=/.test(u)) { const c = j && j.header && j.header.competitions && j.header.competitions[0], t = c && c.status && c.status.type; return t && t.completed ? 7 * 24 * HR : t && t.state === 'pre' ? 2 * MIN : 15e3; }
   if (/\/scoreboard/.test(u)) { const ev = (j && j.events) || [], st = ev.map(stOf); if (st.includes('in')) return 15e3; if (st.includes('pre')) return 2 * MIN; return ev.length ? 12 * HR : 30 * MIN; }
   if (/\/plays\?|\/competitions\/\d+\?/.test(u)) return 30e3;
@@ -2706,7 +2724,7 @@ function render() {
     const brightOk = /^#?[0-9a-f]{6}$/i.test(String(c || '')) && hx(c)[1] > .18;
     if (ok) { const n = parseInt(String(c).replace('#', ''), 16), r = n >> 16, gg = (n >> 8) & 255, b = n & 255, L = (0.299 * r + 0.587 * gg + 0.114 * b) / 255, k = brightOk || rawAlt ? 1 : L < 0.08 ? 1.6 : Math.min(1, 0.32 / Math.max(L, .01)), f = x => Math.max(0, Math.min(255, Math.round(x * k)));
       bg = '#' + [f(r), f(gg), f(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
-    document.body.style.background = bg === '#000000' ? '' : bg; document.documentElement.style.background = bg; document.documentElement.style.setProperty('--pbg', bg); if (PGS.cur) PGS.cur.style.setProperty('--pbg', bg); /* each page keeps its own colour: the page underneath (seen during a swipe back) must not take the new page's team colour */
+    document.body.style.background = bg === '#000000' ? '' : bg; document.documentElement.style.background = bg; document.documentElement.style.setProperty('--pbg', bg); if (PGS.cur) PGS.cur.style.setProperty('--pbg', bg); { const pb = bg === '#000000' ? 'var(--mut)' : ''; document.documentElement.style.setProperty('--pbar', pb); if (PGS.cur) PGS.cur.style.setProperty('--pbar', pb); } /* no team colour (retired, free agent): a light grey bar, not a black one */ /* each page keeps its own colour: the page underneath (seen during a swipe back) must not take the new page's team colour */
     const tm = document.querySelector('meta[name="theme-color"]'); if (tm) tm.setAttribute('content', bg); })();
   if (v === 'game' && state.game && state.game.ncaa) $app.querySelectorAll('[data-player],[data-topen]').forEach(x => { x.removeAttribute('data-player'); x.removeAttribute('data-topen'); x.style.cursor = 'default'; });
   $app.classList.toggle('lst', v === 'list');
@@ -4641,8 +4659,22 @@ function careerHTML(p, cats) {
 function crtYr(n, lg, mode) { n = String(n == null ? '' : n).trim(); let m = n.match(/^(\d{4})-(\d{2})$/); if (m) return m[1].slice(2) + '-' + m[2]; m = n.match(/^(\d{4})$/); if (m && (lg === 'nfl' || mode === 'ncaa')) return m[1].slice(2) + '-' + String(+m[1] + 1).slice(2); return n; }
 /* seasons ESPN's stat lists leave out (linemen, a season without a stat): a row with dashes (team logo, every column –); test switch: one Seasons table (year, team, games) on top instead */
 const seasTbl = () => { try { return localStorage.getItem('seastbl') === '1'; } catch (e) { return false; } };
+const olLs = p => p.league === 'nfl' && /^(C|G|OG|OT|T|OL|LS)$/i.test(p.pos || ''); /* the Seasons table: offensive linemen and long snappers only (no stats by the nature of the job); anyone else: a season without a line is a row of dashes */
 const logYrs = p => p.log ? Object.keys(p.log).map(Number).filter(Boolean).sort((a, b) => a - b) : [];
 const seasLab = (p, y) => p.league === 'nfl' ? String(y) : (y - 1) + '-' + String(y).slice(2);
+/* ESPN's career list sometimes leaves out seasons he has numbers for (Tucker: kicking 2012–2023 missing): the season's own stats fill them in – only seasons in none of his tables, only into tables he already has, only with a real (non-zero) number; the rest stay dashes */
+async function loadLogFill(p, miss) { if (p.lgfBusy) return; p.lgfBusy = 1; const S = p.st, CT = (S && S.categories) || [], cur = seasonYear(p.league); let add = 0, i = 0;
+  await Promise.all(Array.from({ length: 4 }, async () => { while (i < miss.length) { const y = miss[i++]; if (y > cur) continue;
+    try { const j = await getJson(atCore(p.league) + '/seasons/' + y + '/types/2/athletes/' + p.id + '/statistics?lang=en&region=us'), cs = (j.splits && j.splits.categories) || [], flat = {};
+      cs.forEach(c => (c.stats || []).forEach(x => { if (flat[x.name] === undefined) flat[x.name] = x.displayValue != null ? x.displayValue : x.value; }));
+      const T = (p.log || {})[y] || [], tid = T.length === 1 ? String(T[0]) : '';
+      CT.forEach(c => { if (!c.statistics || !c.statistics.length || c.statistics.some(r => r.season && +r.season.year === y)) return; const k4 = String(c.displayName || c.name || '').toLowerCase().slice(0, 4), own = cs.find(q => String(q.name || '').toLowerCase().slice(0, 4) === k4), pm = Object.assign({}, flat);
+        if (own) (own.stats || []).forEach(x => { pm[x.name] = x.displayValue != null ? x.displayValue : x.value; });
+        const N = c.names || [], vals = N.map(nm => { if (!nm) return '-'; if (pm[nm] != null) return String(pm[nm]); if (/-/.test(nm)) { const q = nm.split('-'); if (pm[q[0]] != null && pm[q[1]] != null) return pm[q[0]] + '-' + pm[q[1]]; } return '-'; });
+        const real = N.some((nm, k) => !/^(gamesPlayed|gamesStarted|teamGamesPlayed)$/.test(nm) && /[1-9]/.test(vals[k]) && vals[k] !== '-');
+        if (!real) return; c.statistics.push({ season: { year: y, displayName: String(seasLab(p, y)) }, teamId: tid, stats: vals, _fill: 1 }); c.statistics.sort((a, b) => +((a.season || {}).year || 0) - +((b.season || {}).year || 0)); add++; });
+    } catch (e) {} } }));
+  p.lgfDone = 1; p.lgfBusy = 0; if (add && p.postDone) { p.postDone = false; loadPost(p); } if (state.player === p && topView() === 'player') render(); }
 function logFill(p, cats) { const ys = logYrs(p); if (!ys.length) return cats;
   const mk = (labels, y) => ((p.log[y] || []).length ? p.log[y] : ['']).map(t => ({ year: y, n: seasLab(p, y), sub: t ? teamAbbr(p.league, t) : '', tid: t, vals: labels.map(() => '-'), fill: 1 }));
   if (!cats.length) return [{ title: 'Seasons', labels: ['GP'], names: ['gamesPlayed'], rows: ys.flatMap(y => mk(['GP'], y)), totals: null }];
@@ -4684,11 +4716,11 @@ function nflZeroDrop(p, cats) { if (p.league !== 'nfl') return cats; return cats
 function statsTabHTML(p) {
   let cats = p.stErr && !p.st ? [] : nflZeroDrop(p, statCats(p.st, p.league));
   const SEG = '<span style="display:none"></span></div>';
-  if (logYrs(p).length) { if (seasTbl() && (!cats.length || logMiss(p, cats).length)) { const mode = p.pst || 'reg'; /* only for players the stat tables leave seasons out for (linemen) */
+  if (logYrs(p).length) { if (seasTbl() && olLs(p) && (!cats.length || logMiss(p, cats).length)) { const mode = p.pst || 'reg'; /* only for players the stat tables leave seasons out for (linemen) */
       if (mode === 'ncaa') { const out = careerHTML(p, cats), k = out.indexOf(SEG); if (k < 0 || !p.ncaa) return out; const nT = ncaaSeasHTML(p), rest = out.slice(k + SEG.length); return out.slice(0, k + SEG.length) + nT + (nT && /<table/.test(rest) ? '<div class="avst">Available stats</div>' : '') + rest; }
       const post = mode === 'post', sT = seasonsTblHTML(p, post), out = cats.length || post ? careerHTML(p, cats) : careerHTML(p, []), k = out.indexOf(SEG), head = k >= 0 ? out.slice(0, k + SEG.length) : '', rest = k >= 0 ? out.slice(k + SEG.length) : out;
       const has = /<table/.test(rest) && (cats.length || post); return head + sT + (has ? (sT ? '<div class="avst">Available stats</div>' : '') + rest : (sT ? '' : rest)); }
-    if ((p.pst || 'reg') === 'reg') cats = logFill(p, cats); }
+    if ((p.pst || 'reg') === 'reg') { if (cats.length && logMiss(p, cats).length && !p.lgfDone) { loadLogFill(p, logMiss(p, cats)); return msg('Loading…'); } cats = logFill(p, cats); } }
   if (p.league === 'nfl' && !cats.length && !p.stErr) return careerHTML(p, []);
   if (p.stErr && !p.st && !cats.length) return msg(/404/.test(p.stErr) ? 'Stats not available.' : 'Failed to load stats (' + p.stErr + ').'); /* 404: ESPN has no stats for him (linemen etc.) */
   if (!cats.length) return msg('Stats not available.');
@@ -4771,7 +4803,7 @@ const ROS_ORD = { nfl: ['QB','RB','FB','WR','TE','OT','T','OL','G','OG','C','DE'
 const ROS_GRP = { nfl: [['Offense', /^(QB|RB|FB|WR|TE|OT|T|OL|G|OG|C)$/], ['Defense', /^(DE|DT|NT|DL|EDGE|LB|OLB|ILB|MLB|CB|S|FS|SS|DB)$/], ['Special Teams', /^(PK|K|P|LS)$/]], nhl: [['Forwards', /^(C|LW|RW|F|W)$/], ['Defense', /^D$/], ['Goalies', /^G$/]] };
 /* a past season's roster: ESPN's season roster lists today's players, so it is read from that season's games — the game rosters of a few games
    spread over the season give who was there; each player's profile gives name, position, height / weight and his age that season. Kept for 30 days. */
-async function pastRoster(t, y) { const lg = t.league, P = LEAGUES[lg].path, [sp, lgs] = P.split('/'), ck = 'pros6_' + lg + '_' + t.id + '_' + y, hit = lsGet(ck, 30 * 864e5); if (hit) return hit;
+async function pastRoster(t, y) { const lg = t.league, P = LEAGUES[lg].path, [sp, lgs] = P.split('/'), ck = 'pros6_' + lg + '_' + t.id + '_' + y, hit = lsGet(ck, 365 * 864e5); if (hit) return hit;
   const sj = await getJson(API + P + '/teams/' + t.id + '/schedule?season=' + y + '&seasontype=2').catch(() => null);
   let ev = ((sj && sj.events) || []).filter(e => { const st = e.competitions && e.competitions[0] && e.competitions[0].status; return st && st.type && st.type.completed; }).map(e => e.id);
   const NG = lg === 'nfl' ? 4 : 8; /* a light sample spread over the season: an NFL game roster holds ~50 dressed players, NBA / NHL 13–20 */
@@ -4976,7 +5008,7 @@ async function teamPsFast(t, all0, base, catNm) {
 }
 async function loadTeamPlayers(t) {
   if (t.ps || t.rosterLoading) return;
-  const past = !!(t.sy || t.stype === 3), ck = 'tps11_' + t.league + '_' + t.id + (t.sy ? '_' + t.sy : '') + (t.stype === 3 ? '_p' : ''), cached = lsGet(ck, past ? 30 * 864e5 : 6 * 3600e3);
+  const past = !!(t.sy || t.stype === 3), ck = 'tps11_' + t.league + '_' + t.id + (t.sy ? '_' + t.sy : '') + (t.stype === 3 ? '_p' : ''), cached = lsGet(ck, past ? 365 * 864e5 : 6 * 3600e3);
   const lastEnd = Math.max(0, ...(t.events || []).filter(e => e.state === 'post' || e.state === 'in').map(e => new Date(e.date).getTime() + 3.5 * 36e5).filter(x => x < Date.now()));
   if (cached && cached.ts && lastEnd > cached.ts) { /* od ulozeni se dohral zapas -> stahnout znovu */ }
   else if (cached && cached.rows && cached.rows.length) { t.ps = { loading: false, cats: psFromRows(cached.rows), season: cached.season }; if (state.team === t && t.tab === 'stats' && topView() === 'team') render(); return; }
@@ -5810,7 +5842,7 @@ async function tdSeasonCat(lg) { const K = 'tds2'; let c = null; try { c = JSON.
     const cand = [...new Set(names.concat(lead.filter(x => x.y >= TD_Y).map(x => x.nm)))], PK = 'tdp2'; let P = {}; try { P = JSON.parse(localStorage.getItem(PK) || '{}'); } catch (e) {}
     const cur = seasonYear(lg), now = Date.now(); let i = 0;
     await Promise.all(Array.from({ length: 6 }, async () => { while (i < cand.length) { const nm = cand[i++]; const id = await wkId(lg, nm, {}, null); if (!id) continue;
-      let p = P[id]; if (!p || now - p.t > (p.last >= cur - 1 ? 864e5 : 7 * 864e5)) { try { const j = await getJson(WEB + LEAGUES[lg].path + '/athletes/' + id + '/stats?region=us&lang=en&contentorigin=espn'), m = {}, tm = {}; let last = 0;
+      let p = P[id]; if (!p || now - p.t > (p.last >= cur - 1 ? 864e5 : 180 * 864e5)) { try { const j = await getJson(WEB + LEAGUES[lg].path + '/athletes/' + id + '/stats?region=us&lang=en&contentorigin=espn'), m = {}, tm = {}; let last = 0;
           ((j && j.categories) || []).forEach(cg => { if (cg.name !== 'miscellaneous') return; const k = (cg.names || []).indexOf('tripleDouble'); if (k < 0) return; const tot = {}, tv = {}; (cg.statistics || []).forEach(r => { const y = +((r.season && r.season.year) || 0), v = +((r.stats || [])[k] || 0); if (!y) return; if (!r.teamId) tot[y] = v; else { m[y] = (m[y] || 0) + v; if (v > (tv[y] || 0)) { tv[y] = v; tm[y] = String(r.teamId); } } if (y > last) last = y; }); Object.keys(tot).forEach(y => { m[y] = tot[y]; }); }); /* a traded season: its Totals row (team rows summed only without one) */
           p = P[id] = { t: now, m, tm, last }; } catch (e) { continue; } }
       Object.entries(p.m).forEach(([y, v]) => { if (+y >= TD_Y && v > 0) E.push({ id, v, y: +y, yl: srLbl(lg, +y), tid: p.tm[y] || '' }); }); } }));
@@ -5873,7 +5905,7 @@ const ALOG = {};
 try { localStorage.removeItem('sgp1'); } catch (e) {} /* Seasons table counts: playoffs now also from game rosters (sgp2) */
 try { ['wkid4', 'attm3_nfl', 'attm3_nba', 'attm3_nhl', 'srst1_nfl', 'srst1_nba', 'srst1_nhl'].forEach(k => localStorage.removeItem(k)); } catch (e) {} /* caches that kept 'no team / no id' for old players */
 async function athLog(lg, id) { if (!id) return null; const k = lg + ':' + id; if (ALOG[k]) return ALOG[k]; const K = 'alog1'; let o = {}; try { o = JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) {}
-  const c = o[k], cur = seasonYear(lg); if (c && Date.now() - c.t < (c.last >= cur - 1 ? 864e5 : 30 * 864e5)) return (ALOG[k] = c.m);
+  const c = o[k], cur = seasonYear(lg); if (c && Date.now() - c.t < (c.last >= cur - 1 ? 864e5 : 180 * 864e5)) return (ALOG[k] = c.m);
   try { const j = await getJson(atCore(lg) + '/athletes/' + id + '/statisticslog?lang=en&region=us'), m = {};
     (j.entries || []).forEach(e => { const y = +((String((e.season || {}).$ref || '').match(/seasons\/(\d{4})/) || [])[1] || 0); if (!y) return; m[y] = (e.statistics || []).filter(x => x.type === 'team').map(x => (String((x.team || {}).$ref || '').match(/teams\/(\d+)/) || [])[1]).filter(Boolean); });
     const last = Math.max(0, ...Object.keys(m).map(Number)); o[k] = { t: Date.now(), m, last }; const ks = Object.keys(o); if (ks.length > 1500) ks.sort((a, b) => o[a].t - o[b].t).slice(0, ks.length - 1500).forEach(x => delete o[x]);
@@ -5946,7 +5978,7 @@ async function atNames(lg, key) { const S = (state.atC || {})[key || lg]; if (!S
 /* teams a record holder played for, in order (career stats rows) — kept in localStorage: a month for retired players, a day for active ones */
 async function atTeams(lg, ids, act) { const S = (state.atC || {})[lg]; if (!S) return; const K = 'attm4_' + lg; let st = {}; try { st = JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) {}
   S.tm = S.tm || {}; S.ty = S.ty || {}; const now = Date.now(), eidOf = k => /^w~/.test(k) ? ((S.nm[k] || {}).eid || '') : k; ids.forEach(k => { if (!S.tm[k] && !eidOf(k)) S.tm[k] = []; }); /* no ESPN player: no logos */
-  const need = ids.filter(id => { if (S.tm[id]) return false; const e0 = eidOf(id); if (e0 !== id) { const c0 = st[e0]; if (c0 && now - c0.t < (act.has(id) ? 864e5 : 30 * 864e5)) { S.tm[id] = c0.l; S.ty[id] = c0.a; return false; } return true; } const c = st[id]; if (c && now - c.t < (act.has(id) ? 864e5 : 30 * 864e5)) { S.tm[id] = c.l; S.ty[id] = c.a; return false; } return true; });
+  const need = ids.filter(id => { if (S.tm[id]) return false; const e0 = eidOf(id); if (e0 !== id) { const c0 = st[e0]; if (c0 && now - c0.t < (act.has(id) ? 864e5 : 180 * 864e5)) { S.tm[id] = c0.l; S.ty[id] = c0.a; return false; } return true; } const c = st[id]; if (c && now - c.t < (act.has(id) ? 864e5 : 180 * 864e5)) { S.tm[id] = c.l; S.ty[id] = c.a; return false; } return true; });
   if (!need.length || S.tmBusy) return; S.tmBusy = 1; let i = 0;
   await Promise.all(Array.from({ length: 6 }, async () => { while (i < need.length) { const id = need[i++], eid = eidOf(id); let l = [], ya = null;
     try { const lgL = await athLog(lg, eid), ys = {}; if (lgL) Object.entries(lgL).forEach(([y, T]) => T.forEach(t => (ys[t] || (ys[t] = new Set())).add(+y))); /* the seasons log first (old players: their stat rows carry no team) */
